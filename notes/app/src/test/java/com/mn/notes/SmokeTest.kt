@@ -92,17 +92,34 @@ class SmokeTest {
             idle()
             s.onActivity { a ->
                 val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
-                assertEquals(2, list.adapter!!.itemCount) // all
-                a.findViewById<android.view.ViewGroup>(R.id.pills).getChildAt(2).performClick() // to-do pill
+                assertEquals(3, list.adapter!!.itemCount) // a day label and two messages
+                assertEquals(android.view.View.VISIBLE, a.findViewById<android.view.View>(R.id.pinnedBar).visibility)
+                list.measure(1080, 1920); list.layout(0, 0, 1080, 1920)
+                // tick the first task right in the chat
+                val todoPos = (0 until list.adapter!!.itemCount).first { i ->
+                    list.findViewHolderForAdapterPosition(i)?.itemView?.findViewById<android.view.ViewGroup>(R.id.todoRows)?.childCount ?: 0 > 0
+                }
+                list.findViewHolderForAdapterPosition(todoPos)!!.itemView
+                    .findViewById<android.view.ViewGroup>(R.id.todoRows).getChildAt(0).performClick()
+            }
+            idle()
+            // type a message and send it
+            s.onActivity { a ->
+                a.findViewById<android.widget.EditText>(R.id.input).setText("milk and bread")
+                a.findViewById<android.view.View>(R.id.btnSend).performClick()
+            }
+            idle()
+            assertTrue(Db.all().any { it.body == "milk and bread" && it.title.isEmpty() })
+            s.onActivity { a ->
+                assertEquals("", a.findViewById<android.widget.EditText>(R.id.input).text.toString())
+                a.findViewById<android.view.View>(R.id.btnSearch).performClick()
+                a.findViewById<android.widget.EditText>(R.id.search).setText("milk")
             }
             idle()
             s.onActivity { a ->
-                val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
-                assertEquals(1, list.adapter!!.itemCount) // to-do pill
-                list.measure(1080, 1920); list.layout(0, 0, 1080, 1920)
-                // tick the first task right on the card
-                val card = list.findViewHolderForAdapterPosition(0)!!.itemView
-                card.findViewById<android.view.ViewGroup>(R.id.todoRows).getChildAt(0).performClick()
+                assertEquals(2, a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list).adapter!!.itemCount)
+                a.findViewById<android.view.View>(R.id.searchClose).performClick()
+                a.findViewById<android.view.View>(R.id.pinnedBar).performClick()
             }
             idle()
             val todo = Db.all().first { it.title == "todo" }

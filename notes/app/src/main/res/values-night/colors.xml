@@ -13,4 +13,6 @@
     <color name="soft">#FF2A2D3B</color>
     <color name="accent">#FF9EA2FF</color>
     <color name="orange">#FFF39A33</color>
+    <color name="bubble">#FF2E3270</color>
+    <color name="chat_bg">#FF12131C</color>
 </resources>

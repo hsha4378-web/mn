@@ -214,4 +214,20 @@
     <string name="back">گەڕانەوە</string>
     <string name="show_contents">پیشاندانی ناوەڕۆک</string>
     <string name="lock_app_now">قوفڵکردنی ئێستا</string>
+    <string name="type_note">تێبینییەک بنووسە…</string>
+    <string name="day_today">ئەمڕۆ</string>
+    <string name="day_yesterday">دوێنێ</string>
+    <string name="notes_count">%1$s تێبینی</string>
+    <string name="attach_long">تێبینی بە ناونیشانەوە</string>
+    <string name="attach_todo">لیستی کار</string>
+    <string name="pinned_label">جێگیرکراو</string>
+    <string name="edit">دەستکاری</string>
+    <string name="unpin_short">لابردنی جێگیرکردن</string>
+    <string name="recording_cancel">هەڵوەشاندنەوەی تۆمار</string>
+    <string name="send">ناردن</string>
+    <string name="chat_empty">هێشتا هیچ نییە.
+لە خوارەوە بنووسە، دەنگت تۆمار بکە یان وێنە زیاد بکە.</string>
+    <string name="tap_to_open">دەست لێدە بۆ کردنەوە</string>
+    <string name="search_close">داخستنی گەڕان</string>
+    <string name="edited">دەستکاریکراو</string>
 </resources>

@@ -23,4 +23,6 @@
     <color name="note_7">#FFE04848</color>
     <color name="note_8">#FF8D6E63</color>
     <color name="note_9">#FF5C6BC0</color>
+    <color name="bubble">#FFDFE1FF</color>
+    <color name="chat_bg">#FFECEEF7</color>
 </resources>

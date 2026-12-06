@@ -214,4 +214,20 @@ Tap + to make a list of things to do.</string>
     <string name="back">Back</string>
     <string name="show_contents">Show contents</string>
     <string name="lock_app_now">Lock now</string>
+    <string name="type_note">Write a note…</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="notes_count">%1$s notes</string>
+    <string name="attach_long">Note with a title</string>
+    <string name="attach_todo">To-do list</string>
+    <string name="pinned_label">Pinned</string>
+    <string name="edit">Edit</string>
+    <string name="unpin_short">Unpin</string>
+    <string name="recording_cancel">Cancel recording</string>
+    <string name="send">Send</string>
+    <string name="chat_empty">Nothing here yet.
+Write below, record your voice, or add a photo.</string>
+    <string name="tap_to_open">tap to open</string>
+    <string name="search_close">Close search</string>
+    <string name="edited">edited</string>
 </resources>

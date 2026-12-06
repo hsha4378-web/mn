@@ -76,6 +76,21 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
+    <style name="Circle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="BubbleShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
+    <style name="SmallRoundedImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">13dp</item>
+    </style>
+
     <style name="RoundedImage">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
