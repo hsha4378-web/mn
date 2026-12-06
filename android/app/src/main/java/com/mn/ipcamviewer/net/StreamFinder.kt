@@ -26,7 +26,13 @@ class FindResult(
  * 2. Otherwise tries the brand's / common RTSP paths and reads each stream's real resolution from its SDP.
  */
 object StreamFinder {
-    suspend fun find(cam: Camera, progress: (Int, Int) -> Unit = { _, _ -> }): FindResult = withContext(Dispatchers.IO) {
+    /**
+     * @param onvifPorts extra ports to try ONVIF on (e.g. open ports found by the network scan);
+     *                   the camera's own onvifPort / onvifXaddr are always tried first.
+     */
+    suspend fun find(
+        cam: Camera, onvifPorts: List<Int> = emptyList(), progress: (Int, Int) -> Unit = { _, _ -> },
+    ): FindResult = withContext(Dispatchers.IO) {
         val streams = mutableListOf<StreamInfo>()
         var device: Map<String, String>? = null
         var ptz = ""
@@ -34,19 +40,25 @@ object StreamFinder {
         val authFailed = AtomicBoolean(false)
 
         if (cam.host.isNotEmpty()) {
-            try {
-                val c = OnvifClient(cam.host, cam.onvifPort, cam.username, cam.password, cam.onvifXaddr)
-                device = c.connect()
-                xaddr = c.deviceUrl
-                val profiles = c.sortedProfiles()
-                if (c.ptzUrl.isNotEmpty()) ptz = profiles.firstOrNull { it.hasPtz }?.token ?: ""
-                for (p in profiles) {
-                    val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
-                    if (uri.isNotEmpty() && streams.none { it.url == uri })
-                        streams.add(StreamInfo(uri, p.width, p.height, p.encoding, "ONVIF ${p.name}"))
+            val attempts = mutableListOf<Pair<Int, String>>(cam.onvifPort to cam.onvifXaddr)
+            onvifPorts.filter { it != cam.onvifPort }.forEach { attempts += it to "" }
+            for ((port, xa) in attempts) {
+                if (xa.isEmpty() && port <= 0) continue
+                try {
+                    val c = OnvifClient(cam.host, port, cam.username, cam.password, xa)
+                    device = c.connect()
+                    xaddr = c.deviceUrl
+                    val profiles = c.sortedProfiles()
+                    if (c.ptzUrl.isNotEmpty()) ptz = profiles.firstOrNull { it.hasPtz }?.token ?: ""
+                    for (p in profiles) {
+                        val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
+                        if (uri.isNotEmpty() && streams.none { it.url == uri })
+                            streams.add(StreamInfo(uri, p.width, p.height, p.encoding, "ONVIF ${p.name}"))
+                    }
+                    break
+                } catch (e: OnvifException) {
+                    if (e.message?.contains("auth", true) == true) { authFailed.set(true); break }
                 }
-            } catch (e: OnvifException) {
-                if (e.message?.contains("auth", true) == true) authFailed.set(true)
             }
         }
 

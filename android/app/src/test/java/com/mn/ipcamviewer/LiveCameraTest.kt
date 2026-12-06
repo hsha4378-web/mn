@@ -56,4 +56,29 @@ class LiveCameraTest {
         c.continuousMove("main", 0.5f, 0f, 0f)
         c.stop("main")
     }
+
+    /** What auto-setup does: only IP + username/password known, ONVIF on a port found by the scan. */
+    @Test fun autoSetupOnvifOnScannedPort() = runBlocking {
+        live()
+        val cam = Camera(brand = "generic", host = "127.0.0.1", onvifPort = 1, username = "admin", password = "12345")
+        val r = StreamFinder.find(cam, onvifPorts = listOf(8095))
+        assertEquals("FakeCam", r.device?.get("Manufacturer"))
+        assertEquals(2688, r.streams.first().width)
+    }
+
+    /** Auto-setup for a camera without ONVIF: brand unknown, RTSP on 8554. */
+    @Test fun autoSetupGenericRtsp() = runBlocking {
+        live()
+        val cam = Camera(brand = "generic", host = "127.0.0.1", port = 8554, onvifPort = 1, username = "admin", password = "12345")
+        val r = StreamFinder.find(cam)
+        assertEquals("rtsp://127.0.0.1:8554/Streaming/Channels/101", r.streams.first().url)
+        assertEquals(2688, r.streams.first().width)
+    }
+
+    @Test fun scanDetectsCameraHost() = runBlocking {
+        live()
+        val d = com.mn.ipcamviewer.net.NetScan.probeHost("127.0.0.1")!!
+        assertEquals(8554, d.port)
+        assertEquals(true, 8554 in d.ports)
+    }
 }

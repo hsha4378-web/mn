@@ -4,7 +4,7 @@
     <string name="add">زیادکردنی کامیرا</string>
     <string name="edit">دەستکاری</string>
     <string name="delete">سڕینەوە</string>
-    <string name="discover">دۆزینەوەی کامیرا لە تۆڕ</string>
+    <string name="discover">دۆزینەوەی خۆکاری کامیراکان</string>
     <string name="layout">دابەشکردنی شاشە</string>
     <string name="layout_auto">خۆکار</string>
     <string name="layout_cols">%d لە هەر ڕیزێک</string>
@@ -15,7 +15,7 @@
     <string name="move_up">بردنە سەرەوە</string>
     <string name="move_down">بردنە خوارەوە</string>
     <string name="confirm_delete">کامیرای «%s» بسڕدرێتەوە؟</string>
-    <string name="no_cameras">هێشتا هیچ کامیرایەک نییە.\nکلیک لە + بکە بۆ زیادکردن، یان لە تۆڕەکەتدا بگەڕێ.</string>
+    <string name="no_cameras">هێشتا هیچ کامیرایەک نییە.\nتۆڕەکەت بپشکنە بۆ ئەوەی خۆکارانە بدۆزرێنەوە.</string>
     <string name="snapshot">وێنەگرتن</string>
     <string name="record">تۆمارکردن</string>
     <string name="stop_record">وەستاندنی تۆمار</string>
@@ -70,9 +70,21 @@
     <string name="ptz_available">✓ PTZ بەردەستە</string>
     <string name="test_ok">✓ کامیرا وەڵامی دایەوە: %1$s %2$s</string>
     <string name="test_fail">✗ ئەم لینکە وەڵام ناداتەوە</string>
-    <string name="onvif_search">گەڕان بە ONVIF</string>
-    <string name="scan_network">پشکنینی تۆڕ (RTSP)</string>
-    <string name="searching">گەڕان…</string>
-    <string name="found_n">دۆزرایەوە: %d</string>
-    <string name="wifi_needed">مۆبایلەکەت بە هەمان Wi-Fi ی کامیراکانەوە ببەستە.</string>
+    <string name="auto_setup">دۆزینەوەی خۆکاری کامیراکان</string>
+    <string name="auto_setup_hint">مۆبایلەکە Wi-Fi ـەکەت دەپشکنێت بۆ دۆزینەوەی کامیراکان. تەنها یوسەر و پاسۆردی کامیراکان بنووسە و «زیادکردنی کامیراکان» دابگرە. باشترین ستریم (بەرزترین کوالیتی) ی هەر کامیرایەک خۆکارانە دەدۆزرێتەوە.</string>
+    <string name="add_cameras">زیادکردنی کامیراکان</string>
+    <string name="adding">کامیراکان زیاد دەکرێن…</string>
+    <string name="scan_again">دووبارە پشکنین</string>
+    <string name="scanning">تۆڕەکە دەپشکنرێت… %d%%</string>
+    <string name="cameras_found">کامیرای دۆزراوە: %d</string>
+    <string name="none_on_network">هیچ کامیرایەک نەدۆزرایەوە. دڵنیابە مۆبایلەکەت بە هەمان Wi-Fi ی کامیراکانەوە بەستراوە.</string>
+    <string name="already_added">پێشتر زیاد کراوە</string>
+    <string name="added_ok">✓ زیاد کرا: %1$s %2$s</string>
+    <string name="wrong_password_row">✗ یوسەر یان پاسۆرد هەڵەیە. دەستی لەسەر دابگرە بۆ نووسینی یوسەر و پاسۆردێکی تر بۆ ئەم کامیرایە.</string>
+    <string name="no_stream_row">✗ هیچ ستریمێکی ڤیدیۆ نەدۆزرایەوە</string>
+    <string name="cameras_added">%d کامیرا زیاد کران</string>
+    <string name="done">تەواو</string>
+    <string name="camera_login">یوسەر و پاسۆردی ئەم کامیرایە</string>
+    <string name="select_cameras">لانیکەم یەک کامیرا هەڵبژێرە</string>
+    <string name="camera_n">کامیرا %s</string>
 </resources>

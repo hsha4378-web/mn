@@ -30,7 +30,7 @@ data class OnvifProfile(
 
 data class DiscoveredDevice(
     val ip: String, val port: Int, val xaddr: String = "", val name: String = "", val hardware: String = "",
-    val onvif: Boolean = true, val ports: List<Int> = emptyList(),
+    val onvif: Boolean = true, val ports: List<Int> = emptyList(), val brandHint: String = "",
 )
 
 /** Minimal ONVIF client: device info, profiles, highest-quality stream URI, PTZ. */

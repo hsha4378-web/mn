@@ -8,7 +8,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.PopupMenu
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -23,7 +22,7 @@ import com.mn.ipcamviewer.player.CameraView
 class MainActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var store: CameraStore
     private lateinit var grid: GridContainer
-    private lateinit var empty: TextView
+    private lateinit var empty: View
     private val views = LinkedHashMap<String, CameraView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +35,14 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         findViewById<FloatingActionButton>(R.id.fab).setOnClickListener {
             startActivity(Intent(this, EditCameraActivity::class.java))
         }
+        findViewById<View>(R.id.emptyScan).setOnClickListener { openAutoSetup() }
         grid.columns = store.gridColumns
+        // first start without cameras: go straight to the automatic network scan
+        val prefs = getSharedPreferences("ipcam", MODE_PRIVATE)
+        if (savedInstanceState == null && store.cameras.isEmpty() && !prefs.getBoolean("auto_setup_shown", false)) {
+            prefs.edit().putBoolean("auto_setup_shown", true).apply()
+            openAutoSetup()
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -95,6 +101,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         empty.visibility = if (store.cameras.isEmpty()) View.VISIBLE else View.GONE
     }
 
+    private fun openAutoSetup() = startActivity(Intent(this, AutoSetupActivity::class.java))
+
     private fun openPlayer(id: String) =
         startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_ID, id))
 
@@ -141,7 +149,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_discover -> startActivity(Intent(this, DiscoverActivity::class.java))
+            R.id.action_discover -> openAutoSetup()
             R.id.action_layout -> chooseLayout()
             R.id.action_overlay -> {
                 store.showOverlay = !store.showOverlay
