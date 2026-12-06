@@ -27,6 +27,7 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.systemProperty("shots", System.getProperty("shots") ?: "false") }
     }
 
     compileOptions {

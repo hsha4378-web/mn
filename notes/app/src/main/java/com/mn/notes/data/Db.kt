@@ -12,7 +12,7 @@ object Db {
 
     fun init(c: Context) { app = c.applicationContext; h = Helper(app) }
 
-    private class Helper(c: Context) : SQLiteOpenHelper(c, "notes.db", null, 1) {
+    private class Helper(c: Context) : SQLiteOpenHelper(c, "notes.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE notes(
@@ -29,10 +29,13 @@ object Db {
                     category TEXT NOT NULL DEFAULT '',
                     reminder INTEGER NOT NULL DEFAULT 0,
                     images TEXT NOT NULL DEFAULT '',
+                    audio TEXT NOT NULL DEFAULT '',
                     created INTEGER NOT NULL,
                     updated INTEGER NOT NULL)""")
         }
-        override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {}
+        override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
+            if (old < 2) db.execSQL("ALTER TABLE notes ADD COLUMN audio TEXT NOT NULL DEFAULT ''")
+        }
     }
 
     private fun Cursor.toNote() = Note(
@@ -42,9 +45,10 @@ object Db {
         category = getString(10), reminder = getLong(11),
         images = getString(12).split('\n').filter { it.isNotEmpty() }.toMutableList(),
         created = getLong(13), updated = getLong(14),
+        audio = getString(15).split('\n').filter { it.isNotEmpty() }.toMutableList(),
     )
 
-    private const val COLS = "id,uid,title,body,checklist,color,pinned,archived,trashed,locked,category,reminder,images,created,updated"
+    private const val COLS = "id,uid,title,body,checklist,color,pinned,archived,trashed,locked,category,reminder,images,created,updated,audio"
 
     private fun query(where: String? = null, args: Array<String>? = null): List<Note> =
         h.readableDatabase.rawQuery("SELECT $COLS FROM notes" + (where?.let { " WHERE $it" } ?: ""), args).use { c ->
@@ -64,7 +68,7 @@ object Db {
             put("pinned", if (n.pinned) 1 else 0); put("archived", if (n.archived) 1 else 0)
             put("trashed", n.trashed); put("locked", if (n.locked) 1 else 0)
             put("category", n.category); put("reminder", n.reminder)
-            put("images", n.images.joinToString("\n")); put("created", n.created); put("updated", n.updated)
+            put("images", n.images.joinToString("\n")); put("audio", n.audio.joinToString("\n")); put("created", n.created); put("updated", n.updated)
         }
         val db = h.writableDatabase
         if (n.id == 0L) n.id = db.insertOrThrow("notes", null, v)

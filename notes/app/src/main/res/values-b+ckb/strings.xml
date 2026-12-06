@@ -64,7 +64,7 @@
     <string name="delete_forever">سڕینەوەی یەکجاری</string>
     <string name="delete_forever_confirm">ئەم تێبینییە بە یەکجاری دەسڕدرێتەوە. بەردەوام دەبیت؟</string>
     <string name="edited_at">دوایین دەستکاری: %1$s</string>
-    <string name="counts">%1$d وشە · %2$d پیت</string>
+    <string name="counts">%1$d وشە، %2$d پیت</string>
     <string name="change">گۆڕین</string>
     <string name="remove">لابردن</string>
     <string name="reminder_past">کاتێکی داهاتوو هەڵبژێرە</string>
@@ -139,7 +139,7 @@
     <string name="cloud_backup">یەدەگی گووگڵ</string>
     <string name="cloud_backup_sub">ئەگەر یەدەگی گووگڵ لە ڕێکخستنەکانی مۆبایلەکەت داگیرسابێت، کاتێک لە مۆبایلێکی نوێ دەچیتە ژوورەوە تێبینییەکانت دەگەڕێنەوە.</string>
     <string name="sec_data">داتا</string>
-    <string name="stats">%1$d تێبینی · %2$d وێنە · %3$s</string>
+    <string name="stats">%1$d تێبینی، %2$d وێنە، %3$s</string>
     <string name="trash_info">تێبینییە سڕاوەکان دوای ٣٠ ڕۆژ بە یەکجاری دەسڕدرێنەوە</string>
     <string name="about">دەربارە</string>
     <string name="version">وەشانی %1$s</string>
@@ -147,4 +147,31 @@
     <string name="working">تکایە چاوەڕێ بکە…</string>
     <string name="shortcut_note">تێبینیی نوێ</string>
     <string name="shortcut_checklist">لیستی نوێ</string>
+    <string name="tab_notes">تێبینییەکان</string>
+    <string name="tab_todos">کارەکان</string>
+    <string name="add">زیادکردن</string>
+    <string name="new_todo">لیستی کاری نوێ</string>
+    <string name="edit_note">دەستکاریی تێبینی</string>
+    <string name="edit_todo">دەستکاریی لیستی کار</string>
+    <string name="add_task">کارێک زیاد بکە…</string>
+    <string name="todo_title_hint">ناوی لیست (بۆ نموونە: ئەمڕۆ)</string>
+    <string name="camera">کامێرا</string>
+    <string name="gallery">گەلەری</string>
+    <string name="voice">دەنگ</string>
+    <string name="recording">تۆمارکردن… %1$s  — دەست لێبدە بۆ وەستان</string>
+    <string name="mic_permission">ڕێگە بە مایکرۆفۆن بدە بۆ تۆمارکردنی دەنگ</string>
+    <string name="mic_failed">تۆمارکردن دەست پێ نەکرد</string>
+    <string name="voice_delete_confirm">ئەم دەنگە بسڕدرێتەوە؟</string>
+    <string name="save">پاشەکەوت</string>
+    <string name="summary_notes">%1$d تێبینی</string>
+    <string name="summary_notes_sub">%1$d وێنە، %2$d دەنگ</string>
+    <string name="summary_todo_left">%1$d ماوە</string>
+    <string name="summary_todo_done">%1$d کراوە</string>
+    <string name="summary_todo_lists">%1$d لیست</string>
+    <string name="progress">%1$d لە %2$d کراوە</string>
+    <string name="all_done">هەمووی کرا ✓</string>
+    <string name="empty_todos">هێشتا هیچ لیستێکی کار نییە.
+دەست لە + بدە بۆ دروستکردنی لیستی ئەو کارانەی دەتەوێت بیکەیت.</string>
+    <string name="more">زیاتر</string>
+    <string name="hide_done">کارە کراوەکان دەچنە خوارەوە</string>
 </resources>

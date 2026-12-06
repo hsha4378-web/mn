@@ -31,8 +31,9 @@ class ShareActivity : AppCompatActivity() {
                     .mapNotNull { Images.import(applicationContext, it) })
                 if (n.isEmpty) null else n.also { Db.save(it) }
             }
-            if (note != null) startActivity(Intent(this@ShareActivity, EditorActivity::class.java)
-                .putExtra(EditorActivity.EXTRA_ID, note.id))
+            if (note != null) startActivity(Intent(this@ShareActivity, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_OPEN, note.id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             finish()
         }
     }

@@ -12,7 +12,7 @@ import com.mn.notes.data.Db
 import com.mn.notes.data.Images
 import com.mn.notes.data.Note
 import com.mn.notes.data.Prefs
-import com.mn.notes.ui.EditorActivity
+import com.mn.notes.ui.NoteSheet
 import com.mn.notes.ui.ImageViewerActivity
 import com.mn.notes.ui.LockActivity
 import com.mn.notes.ui.MainActivity
@@ -82,7 +82,8 @@ class SmokeTest {
 
     @Test fun screensOpen() {
         val img = picture()
-        Db.save(Note(title = "photo", body = "x", images = mutableListOf(img), category = "Home", color = 2, pinned = true))
+        Db.save(Note(title = "photo", body = "x", images = mutableListOf(img), audio = mutableListOf("v.m4a"),
+            category = "Home", color = 2, pinned = true))
         Db.save(Note(title = "todo", body = Checklist.fromText("a\nb"), isChecklist = true))
         Db.save(Note(title = "old", trashed = System.currentTimeMillis()))
         Prefs.languageChosen = true
@@ -91,28 +92,63 @@ class SmokeTest {
             idle()
             s.onActivity { a ->
                 val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
-                assertEquals(2, list.adapter!!.itemCount)
+                assertEquals(1, list.adapter!!.itemCount) // notes tab
+                a.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tabs).getTabAt(1)!!.select()
             }
-        }
-        val id = Db.all().first { it.title == "photo" }.id
-        ActivityScenario.launch<EditorActivity>(Intent(app, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_ID, id)).use { idle() }
-        val todo = Db.all().first { it.title == "todo" }.id
-        ActivityScenario.launch<EditorActivity>(Intent(app, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_ID, todo)).use { s ->
+            idle()
+            s.onActivity { a ->
+                val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
+                assertEquals(1, list.adapter!!.itemCount) // to-do tab
+                list.measure(1080, 1920); list.layout(0, 0, 1080, 1920)
+                // tick the first task right on the card
+                val card = list.findViewHolderForAdapterPosition(0)!!.itemView
+                card.findViewById<android.view.ViewGroup>(R.id.todoRows).getChildAt(0).performClick()
+            }
+            idle()
+            val todo = Db.all().first { it.title == "todo" }
+            assertEquals(listOf(true, false), Checklist.parse(todo.body).map { it.checked })
+
+            // open the box for an existing note, then rotate
+            s.onActivity { a -> NoteSheet.open(a.supportFragmentManager, todo.id) }
             idle()
             s.recreate(); idle()
-        }
-        assertEquals(Checklist.fromText("a\nb"), Db.get(todo)!!.body)
-
-        // a new note is saved when the editor closes
-        ActivityScenario.launch<EditorActivity>(Intent(app, EditorActivity::class.java)).use { s ->
+            s.onActivity { a -> (a.supportFragmentManager.findFragmentByTag("note") as NoteSheet).dismiss() }
             idle()
-            s.onActivity { a -> a.findViewById<android.widget.EditText>(R.id.body).setText("brand new") }
+            assertEquals(todo.body, Db.get(todo.id)!!.body)
+
+            // a new note written in the box is saved
+            s.onActivity { a -> NoteSheet.open(a.supportFragmentManager, 0, false) }
+            idle()
+            s.onActivity { a ->
+                val sheet = a.supportFragmentManager.findFragmentByTag("note") as NoteSheet
+                sheet.requireView().findViewById<android.widget.EditText>(R.id.title).setText("brand new")
+                sheet.requireView().findViewById<android.view.View>(R.id.save).performClick()
+            }
+            idle()
+            assertTrue(Db.all().any { it.title == "brand new" })
+
+            // a new to-do list: a task typed in the field is kept even without pressing +
+            s.onActivity { a -> NoteSheet.open(a.supportFragmentManager, 0, true) }
+            idle()
+            s.onActivity { a ->
+                val v = (a.supportFragmentManager.findFragmentByTag("note") as NoteSheet).requireView()
+                v.findViewById<android.widget.EditText>(R.id.newTask).setText("call mom")
+                v.findViewById<android.view.View>(R.id.addTask).performClick()
+                v.findViewById<android.widget.EditText>(R.id.newTask).setText("buy bread")
+                v.findViewById<android.view.View>(R.id.save).performClick()
+            }
+            idle()
+            val list = Db.all().first { it.isChecklist && it.body.contains("call mom") }
+            assertEquals(listOf("call mom", "buy bread"), Checklist.parse(list.body).map { it.text })
+
+            // an empty box keeps nothing
+            val count = Db.all().size
+            s.onActivity { a -> NoteSheet.open(a.supportFragmentManager, 0, false) }
+            idle()
+            s.onActivity { a -> (a.supportFragmentManager.findFragmentByTag("note") as NoteSheet).dismiss() }
+            idle()
+            assertEquals(count, Db.all().size)
         }
-        assertTrue(Db.all().any { it.body == "brand new" })
-        // an empty new note is not kept
-        val count = Db.all().size
-        ActivityScenario.launch<EditorActivity>(Intent(app, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_CHECKLIST, true)).use { idle() }
-        assertEquals(count, Db.all().size)
 
         ActivityScenario.launch(SettingsActivity::class.java).use { idle() }
         ActivityScenario.launch<LockActivity>(Intent(app, LockActivity::class.java).putExtra(LockActivity.EXTRA_MODE, LockActivity.MODE_SET)).use { idle() }
@@ -120,16 +156,32 @@ class SmokeTest {
             .putStringArrayListExtra(ImageViewerActivity.EXTRA_NAMES, arrayListOf(img))).use { idle() }
     }
 
+    @Test fun upgradeFromVersion1() {
+        Db.save(Note(title = "x")) // make sure the db exists, then turn it into a version 1 db
+        val path = app.getDatabasePath("notes.db")
+        android.database.sqlite.SQLiteDatabase.openDatabase(path.path, null, 0).use { db ->
+            db.execSQL("CREATE TABLE n2 AS SELECT id,uid,title,body,checklist,color,pinned,archived,trashed,locked,category,reminder,images,created,updated FROM notes")
+            db.execSQL("DROP TABLE notes"); db.execSQL("ALTER TABLE n2 RENAME TO notes")
+            db.version = 1
+        }
+        Db.init(app)
+        assertEquals("x", Db.all().single().title)
+        Db.save(Note(title = "y", audio = mutableListOf("a.m4a")))
+        assertEquals(listOf("a.m4a"), Db.all().first { it.title == "y" }.audio)
+    }
+
     @Test fun lockedNoteAsksForPin() {
         Prefs.setPin("1234")
+        Prefs.languageChosen = true
         App.instance.locked = false
         val n = Note(title = "secret", body = "s", locked = true)
         Db.save(n)
-        ActivityScenario.launch<EditorActivity>(Intent(app, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_ID, n.id)).use { s ->
+        ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, n.id)).use { s ->
             idle()
             s.onActivity { a ->
                 val next = shadowOf(a).nextStartedActivity
                 assertEquals(LockActivity::class.java.name, next.component!!.className)
+                assertTrue(a.supportFragmentManager.findFragmentByTag("note") == null)
             }
         }
         Prefs.clearPin()

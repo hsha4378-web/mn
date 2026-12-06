@@ -10,4 +10,8 @@
     <color name="note_7">#FF3D2D57</color>
     <color name="note_8">#FF55283F</color>
     <color name="note_9">#FF46403A</color>
+    <color name="todo_done">#FF7BD389</color>
+    <color name="todo_pending">#FFFF8A80</color>
+    <color name="header">#FF1B3A55</color>
+    <color name="header_text">#FFFFFFFF</color>
 </resources>

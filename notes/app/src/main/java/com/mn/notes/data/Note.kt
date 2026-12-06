@@ -23,12 +23,14 @@ data class Note(
     /** reminder time in ms, 0 = none */
     var reminder: Long = 0,
     var images: MutableList<String> = mutableListOf(),
+    /** voice recordings (file names in the audio folder) */
+    var audio: MutableList<String> = mutableListOf(),
     var created: Long = System.currentTimeMillis(),
     var updated: Long = System.currentTimeMillis(),
 ) {
-    val isEmpty get() = title.isBlank() && body.isBlank() && images.isEmpty()
+    val isEmpty get() = title.isBlank() && body.isBlank() && images.isEmpty() && audio.isEmpty()
 
-    fun deepCopy() = copy(images = images.toMutableList())
+    fun deepCopy() = copy(images = images.toMutableList(), audio = audio.toMutableList())
 
     /** title + body as plain text, for sharing and copying */
     fun plainText(): String {
@@ -42,7 +44,7 @@ data class Note(
         put("uid", uid); put("title", title); put("body", body); put("checklist", isChecklist)
         put("color", color); put("pinned", pinned); put("archived", archived); put("trashed", trashed)
         put("locked", locked); put("category", category); put("reminder", reminder)
-        put("images", JSONArray(images)); put("created", created); put("updated", updated)
+        put("images", JSONArray(images)); put("audio", JSONArray(audio)); put("created", created); put("updated", updated)
     }
 
     companion object {
@@ -54,6 +56,8 @@ data class Note(
             trashed = o.optLong("trashed"), locked = o.optBoolean("locked"),
             category = o.optString("category"), reminder = o.optLong("reminder"),
             images = o.optJSONArray("images")?.let { a -> MutableList(a.length()) { a.getString(it) } }
+                ?: mutableListOf(),
+            audio = o.optJSONArray("audio")?.let { a -> MutableList(a.length()) { a.getString(it) } }
                 ?: mutableListOf(),
             created = o.optLong("created", System.currentTimeMillis()),
             updated = o.optLong("updated", System.currentTimeMillis()),

@@ -11,4 +11,8 @@
     <color name="note_7">#FFDFD0F5</color>
     <color name="note_8">#FFF5CDE0</color>
     <color name="note_9">#FFDDD5CC</color>
+    <color name="todo_done">#FF2E7D32</color>
+    <color name="todo_pending">#FFC62828</color>
+    <color name="header">#FF1F5E8C</color>
+    <color name="header_text">#FFFFFFFF</color>
 </resources>

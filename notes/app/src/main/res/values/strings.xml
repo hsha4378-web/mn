@@ -147,4 +147,31 @@
     <string name="working">Please wait…</string>
     <string name="shortcut_note">New note</string>
     <string name="shortcut_checklist">New checklist</string>
+    <string name="tab_notes">Notes</string>
+    <string name="tab_todos">To-do</string>
+    <string name="add">Add</string>
+    <string name="new_todo">New to-do list</string>
+    <string name="edit_note">Edit note</string>
+    <string name="edit_todo">Edit to-do list</string>
+    <string name="add_task">Add a task…</string>
+    <string name="todo_title_hint">List name (e.g. Today)</string>
+    <string name="camera">Camera</string>
+    <string name="gallery">Gallery</string>
+    <string name="voice">Voice</string>
+    <string name="recording">Recording… %1$s  — tap to stop</string>
+    <string name="mic_permission">Allow the microphone to record voice notes</string>
+    <string name="mic_failed">Could not start recording</string>
+    <string name="voice_delete_confirm">Delete this voice recording?</string>
+    <string name="save">Save</string>
+    <string name="summary_notes">%1$d notes</string>
+    <string name="summary_notes_sub">%1$d photos · %2$d voice recordings</string>
+    <string name="summary_todo_left">%1$d left</string>
+    <string name="summary_todo_done">%1$d done</string>
+    <string name="summary_todo_lists">%1$d lists</string>
+    <string name="progress">%1$d / %2$d done</string>
+    <string name="all_done">All done ✓</string>
+    <string name="empty_todos">No to-do lists yet.
+Tap + to make a list of things to do.</string>
+    <string name="more">More</string>
+    <string name="hide_done">Done tasks go to the bottom</string>
 </resources>

@@ -8,7 +8,11 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SearchView
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.tabs.TabLayout
+import com.mn.notes.data.Checklist
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -28,12 +32,21 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val ACTION_NEW_NOTE = "com.mn.notes.NEW_NOTE"
         const val ACTION_NEW_CHECKLIST = "com.mn.notes.NEW_CHECKLIST"
+        /** id of a note to open (from a reminder or a share) */
+        const val EXTRA_OPEN = "open"
     }
 
     private lateinit var b: ActivityMainBinding
     private lateinit var adapter: NoteAdapter
     private var all: List<Note> = emptyList()
     private var filter = "all"
+    /** 0 = notes, 1 = to-do lists */
+    private var tab = 0
+    private var pendingOpen = 0L
+    private val verify = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK && pendingOpen != 0L) NoteSheet.open(supportFragmentManager, pendingOpen)
+        pendingOpen = 0
+    }
     private var query = ""
     private var buildingChips = false
 
@@ -48,14 +61,23 @@ class MainActivity : AppCompatActivity() {
         setContentView(b.root)
         edgeToEdge(b.root)
         filter = savedInstanceState?.getString("filter") ?: "all"
+        tab = savedInstanceState?.getInt("tab") ?: 0
+        b.tabs.addTab(b.tabs.newTab().setText(R.string.tab_notes).setIcon(R.drawable.ic_note))
+        b.tabs.addTab(b.tabs.newTab().setText(R.string.tab_todos).setIcon(R.drawable.ic_checklist))
+        b.tabs.getTabAt(tab)?.select()
+        b.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(t: TabLayout.Tab) { tab = t.position; buildChips(); apply(); updateSummary() }
+            override fun onTabUnselected(t: TabLayout.Tab) {}
+            override fun onTabReselected(t: TabLayout.Tab) {}
+        })
 
         setupMenu()
-        adapter = NoteAdapter(lifecycleScope, ::open, ::actions)
+        adapter = NoteAdapter(lifecycleScope, ::open, ::actions, ::toggleTask)
         b.list.adapter = adapter
         applyLayout()
 
-        b.fab.setOnClickListener { newNote(false) }
-        b.fabChecklist.setOnClickListener { newNote(true) }
+        b.fab.setOnClickListener { newNote(tab == 1) }
+        swipeToDelete()
         b.list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 if (dy > 8) b.fab.shrink() else if (dy < -8) b.fab.extend()
@@ -78,9 +100,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleShortcut(i: Intent?) {
-        when (i?.action) {
-            ACTION_NEW_NOTE -> newNote(false)
-            ACTION_NEW_CHECKLIST -> newNote(true)
+        val open = i?.getLongExtra(EXTRA_OPEN, 0L) ?: 0L
+        when {
+            open != 0L -> Db.get(open)?.let { open(it) }
+            i?.action == ACTION_NEW_NOTE -> { selectTab(0); newNote(false) }
+            i?.action == ACTION_NEW_CHECKLIST -> { selectTab(1); newNote(true) }
             else -> return
         }
         setIntent(Intent(this, MainActivity::class.java))
@@ -89,6 +113,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("filter", filter)
+        outState.putInt("tab", tab)
     }
 
     override fun onResume() {
@@ -96,12 +121,13 @@ class MainActivity : AppCompatActivity() {
         reload()
     }
 
-    private fun reload() {
+    fun reload() {
         lifecycleScope.launch {
             all = withContext(Dispatchers.IO) { Db.all() }
             buildChips()
             apply()
             updateTip()
+            updateSummary()
         }
     }
 
@@ -163,18 +189,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildChips() {
-        val live = all.filter { it.trashed == 0L && !it.archived }
+        val live = all.filter { it.trashed == 0L && !it.archived && it.isChecklist == (tab == 1) }
         val now = System.currentTimeMillis()
         val keys = mutableListOf("all" to getString(R.string.filter_all))
         if (live.any { it.pinned }) keys += "pinned" to getString(R.string.filter_pinned)
         live.map { it.category }.filter { it.isNotBlank() }.distinct().sortedWith(String.CASE_INSENSITIVE_ORDER)
             .forEach { keys += "cat:$it" to it }
-        if (live.any { it.isChecklist }) keys += "checklists" to getString(R.string.filter_checklists)
         if (live.any { it.images.isNotEmpty() }) keys += "images" to getString(R.string.filter_images)
         if (live.any { it.reminder > now }) keys += "reminders" to getString(R.string.filter_reminders)
         if (live.any { it.locked }) keys += "locked" to getString(R.string.filter_locked)
-        if (all.any { it.trashed == 0L && it.archived }) keys += "archive" to getString(R.string.filter_archive)
-        if (all.any { it.trashed != 0L }) keys += "trash" to getString(R.string.filter_trash)
+        if (all.any { it.trashed == 0L && it.archived && it.isChecklist == (tab == 1) }) keys += "archive" to getString(R.string.filter_archive)
+        if (all.any { it.trashed != 0L && it.isChecklist == (tab == 1) }) keys += "trash" to getString(R.string.filter_trash)
         if (keys.none { it.first == filter }) filter = "all"
 
         buildingChips = true
@@ -201,12 +226,11 @@ class MainActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         val q = query.trim().lowercase()
         var list = all.filter { n ->
-            when (filter) {
+            n.isChecklist == (tab == 1) && when (filter) {
                 "trash" -> n.trashed != 0L
                 "archive" -> n.trashed == 0L && n.archived
                 else -> n.trashed == 0L && (!n.archived || (filter == "all" && q.isNotEmpty())) && when {
                     filter == "pinned" -> n.pinned
-                    filter == "checklists" -> n.isChecklist
                     filter == "images" -> n.images.isNotEmpty()
                     filter == "reminders" -> n.reminder > now
                     filter == "locked" -> n.locked
@@ -234,20 +258,71 @@ class MainActivity : AppCompatActivity() {
             q.isNotEmpty() -> R.string.empty_search
             filter == "trash" -> R.string.empty_trash
             filter == "archive" -> R.string.empty_archive
+            filter == "all" && tab == 1 -> R.string.empty_todos
             filter == "all" -> R.string.empty_notes
             else -> R.string.empty_filter
         })
     }
 
     private fun newNote(checklist: Boolean) {
-        startActivity(Intent(this, EditorActivity::class.java)
-            .putExtra(EditorActivity.EXTRA_CHECKLIST, checklist)
-            .putExtra(EditorActivity.EXTRA_CATEGORY, if (filter.startsWith("cat:")) filter.substring(4) else ""))
+        NoteSheet.open(supportFragmentManager, 0, checklist, if (filter.startsWith("cat:")) filter.substring(4) else "")
     }
+
+    private fun selectTab(t: Int) { if (tab != t) b.tabs.getTabAt(t)?.select() }
 
     private fun open(n: Note) {
         if (n.trashed != 0L) { trashActions(n); return }
-        startActivity(Intent(this, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_ID, n.id))
+        selectTab(if (n.isChecklist) 1 else 0)
+        if (n.locked && Prefs.hasPin) {
+            pendingOpen = n.id
+            verify.launch(Intent(this, LockActivity::class.java).putExtra(LockActivity.EXTRA_MODE, LockActivity.MODE_VERIFY))
+        } else NoteSheet.open(supportFragmentManager, n.id)
+    }
+
+    private fun toggleTask(n: Note, index: Int) {
+        val items = Checklist.parse(n.body)
+        val item = items.getOrNull(index) ?: return
+        item.checked = !item.checked
+        n.body = Checklist.serialize(items)
+        Db.save(n)
+        reload()
+    }
+
+    private fun swipeToDelete() {
+        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+            override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, t: RecyclerView.ViewHolder) = false
+            override fun getSwipeDirs(rv: RecyclerView, vh: RecyclerView.ViewHolder) =
+                if (filter == "trash") 0 else super.getSwipeDirs(rv, vh)
+            override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
+                val n = adapter.currentList.getOrNull(vh.bindingAdapterPosition) ?: return
+                n.trashed = System.currentTimeMillis(); save(n)
+                Snackbar.make(b.root, R.string.moved_to_trash, Snackbar.LENGTH_LONG)
+                    .setAnchorView(b.fab)
+                    .setAction(R.string.undo) { n.trashed = 0; save(n) }.show()
+            }
+        }).attachToRecyclerView(b.list)
+    }
+
+    private fun updateSummary() {
+        val live = all.filter { it.trashed == 0L && !it.archived }
+        if (tab == 0) {
+            val notes = live.filter { !it.isChecklist }
+            b.summaryTitle.text = getString(R.string.summary_notes, notes.size)
+            b.summarySub.text = getString(R.string.summary_notes_sub, notes.sumOf { it.images.size }, notes.sumOf { it.audio.size })
+            b.todoStats.visibility = View.GONE
+        } else {
+            val lists = live.filter { it.isChecklist }
+            val items = lists.flatMap { Checklist.parse(it.body) }
+            val done = items.count { it.checked }
+            b.summaryTitle.text = getString(R.string.summary_todo_lists, lists.size)
+            b.summarySub.text = if (items.isNotEmpty() && done == items.size) getString(R.string.all_done)
+                else getString(R.string.progress, done, items.size)
+            b.todoStats.visibility = View.VISIBLE
+            b.statLeft.text = getString(R.string.summary_todo_left, items.size - done)
+            b.statDone.text = getString(R.string.summary_todo_done, done)
+            b.summaryProgress.max = maxOf(1, items.size)
+            b.summaryProgress.progress = done
+        }
     }
 
     private fun save(n: Note, touch: Boolean = false) {
@@ -284,6 +359,11 @@ class MainActivity : AppCompatActivity() {
                 id = 0; uid = java.util.UUID.randomUUID().toString(); reminder = 0
                 created = System.currentTimeMillis()
                 images = images.mapNotNull { Images.copy(this@MainActivity, it) }.toMutableList()
+                audio = audio.mapNotNull { a ->
+                    val f = com.mn.notes.data.Audio.file(this@MainActivity, a)
+                    if (!f.exists()) null else (java.util.UUID.randomUUID().toString() + ".m4a")
+                        .also { f.copyTo(com.mn.notes.data.Audio.file(this@MainActivity, it)) }
+                }.toMutableList()
             }
             save(c, true); toast(R.string.duplicated)
         }

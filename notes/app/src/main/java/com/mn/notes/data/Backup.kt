@@ -36,6 +36,14 @@ object Backup {
                     z.closeEntry()
                 }
             }
+            notes.flatMap { it.audio }.distinct().forEach { name ->
+                val f = Audio.file(c, name)
+                if (f.exists()) {
+                    z.putNextEntry(ZipEntry("audio/$name"))
+                    f.inputStream().use { it.copyTo(z) }
+                    z.closeEntry()
+                }
+            }
         }
     }
 
@@ -55,6 +63,12 @@ object Backup {
                         val f = Images.file(c, name)
                         if (!f.exists()) f.outputStream().use { z.copyTo(it) }
                     }
+                } else if (e.name.startsWith("audio/")) {
+                    val name = e.name.removePrefix("audio/")
+                    if (Images.isValidName(name)) {
+                        val f = Audio.file(c, name)
+                        if (!f.exists()) f.outputStream().use { z.copyTo(it) }
+                    }
                 }
             }
         }
@@ -64,6 +78,7 @@ object Backup {
         for (i in 0 until arr.length()) {
             val n = Note.fromJson(arr.getJSONObject(i))
             n.images = n.images.filter { Images.isValidName(it) }.toMutableList()
+            n.audio = n.audio.filter { Images.isValidName(it) }.toMutableList()
             val existing = Db.byUid(n.uid)
             if (existing == null) {
                 Db.save(n, touch = false); count++

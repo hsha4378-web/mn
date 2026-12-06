@@ -97,14 +97,16 @@ object Images {
         }
     }
 
-    /** Deletes picture files that no note uses any more. */
+    /** Deletes picture and voice files that no note uses any more. */
     fun deleteUnused(c: Context) {
-        val used = Db.all().flatMap { it.images }.toHashSet()
-        val old = System.currentTimeMillis() - 10 * 60 * 1000 // keep brand-new files: they may belong to an unsaved note
-        dir(c).listFiles()?.forEach { if (it.name !in used && it.lastModified() < old) it.delete() }
+        val notes = Db.all()
+        val used = (notes.flatMap { it.images } + notes.flatMap { it.audio }).toHashSet()
+        val old = System.currentTimeMillis() - 30 * 60 * 1000 // keep brand-new files: they may belong to an unsaved note
+        (dir(c).listFiles().orEmpty().toList() + Audio.dir(c).listFiles().orEmpty().toList())
+            .forEach { if (it.name !in used && it.lastModified() < old) it.delete() }
     }
 
-    fun totalSize(c: Context) = dir(c).listFiles()?.sumOf { it.length() } ?: 0L
+    fun totalSize(c: Context) = (dir(c).listFiles().orEmpty().toList() + Audio.dir(c).listFiles().orEmpty().toList()).sumOf { it.length() }
 
     /** Saves a copy into the phone's gallery (Pictures/MyNotes). */
     fun saveToGallery(c: Context, name: String): Boolean = try {

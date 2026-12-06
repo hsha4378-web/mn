@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.mn.notes.R
-import com.mn.notes.ui.EditorActivity
+import com.mn.notes.ui.MainActivity
 
 object Reminders {
     const val CHANNEL = "reminders"
@@ -51,7 +51,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Db.save(n, touch = false)
         val open = PendingIntent.getActivity(
             c, id.toInt(),
-            Intent(c, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_ID, id)
+            Intent(c, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val text = if (n.locked) c.getString(R.string.locked_preview) else
