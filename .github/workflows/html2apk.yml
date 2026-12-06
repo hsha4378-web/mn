@@ -1,0 +1,26 @@
+name: HTML to APK
+
+on:
+  push:
+    paths: ["html2apk/**", ".github/workflows/html2apk.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: html2apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: html2apk/output/app.apk
