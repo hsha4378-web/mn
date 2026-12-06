@@ -59,4 +59,13 @@ class ParsersTest {
         assertEquals("rtsp://h:88/videoMain", Brands.defaultUrl("foscam", "h", 0, 1))
         assertEquals("rtsp://h:554/Preview_03_main", Brands.defaultUrl("reolink", "h", 0, 3))
     }
+
+    @Test fun subStreamGuess() {
+        assertEquals("rtsp://h:554/Streaming/Channels/102", Brands.guessSubUrl("rtsp://h:554/Streaming/Channels/101"))
+        assertEquals("rtsp://h:554/Streaming/Channels/202?transportmode=unicast", Brands.guessSubUrl("rtsp://h:554/Streaming/Channels/201?transportmode=unicast"))
+        assertEquals("rtsp://h:554/cam/realmonitor?channel=1&subtype=1", Brands.guessSubUrl("rtsp://h:554/cam/realmonitor?channel=1&subtype=0"))
+        assertEquals("rtsp://h:554/Preview_01_sub", Brands.guessSubUrl("rtsp://h:554/Preview_01_main"))
+        assertEquals("rtsp://h:554/stream2", Brands.guessSubUrl("rtsp://h:554/stream1"))
+        assertEquals(null, Brands.guessSubUrl("rtsp://h:554/live"))
+    }
 }

@@ -24,7 +24,6 @@ class App : Application() {
         /** One LibVLC instance for the whole app. Options favour quality: never drop or skip frames. */
         fun libVLC(context: Context): LibVLC = vlc ?: synchronized(this) {
             vlc ?: LibVLC(context.applicationContext, arrayListOf(
-                "--no-drop-late-frames",
                 "--no-skip-frames",
                 "--network-caching=300",
                 "--live-caching=300",

@@ -81,6 +81,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             existing?.let { it.release(); grid.removeView(it) }
             val v = CameraView(this).apply {
                 bind(cam.copy())
+                preferSubStream = true // small tiles: sub stream; full screen plays the main stream
                 listener = this@MainActivity
                 showOverlay = store.showOverlay
                 isClickable = true
@@ -109,8 +110,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private fun showTileMenu(v: CameraView) {
         val id = v.camera.id
         PopupMenu(this, v).apply {
-            menu.add(0, 1, 0, R.string.snapshot)
-            menu.add(0, 2, 0, if (v.recording) R.string.stop_record else R.string.record)
+            menu.add(0, 8, 0, R.string.open_full)
+            if (v.recording) menu.add(0, 2, 0, R.string.stop_record)
             menu.add(0, 3, 0, R.string.reconnect)
             menu.add(0, 4, 0, R.string.edit)
             menu.add(0, 5, 0, R.string.move_up)
@@ -118,8 +119,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             menu.add(0, 7, 0, R.string.delete)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    1 -> v.takeSnapshot()
-                    2 -> if (v.recording) v.stopRecording() else if (!v.startRecording()) toast(getString(R.string.record_not_supported))
+                    8 -> openPlayer(id)
+                    2 -> v.stopRecording()
                     3 -> v.reconnect()
                     4 -> startActivity(Intent(this@MainActivity, EditCameraActivity::class.java).putExtra(EditCameraActivity.EXTRA_ID, id))
                     5 -> { store.move(id, -1); syncViews() }

@@ -7,6 +7,8 @@ data class Camera(
     var id: String = UUID.randomUUID().toString().take(12),
     var name: String = "Camera",
     var url: String = "",
+    /** smaller stream used for the grid tiles (empty = use url) */
+    var subUrl: String = "",
     var username: String = "",
     var password: String = "",
     var brand: String = "generic",
@@ -24,7 +26,7 @@ data class Camera(
     var recordOnMotion: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
-        put("id", id); put("name", name); put("url", url); put("username", username)
+        put("id", id); put("name", name); put("url", url); put("subUrl", subUrl); put("username", username)
         put("password", password); put("brand", brand); put("host", host); put("port", port)
         put("channel", channel); put("onvifPort", onvifPort); put("onvifXaddr", onvifXaddr)
         put("ptzProfile", ptzProfile); put("transport", transport); put("hwDecoding", hwDecoding)
@@ -37,6 +39,7 @@ data class Camera(
             id = o.optString("id", UUID.randomUUID().toString().take(12)),
             name = o.optString("name", "Camera"),
             url = o.optString("url"),
+            subUrl = o.optString("subUrl"),
             username = o.optString("username"),
             password = o.optString("password"),
             brand = o.optString("brand", "generic"),

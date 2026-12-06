@@ -63,6 +63,7 @@ class EditCameraActivity : AppCompatActivity() {
     private var brandKey = "generic"
     private var urlTouched = false
     private var settingUrl = false
+    private var foundSubFor: Pair<String, String>? = null // main url -> sub url from the last search
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -197,6 +198,7 @@ class EditCameraActivity : AppCompatActivity() {
             info.text = lines.joinToString("\n")
             setUrl(best.url)
             urlTouched = true
+            foundSubFor = best.url to res.subUrl
             streams.removeAllViews()
             res.streams.forEachIndexed { i, s ->
                 streams.addView(RadioButton(this@EditCameraActivity).apply {
@@ -232,6 +234,12 @@ class EditCameraActivity : AppCompatActivity() {
         if (c.url.isEmpty() && c.host.isNotEmpty() && c.brand != "onvif")
             c = c.copy(url = Brands.defaultUrl(c.brand, c.host, c.port, c.channel))
         if (c.url.isEmpty()) { toast(getString(R.string.need_url)); return }
+        // sub stream belongs to the main stream it was found with; a changed URL drops it
+        c = c.copy(subUrl = when {
+            foundSubFor?.first == c.url -> foundSubFor!!.second
+            c.url == cam.url -> cam.subUrl
+            else -> ""
+        })
         CameraStore.get(this).upsert(c)
         finish()
     }

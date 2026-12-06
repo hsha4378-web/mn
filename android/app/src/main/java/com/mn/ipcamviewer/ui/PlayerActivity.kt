@@ -14,6 +14,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -64,6 +65,15 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         findViewById<FrameLayout>(R.id.videoHost).addView(view, FrameLayout.LayoutParams(-1, -1))
         topBar = findViewById(R.id.topBar)
         bottomBar = findViewById(R.id.bottomBar)
+        // keep the buttons out of the camera cutout / gesture areas so they can be tapped
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { _, insets ->
+            val i = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val pad = (4 * resources.displayMetrics.density).toInt()
+            topBar.setPadding(i.left + pad, i.top + pad, i.right + pad, pad)
+            bottomBar.setPadding(i.left + pad, pad, i.right + pad, i.bottom + pad)
+            ptzPanel.translationX = -i.right.toFloat()
+            insets
+        }
         ptzPanel = findViewById(R.id.ptzPanel)
         findViewById<TextView>(R.id.title).text = cam.name
         findViewById<View>(R.id.back).setOnClickListener { finish() }

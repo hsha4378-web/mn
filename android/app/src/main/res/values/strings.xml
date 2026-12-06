@@ -89,4 +89,7 @@
     <string name="camera_login">Login for this camera</string>
     <string name="select_cameras">Select at least one camera</string>
     <string name="camera_n">Camera %s</string>
+    <string name="open_full">Open full screen</string>
+    <string name="no_answer">The camera does not send video. Retrying…</string>
+    <string name="no_video_decoded">Video arrives but cannot be shown. Retrying…</string>
 </resources>

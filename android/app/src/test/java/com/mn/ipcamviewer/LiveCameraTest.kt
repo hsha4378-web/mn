@@ -34,6 +34,8 @@ class LiveCameraTest {
         val r = StreamFinder.find(cam)
         assertEquals("rtsp://127.0.0.1:8554/Streaming/Channels/101", r.streams.first().url)
         assertEquals(2688, r.streams.first().width)
+        // grid tiles get the 640×360 sub stream
+        assertEquals("rtsp://127.0.0.1:8554/Streaming/Channels/102", r.subUrl)
     }
 
     @Test fun wrongPasswordReported() = runBlocking {
@@ -51,6 +53,7 @@ class LiveCameraTest {
         assertEquals(2688, r.streams.first().width)
         assertEquals("H265", r.streams.first().codec)
         assertEquals("main", r.ptzProfile)
+        assertEquals("rtsp://127.0.0.1:8554/Streaming/Channels/102", r.subUrl)
         val c = OnvifClient("127.0.0.1", 8095, "admin", "12345")
         c.connect()
         c.continuousMove("main", 0.5f, 0f, 0f)

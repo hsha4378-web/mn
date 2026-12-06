@@ -242,6 +242,7 @@ class AutoSetupActivity : AppCompatActivity() {
                 val model = res.device?.let { listOf(it["Manufacturer"], it["Model"]).filter { s -> !s.isNullOrBlank() }.joinToString(" ") } ?: ""
                 cam.name = d.name.ifBlank { model }.ifBlank { getString(R.string.camera_n, d.ip.substringAfterLast('.')) }
                 cam.url = best.url
+                cam.subUrl = res.subUrl
                 cam.ptzProfile = res.ptzProfile
                 if (res.onvifXaddr.isNotEmpty()) cam.onvifXaddr = res.onvifXaddr
                 store.upsert(cam)

@@ -34,6 +34,7 @@ import java.net.URI
 import java.net.URLEncoder
 import java.util.concurrent.Executors
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -80,7 +81,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         set(v) { field = v; invalidate() }
 
     private val main = Handler(Looper.getMainLooper())
-    private val io = Executors.newSingleThreadExecutor()
+    private val io get() = RELEASER // shared pool: idle threads end by themselves
     private val content = FrameLayout(context)
     private val videoLayout = VLCVideoLayout(context)
     private val imageView = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; visibility = GONE }
@@ -104,6 +105,26 @@ class CameraView(context: Context) : FrameLayout(context) {
     private var lastMotionAt = 0L
     private var prevGray: IntArray? = null
     private var pendingRecordName: String? = null
+    private var media: Media? = null
+    private var attemptStartedAt = 0L
+    private var lastDecoded = -1
+    private var lastRead = -1
+    private var failedAttempts = 0
+    private var flipTransport = false
+    private var recordingStarted = false
+    private var reconnectPending = false
+
+    /** Grid tiles play the camera's smaller sub stream (if known); full screen always plays the main stream. */
+    var preferSubStream = false
+    private val streamUrl: String
+        get() = (if (preferSubStream && camera.subUrl.isNotEmpty() && !camera.recordOnMotion) camera.subUrl else camera.url).trim()
+
+    companion object {
+        /** libVLC stop()/release() can block for seconds on a dead stream: never run them on the UI thread. */
+        private val RELEASER = Executors.newCachedThreadPool()
+        private const val CONNECT_TIMEOUT_MS = 20_000L
+        private const val FROZEN_TIMEOUT_MS = 12_000L
+    }
 
     init {
         setBackgroundColor(Color.BLACK)
@@ -143,13 +164,16 @@ class CameraView(context: Context) : FrameLayout(context) {
         if (running) return
         running = true
         backoffMs = 1000
+        failedAttempts = 0
+        flipTransport = false
         connect()
-        main.postDelayed(watchdog, 5000)
+        main.postDelayed(watchdog, 1000)
         main.postDelayed(motionTick, 500)
     }
 
     fun stop() {
         running = false
+        reconnectPending = false
         generation++
         main.removeCallbacksAndMessages(null)
         if (recording) stopRecording()
@@ -159,7 +183,6 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     fun release() {
         stop()
-        io.shutdownNow()
     }
 
     fun reconnect() {
@@ -178,7 +201,8 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun scheduleReconnect(reason: String) {
-        if (!running) return
+        if (!running || reconnectPending) return
+        reconnectPending = true
         val gen = generation
         setStatus(Status.RECONNECTING, reason)
         main.postDelayed({
@@ -192,8 +216,10 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     private fun connect() {
         val gen = ++generation
-        setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING)
-        val url = camera.url.trim()
+        reconnectPending = false
+        setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING, errorText)
+        attemptStartedAt = System.currentTimeMillis()
+        val url = streamUrl
         if (url.isEmpty()) { setStatus(Status.ERROR, "no URL"); return }
         val low = url.lowercase()
         val isHttp = low.startsWith("http://") || low.startsWith("https://")
@@ -222,7 +248,7 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     // ------------------------------------------------------------------ libVLC
     private fun vlcUrl(): String {
-        val url = camera.url.trim()
+        val url = streamUrl
         val low = url.lowercase()
         if (camera.username.isEmpty() || low.startsWith("rtsp") || url.contains('@')) return url
         // HTTP: credentials in the URL (VLC handles Basic and Digest)
@@ -244,41 +270,47 @@ class CameraView(context: Context) : FrameLayout(context) {
         p.attachViews(videoLayout, null, false, true) // TextureView: allows full-resolution snapshots and zoom
         p.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
         p.setEventListener { e -> if (gen == generation) onVlcEvent(e) }
-        val media = Media(vlc, Uri.parse(vlcUrl()))
-        media.setHWDecoderEnabled(camera.hwDecoding, false)
-        media.addOption(":network-caching=300")
-        if (camera.url.lowercase().startsWith("rtsp")) {
-            if (camera.transport == "tcp") media.addOption(":rtsp-tcp")
+        val m = Media(vlc, Uri.parse(vlcUrl()))
+        m.setHWDecoderEnabled(camera.hwDecoding, false)
+        // 1 s buffer: smooth playback over Wi-Fi without losing parts of big 4K key frames
+        m.addOption(":network-caching=1000")
+        if (streamUrl.lowercase().startsWith("rtsp")) {
+            // some cameras only work over UDP (or only over TCP): after a failed attempt the other one is tried
+            val tcp = (camera.transport == "tcp") != flipTransport
+            if (tcp) m.addOption(":rtsp-tcp")
             if (camera.username.isNotEmpty()) {
-                media.addOption(":rtsp-user=${camera.username}")
-                media.addOption(":rtsp-pwd=${camera.password}")
+                m.addOption(":rtsp-user=${camera.username}")
+                m.addOption(":rtsp-pwd=${camera.password}")
             }
-            media.addOption(":rtsp-frame-buffer-size=8000000") // big I-frames of 4K/8MP cameras
+            m.addOption(":rtsp-frame-buffer-size=8000000") // big I-frames of 4K/8MP cameras
         }
-        p.media = media
-        media.release()
+        p.media = m
+        media = m // kept to read decoding statistics; released together with the player
         p.setVolume(if (muted) 0 else 100)
+        lastDecoded = -1
+        lastRead = -1
         p.play()
         lastProgress = System.currentTimeMillis()
     }
 
+    private fun markLive() {
+        lastProgress = System.currentTimeMillis()
+        if (status != Status.LIVE) {
+            readTrackInfo()
+            backoffMs = 1000
+            failedAttempts = 0
+            setStatus(Status.LIVE)
+        }
+    }
+
     private fun onVlcEvent(e: MediaPlayer.Event) {
         when (e.type) {
-            MediaPlayer.Event.Playing, MediaPlayer.Event.Vout, MediaPlayer.Event.ESSelected -> {
-                lastProgress = System.currentTimeMillis()
-                readTrackInfo()
-                if (videoWidth > 0 && status != Status.LIVE) { backoffMs = 1000; setStatus(Status.LIVE) }
-            }
-            MediaPlayer.Event.TimeChanged -> {
-                lastProgress = System.currentTimeMillis()
-                if (status != Status.LIVE || videoWidth == 0) {
-                    readTrackInfo()
-                    backoffMs = 1000
-                    setStatus(Status.LIVE)
-                }
-            }
-            MediaPlayer.Event.EncounteredError -> scheduleReconnect(context.getString(R.string.cannot_open))
-            MediaPlayer.Event.EndReached -> scheduleReconnect(context.getString(R.string.stream_lost))
+            MediaPlayer.Event.Playing, MediaPlayer.Event.ESSelected -> readTrackInfo()
+            // a video output exists = pictures are being shown
+            MediaPlayer.Event.Vout -> if (e.voutCount > 0) markLive()
+            MediaPlayer.Event.TimeChanged -> markLive()
+            MediaPlayer.Event.EncounteredError -> failAttempt(context.getString(R.string.cannot_open))
+            MediaPlayer.Event.EndReached -> failAttempt(context.getString(R.string.stream_lost))
             MediaPlayer.Event.RecordChanged -> onRecordChanged(e.recording, e.recordPath)
         }
     }
@@ -294,24 +326,54 @@ class CameraView(context: Context) : FrameLayout(context) {
         main.post { updateOverlay() }
     }
 
+    /**
+     * Every second: reads libVLC's decoding statistics. Decoded pictures = live (hides the spinner even
+     * when VLC sends no events). No new pictures for too long = reconnect, so the view never spins forever.
+     */
     private val watchdog = object : Runnable {
         override fun run() {
             if (!running) return
-            // a frozen stream (camera unplugged, Wi-Fi lost) gives no error: reconnect after 12 s
-            if (!snapshotMode && player != null && status == Status.LIVE && System.currentTimeMillis() - lastProgress > 12000)
-                scheduleReconnect(context.getString(R.string.stream_lost))
-            main.postDelayed(this, 4000)
+            val now = System.currentTimeMillis()
+            if (!snapshotMode && player != null && !reconnectPending) {
+                media?.stats?.let { st ->
+                    val decoded = max(st.decodedVideo, st.displayedPictures)
+                    if (lastDecoded >= 0 && decoded > lastDecoded) markLive()
+                    lastDecoded = decoded
+                    lastRead = st.readBytes
+                }
+                if (status == Status.LIVE && now - lastProgress > FROZEN_TIMEOUT_MS) {
+                    failAttempt(context.getString(R.string.stream_lost))
+                } else if (status != Status.LIVE && now - attemptStartedAt > CONNECT_TIMEOUT_MS) {
+                    failAttempt(context.getString(if (lastRead > 0) R.string.no_video_decoded else R.string.no_answer))
+                }
+            }
+            main.postDelayed(this, 1000)
         }
     }
 
+    private fun failAttempt(reason: String) {
+        failedAttempts++
+        // alternate RTSP over TCP / UDP after a failed attempt
+        if (streamUrl.lowercase().startsWith("rtsp")) flipTransport = !flipTransport
+        scheduleReconnect(reason)
+    }
+
     private fun releasePlayer() {
-        player?.let { p ->
-            p.setEventListener(null)
-            p.stop()
-            p.detachViews()
-            p.release()
-        }
+        val p = player ?: return
+        val m = media
         player = null
+        media = null
+        val hadRecording = recordingStarted
+        recordingStarted = false
+        p.setEventListener(null)
+        try { p.detachViews() } catch (_: Throwable) {}
+        RELEASER.execute {
+            try { p.stop() } catch (_: Throwable) {}
+            try { p.release() } catch (_: Throwable) {}
+            try { m?.release() } catch (_: Throwable) {}
+            // the recording-finished event is not delivered any more: publish the file here
+            if (hadRecording) main.post { publishRecordings() }
+        }
     }
 
     // ------------------------------------------------------------------ snapshot (JPEG) cameras
@@ -327,7 +389,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             while (running && gen == generation) {
                 val started = System.currentTimeMillis()
                 val bmp = try {
-                    Http.request(camera.url, camera.username, camera.password, timeoutMs = 8000).body
+                    Http.request(streamUrl, camera.username, camera.password, timeoutMs = 8000).body
                         ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
                 } catch (e: Exception) { null }
                 if (bmp == null) {
@@ -385,13 +447,14 @@ class CameraView(context: Context) : FrameLayout(context) {
     fun startRecording(auto: Boolean = false): Boolean {
         val p = player ?: return false
         if (recording || snapshotMode) return false
-        val dir = MediaSaver.recordingTempDir(context)
+        val dir = File(MediaSaver.recordingTempDir(context), camera.id).apply { mkdirs() }
         // libVLC copies the camera's own H.264/H.265 stream: no re-encoding, 100% original quality
         if (!p.record(dir.absolutePath)) {
             listener?.onMessage(this, context.getString(R.string.record_failed))
             return false
         }
         recording = true
+        recordingStarted = true
         autoRecording = auto
         pendingRecordName = camera.name
         main.post { updateOverlay(); listener?.onStateChanged(this) }
@@ -408,16 +471,26 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun onRecordChanged(isRecording: Boolean, path: String?) {
-        if (isRecording || path.isNullOrEmpty()) return
-        val f = File(path)
-        val name = pendingRecordName ?: camera.name
+        if (isRecording) return
+        publishRecordings()
+    }
+
+    /** Moves finished recordings of this camera into the gallery (also after the player was closed). */
+    private fun publishRecordings() {
         val appCtx = context.applicationContext
-        io.execute {
-            val msg = try {
-                if (f.exists() && f.length() > 0) context.getString(R.string.record_saved, MediaSaver.publishRecording(appCtx, f, name))
-                else context.getString(R.string.record_failed)
-            } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
-            main.post { listener?.onMessage(this, msg) }
+        val dir = File(MediaSaver.recordingTempDir(appCtx), camera.id)
+        val name = pendingRecordName ?: camera.name
+        val l = listener
+        RELEASER.execute {
+            val msgs = synchronized(MediaSaver) {
+                (dir.listFiles() ?: emptyArray()).filter { it.isFile }.map { f ->
+                    try {
+                        if (f.length() > 0) appCtx.getString(R.string.record_saved, MediaSaver.publishRecording(appCtx, f, name))
+                        else { f.delete(); appCtx.getString(R.string.record_failed) }
+                    } catch (e: Exception) { appCtx.getString(R.string.error) + ": " + e.message }
+                }
+            }
+            if (l != null) main.post { msgs.forEach { l.onMessage(this, it) } }
         }
     }
 
@@ -469,7 +542,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         infoLabel.visibility = if (showOverlay && info.isNotEmpty()) VISIBLE else GONE
         recLabel.visibility = if (recording) VISIBLE else GONE
         spinner.visibility = if (status == Status.CONNECTING || status == Status.RECONNECTING) VISIBLE else GONE
-        statusLabel.visibility = if (status == Status.ERROR || status == Status.RECONNECTING) VISIBLE else GONE
+        statusLabel.visibility = if (status == Status.ERROR || (status == Status.RECONNECTING && errorText.isNotEmpty())) VISIBLE else GONE
         statusLabel.text = when (status) {
             Status.ERROR -> context.getString(R.string.error) + if (errorText.isNotEmpty()) "\n$errorText" else ""
             Status.RECONNECTING -> context.getString(R.string.reconnecting) + if (errorText.isNotEmpty()) "\n$errorText" else ""

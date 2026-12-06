@@ -14,6 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class FindResult(
     val streams: List<StreamInfo>,
+    /** smaller stream for grid tiles ("" = none found) */
+    val subUrl: String,
     val device: Map<String, String>?,
     val ptzProfile: String,
     val onvifXaddr: String,
@@ -86,6 +88,17 @@ object StreamFinder {
         } else if (cam.host.isEmpty() && cam.url.isNotEmpty()) {
             RtspProbe.check(cam.url, cam.username, cam.password) { authFailed.set(true) }?.let { streams += it }
         }
-        FindResult(streams, device, ptz, xaddr, authFailed.get())
+        FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFailed.get())
+    }
+
+    /** Smallest real stream (>= 320 px wide) that is smaller than the main one; else the brand's sub-stream URL if it answers. */
+    private fun findSub(streams: List<StreamInfo>, cam: Camera): String {
+        val main = streams.firstOrNull() ?: return ""
+        streams.drop(1).filter { it.width >= 320 && it.pixels in 1 until main.pixels }
+            .minByOrNull { it.pixels }?.let { return it.url }
+        val guess = Brands.guessSubUrl(main.url) ?: return ""
+        if (guess == main.url) return ""
+        val info = RtspProbe.check(guess, cam.username, cam.password) ?: return ""
+        return if (main.pixels == 0 || info.pixels == 0 || info.pixels < main.pixels) guess else ""
     }
 }

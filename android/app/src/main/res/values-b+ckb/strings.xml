@@ -87,4 +87,7 @@
     <string name="camera_login">یوسەر و پاسۆردی ئەم کامیرایە</string>
     <string name="select_cameras">لانیکەم یەک کامیرا هەڵبژێرە</string>
     <string name="camera_n">کامیرا %s</string>
+    <string name="open_full">کردنەوە بە شاشەی تەواو</string>
+    <string name="no_answer">کامیراکە ڤیدیۆ نانێرێت. دووبارە هەوڵ دەدرێتەوە…</string>
+    <string name="no_video_decoded">ڤیدیۆ دەگات بەڵام پیشان نادرێت. دووبارە هەوڵ دەدرێتەوە…</string>
 </resources>

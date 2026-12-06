@@ -66,4 +66,19 @@ object Brands {
 
     fun defaultUrl(brandKey: String, host: String, port: Int, channel: Int): String =
         candidateUrls(brandKey, host, port, channel).firstOrNull() ?: ""
+
+    /** Guess the sub (low resolution) stream URL from a main stream URL of a known brand. */
+    fun guessSubUrl(main: String): String? {
+        val rules = listOf(
+            Regex("(/Streaming/Channels/\\d*?)01(\\b|\\?|$)", RegexOption.IGNORE_CASE) to "$102$2",
+            Regex("subtype=0") to "subtype=1",
+            Regex("_main(\\b|$)") to "_sub$1",
+            Regex("/stream1(\\b|$)") to "/stream2$1",
+            Regex("/unicast/c(\\d+)/s0/") to "/unicast/c$1/s1/",
+            Regex("/live/ch00_0") to "/live/ch00_1",
+            Regex("/h264/ch(\\d+)/main/") to "/h264/ch$1/sub/",
+        )
+        for ((re, rep) in rules) if (re.containsMatchIn(main)) return re.replaceFirst(main, rep)
+        return null
+    }
 }
