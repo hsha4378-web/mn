@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_bg">#FF2E3A4B</color>
+    <color name="primary">#FF8A5300</color>
+    <color name="note_1">#FFF8C4C0</color>
+    <color name="note_2">#FFFAD5AE</color>
+    <color name="note_3">#FFFFF0AA</color>
+    <color name="note_4">#FFD3EFBF</color>
+    <color name="note_5">#FFBDE8E0</color>
+    <color name="note_6">#FFC6DBF7</color>
+    <color name="note_7">#FFDFD0F5</color>
+    <color name="note_8">#FFF5CDE0</color>
+    <color name="note_9">#FFDDD5CC</color>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_note"
+        android:shortcutShortLabel="@string/shortcut_note">
+        <intent
+            android:action="com.mn.notes.NEW_NOTE"
+            android:targetPackage="com.mn.notes"
+            android:targetClass="com.mn.notes.ui.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_checklist"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_checklist"
+        android:shortcutShortLabel="@string/shortcut_checklist">
+        <intent
+            android:action="com.mn.notes.NEW_CHECKLIST"
+            android:targetPackage="com.mn.notes"
+            android:targetClass="com.mn.notes.ui.MainActivity" />
+    </shortcut>
+</shortcuts>
