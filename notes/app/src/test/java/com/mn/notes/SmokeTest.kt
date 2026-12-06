@@ -92,13 +92,13 @@ class SmokeTest {
             idle()
             s.onActivity { a ->
                 val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
-                assertEquals(1, list.adapter!!.itemCount) // notes tab
-                a.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+                assertEquals(2, list.adapter!!.itemCount) // all
+                a.findViewById<android.view.ViewGroup>(R.id.pills).getChildAt(2).performClick() // to-do pill
             }
             idle()
             s.onActivity { a ->
                 val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.list)
-                assertEquals(1, list.adapter!!.itemCount) // to-do tab
+                assertEquals(1, list.adapter!!.itemCount) // to-do pill
                 list.measure(1080, 1920); list.layout(0, 0, 1080, 1920)
                 // tick the first task right on the card
                 val card = list.findViewHolderForAdapterPosition(0)!!.itemView
@@ -131,6 +131,9 @@ class SmokeTest {
             s.onActivity { a -> NoteSheet.open(a.supportFragmentManager, 0, true) }
             idle()
             s.onActivity { a ->
+                a.findViewById<android.view.View>(R.id.btnMenu).performClick() // the menu opens
+                a.showStats(true)
+                a.showStats(false)
                 val v = (a.supportFragmentManager.findFragmentByTag("note") as NoteSheet).requireView()
                 v.findViewById<android.widget.EditText>(R.id.newTask).setText("call mom")
                 v.findViewById<android.view.View>(R.id.addTask).performClick()

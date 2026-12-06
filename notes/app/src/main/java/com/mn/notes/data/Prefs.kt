@@ -56,6 +56,8 @@ object Prefs {
         get() = p.getLong("last_change", 0); set(v) = p.edit { putLong("last_change", v) }
     var lastAutoBackup: Long
         get() = p.getLong("last_auto_backup", 0); set(v) = p.edit { putLong("last_auto_backup", v) }
+    var hideContents: Boolean
+        get() = p.getBoolean("hide_contents", false); set(v) = p.edit { putBoolean("hide_contents", v) }
     var backupTipDismissed: Boolean
         get() = p.getBoolean("tip_dismissed", false); set(v) = p.edit { putBoolean("tip_dismissed", v) }
 }

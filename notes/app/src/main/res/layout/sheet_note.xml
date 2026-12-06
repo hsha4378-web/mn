@@ -27,7 +27,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/ink"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <ImageButton
@@ -46,13 +49,6 @@
                 android:contentDescription="@string/reminder"
                 android:src="@drawable/ic_alarm" />
 
-            <ImageButton
-                android:id="@+id/color"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/color"
-                android:src="@drawable/ic_palette" />
 
             <ImageButton
                 android:id="@+id/more"
@@ -68,46 +64,57 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/titleBox"
-            style="?attr/textInputOutlinedStyle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="@string/title_hint"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp">
+            android:background="@drawable/bg_white_round"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/title"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/titleBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textCapSentences"
-                android:textStyle="bold" />
-        </com.google.android.material.textfield.TextInputLayout>
+                app:boxBackgroundMode="none"
+                app:hintEnabled="false">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/bodyBox"
-            style="?attr/textInputOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:hint="@string/body_hint"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:inputType="textCapSentences"
+                    android:paddingVertical="10dp"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/ink2"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/body"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/bodyBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top|start"
-                android:inputType="textCapSentences|textMultiLine"
-                android:minLines="5" />
-        </com.google.android.material.textfield.TextInputLayout>
+                app:boxBackgroundMode="none"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:gravity="top|start"
+                    android:hint="@string/body_hint"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:lineSpacingMultiplier="1.15"
+                    android:minLines="5"
+                    android:paddingVertical="8dp"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/ink2" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/todoBox"
@@ -141,10 +148,12 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:hint="@string/add_task"
-                    app:boxCornerRadiusBottomEnd="14dp"
-                    app:boxCornerRadiusBottomStart="14dp"
-                    app:boxCornerRadiusTopEnd="14dp"
-                    app:boxCornerRadiusTopStart="14dp">
+                    app:boxBackgroundColor="@color/card"
+            app:boxStrokeColor="@color/accent"
+            app:boxCornerRadiusBottomEnd="18dp"
+                    app:boxCornerRadiusBottomStart="18dp"
+                    app:boxCornerRadiusTopEnd="18dp"
+                    app:boxCornerRadiusTopStart="18dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/newTask"
@@ -195,59 +204,79 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp">
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/camera"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:paddingHorizontal="6dp"
-                android:textSize="13sp"
-                android:maxLines="1"
-                app:iconPadding="4dp"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="@string/camera"
-                app:icon="@drawable/ic_camera" />
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/camera"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/card"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_camera"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp"
+                app:iconTint="@color/note_2"
+                app:strokeColor="@color/line" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gallery"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:paddingHorizontal="6dp"
-                android:textSize="13sp"
-                android:maxLines="1"
-                app:iconPadding="4dp"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                android:layout_weight="1"
-                android:text="@string/gallery"
-                app:icon="@drawable/ic_image" />
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/gallery"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/card"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_image"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp"
+                app:iconTint="@color/note_4"
+                app:strokeColor="@color/line" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/voice"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:paddingHorizontal="6dp"
-                android:textSize="13sp"
-                android:maxLines="1"
-                app:iconPadding="4dp"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:text="@string/voice"
-                app:icon="@drawable/ic_mic" />
-        </LinearLayout>
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/voice"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/card"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="24dp"
+                app:iconTint="@color/todo_pending"
+                app:strokeColor="@color/line" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/save"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
-            android:text="@string/save"
-            android:textSize="16sp"
-            app:cornerRadius="16dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/save"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/accent"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

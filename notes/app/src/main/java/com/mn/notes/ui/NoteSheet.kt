@@ -128,7 +128,6 @@ class NoteSheet : BottomSheetDialogFragment() {
 
         b.pin.setOnClickListener { note.pinned = !note.pinned; renderHeader() }
         b.reminder.setOnClickListener { pickReminder() }
-        b.color.setOnClickListener { Dialogs.pickColor(requireContext(), note.color) { note.color = it; renderColor() } }
         b.more.setOnClickListener { showMore(it) }
         b.camera.setOnClickListener { openCamera() }
         b.gallery.setOnClickListener { pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -226,7 +225,7 @@ class NoteSheet : BottomSheetDialogFragment() {
     private fun renderType() {
         b.bodyBox.visibility = if (note.isChecklist) View.GONE else View.VISIBLE
         b.todoBox.visibility = if (note.isChecklist) View.VISIBLE else View.GONE
-        b.titleBox.hint = getString(if (note.isChecklist) R.string.todo_title_hint else R.string.title_hint)
+        b.title.hint = getString(if (note.isChecklist) R.string.todo_title_hint else R.string.title_hint)
     }
 
     private fun renderAll() {
@@ -423,6 +422,7 @@ class NoteSheet : BottomSheetDialogFragment() {
         val ctx = requireContext()
         val pm = PopupMenu(ctx, anchor)
         val m = pm.menu
+        m.add(0, 11, 0, R.string.color)
         m.add(0, 1, 0, R.string.category)
         m.add(0, 2, 0, if (note.locked) R.string.unlock_note else R.string.lock_note)
         m.add(0, 3, 0, if (note.isChecklist) R.string.to_note else R.string.to_checklist)
@@ -434,6 +434,7 @@ class NoteSheet : BottomSheetDialogFragment() {
         m.add(0, 10, 0, R.string.delete)
         pm.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                11 -> Dialogs.pickColor(ctx, note.color) { note.color = it; renderColor() }
                 1 -> pickCategory()
                 2 -> toggleLock()
                 3 -> {

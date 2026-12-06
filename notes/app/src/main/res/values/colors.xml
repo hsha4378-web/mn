@@ -2,17 +2,25 @@
 <resources>
     <color name="ic_bg">#FF2E3A4B</color>
     <color name="primary">#FF8A5300</color>
-    <color name="note_1">#FFF8C4C0</color>
-    <color name="note_2">#FFFAD5AE</color>
-    <color name="note_3">#FFFFF0AA</color>
-    <color name="note_4">#FFD3EFBF</color>
-    <color name="note_5">#FFBDE8E0</color>
-    <color name="note_6">#FFC6DBF7</color>
-    <color name="note_7">#FFDFD0F5</color>
-    <color name="note_8">#FFF5CDE0</color>
-    <color name="note_9">#FFDDD5CC</color>
     <color name="todo_done">#FF2E7D32</color>
     <color name="todo_pending">#FFC62828</color>
-    <color name="header">#FF1F5E8C</color>
-    <color name="header_text">#FFFFFFFF</color>
+    <color name="header_top">#FF5257DD</color>
+    <color name="header_bottom">#FF3337A6</color>
+    <color name="page">#FFF1F2F8</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="ink">#FF1E2030</color>
+    <color name="ink2">#FF6B6F86</color>
+    <color name="line">#FFE6E7F0</color>
+    <color name="soft">#FFEEF0F6</color>
+    <color name="accent">#FF4A50D2</color>
+    <color name="orange">#FFF39A33</color>
+    <color name="note_1">#FFF08A24</color>
+    <color name="note_2">#FF2F7FD8</color>
+    <color name="note_3">#FF22A06B</color>
+    <color name="note_4">#FF7B5CE0</color>
+    <color name="note_5">#FFE0529C</color>
+    <color name="note_6">#FF14A3A3</color>
+    <color name="note_7">#FFE04848</color>
+    <color name="note_8">#FF8D6E63</color>
+    <color name="note_9">#FF5C6BC0</color>
 </resources>

@@ -9,8 +9,12 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="@drawable/bg_header"
         app:navigationIcon="@drawable/ic_back"
+        app:navigationIconTint="#FFFFFFFF"
+        app:titleTextColor="#FFFFFFFF"
         app:title="@string/settings" />
 
     <ScrollView

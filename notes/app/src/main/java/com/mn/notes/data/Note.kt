@@ -92,4 +92,8 @@ object NoteColors {
     )
     fun get(c: Context, index: Int): Int? =
         if (index in 1 until COUNT) ContextCompat.getColor(c, ids[index]) else null
+
+    /** the colour of the letter square on a card: the chosen colour, or one picked from the note itself */
+    fun avatar(c: Context, n: Note): Int =
+        get(c, n.color) ?: ContextCompat.getColor(c, ids[1 + Math.floorMod(n.uid.hashCode(), COUNT - 1)])
 }

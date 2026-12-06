@@ -1,8 +1,6 @@
 package com.mn.notes.ui
 
 import android.content.Context
-import android.text.format.DateFormat
-import android.text.format.DateUtils
 import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -27,12 +25,31 @@ fun ComponentActivity.edgeToEdge(root: View) {
 fun Context.toast(res: Int) = Toast.makeText(this, res, Toast.LENGTH_SHORT).show()
 fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
-fun Context.formatDate(t: Long): String =
-    if (DateUtils.isToday(t)) DateFormat.getTimeFormat(this).format(Date(t))
-    else DateFormat.getMediumDateFormat(this).format(Date(t))
-
+/** 2026/12/04 16:47 — always with Latin digits, like the rest of the app */
 fun Context.formatDateTime(t: Long): String =
-    DateFormat.getMediumDateFormat(this).format(Date(t)) + "  " + DateFormat.getTimeFormat(this).format(Date(t))
+    java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.US).format(Date(t))
+
+/** "6 December 2026" with the month in the app language */
+fun Context.formatLongDate(t: Long): String {
+    val c = java.util.Calendar.getInstance().apply { timeInMillis = t }
+    val months = getString(com.mn.notes.R.string.months).split(',')
+    return "${c.get(java.util.Calendar.DAY_OF_MONTH)} ${months[c.get(java.util.Calendar.MONTH)]} ${c.get(java.util.Calendar.YEAR)}"
+}
+
+/** "2 days ago" */
+fun Context.formatAgo(t: Long): String {
+    val d = System.currentTimeMillis() - t
+    val min = d / 60_000
+    return when {
+        min < 1 -> getString(com.mn.notes.R.string.ago_now)
+        min < 60 -> getString(com.mn.notes.R.string.ago_min, min.toString())
+        min < 60 * 24 -> getString(com.mn.notes.R.string.ago_hour, (min / 60).toString())
+        min < 60 * 24 * 30 -> getString(com.mn.notes.R.string.ago_day, (min / (60 * 24)).toString())
+        else -> java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.US).format(Date(t))
+    }
+}
+
+fun Context.formatDate(t: Long) = formatAgo(t)
 
 fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 

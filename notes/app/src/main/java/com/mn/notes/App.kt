@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDelegate
-import com.google.android.material.color.DynamicColors
 import com.mn.notes.data.Backup
 import com.mn.notes.data.Db
 import com.mn.notes.data.Prefs
@@ -36,7 +35,6 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         Prefs.init(this)
         Db.init(this)
         AppCompatDelegate.setDefaultNightMode(Prefs.nightMode)
-        DynamicColors.applyToActivitiesIfAvailable(this)
         Reminders.createChannel(this)
         registerActivityLifecycleCallbacks(this)
         scope.launch(Dispatchers.IO) { runCatching { Db.purgeTrash() } }

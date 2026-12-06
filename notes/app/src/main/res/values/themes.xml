@@ -1,18 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Notes" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorSecondary">@color/primary</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="23">?attr/isLightTheme</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorSecondaryContainer">@color/soft</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="colorSurface">@color/page</item>
+        <item name="colorSurfaceContainerLow">@color/card</item>
+        <item name="colorSurfaceContainer">@color/card</item>
+        <item name="colorSurfaceContainerHigh">@color/card</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink2</item>
+        <item name="colorOutline">@color/ink2</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="textAppearanceHeadlineSmall">@style/Text.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/Text.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/Text.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/Text.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/Text.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/Text.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/Text.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/Text.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/Text.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/Text.LabelSmall</item>
+        <item name="android:textViewStyle">@style/TextNoPad</item>
+        <item name="bottomSheetDialogTheme">@style/Sheet</item>
+        <item name="materialAlertDialogTheme">@style/Dialog</item>
     </style>
 
+    <style name="Text.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.TitleLarge" parent="TextAppearance.Material3.TitleLarge"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.TitleMedium" parent="TextAppearance.Material3.TitleMedium"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.TitleSmall" parent="TextAppearance.Material3.TitleSmall"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.BodyLarge" parent="TextAppearance.Material3.BodyLarge"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.BodyMedium" parent="TextAppearance.Material3.BodyMedium"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.BodySmall" parent="TextAppearance.Material3.BodySmall"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.LabelLarge" parent="TextAppearance.Material3.LabelLarge"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.LabelMedium" parent="TextAppearance.Material3.LabelMedium"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+    <style name="Text.LabelSmall" parent="TextAppearance.Material3.LabelSmall"><item name="fontFamily">@font/app_font</item><item name="android:fontFamily">@font/app_font</item></style>
+
+    <style name="Sheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/SheetStyle</item>
+        <item name="android:fontFamily">@font/app_font</item>
+    </style>
+    <style name="SheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/page</item>
+        <item name="shapeAppearance">@style/SheetShape</item>
+    </style>
+    <style name="SheetShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">32dp</item>
+        <item name="cornerSizeTopRight">32dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="shapeAppearanceOverlay">@style/DialogShape</item>
+    </style>
+    <style name="DialogShape" parent=""><item name="cornerSize">26dp</item></style>
+
     <style name="Theme.Notes.Viewer" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#FFFFB955</item>
+        <item name="colorPrimary">#FF9EA2FF</item>
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:fontFamily">@font/app_font</item>
     </style>
 
     <style name="Theme.Notes.Translucent" parent="Theme.Notes">
@@ -21,8 +75,28 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+
     <style name="RoundedImage">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">14dp</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- translucent square buttons on the gradient header -->
+    <style name="GlassButton">
+        <item name="android:layout_width">54dp</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/bg_glass</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">#FFFFFFFF</item>
+    </style>
+    <style name="TextNoPad" parent="android:Widget.TextView">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+    </style>
+    <style name="FabShape" parent=""><item name="cornerSize">22dp</item></style>
+    <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/soft</item>
+        <item name="android:width">72dp</item>
     </style>
 </resources>
