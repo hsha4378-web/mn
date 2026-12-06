@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IP Camera Viewer</string>
+    <string name="add">Add camera</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="discover">Find cameras on network</string>
+    <string name="layout">Layout</string>
+    <string name="layout_auto">Automatic</string>
+    <string name="layout_cols">%d per row</string>
+    <string name="overlay">Show info on video</string>
+    <string name="language">Language</string>
+    <string name="about">About</string>
+    <string name="about_text" formatted="false">Reads any IP camera (RTSP, ONVIF, HTTP/MJPEG, JPEG snapshot, HLS, RTMP) at the camera\'s native, highest quality and resolution.\n\nRecordings are copied from the camera without re-encoding (100% original quality). Snapshots are lossless PNG.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="confirm_delete">Delete camera \"%s\"?</string>
+    <string name="no_cameras">No cameras yet.\nTap + to add one, or search your network.</string>
+    <string name="snapshot">Snapshot</string>
+    <string name="record">Record</string>
+    <string name="stop_record">Stop recording</string>
+    <string name="sound">Sound</string>
+    <string name="motion">Motion detection</string>
+    <string name="motion_on">Motion detection ON</string>
+    <string name="motion_off">Motion detection OFF</string>
+    <string name="motion_detected">Motion: %s</string>
+    <string name="ptz">PTZ</string>
+    <string name="no_ptz">This camera has no ONVIF PTZ. Edit the camera and tap “Find best stream”.</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="reset_zoom">Reset zoom</string>
+    <string name="snapshot_saved">Snapshot saved: %s</string>
+    <string name="record_started">Recording…</string>
+    <string name="record_saved">Recording saved: %s</string>
+    <string name="record_failed">Recording failed</string>
+    <string name="record_not_supported">Recording is not available for this camera type</string>
+    <string name="no_frame">No picture yet</string>
+    <string name="error">Error</string>
+    <string name="reconnecting">Reconnecting…</string>
+    <string name="cannot_open">Cannot open stream</string>
+    <string name="stream_lost">Stream lost</string>
+    <string name="auth_failed">Wrong username or password</string>
+    <!-- edit camera -->
+    <string name="camera">Camera</string>
+    <string name="name">Name</string>
+    <string name="brand">Brand / type</string>
+    <string name="host">IP address / host</string>
+    <string name="port">Port (0 = default)</string>
+    <string name="channel">Channel</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="onvif_port">ONVIF port</string>
+    <string name="url">Stream URL</string>
+    <string name="url_hint">rtsp://… or http://…</string>
+    <string name="find_best">⭐ Find best stream (highest quality)</string>
+    <string name="test">Test</string>
+    <string name="detected_streams">Detected streams (best first)</string>
+    <string name="advanced">Advanced</string>
+    <string name="transport_tcp">RTSP over TCP (best quality, no packet loss)</string>
+    <string name="hw_decoding">Hardware decoding (GPU)</string>
+    <string name="motion_enable">Enable motion detection</string>
+    <string name="sensitivity">Motion sensitivity</string>
+    <string name="record_on_motion">Record automatically on motion</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="working">Working…</string>
+    <string name="need_host">Enter the camera IP address</string>
+    <string name="need_url">Enter a stream URL or tap “Find best stream”</string>
+    <string name="none_found">No stream found. Check IP address, username and password.</string>
+    <string name="best_found">Best: %1$s %2$s</string>
+    <string name="onvif_device">ONVIF: %s</string>
+    <string name="ptz_available">✓ PTZ available</string>
+    <string name="test_ok">✓ Camera answers: %1$s %2$s</string>
+    <string name="test_fail">✗ No answer from this URL</string>
+    <!-- discover -->
+    <string name="onvif_search">ONVIF search</string>
+    <string name="scan_network">Scan network (RTSP)</string>
+    <string name="searching">Searching…</string>
+    <string name="found_n">Found: %d</string>
+    <string name="wifi_needed">Connect the phone to the same Wi-Fi as the cameras.</string>
+</resources>

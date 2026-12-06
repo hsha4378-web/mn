@@ -1,0 +1,564 @@
+package com.mn.ipcamviewer.player
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.util.TypedValue
+import android.view.GestureDetector
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.TextureView
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.TextView
+import com.mn.ipcamviewer.App
+import com.mn.ipcamviewer.R
+import com.mn.ipcamviewer.data.Camera
+import com.mn.ipcamviewer.net.Http
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.util.VLCVideoLayout
+import java.io.File
+import java.net.URI
+import java.net.URLEncoder
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.min
+
+/**
+ * Shows one camera at its native resolution.
+ * - RTSP / RTMP / HLS / HTTP MJPEG / HTTP video: libVLC (hardware H.264/H.265 decoding)
+ * - HTTP JPEG snapshot cameras: polled as fast as the camera answers
+ * Auto-reconnect, lossless recording (stream copy), PNG snapshots, motion detection, pinch zoom.
+ */
+class CameraView(context: Context) : FrameLayout(context) {
+
+    enum class Status { IDLE, CONNECTING, LIVE, RECONNECTING, ERROR }
+
+    interface Listener {
+        fun onStateChanged(view: CameraView) {}
+        fun onMessage(view: CameraView, text: String) {}
+        fun onMotion(view: CameraView) {}
+    }
+
+    lateinit var camera: Camera
+        private set
+    var listener: Listener? = null
+    var status = Status.IDLE
+        private set
+    var errorText = ""
+        private set
+    var videoWidth = 0
+        private set
+    var videoHeight = 0
+        private set
+    var fps = 0f
+        private set
+    var codec = ""
+        private set
+    var recording = false
+        private set
+    var motion = false
+        private set
+    var zoomEnabled = false
+    var muted = true
+        set(v) { field = v; player?.setVolume(if (v) 0 else 100) }
+    var showOverlay = true
+        set(v) { field = v; updateOverlay() }
+    var selectedBorder = false
+        set(v) { field = v; invalidate() }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val io = Executors.newSingleThreadExecutor()
+    private val content = FrameLayout(context)
+    private val videoLayout = VLCVideoLayout(context)
+    private val imageView = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; visibility = GONE }
+    private val nameLabel = label(Gravity.TOP or Gravity.START)
+    private val infoLabel = label(Gravity.TOP or Gravity.END)
+    private val recLabel = label(Gravity.BOTTOM or Gravity.START).apply { setTextColor(Color.rgb(255, 80, 80)); text = "● REC" }
+    private val statusLabel = TextView(context).apply {
+        setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(12), dp(8))
+        setBackgroundColor(Color.argb(150, 0, 0, 0)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+    }
+    private val spinner = ProgressBar(context)
+
+    private var player: MediaPlayer? = null
+    private var snapshotMode = false
+    @Volatile private var running = false
+    private var generation = 0
+    private var backoffMs = 1000L
+    private var lastProgress = 0L
+    private var lastBitmap: Bitmap? = null
+    private var autoRecording = false
+    private var lastMotionAt = 0L
+    private var prevGray: IntArray? = null
+    private var pendingRecordName: String? = null
+
+    init {
+        setBackgroundColor(Color.BLACK)
+        setWillNotDraw(false)
+        clipChildren = true
+        content.addView(videoLayout, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        content.addView(imageView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(nameLabel, corner(Gravity.TOP or Gravity.START))
+        addView(infoLabel, corner(Gravity.TOP or Gravity.END))
+        addView(recLabel, corner(Gravity.BOTTOM or Gravity.START))
+        addView(statusLabel, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addView(spinner, LayoutParams(dp(36), dp(36), Gravity.CENTER))
+        // technical text (1920×1080 25 fps) must stay left-to-right in RTL languages
+        infoLabel.textDirection = TEXT_DIRECTION_LTR
+        recLabel.visibility = GONE
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun label(g: Int) = TextView(context).apply {
+        setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+        setBackgroundColor(Color.argb(140, 0, 0, 0)); setPadding(dp(6), dp(2), dp(6), dp(2))
+        gravity = g
+    }
+
+    private fun corner(g: Int) = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, g).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
+
+    fun bind(cam: Camera) {
+        camera = cam
+        nameLabel.text = cam.name
+        updateOverlay()
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+    fun start() {
+        if (running) return
+        running = true
+        backoffMs = 1000
+        connect()
+        main.postDelayed(watchdog, 5000)
+        main.postDelayed(motionTick, 500)
+    }
+
+    fun stop() {
+        running = false
+        generation++
+        main.removeCallbacksAndMessages(null)
+        if (recording) stopRecording()
+        releasePlayer()
+        setStatus(Status.IDLE)
+    }
+
+    fun release() {
+        stop()
+        io.shutdownNow()
+    }
+
+    fun reconnect() {
+        if (!running) return
+        releasePlayer()
+        connect()
+    }
+
+    private fun setStatus(s: Status, err: String = "") {
+        status = s
+        errorText = err
+        main.post {
+            updateOverlay()
+            listener?.onStateChanged(this)
+        }
+    }
+
+    private fun scheduleReconnect(reason: String) {
+        if (!running) return
+        val gen = generation
+        setStatus(Status.RECONNECTING, reason)
+        main.postDelayed({
+            if (running && gen == generation) {
+                releasePlayer()
+                connect()
+            }
+        }, backoffMs)
+        backoffMs = min(backoffMs * 2, 15000)
+    }
+
+    private fun connect() {
+        val gen = ++generation
+        setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING)
+        val url = camera.url.trim()
+        if (url.isEmpty()) { setStatus(Status.ERROR, "no URL"); return }
+        val low = url.lowercase()
+        val isHttp = low.startsWith("http://") || low.startsWith("https://")
+        val looksVideo = Regex("\\.(m3u8|ts|flv|mp4|mkv|mpd)(\\?|$)").containsMatchIn(low)
+        if (isHttp && !looksVideo) {
+            // find out if this is a single-JPEG camera (needs polling) or a stream (VLC handles it)
+            io.execute {
+                val type = try {
+                    val r = Http.request(url, camera.username, camera.password, readBody = false, timeoutMs = 6000)
+                    if (r.code == 401) "auth" else r.contentType.lowercase()
+                } catch (e: Exception) { "error:${e.javaClass.simpleName}" }
+                main.post {
+                    if (!running || gen != generation) return@post
+                    when {
+                        type == "auth" -> setStatus(Status.ERROR, context.getString(R.string.auth_failed)).also { scheduleReconnect(errorText) }
+                        type.startsWith("error:") -> scheduleReconnect(type.removePrefix("error:"))
+                        type.startsWith("image/") -> startSnapshotMode(gen)
+                        else -> startVlc(gen)
+                    }
+                }
+            }
+        } else {
+            startVlc(gen)
+        }
+    }
+
+    // ------------------------------------------------------------------ libVLC
+    private fun vlcUrl(): String {
+        val url = camera.url.trim()
+        val low = url.lowercase()
+        if (camera.username.isEmpty() || low.startsWith("rtsp") || url.contains('@')) return url
+        // HTTP: credentials in the URL (VLC handles Basic and Digest)
+        return try {
+            val u = URI(url)
+            val enc = { s: String -> URLEncoder.encode(s, "UTF-8").replace("+", "%20") }
+            val auth = enc(camera.username) + if (camera.password.isNotEmpty()) ":" + enc(camera.password) else ""
+            "${u.scheme}://$auth@${u.rawAuthority}${u.rawPath ?: ""}${u.rawQuery?.let { "?$it" } ?: ""}"
+        } catch (e: Exception) { url }
+    }
+
+    private fun startVlc(gen: Int) {
+        snapshotMode = false
+        imageView.visibility = GONE
+        videoLayout.visibility = VISIBLE
+        val vlc = App.libVLC(context)
+        val p = MediaPlayer(vlc)
+        player = p
+        p.attachViews(videoLayout, null, false, true) // TextureView: allows full-resolution snapshots and zoom
+        p.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
+        p.setEventListener { e -> if (gen == generation) onVlcEvent(e) }
+        val media = Media(vlc, Uri.parse(vlcUrl()))
+        media.setHWDecoderEnabled(camera.hwDecoding, false)
+        media.addOption(":network-caching=300")
+        if (camera.url.lowercase().startsWith("rtsp")) {
+            if (camera.transport == "tcp") media.addOption(":rtsp-tcp")
+            if (camera.username.isNotEmpty()) {
+                media.addOption(":rtsp-user=${camera.username}")
+                media.addOption(":rtsp-pwd=${camera.password}")
+            }
+            media.addOption(":rtsp-frame-buffer-size=8000000") // big I-frames of 4K/8MP cameras
+        }
+        p.media = media
+        media.release()
+        p.setVolume(if (muted) 0 else 100)
+        p.play()
+        lastProgress = System.currentTimeMillis()
+    }
+
+    private fun onVlcEvent(e: MediaPlayer.Event) {
+        when (e.type) {
+            MediaPlayer.Event.Playing, MediaPlayer.Event.Vout, MediaPlayer.Event.ESSelected -> {
+                lastProgress = System.currentTimeMillis()
+                readTrackInfo()
+                if (videoWidth > 0 && status != Status.LIVE) { backoffMs = 1000; setStatus(Status.LIVE) }
+            }
+            MediaPlayer.Event.TimeChanged -> {
+                lastProgress = System.currentTimeMillis()
+                if (status != Status.LIVE || videoWidth == 0) {
+                    readTrackInfo()
+                    backoffMs = 1000
+                    setStatus(Status.LIVE)
+                }
+            }
+            MediaPlayer.Event.EncounteredError -> scheduleReconnect(context.getString(R.string.cannot_open))
+            MediaPlayer.Event.EndReached -> scheduleReconnect(context.getString(R.string.stream_lost))
+            MediaPlayer.Event.RecordChanged -> onRecordChanged(e.recording, e.recordPath)
+        }
+    }
+
+    private fun readTrackInfo() {
+        val t = player?.currentVideoTrack ?: return
+        if (t.width > 0) {
+            videoWidth = t.width
+            videoHeight = t.height
+        }
+        if (t.frameRateDen > 0) fps = t.frameRateNum.toFloat() / t.frameRateDen
+        codec = (t.codec ?: "").uppercase().trim().let { if (it == "HEVC") "H265" else it }
+        main.post { updateOverlay() }
+    }
+
+    private val watchdog = object : Runnable {
+        override fun run() {
+            if (!running) return
+            // a frozen stream (camera unplugged, Wi-Fi lost) gives no error: reconnect after 12 s
+            if (!snapshotMode && player != null && status == Status.LIVE && System.currentTimeMillis() - lastProgress > 12000)
+                scheduleReconnect(context.getString(R.string.stream_lost))
+            main.postDelayed(this, 4000)
+        }
+    }
+
+    private fun releasePlayer() {
+        player?.let { p ->
+            p.setEventListener(null)
+            p.stop()
+            p.detachViews()
+            p.release()
+        }
+        player = null
+    }
+
+    // ------------------------------------------------------------------ snapshot (JPEG) cameras
+    private fun startSnapshotMode(gen: Int) {
+        snapshotMode = true
+        videoLayout.visibility = GONE
+        imageView.visibility = VISIBLE
+        codec = "JPEG"
+        io.execute {
+            var frames = 0
+            var t0 = System.currentTimeMillis()
+            var fails = 0
+            while (running && gen == generation) {
+                val started = System.currentTimeMillis()
+                val bmp = try {
+                    Http.request(camera.url, camera.username, camera.password, timeoutMs = 8000).body
+                        ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                } catch (e: Exception) { null }
+                if (bmp == null) {
+                    if (++fails >= 3) { main.post { if (gen == generation) scheduleReconnect(context.getString(R.string.stream_lost)) }; return@execute }
+                    continue
+                }
+                fails = 0
+                frames++
+                val now = System.currentTimeMillis()
+                if (now - t0 >= 1000) { fps = frames * 1000f / (now - t0); frames = 0; t0 = now }
+                main.post {
+                    if (gen != generation) return@post
+                    lastBitmap = bmp
+                    imageView.setImageBitmap(bmp)
+                    videoWidth = bmp.width
+                    videoHeight = bmp.height
+                    lastProgress = now
+                    if (status != Status.LIVE) { backoffMs = 1000; setStatus(Status.LIVE) } else updateOverlay()
+                }
+                val wait = 40 - (System.currentTimeMillis() - started)
+                if (wait > 0) Thread.sleep(wait)
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ snapshot / record
+    private fun textureView(v: View = videoLayout): TextureView? {
+        if (v is TextureView) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) textureView(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    /** Current frame at the camera's full resolution. */
+    fun grabFrame(w: Int = videoWidth, h: Int = videoHeight): Bitmap? {
+        if (snapshotMode) return lastBitmap
+        val tv = textureView() ?: return null
+        if (!tv.isAvailable) return null
+        return if (w > 0 && h > 0) tv.getBitmap(w, h) else tv.bitmap
+    }
+
+    fun takeSnapshot() {
+        val bmp = grabFrame()
+        if (bmp == null) { listener?.onMessage(this, context.getString(R.string.no_frame)); return }
+        val name = camera.name
+        io.execute {
+            val msg = try {
+                context.getString(R.string.snapshot_saved, MediaSaver.saveSnapshot(context, bmp, name))
+            } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
+            main.post { listener?.onMessage(this, msg) }
+        }
+    }
+
+    val canRecord get() = !snapshotMode && player != null && status == Status.LIVE
+
+    fun startRecording(auto: Boolean = false): Boolean {
+        val p = player ?: return false
+        if (recording || snapshotMode) return false
+        val dir = MediaSaver.recordingTempDir(context)
+        // libVLC copies the camera's own H.264/H.265 stream: no re-encoding, 100% original quality
+        if (!p.record(dir.absolutePath)) {
+            listener?.onMessage(this, context.getString(R.string.record_failed))
+            return false
+        }
+        recording = true
+        autoRecording = auto
+        pendingRecordName = camera.name
+        main.post { updateOverlay(); listener?.onStateChanged(this) }
+        listener?.onMessage(this, context.getString(R.string.record_started))
+        return true
+    }
+
+    fun stopRecording() {
+        if (!recording) return
+        player?.record(null)
+        recording = false
+        autoRecording = false
+        main.post { updateOverlay(); listener?.onStateChanged(this) }
+    }
+
+    private fun onRecordChanged(isRecording: Boolean, path: String?) {
+        if (isRecording || path.isNullOrEmpty()) return
+        val f = File(path)
+        val name = pendingRecordName ?: camera.name
+        val appCtx = context.applicationContext
+        io.execute {
+            val msg = try {
+                if (f.exists() && f.length() > 0) context.getString(R.string.record_saved, MediaSaver.publishRecording(appCtx, f, name))
+                else context.getString(R.string.record_failed)
+            } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
+            main.post { listener?.onMessage(this, msg) }
+        }
+    }
+
+    // ------------------------------------------------------------------ motion detection
+    private val motionTick = object : Runnable {
+        override fun run() {
+            if (!running) return
+            if (camera.motionEnabled && status == Status.LIVE) checkMotion()
+            else if (motion || prevGray != null) { motion = false; prevGray = null; invalidate() }
+            if (autoRecording && System.currentTimeMillis() - lastMotionAt > 10_000) stopRecording()
+            main.postDelayed(this, 400)
+        }
+    }
+
+    private fun checkMotion() {
+        val small = (if (snapshotMode) lastBitmap?.let { Bitmap.createScaledBitmap(it, 64, 36, true) } else grabFrame(64, 36)) ?: return
+        val px = IntArray(64 * 36)
+        small.getPixels(px, 0, 64, 0, 0, 64, 36)
+        val gray = IntArray(px.size) { val c = px[it]; ((c shr 16 and 0xff) * 3 + (c shr 8 and 0xff) * 6 + (c and 0xff)) / 10 }
+        val prev = prevGray
+        prevGray = gray
+        if (prev == null) return
+        var changed = 0
+        for (i in gray.indices) if (abs(gray[i] - prev[i]) > 25) changed++
+        val s = camera.motionSensitivity.coerceIn(1, 100)
+        val threshold = 0.002 + 0.08 * ((100 - s) / 99.0).let { it * it }
+        val moving = changed.toDouble() / gray.size >= threshold
+        val now = System.currentTimeMillis()
+        if (moving) {
+            if (!motion) listener?.onMotion(this)
+            lastMotionAt = now
+            if (camera.recordOnMotion && !recording) startRecording(auto = true)
+        }
+        val newMotion = moving || now - lastMotionAt < 1500
+        if (newMotion != motion) { motion = newMotion; invalidate() }
+    }
+
+    // ------------------------------------------------------------------ overlay & border
+    private fun updateOverlay() {
+        if (!::camera.isInitialized) return
+        nameLabel.text = camera.name
+        nameLabel.visibility = if (showOverlay) VISIBLE else GONE
+        val info = buildString {
+            if (videoWidth > 0) append("${videoWidth}×$videoHeight")
+            if (fps > 0) append("  %.0f fps".format(fps))
+            if (codec.isNotEmpty()) append("  $codec")
+        }
+        infoLabel.text = info
+        infoLabel.visibility = if (showOverlay && info.isNotEmpty()) VISIBLE else GONE
+        recLabel.visibility = if (recording) VISIBLE else GONE
+        spinner.visibility = if (status == Status.CONNECTING || status == Status.RECONNECTING) VISIBLE else GONE
+        statusLabel.visibility = if (status == Status.ERROR || status == Status.RECONNECTING) VISIBLE else GONE
+        statusLabel.text = when (status) {
+            Status.ERROR -> context.getString(R.string.error) + if (errorText.isNotEmpty()) "\n$errorText" else ""
+            Status.RECONNECTING -> context.getString(R.string.reconnecting) + if (errorText.isNotEmpty()) "\n$errorText" else ""
+            else -> ""
+        }
+    }
+
+    private val borderPaint = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3 * resources.displayMetrics.density }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val color = when {
+            motion && camera.motionEnabled -> Color.rgb(255, 50, 50)
+            selectedBorder -> Color.rgb(60, 150, 255)
+            else -> return
+        }
+        borderPaint.color = color
+        val h = borderPaint.strokeWidth / 2
+        canvas.drawRect(RectF(h, h, width - h, height - h), borderPaint)
+    }
+
+    // ------------------------------------------------------------------ pinch zoom & pan
+    private var zoom = 1f
+    private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(d: ScaleGestureDetector): Boolean {
+            val newZoom = (zoom * d.scaleFactor).coerceIn(1f, 10f)
+            val f = newZoom / zoom
+            // keep the point under the fingers fixed
+            content.translationX = (content.translationX - (d.focusX - width / 2f)) * f + (d.focusX - width / 2f)
+            content.translationY = (content.translationY - (d.focusY - height / 2f)) * f + (d.focusY - height / 2f)
+            zoom = newZoom
+            applyZoom()
+            return true
+        }
+    })
+    private val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
+            if (zoom <= 1f) return false
+            content.translationX -= dx
+            content.translationY -= dy
+            applyZoom()
+            return true
+        }
+
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean = performClick()
+
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            if (zoom > 1f) resetZoom() else {
+                zoom = 3f
+                content.translationX = (width / 2f - e.x) * 2f
+                content.translationY = (height / 2f - e.y) * 2f
+                applyZoom()
+            }
+            return true
+        }
+    })
+
+    private fun applyZoom() {
+        content.scaleX = zoom
+        content.scaleY = zoom
+        val maxX = width * (zoom - 1) / 2
+        val maxY = height * (zoom - 1) / 2
+        content.translationX = content.translationX.coerceIn(-maxX, maxX)
+        content.translationY = content.translationY.coerceIn(-maxY, maxY)
+        infoLabel.text = infoLabel.text.toString().substringBefore("  🔍") + if (zoom > 1.01f) "  🔍%.1fx".format(zoom) else ""
+    }
+
+    fun resetZoom() {
+        zoom = 1f
+        content.translationX = 0f
+        content.translationY = 0f
+        applyZoom()
+        updateOverlay()
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = zoomEnabled
+
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (!zoomEnabled) return super.onTouchEvent(ev)
+        scaleDetector.onTouchEvent(ev)
+        gestureDetector.onTouchEvent(ev)
+        return true
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        player?.updateVideoSurfaces()
+    }
+
+}

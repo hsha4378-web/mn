@@ -1,0 +1,56 @@
+package com.mn.ipcamviewer.data
+
+import org.json.JSONObject
+import java.util.UUID
+
+data class Camera(
+    var id: String = UUID.randomUUID().toString().take(12),
+    var name: String = "Camera",
+    var url: String = "",
+    var username: String = "",
+    var password: String = "",
+    var brand: String = "generic",
+    var host: String = "",
+    var port: Int = 0,
+    var channel: Int = 1,
+    var onvifPort: Int = 80,
+    var onvifXaddr: String = "",
+    var ptzProfile: String = "",
+    /** "tcp" = no packet loss = best quality, "udp" = lowest latency */
+    var transport: String = "tcp",
+    var hwDecoding: Boolean = true,
+    var motionEnabled: Boolean = false,
+    var motionSensitivity: Int = 50,
+    var recordOnMotion: Boolean = false,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id); put("name", name); put("url", url); put("username", username)
+        put("password", password); put("brand", brand); put("host", host); put("port", port)
+        put("channel", channel); put("onvifPort", onvifPort); put("onvifXaddr", onvifXaddr)
+        put("ptzProfile", ptzProfile); put("transport", transport); put("hwDecoding", hwDecoding)
+        put("motionEnabled", motionEnabled); put("motionSensitivity", motionSensitivity)
+        put("recordOnMotion", recordOnMotion)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject) = Camera(
+            id = o.optString("id", UUID.randomUUID().toString().take(12)),
+            name = o.optString("name", "Camera"),
+            url = o.optString("url"),
+            username = o.optString("username"),
+            password = o.optString("password"),
+            brand = o.optString("brand", "generic"),
+            host = o.optString("host"),
+            port = o.optInt("port", 0),
+            channel = o.optInt("channel", 1),
+            onvifPort = o.optInt("onvifPort", 80),
+            onvifXaddr = o.optString("onvifXaddr"),
+            ptzProfile = o.optString("ptzProfile"),
+            transport = o.optString("transport", "tcp"),
+            hwDecoding = o.optBoolean("hwDecoding", true),
+            motionEnabled = o.optBoolean("motionEnabled", false),
+            motionSensitivity = o.optInt("motionSensitivity", 50),
+            recordOnMotion = o.optBoolean("recordOnMotion", false),
+        )
+    }
+}

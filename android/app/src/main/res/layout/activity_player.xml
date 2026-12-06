@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <FrameLayout
+        android:id="@+id/videoHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#99000000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="4dp">
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_back" />
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:textColor="@android:color/white"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#99000000"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp">
+        <ImageButton android:id="@+id/btnSnapshot" style="@style/PlayerButton" android:contentDescription="@string/snapshot" android:src="@drawable/ic_snapshot" />
+        <ImageButton android:id="@+id/btnRecord" style="@style/PlayerButton" android:contentDescription="@string/record" android:src="@drawable/ic_record" />
+        <ImageButton android:id="@+id/btnSound" style="@style/PlayerButton" android:contentDescription="@string/sound" android:src="@drawable/ic_volume_off" />
+        <ImageButton android:id="@+id/btnMotion" style="@style/PlayerButton" android:contentDescription="@string/motion" android:src="@drawable/ic_motion" />
+        <ImageButton android:id="@+id/btnPtz" style="@style/PlayerButton" android:contentDescription="@string/ptz" android:src="@drawable/ic_ptz" />
+        <ImageButton android:id="@+id/btnZoom" style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
+    </LinearLayout>
+
+    <GridLayout
+        android:id="@+id/ptzPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="12dp"
+        android:background="#88000000"
+        android:columnCount="3"
+        android:layoutDirection="ltr"
+        android:padding="6dp"
+        android:visibility="gone" />
+</FrameLayout>

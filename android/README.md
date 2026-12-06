@@ -1,0 +1,57 @@
+# بینەری کامیرای IP — ئەپی ئەندرۆید
+
+ئەپێکی ئەندرۆیدە کە **هەموو جۆرە کامیرایەکی IP** دەخوێنێتەوە و بە **بەرزترین کوالیتی و ڕیسلەیشنی ڕەسەنی کامیرا** پیشانی دەدات. ئەندرۆیدی 8.0 یان نوێتری پێویستە.
+
+## دامەزراندن لەسەر مۆبایل
+
+1. فایلی `ipcam-viewer-arm64.apk` بنێرە بۆ مۆبایلەکەت. ئەمە بۆ زۆربەی مۆبایلە نوێکانە. بۆ مۆبایلی زۆر کۆن، `armeabi-v7a` بەکاربهێنە. ئەگەر دڵنیا نیت، `universal` بەکاربهێنە، کە لەسەر هەموو مۆبایلێک کار دەکات بەڵام قەبارەی گەورەترە.
+2. فایلەکە بکەرەوە. ئەگەر ئەندرۆید پرسیاری کرد، ڕێگە بدە بە **«دامەزراندن لە سەرچاوەی نەناسراو»** (Install unknown apps).
+3. ئەپەکە بکەرەوە و کلیک لە **+** بکە، یان لە **🔍 دۆزینەوەی کامیرا لە تۆڕ** بگەڕێ.
+
+> مۆبایلەکەت دەبێت بە هەمان Wi-Fi ی کامیراکانەوە بەسترابێت. ئەگەر لە دەرەوەی ماڵ سەیری دەکەیت، دەبێت Port Forwarding یان VPN ت هەبێت.
+
+## تایبەتمەندییەکان
+
+| | |
+|---|---|
+| 📡 **هەموو جۆرەکان** | RTSP، ONVIF، HTTP/MJPEG، وێنەی JPEG، HLS، RTMP. پشت بە libVLC دەبەستێت |
+| ⭐ **بەرزترین کوالیتی** | دوگمەی «دۆزینەوەی باشترین ستریم» لە ڕێگەی ONVIF لە کامیراکە دەپرسێت. ئەگەر ONVIF نەبوو، ڕێڕەوەکانی RTSP تاقی دەکاتەوە و ڕیسلەیشنی ڕاستەقینەی هەر ستریمێک لە SPS ی H.264/H.265 دەخوێنێتەوە، پاشان گەورەترینیان هەڵدەبژێرێت |
+| 🎯 **کوالیتی** | RTSP بە TCP، دیکۆدکردنی H.264 و H.265 بە GPU، و هیچ فرەیمێک فڕێ نادرێت |
+| 🔍 **دۆزینەوە** | گەڕانی ONVIF و پشکنینی تۆڕی Wi-Fi بۆ پۆرتی RTSP |
+| 🖥️ **چەند کامیرا** | هەموو کامیراکان پێکەوە لە یەک شاشەدا (خۆکار، یان 1 تا 4 لە هەر ڕیزێک) |
+| 🔎 **زوومی دیجیتاڵ** | بە دوو پەنجە تا 10×، و دوو جار لێدان بۆ زووم |
+| 📸 **وێنەگرتن** | بە PNG و ڕیسلەیشنی تەواو، دەچێتە گەلەری: `Pictures/IPCamViewer` |
+| ⏺️ **تۆمارکردن** | ستریمی کامیراکە بێ دووبارە ئینکۆدکردن کۆپی دەکرێت، بۆیە کوالیتی ١٠٠٪ وەک خۆیەتی. دەچێتە `Movies/IPCamViewer` |
+| 🚶 **هەستکردن بە جوڵە** | چوارچێوەی سوور لە دەوری ڤیدیۆکە، و تۆمارکردنی خۆکار کاتی جوڵە |
+| 🎮 **PTZ** | جۆیستیکی ONVIF: سووڕاندن، زووم و Home |
+| 🔊 **دەنگ** | لە شاشەی تەواودا دەنگ دادەگیرسێت یان دەکوژێتەوە |
+| 🔁 **پەیوەندیی خۆکار** | ئەگەر Wi-Fi یان کامیرا پچڕا، خۆی دووبارە پەیوەندی دەکاتەوە |
+| 🌐 **زمان** | کوردی (سۆرانی) و ئینگلیزی |
+
+## دروستکردنی APK
+
+```bash
+cd android
+./gradlew assembleRelease          # APK ـەکان لە app/build/outputs/apk/release/
+./gradlew testDebugUnitTest        # تاقیکردنەوەکان
+```
+
+پێویستە Android SDK (API 36) و JDK 17 دامەزرابن. یان پرۆژەکە لە **Android Studio** بکەرەوە.
+لەسەر GitHub، workflow ی `.github/workflows/android.yml` بە شێوەیەکی خۆکار APK دروست دەکات (بڕوانە Actions → Artifacts).
+
+## English
+
+An Android app (Kotlin, libVLC) that plays any IP camera (RTSP, ONVIF, HTTP MJPEG, JPEG snapshot, HLS, RTMP) at its native, highest quality.
+
+- **Best stream:** ONVIF profiles are sorted by resolution. Without ONVIF, brand and common RTSP paths are probed with `DESCRIBE` (Basic/Digest auth), and the real resolution is read from the H.264/H.265 SPS in the SDP.
+- **Quality:** RTSP over TCP, hardware H.264/H.265 decoding, and no frame dropping. Recording is a stream copy through `MediaPlayer.record()`, so there is no re-encoding. Snapshots are full-resolution PNG taken from the TextureView.
+- **Other features:** multi-camera grid, pinch zoom, motion detection with auto-record, ONVIF PTZ joystick, auto-reconnect with a stall watchdog, LAN discovery, and a Kurdish/English UI.
+
+| Path | Contents |
+|---|---|
+| `data/` | camera model, JSON store, brand URL templates |
+| `net/` | HTTP Basic/Digest, ONVIF client + WS-Discovery, RTSP probe, SPS parser, stream finder, LAN scan |
+| `player/` | `CameraView` (libVLC / JPEG polling, reconnect, record, snapshot, motion, zoom), gallery saver |
+| `ui/` | main grid, full-screen player, camera editor, discovery |
+
+Tests: `ParsersTest` covers SPS/SDP parsing, Digest auth and brand URLs. `LiveCameraTest` runs against real RTSP/ONVIF servers when `IPCAM_LIVE_TEST=1`.

@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- simple security camera -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,40 L70,32 C73,31.5 75,33 75.5,36 L77,46 C77.5,49 76,51 73,51.5 L33,59.5 C30,60 28,58.5 27.5,55.5 L26,45.5 C25.5,42.5 27,40.5 30,40 Z"/>
+    <path android:fillColor="#FF2F8CFF" android:pathData="M70,38 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M44,58 L48,57 L50,70 L58,70 L58,76 L44,76 Z"/>
+    <path android:fillColor="#FFFF4D4D" android:pathData="M36,47 m-2.5,0 a2.5,2.5 0,1 1,5 0 a2.5,2.5 0,1 1,-5 0"/>
+</vector>

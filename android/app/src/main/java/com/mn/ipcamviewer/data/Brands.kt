@@ -1,0 +1,69 @@
+package com.mn.ipcamviewer.data
+
+/**
+ * Stream URL templates of common IP camera brands. The MAIN stream (highest resolution)
+ * is always listed first. Placeholders: {host} {port} {ch} {ch0} {ch2} {hik}
+ */
+data class Brand(val key: String, val label: String, val port: Int, val paths: List<String>, val snapshot: String = "")
+
+object Brands {
+    val ALL = listOf(
+        Brand("generic", "Generic / Other (RTSP)", 554, listOf("rtsp://{host}:{port}/")),
+        Brand("onvif", "ONVIF (auto-detect best stream)", 554, emptyList()),
+        Brand("hikvision", "Hikvision / HiLook / Annke / EZVIZ", 554, listOf(
+            "rtsp://{host}:{port}/Streaming/Channels/{hik}",
+            "rtsp://{host}:{port}/h264/ch{ch}/main/av_stream",
+            "rtsp://{host}:{port}/ISAPI/Streaming/Channels/{hik}")),
+        Brand("dahua", "Dahua / Amcrest / Lorex / IMOU", 554, listOf(
+            "rtsp://{host}:{port}/cam/realmonitor?channel={ch}&subtype=0",
+            "rtsp://{host}:{port}/live")),
+        Brand("uniview", "Uniview (UNV)", 554, listOf(
+            "rtsp://{host}:{port}/unicast/c{ch}/s0/live", "rtsp://{host}:{port}/media/video{ch}")),
+        Brand("reolink", "Reolink", 554, listOf(
+            "rtsp://{host}:{port}/Preview_{ch2}_main",
+            "rtsp://{host}:{port}/h264Preview_{ch2}_main",
+            "rtsp://{host}:{port}/h265Preview_{ch2}_main")),
+        Brand("tapo", "TP-Link Tapo / VIGI", 554, listOf("rtsp://{host}:{port}/stream1")),
+        Brand("axis", "Axis", 554, listOf("rtsp://{host}:{port}/axis-media/media.amp", "http://{host}/mjpg/video.mjpg")),
+        Brand("hanwha", "Hanwha / Samsung Wisenet", 554, listOf(
+            "rtsp://{host}:{port}/profile2/media.smp", "rtsp://{host}:{port}/profile1/media.smp")),
+        Brand("vivotek", "Vivotek", 554, listOf("rtsp://{host}:{port}/live1s1.sdp")),
+        Brand("foscam", "Foscam", 88, listOf("rtsp://{host}:{port}/videoMain")),
+        Brand("yoosee", "Yoosee / V380 / Chinese ONVIF cams", 554, listOf(
+            "rtsp://{host}:{port}/onvif1", "rtsp://{host}:{port}/live/ch00_0", "rtsp://{host}:{port}/11")),
+        Brand("ipwebcam", "Android 'IP Webcam' app (HTTP)", 8080, listOf(
+            "http://{host}:{port}/video", "rtsp://{host}:{port}/h264_ulaw.sdp")),
+        Brand("mjpeg", "HTTP MJPEG (generic)", 80, listOf(
+            "http://{host}:{port}/video", "http://{host}:{port}/mjpg/video.mjpg",
+            "http://{host}:{port}/video.cgi", "http://{host}:{port}/videostream.cgi")),
+        Brand("snapshot", "HTTP JPEG snapshot", 80, listOf(
+            "http://{host}:{port}/snapshot.jpg", "http://{host}:{port}/image.jpg")),
+    )
+
+    val COMMON_RTSP_PATHS = listOf(
+        "/Streaming/Channels/101", "/cam/realmonitor?channel=1&subtype=0", "/stream1", "/Preview_01_main",
+        "/h264Preview_01_main", "/unicast/c1/s0/live", "/live/ch00_0", "/onvif1", "/profile2/media.smp",
+        "/axis-media/media.amp", "/live1s1.sdp", "/videoMain", "/h264/ch1/main/av_stream", "/live/main",
+        "/main", "/live", "/live.sdp", "/11", "/1", "/ch0_0.h264", "/stream0", "/",
+    )
+
+    fun byKey(key: String) = ALL.firstOrNull { it.key == key } ?: ALL[0]
+
+    private fun fmt(t: String, host: String, port: Int, ch: Int): String {
+        val c = ch.coerceAtLeast(1)
+        return t.replace("{host}", host).replace("{port}", port.toString()).replace("{ch2}", "%02d".format(c))
+            .replace("{ch0}", (c - 1).toString()).replace("{hik}", (c * 100 + 1).toString())
+            .replace("{ch}", c.toString())
+    }
+
+    fun candidateUrls(brandKey: String, host: String, port: Int, channel: Int): List<String> {
+        val b = byKey(brandKey)
+        val p = if (port > 0) port else b.port
+        val urls = if (b.key == "generic" || b.key == "onvif") COMMON_RTSP_PATHS.map { "rtsp://$host:$p$it" }
+        else b.paths.map { fmt(it, host, p, channel) }
+        return urls.distinct()
+    }
+
+    fun defaultUrl(brandKey: String, host: String, port: Int, channel: Int): String =
+        candidateUrls(brandKey, host, port, channel).firstOrNull() ?: ""
+}

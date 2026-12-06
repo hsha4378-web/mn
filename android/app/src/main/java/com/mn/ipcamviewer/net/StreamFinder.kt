@@ -1,0 +1,79 @@
+package com.mn.ipcamviewer.net
+
+import com.mn.ipcamviewer.data.Brands
+import com.mn.ipcamviewer.data.Camera
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+class FindResult(
+    val streams: List<StreamInfo>,
+    val device: Map<String, String>?,
+    val ptzProfile: String,
+    val onvifXaddr: String,
+    val authFailed: Boolean,
+)
+
+/**
+ * Finds the highest-quality stream of a camera:
+ * 1. ONVIF: asks the camera for all its profiles, sorted by resolution.
+ * 2. Otherwise tries the brand's / common RTSP paths and reads each stream's real resolution from its SDP.
+ */
+object StreamFinder {
+    suspend fun find(cam: Camera, progress: (Int, Int) -> Unit = { _, _ -> }): FindResult = withContext(Dispatchers.IO) {
+        val streams = mutableListOf<StreamInfo>()
+        var device: Map<String, String>? = null
+        var ptz = ""
+        var xaddr = ""
+        val authFailed = AtomicBoolean(false)
+
+        if (cam.host.isNotEmpty()) {
+            try {
+                val c = OnvifClient(cam.host, cam.onvifPort, cam.username, cam.password, cam.onvifXaddr)
+                device = c.connect()
+                xaddr = c.deviceUrl
+                val profiles = c.sortedProfiles()
+                if (c.ptzUrl.isNotEmpty()) ptz = profiles.firstOrNull { it.hasPtz }?.token ?: ""
+                for (p in profiles) {
+                    val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
+                    if (uri.isNotEmpty() && streams.none { it.url == uri })
+                        streams.add(StreamInfo(uri, p.width, p.height, p.encoding, "ONVIF ${p.name}"))
+                }
+            } catch (e: OnvifException) {
+                if (e.message?.contains("auth", true) == true) authFailed.set(true)
+            }
+        }
+
+        if (streams.isEmpty() && cam.host.isNotEmpty()) {
+            val brand = if (cam.brand == "onvif") "generic" else cam.brand
+            val urls = Brands.candidateUrls(brand, cam.host, cam.port, cam.channel).toMutableList()
+            if (brand != "generic") Brands.candidateUrls("generic", cam.host, if (cam.port > 0) cam.port else 554, cam.channel)
+                .forEach { if (it !in urls) urls.add(it) }
+            val done = AtomicInteger(0)
+            val sem = Semaphore(6)
+            val found = coroutineScope {
+                urls.mapIndexed { i, u ->
+                    async {
+                        sem.withPermit {
+                            val r = RtspProbe.check(u, cam.username, cam.password) { authFailed.set(true) }
+                            progress(done.incrementAndGet(), urls.size)
+                            r?.let { i to it }
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            // highest resolution first; when unknown keep the template order (main stream is listed first)
+            streams += found.sortedWith(compareByDescending<Pair<Int, StreamInfo>> { it.second.pixels }.thenBy { it.first })
+                .map { it.second }
+        } else if (cam.host.isEmpty() && cam.url.isNotEmpty()) {
+            RtspProbe.check(cam.url, cam.username, cam.password) { authFailed.set(true) }?.let { streams += it }
+        }
+        FindResult(streams, device, ptz, xaddr, authFailed.get())
+    }
+}
