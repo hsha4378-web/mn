@@ -43,13 +43,21 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             prefs.edit().putBoolean("auto_setup_shown", true).apply()
             openAutoSetup()
         }
+        // the camera chosen as "open on start" goes straight to full screen
+        if (savedInstanceState == null && store.get(store.startupCameraId) != null) {
+            skipGridStart = true
+            openPlayer(store.startupCameraId)
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private var started = false
+    /** the grid is hidden behind the startup camera: don't open every stream for nothing */
+    private var skipGridStart = false
 
     override fun onStart() {
         super.onStart()
+        if (skipGridStart) { skipGridStart = false; return }
         syncViews()
         started = true
         views.values.forEach { it.start() }
@@ -113,6 +121,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             menu.add(0, 8, 0, R.string.open_full)
             if (v.recording) menu.add(0, 2, 0, R.string.stop_record)
             menu.add(0, 3, 0, R.string.reconnect)
+            menu.add(0, 9, 0, R.string.open_on_start).apply { isCheckable = true; isChecked = store.startupCameraId == id }
             menu.add(0, 4, 0, R.string.edit)
             menu.add(0, 5, 0, R.string.move_up)
             menu.add(0, 6, 0, R.string.move_down)
@@ -120,6 +129,11 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     8 -> openPlayer(id)
+                    9 -> {
+                        val on = store.startupCameraId != id
+                        store.startupCameraId = if (on) id else ""
+                        Toast.makeText(this@MainActivity, if (on) getString(R.string.startup_set, v.camera.name) else getString(R.string.startup_cleared), Toast.LENGTH_SHORT).show()
+                    }
                     2 -> v.stopRecording()
                     3 -> v.reconnect()
                     4 -> startActivity(Intent(this@MainActivity, EditCameraActivity::class.java).putExtra(EditCameraActivity.EXTRA_ID, id))

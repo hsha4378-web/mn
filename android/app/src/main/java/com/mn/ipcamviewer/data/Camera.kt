@@ -24,6 +24,9 @@ data class Camera(
     var motionEnabled: Boolean = false,
     var motionSensitivity: Int = 50,
     var recordOnMotion: Boolean = false,
+    /** some cameras pan/tilt the wrong way: reverse left/right or up/down */
+    var ptzInvertX: Boolean = false,
+    var ptzInvertY: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("name", name); put("url", url); put("subUrl", subUrl); put("username", username)
@@ -32,6 +35,7 @@ data class Camera(
         put("ptzProfile", ptzProfile); put("transport", transport); put("hwDecoding", hwDecoding)
         put("motionEnabled", motionEnabled); put("motionSensitivity", motionSensitivity)
         put("recordOnMotion", recordOnMotion)
+        put("ptzInvertX", ptzInvertX); put("ptzInvertY", ptzInvertY)
     }
 
     companion object {
@@ -54,6 +58,8 @@ data class Camera(
             motionEnabled = o.optBoolean("motionEnabled", false),
             motionSensitivity = o.optInt("motionSensitivity", 50),
             recordOnMotion = o.optBoolean("recordOnMotion", false),
+            ptzInvertX = o.optBoolean("ptzInvertX", false),
+            ptzInvertY = o.optBoolean("ptzInvertY", false),
         )
     }
 }

@@ -35,6 +35,8 @@
             android:paddingEnd="8dp"
             android:textColor="@android:color/white"
             android:textSize="17sp" />
+        <ImageButton android:id="@+id/btnInfo" style="@style/PlayerButton" android:contentDescription="@string/stream_info" android:src="@drawable/ic_info" />
+        <ImageButton android:id="@+id/btnPin" style="@style/PlayerButton" android:contentDescription="@string/open_on_start" android:src="@drawable/ic_pin" />
     </LinearLayout>
 
     <LinearLayout
@@ -54,15 +56,31 @@
         <ImageButton android:id="@+id/btnZoom" style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
     </LinearLayout>
 
-    <GridLayout
+    <LinearLayout
         android:id="@+id/ptzPanel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical|end"
         android:layout_marginEnd="12dp"
         android:background="#88000000"
-        android:columnCount="3"
-        android:layoutDirection="ltr"
-        android:padding="6dp"
-        android:visibility="gone" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone">
+        <com.mn.ipcamviewer.ui.JoystickView
+            android:id="@+id/joystick"
+            android:layout_width="170dp"
+            android:layout_height="170dp" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+            <Button android:id="@+id/ptzZoomOut" style="@style/PtzButton" android:text="−" />
+            <Button android:id="@+id/ptzHome" style="@style/PtzButton" android:contentDescription="@string/ptz_home" android:text="⌂" />
+            <Button android:id="@+id/ptzZoomIn" style="@style/PtzButton" android:text="+" />
+        </LinearLayout>
+        <CheckBox android:id="@+id/invertX" style="@style/PtzCheck" android:text="@string/invert_lr" />
+        <CheckBox android:id="@+id/invertY" style="@style/PtzCheck" android:text="@string/invert_ud" />
+    </LinearLayout>
 </FrameLayout>

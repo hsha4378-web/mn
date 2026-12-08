@@ -90,4 +90,20 @@
     <string name="open_full">کردنەوە بە شاشەی تەواو</string>
     <string name="no_answer">کامیراکە ڤیدیۆ نانێرێت. دووبارە هەوڵ دەدرێتەوە…</string>
     <string name="no_video_decoded">ڤیدیۆ دەگات بەڵام پیشان نادرێت. دووبارە هەوڵ دەدرێتەوە…</string>
+    <string name="open_on_start">ئەم کامیرایە لە کاتی کردنەوەی ئەپەکە بکەرەوە</string>
+    <string name="startup_set">%s ڕاستەوخۆ دەکرێتەوە کاتێک ئەپەکە دەکەیتەوە</string>
+    <string name="startup_cleared">ئەپەکە بە هەموو کامیراکان دەکرێتەوە</string>
+    <string name="invert_lr">پێچەوانەی چەپ/ڕاست</string>
+    <string name="invert_ud">پێچەوانەی سەر/خوار</string>
+    <string name="ptz_home">ماڵەوە</string>
+    <string name="stream_info">کوالیتیی ستریم</string>
+    <string name="info_now">ئێستا پیشان دەدرێت: %1$s</string>
+    <string name="info_profiles">پرۆفایلەکانی کامیرا (ONVIF):</string>
+    <string name="info_max">بەرزترین ڕیسلەیشن کە کامیراکە دەتوانێت: %1$s</string>
+    <string name="info_checking">پرسیار لە کامیراکە دەکرێت…</string>
+    <string name="info_no_onvif">ONVIF وەڵامی نەدایەوە، بۆیە ناتوانرێت ڕێکخستنی کامیراکە لە ئەپەکەوە بخوێنرێتەوە یان بگۆڕدرێت. لە پەڕەی وێبی کامیراکە Main Stream بکە بە بەرزترین ڕیسلەیشن.</string>
+    <string name="set_max_quality">کامیراکە بکە بە بەرزترین کوالیتی</string>
+    <string name="max_quality_done">کرا: %1$s ← %2$s. دووبارە پەیوەندی دەکرێتەوە…</string>
+    <string name="max_quality_same">کامیراکە ئێستا بەرزترین ڕیسلەیشنی خۆی دەنێرێت.</string>
+    <string name="max_quality_failed">کامیراکە گۆڕانکارییەکەی ڕەتکردەوە (%1$s). لە پەڕەی وێبی کامیراکە بیگۆڕە: Video ← Main Stream ← بەرزترین ڕیسلەیشن.</string>
 </resources>

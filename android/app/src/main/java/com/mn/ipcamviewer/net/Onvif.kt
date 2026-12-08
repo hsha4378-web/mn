@@ -25,8 +25,18 @@ class OnvifException(msg: String) : Exception(msg)
 
 data class OnvifProfile(
     val token: String, val name: String, val encoding: String, val width: Int, val height: Int,
-    val fps: Float, val bitrate: Int, val hasPtz: Boolean,
+    val fps: Float, val bitrate: Int, val hasPtz: Boolean, val encoderToken: String = "",
 )
+
+/** What the camera's encoder can do (from GetVideoEncoderConfigurationOptions). */
+data class EncoderOptions(val resolutions: List<Pair<Int, Int>>, val maxFps: Int, val maxBitrate: Int) {
+    val best get() = resolutions.maxByOrNull { it.first * it.second }
+}
+
+/** Result of raising a profile to the camera's maximum quality. */
+data class QualityChange(val oldW: Int, val oldH: Int, val newW: Int, val newH: Int, val oldBitrate: Int, val newBitrate: Int) {
+    val changed get() = oldW != newW || oldH != newH || oldBitrate != newBitrate
+}
 
 data class DiscoveredDevice(
     val ip: String, val port: Int, val xaddr: String = "", val name: String = "", val hardware: String = "",
@@ -144,7 +154,86 @@ class OnvifClient(
             fps = rc?.text("FrameRateLimit")?.toFloatOrNull() ?: 0f,
             bitrate = rc?.text("BitrateLimit")?.toFloatOrNull()?.toInt() ?: 0,
             hasPtz = p.first("PTZConfiguration") != null,
+            encoderToken = vec?.getAttribute("token") ?: "",
         )
+    }
+
+    /** Resolutions / fps / bitrate the camera supports for this encoder configuration. */
+    fun encoderOptions(encoderToken: String, profileToken: String, encoding: String): EncoderOptions {
+        val root = call(mediaUrl, "<GetVideoEncoderConfigurationOptions xmlns=\"$MEDIA\">" +
+            "<ConfigurationToken>${esc(encoderToken)}</ConfigurationToken><ProfileToken>${esc(profileToken)}</ProfileToken>" +
+            "</GetVideoEncoderConfigurationOptions>")
+        // prefer the section of the current codec (<H264>, <H265>, <JPEG>...), else take all
+        val enc = encoding.uppercase().replace("HEVC", "H265")
+        val section = root.all(enc).firstOrNull { it.all("ResolutionsAvailable").isNotEmpty() } ?: root
+        val res = section.all("ResolutionsAvailable").mapNotNull { r ->
+            val w = r.text("Width").toIntOrNull() ?: return@mapNotNull null
+            val h = r.text("Height").toIntOrNull() ?: return@mapNotNull null
+            w to h
+        }.distinct()
+        val fps = section.all("FrameRateRange").mapNotNull { it.text("Max").toIntOrNull() }.maxOrNull() ?: 0
+        val br = (section.all("BitrateRange") + root.all("BitrateRange")).mapNotNull { it.text("Max").toIntOrNull() }.maxOrNull() ?: 0
+        return EncoderOptions(res, fps, br)
+    }
+
+    /**
+     * Sets the profile's encoder to the highest resolution the camera supports and raises the bitrate
+     * (never lowers anything). Saved permanently in the camera.
+     */
+    fun raiseToMaxQuality(profile: OnvifProfile): QualityChange {
+        val opts = encoderOptions(profile.encoderToken, profile.token, profile.encoding)
+        val best = opts.best ?: throw OnvifException("camera did not report its resolutions")
+        val cfg = call(mediaUrl, "<GetVideoEncoderConfiguration xmlns=\"$MEDIA\">" +
+            "<ConfigurationToken>${esc(profile.encoderToken)}</ConfigurationToken></GetVideoEncoderConfiguration>")
+            .first("Configuration") ?: throw OnvifException("no encoder configuration")
+        val res = cfg.first("Resolution") ?: throw OnvifException("no resolution in configuration")
+        val oldW = res.text("Width").toIntOrNull() ?: 0
+        val oldH = res.text("Height").toIntOrNull() ?: 0
+        val newW: Int
+        val newH: Int
+        if (best.first * best.second > oldW * oldH) { newW = best.first; newH = best.second } else { newW = oldW; newH = oldH }
+        res.first("Width")?.textContent = newW.toString()
+        res.first("Height")?.textContent = newH.toString()
+        // bitrate: enough for the resolution (kbps), never above the camera's limit, never lower than before
+        val rc = cfg.first("RateControl")
+        val oldBr = rc?.text("BitrateLimit")?.toFloatOrNull()?.toInt() ?: 0
+        val h265 = profile.encoding.uppercase().let { it.contains("265") || it.contains("HEVC") }
+        val wanted = (newW.toLong() * newH / 1_000_000.0 * (if (h265) 1000 else 1800)).toInt()
+        var newBr = maxOf(oldBr, wanted)
+        if (opts.maxBitrate > 0) newBr = minOf(newBr, maxOf(opts.maxBitrate, oldBr))
+        if (rc != null && oldBr > 0) rc.first("BitrateLimit")?.textContent = newBr.toString() else newBr = oldBr
+        val change = QualityChange(oldW, oldH, newW, newH, oldBr, newBr)
+        if (!change.changed) return change
+        call(mediaUrl, "<SetVideoEncoderConfiguration xmlns=\"$MEDIA\">" + serialize(cfg) +
+            "<ForcePersistence>true</ForcePersistence></SetVideoEncoderConfiguration>")
+        return change
+    }
+
+    /** Element back to XML with explicit namespaces on every element (prefix-independent, works on any parser). */
+    private fun serialize(el: Element): String = buildString {
+        fun write(e: Element) {
+            val name = e.localName ?: e.nodeName.substringAfter(':')
+            append('<').append(name)
+            e.namespaceURI?.let { append(" xmlns=\"").append(esc(it)).append('"') }
+            val attrs = e.attributes
+            for (i in 0 until attrs.length) {
+                val a = attrs.item(i)
+                if (a.nodeName.startsWith("xmlns")) continue
+                if (a.namespaceURI != null) continue // skip foreign-namespace attributes
+                append(' ').append(a.localName ?: a.nodeName).append("=\"").append(esc(a.nodeValue)).append('"')
+            }
+            append('>')
+            val kids = e.childNodes
+            for (i in 0 until kids.length) {
+                val k = kids.item(i)
+                when (k.nodeType) {
+                    org.w3c.dom.Node.ELEMENT_NODE -> write(k as Element)
+                    org.w3c.dom.Node.TEXT_NODE, org.w3c.dom.Node.CDATA_SECTION_NODE -> append(esc(k.nodeValue))
+                }
+            }
+            append("</").append(name).append('>')
+        }
+        write(el)
     }
 
     fun streamUri(token: String): String = fixHost(call(mediaUrl,

@@ -92,4 +92,20 @@
     <string name="open_full">Open full screen</string>
     <string name="no_answer">The camera does not send video. Retrying…</string>
     <string name="no_video_decoded">Video arrives but cannot be shown. Retrying…</string>
+    <string name="open_on_start">Open this camera on start</string>
+    <string name="startup_set">%s will open when the app starts</string>
+    <string name="startup_cleared">The app will start with all cameras</string>
+    <string name="invert_lr">Reverse left/right</string>
+    <string name="invert_ud">Reverse up/down</string>
+    <string name="ptz_home">Home</string>
+    <string name="stream_info">Stream quality</string>
+    <string name="info_now">Playing now: %1$s</string>
+    <string name="info_profiles">Camera profiles (ONVIF):</string>
+    <string name="info_max">Highest resolution the camera supports: %1$s</string>
+    <string name="info_checking">Asking the camera…</string>
+    <string name="info_no_onvif">ONVIF did not answer, so the camera\'s settings cannot be read or changed from the app. Set the main stream to the highest resolution on the camera\'s web page.</string>
+    <string name="set_max_quality">Set camera to maximum quality</string>
+    <string name="max_quality_done">Done: %1$s → %2$s. Reconnecting…</string>
+    <string name="max_quality_same">The camera already sends its highest resolution.</string>
+    <string name="max_quality_failed">The camera refused the change (%1$s). Set it on the camera\'s web page: Video → Main stream → highest resolution.</string>
 </resources>

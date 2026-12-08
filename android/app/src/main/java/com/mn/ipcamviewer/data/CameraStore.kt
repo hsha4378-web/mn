@@ -16,6 +16,11 @@ class CameraStore private constructor(context: Context) {
         get() = prefs.getBoolean("overlay", true)
         set(v) = prefs.edit().putBoolean("overlay", v).apply()
 
+    /** camera opened full screen when the app starts ("" = show the grid) */
+    var startupCameraId: String
+        get() = prefs.getString("startup", "") ?: ""
+        set(v) = prefs.edit().putString("startup", v).apply()
+
     init {
         val arr = JSONArray(prefs.getString("cameras", "[]"))
         for (i in 0 until arr.length()) cameras.add(Camera.fromJson(arr.getJSONObject(i)))
@@ -31,6 +36,7 @@ class CameraStore private constructor(context: Context) {
 
     fun remove(id: String) {
         cameras.removeAll { it.id == id }
+        if (startupCameraId == id) startupCameraId = ""
         save()
     }
 

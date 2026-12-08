@@ -6,6 +6,8 @@ import com.mn.ipcamviewer.net.RtspProbe
 import com.mn.ipcamviewer.net.StreamFinder
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
@@ -58,6 +60,38 @@ class LiveCameraTest {
         c.connect()
         c.continuousMove("main", 0.5f, 0f, 0f)
         c.stop("main")
+    }
+
+    /** "Set camera to maximum quality": main profile 2688x1520 (4 MP) -> 2592x1944 (5 MP) from the H265 options. */
+    @Test fun raiseToMaxQuality() {
+        live()
+        resetFake()
+        try {
+            val c = OnvifClient("127.0.0.1", 8095, "admin", "12345")
+            c.connect()
+            val main = c.sortedProfiles().first()
+            assertEquals("vec_main", main.encoderToken)
+            val opts = c.encoderOptions(main.encoderToken, main.token, main.encoding)
+            assertEquals(2592 to 1944, opts.best)
+            assertEquals(8192, opts.maxBitrate)
+            val ch = c.raiseToMaxQuality(main)
+            assertEquals(2592, ch.newW); assertEquals(1944, ch.newH)
+            assertEquals(6144, ch.oldBitrate)
+            assertTrue(ch.newBitrate in 6144..8192)
+            val after = c.sortedProfiles().first()
+            assertEquals(2592, after.width); assertEquals(1944, after.height)
+            assertEquals(ch.newBitrate, after.bitrate)
+            // already at the maximum: nothing is sent again
+            assertFalse(c.raiseToMaxQuality(after).changed)
+        } finally { resetFake() }
+    }
+
+    private fun resetFake() {
+        val con = java.net.URL("http://127.0.0.1:8095/").openConnection() as java.net.HttpURLConnection
+        con.requestMethod = "POST"; con.doOutput = true
+        con.outputStream.use { it.write("ResetFake".toByteArray()) }
+        con.responseCode
+        con.disconnect()
     }
 
     /** What auto-setup does: only IP + username/password known, ONVIF on a port found by the scan. */

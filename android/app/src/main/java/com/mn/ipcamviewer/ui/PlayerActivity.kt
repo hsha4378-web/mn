@@ -7,9 +7,8 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
+import android.widget.CheckBox
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
@@ -20,11 +19,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.mn.ipcamviewer.R
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.net.OnvifClient
+import com.mn.ipcamviewer.net.OnvifProfile
+import com.mn.ipcamviewer.net.RtspProbe
 import com.mn.ipcamviewer.player.CameraView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -35,7 +41,8 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var view: CameraView
     private lateinit var topBar: View
     private lateinit var bottomBar: View
-    private lateinit var ptzPanel: GridLayout
+    private lateinit var ptzPanel: View
+    private lateinit var btnPin: ImageButton
     private lateinit var btnRecord: ImageButton
     private lateinit var btnSound: ImageButton
     private lateinit var btnMotion: ImageButton
@@ -43,6 +50,9 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     private val hideControls = Runnable { setControlsVisible(false) }
     private var onvif: OnvifClient? = null
     private val ptzLock = Mutex()
+    /** wanted PTZ speed (pan, tilt, zoom), rounded so tiny finger moves don't flood the camera */
+    private data class PtzSpeed(val x: Float, val y: Float, val z: Float)
+    private val ptzTarget = MutableStateFlow(PtzSpeed(0f, 0f, 0f))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +109,15 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             bump()
         }
         findViewById<View>(R.id.btnZoom).setOnClickListener { view.resetZoom(); bump() }
+        findViewById<View>(R.id.btnInfo).setOnClickListener { showStreamInfo() }
+        btnPin = findViewById(R.id.btnPin)
+        btnPin.setOnClickListener {
+            val store = CameraStore.get(this)
+            val on = store.startupCameraId != cam.id
+            store.startupCameraId = if (on) cam.id else ""
+            toast(if (on) getString(R.string.startup_set, cam.name) else getString(R.string.startup_cleared))
+            refreshButtons(); bump()
+        }
         buildPtzPanel()
         refreshButtons()
         bump()
@@ -113,6 +132,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         btnRecord.setColorFilter(if (view.recording) 0xFFFF5050.toInt() else 0xFFFFFFFF.toInt())
         btnSound.setImageResource(if (view.muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on)
         btnMotion.alpha = if (view.camera.motionEnabled) 1f else 0.45f
+        btnPin.alpha = if (CameraStore.get(this).startupCameraId == view.camera.id) 1f else 0.45f
     }
 
     private fun setControlsVisible(v: Boolean) {
@@ -135,45 +155,148 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     // ---------------------------------------------------------------- PTZ (ONVIF continuous move)
     @SuppressLint("ClickableViewAccessibility")
     private fun buildPtzPanel() {
-        val dirs = listOf(
-            "↖" to floatArrayOf(-1f, 1f, 0f), "↑" to floatArrayOf(0f, 1f, 0f), "↗" to floatArrayOf(1f, 1f, 0f),
-            "←" to floatArrayOf(-1f, 0f, 0f), "⌂" to null, "→" to floatArrayOf(1f, 0f, 0f),
-            "↙" to floatArrayOf(-1f, -1f, 0f), "↓" to floatArrayOf(0f, -1f, 0f), "↘" to floatArrayOf(1f, -1f, 0f),
-            "−" to floatArrayOf(0f, 0f, -1f), "" to null, "+" to floatArrayOf(0f, 0f, 1f),
-        )
-        val size = (56 * resources.displayMetrics.density).toInt()
-        for ((label, vec) in dirs) {
-            val b = Button(this).apply {
-                text = label
-                textSize = 20f
-                minWidth = 0; minHeight = 0
-                visibility = if (label.isEmpty()) View.INVISIBLE else View.VISIBLE
+        val cam = view.camera
+        val joy = findViewById<JoystickView>(R.id.joystick)
+        joy.onMove = { x, y -> setPtz(x, y, 0f); handler.removeCallbacks(hideControls) }
+        joy.onRelease = { setPtz(0f, 0f, 0f); bump() }
+        fun holdZoom(id: Int, dir: Float) = findViewById<View>(id).setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> setPtz(0f, 0f, dir)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> setPtz(0f, 0f, 0f)
             }
-            if (label == "⌂") b.setOnClickListener { ptz { c, t -> c.gotoHome(t) } }
-            else if (vec != null) b.setOnTouchListener { _, e ->
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> ptz { c, t -> c.continuousMove(t, vec[0] * 0.5f, vec[1] * 0.5f, vec[2] * 0.5f) }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> ptz { c, t -> c.stop(t) }
-                }
+            bump()
+            false
+        }
+        holdZoom(R.id.ptzZoomIn, 0.5f)
+        holdZoom(R.id.ptzZoomOut, -0.5f)
+        findViewById<View>(R.id.ptzHome).setOnClickListener { ptz { c, t -> c.gotoHome(t) }; bump() }
+        fun invert(id: Int, get: () -> Boolean, set: (Boolean) -> Unit) = findViewById<CheckBox>(id).apply {
+            isChecked = get()
+            setOnCheckedChangeListener { _, on ->
+                set(on)
+                CameraStore.get(this@PlayerActivity).let { st -> st.get(cam.id)?.let { c -> st.upsert(c.copy(ptzInvertX = cam.ptzInvertX, ptzInvertY = cam.ptzInvertY)) } }
                 bump()
-                false
             }
-            ptzPanel.addView(b, GridLayout.LayoutParams().apply { width = size; height = size })
+        }
+        invert(R.id.invertX, { cam.ptzInvertX }) { cam.ptzInvertX = it }
+        invert(R.id.invertY, { cam.ptzInvertY }) { cam.ptzInvertY = it }
+
+        // one sender: always sends the newest speed, in order, never more than one request at a time
+        lifecycleScope.launch(Dispatchers.IO) {
+            var sent = PtzSpeed(0f, 0f, 0f)
+            ptzTarget.collect { want ->
+                if (want == sent) return@collect
+                val stop = want.x == 0f && want.y == 0f && want.z == 0f
+                runPtz { c, t -> if (stop) c.stop(t) else c.continuousMove(t, want.x, want.y, want.z) }
+                sent = want
+            }
         }
     }
 
-    private fun ptz(action: (OnvifClient, String) -> Unit) {
+    private fun setPtz(x: Float, y: Float, z: Float) {
         val cam = view.camera
-        lifecycleScope.launch(Dispatchers.IO) {
-            ptzLock.withLock { // keep move/stop in order
+        fun q(v: Float) = (v * 10).roundToInt() / 10f // 0.1 steps
+        val px = q(if (cam.ptzInvertX) -x else x)
+        val py = q(if (cam.ptzInvertY) -y else y)
+        ptzTarget.value = PtzSpeed(if (abs(px) < 0.05f) 0f else px, if (abs(py) < 0.05f) 0f else py, z)
+    }
+
+    private fun ptz(action: (OnvifClient, String) -> Unit) {
+        lifecycleScope.launch(Dispatchers.IO) { runPtz(action) }
+    }
+
+    private suspend fun runPtz(action: (OnvifClient, String) -> Unit) {
+        val cam = view.camera
+        ptzLock.withLock { // keep move/stop in order
+            try {
+                action(onvifClient(), cam.ptzProfile)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { toast("PTZ: ${e.message}") }
+            }
+        }
+    }
+
+    private fun onvifClient(): OnvifClient {
+        val cam = view.camera
+        return onvif ?: OnvifClient(cam.host, cam.onvifPort, cam.username, cam.password, cam.onvifXaddr)
+            .also { it.connect(); onvif = it }
+    }
+
+    // ---------------------------------------------------------------- stream quality
+    private fun res(w: Int, h: Int) = if (w > 0) "${w}×$h (${"%.1f".format(w * h / 1e6)} MP)" else "?"
+
+    private fun showStreamInfo() {
+        handler.removeCallbacks(hideControls)
+        val cam = view.camera
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.stream_info)
+            .setMessage(getString(R.string.info_checking))
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener { bump() }
+            .show()
+        lifecycleScope.launch {
+            val text = StringBuilder(getString(R.string.info_now, res(view.videoWidth, view.videoHeight)))
+            var best: OnvifProfile? = null
+            withContext(Dispatchers.IO) {
+                runCatching { RtspProbe.check(cam.url, cam.username, cam.password) }.getOrNull()?.let {
+                    if (it.width > 0) text.append("\nRTSP: ${it.resolution} ${it.codec}")
+                }
+                if (cam.host.isEmpty()) return@withContext
                 try {
-                    val c = onvif ?: OnvifClient(cam.host, cam.onvifPort, cam.username, cam.password, cam.onvifXaddr)
-                        .also { it.connect(); onvif = it }
-                    action(c, cam.ptzProfile)
+                    val c = onvifClient()
+                    val profiles = c.sortedProfiles()
+                    text.append("\n\n").append(getString(R.string.info_profiles))
+                    profiles.forEach { p ->
+                        text.append("\n• ${p.name}: ${res(p.width, p.height)} ${p.encoding} ${p.fps.roundToInt()}fps ${p.bitrate}kbps")
+                    }
+                    best = profiles.firstOrNull()
+                    best?.let { p ->
+                        runCatching { c.encoderOptions(p.encoderToken, p.token, p.encoding) }.getOrNull()?.best?.let { m ->
+                            text.append("\n\n").append(getString(R.string.info_max, res(m.first, m.second)))
+                        }
+                    }
                 } catch (e: Exception) {
-                    launch(Dispatchers.Main) { toast("PTZ: ${e.message}") }
+                    text.append("\n\n").append(getString(R.string.info_no_onvif))
                 }
             }
+            if (!dialog.isShowing) return@launch
+            val p = best
+            if (p == null) { dialog.setMessage(text); return@launch }
+            dialog.dismiss() // show again with the "maximum quality" button
+            MaterialAlertDialogBuilder(this@PlayerActivity)
+                .setTitle(R.string.stream_info)
+                .setMessage(text)
+                .setPositiveButton(R.string.set_max_quality) { _, _ -> setMaxQuality(p) }
+                .setNegativeButton(R.string.cancel, null)
+                .setOnDismissListener { bump() }
+                .show()
+        }
+    }
+
+    /** Raise the best profile to the camera's highest resolution/bitrate and play that profile's stream. */
+    private fun setMaxQuality(p: OnvifProfile) {
+        val cam = view.camera
+        lifecycleScope.launch {
+            val msg = withContext(Dispatchers.IO) {
+                try {
+                    val c = onvifClient()
+                    val ch = c.raiseToMaxQuality(p)
+                    val uri = runCatching { c.streamUri(p.token) }.getOrDefault("")
+                    val urlChanged = uri.isNotEmpty() && uri != cam.url
+                    if (urlChanged) {
+                        cam.url = uri
+                        CameraStore.get(this@PlayerActivity).let { st -> st.get(cam.id)?.let { st.upsert(it.copy(url = uri)) } }
+                    }
+                    when {
+                        ch.changed -> getString(R.string.max_quality_done, res(ch.oldW, ch.oldH), res(ch.newW, ch.newH))
+                        urlChanged -> getString(R.string.max_quality_done, res(view.videoWidth, view.videoHeight), res(p.width, p.height))
+                        else -> getString(R.string.max_quality_same)
+                    }.also { if (ch.changed || urlChanged) withContext(Dispatchers.Main) { view.bind(cam); view.reconnect() } }
+                } catch (e: Exception) {
+                    getString(R.string.max_quality_failed, e.message ?: "?")
+                }
+            }
+            MaterialAlertDialogBuilder(this@PlayerActivity).setMessage(msg).setPositiveButton(android.R.string.ok, null).show()
         }
     }
 
