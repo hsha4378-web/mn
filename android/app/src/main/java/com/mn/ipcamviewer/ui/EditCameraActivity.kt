@@ -23,6 +23,7 @@ import com.mn.ipcamviewer.data.Brands
 import com.mn.ipcamviewer.data.Camera
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.net.RtspProbe
+import com.mn.ipcamviewer.net.Creds
 import com.mn.ipcamviewer.net.StreamFinder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -142,8 +143,8 @@ class EditCameraActivity : AppCompatActivity() {
         host = txt(host),
         port = txt(port).toIntOrNull() ?: 0,
         channel = txt(channel).toIntOrNull()?.coerceAtLeast(1) ?: 1,
-        username = txt(username),
-        password = password.text?.toString() ?: "",
+        username = Creds.clean(txt(username)),
+        password = Creds.clean(password.text?.toString() ?: ""),
         onvifPort = txt(onvifPort).toIntOrNull() ?: 80,
         url = txt(url),
         transport = if (tcp.isChecked) "tcp" else "udp",
@@ -192,7 +193,7 @@ class EditCameraActivity : AppCompatActivity() {
             if (res.onvifAuthFailed) lines += getString(R.string.onvif_user_hint)
             if (res.streams.isEmpty()) {
                 lines += getString(if (res.authFailed) R.string.auth_failed else R.string.none_found)
-                if (res.authFailed) lines += getString(R.string.auth_lock_hint)
+                if (res.authFailed) lines += AuthText.explain(this@EditCameraActivity, res) ?: getString(R.string.auth_lock_hint)
                 info.text = lines.joinToString("\n")
                 return@launch
             }

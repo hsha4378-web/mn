@@ -26,6 +26,7 @@ import com.mn.ipcamviewer.R
 import com.mn.ipcamviewer.data.Brands
 import com.mn.ipcamviewer.data.Camera
 import com.mn.ipcamviewer.data.CameraStore
+import com.mn.ipcamviewer.net.Creds
 import com.mn.ipcamviewer.net.DiscoveredDevice
 import com.mn.ipcamviewer.net.NetScan
 import com.mn.ipcamviewer.net.OnvifDiscovery
@@ -186,7 +187,7 @@ class AutoSetupActivity : AppCompatActivity() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0); addView(u); addView(p) }
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.camera_login) + "  " + row.dev.ip).setView(box)
             .setPositiveButton(R.string.add) { _, _ ->
-                row.user = u.text.toString(); row.pass = p.text.toString(); row.checked = true
+                row.user = Creds.clean(u.text.toString()); row.pass = Creds.clean(p.text.toString()); row.checked = true
                 addSelected(listOf(row))
             }
             .setNegativeButton(R.string.cancel, null).show()
@@ -195,8 +196,8 @@ class AutoSetupActivity : AppCompatActivity() {
     private fun addSelected(only: List<Row>? = null) {
         val todo = (only ?: rows.filter { it.checked }).filter { it.state != State.ADDED && it.state != State.EXISTING }
         if (todo.isEmpty()) { toast(getString(R.string.select_cameras)); return }
-        val user = txt(username).trim()
-        val pass = txt(password)
+        val user = Creds.clean(txt(username))
+        val pass = Creds.clean(txt(password))
         getSharedPreferences("ipcam", MODE_PRIVATE).edit().putString("last_user", user).apply()
         adding = true
         addAll.isEnabled = false
@@ -256,6 +257,7 @@ class AutoSetupActivity : AppCompatActivity() {
             if (res == null || best == null) {
                 row.state = if (res?.authFailed == true) State.AUTH_FAILED else State.NO_STREAM
                 row.detail = getString(if (row.state == State.AUTH_FAILED) R.string.wrong_password_row else R.string.no_stream_row)
+                if (res != null && row.state == State.AUTH_FAILED) AuthText.explain(this@AutoSetupActivity, res)?.let { row.detail = "✗ $it" }
                 if (res?.onvifAuthFailed == true && row.state != State.AUTH_FAILED) row.detail += "\n" + getString(R.string.onvif_user_hint)
             } else {
                 val model = res.device?.let { listOf(it["Manufacturer"], it["Model"]).filter { s -> !s.isNullOrBlank() }.joinToString(" ") } ?: ""

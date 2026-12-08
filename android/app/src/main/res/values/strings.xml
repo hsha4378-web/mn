@@ -149,4 +149,9 @@
     <string name="onvif_user_hint">ONVIF refused this login, so PTZ and camera settings are not available. On Hikvision ONVIF has its own users: camera web page → Configuration → Network → Advanced Settings → Integration Protocol → enable ONVIF and add a user (you can use the same name and password).</string>
     <string name="channel_n">Channel %d</string>
     <string name="channels_added">✓ Added %1$d channels: %2$s %3$s</string>
+    <string name="hik_locked">The Hikvision camera has LOCKED logins after earlier wrong attempts. It unlocks in about %d min. Wait, or restart the camera (unplug its power for 10 seconds), then try again with the right password.</string>
+    <string name="hik_not_activated">This Hikvision camera is not activated yet, so it has no password. Activate it first (set a password) with the SADP tool, the Hik-Connect app or its web page, then add it here.</string>
+    <string name="hik_wrong">The Hikvision camera itself says the username or password is wrong.</string>
+    <string name="hik_tries_left">Tries left before it locks: %d</string>
+    <string name="hik_password_tips">Check: the username is usually admin (small letters); capital and small letters matter; for a camera added to Hik-Connect / EZVIZ the password can be the 6-letter verification code on the camera\'s label; the NVR\'s password can differ from the camera\'s.</string>
 </resources>

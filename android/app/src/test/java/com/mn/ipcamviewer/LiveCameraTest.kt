@@ -1,6 +1,7 @@
 package com.mn.ipcamviewer
 
 import com.mn.ipcamviewer.data.Camera
+import com.mn.ipcamviewer.net.Hikvision
 import com.mn.ipcamviewer.net.OnvifClient
 import com.mn.ipcamviewer.net.RtspProbe
 import com.mn.ipcamviewer.net.StreamFinder
@@ -128,6 +129,49 @@ class LiveCameraTest {
         assertEquals("rtsp://127.0.0.1:554/c2main", r2.streams.first().url)
         assertEquals(2560, r2.streams.first().width)
         assertEquals("rtsp://127.0.0.1:554/c3main", StreamFinder.find(cam.copy(channel = 3)).streams.first().url)
+    }
+
+    private fun isapi(path: String, post: Boolean = false): String {
+        val con = java.net.URL("http://127.0.0.1:8097/$path").openConnection() as java.net.HttpURLConnection
+        if (post) { con.requestMethod = "POST"; con.doOutput = true; con.outputStream.use { it.write(byteArrayOf()) } }
+        return con.inputStream.bufferedReader().readText().also { con.disconnect() }
+    }
+
+    /** Hikvision over ISAPI: right password -> channels, real resolutions, RTSP port from the camera, 0 refused logins. */
+    @Test fun hikvisionIsapi() = runBlocking {
+        live()
+        isapi("reset", post = true)
+        // typed on a Kurdish keyboard: Arabic-Indic digits and an invisible direction mark
+        val cam = Camera(brand = "hikvision", host = "127.0.0.1", onvifPort = 8097, username = "admin", password = "\u200F١٢٣٤٥ ")
+        val r = StreamFinder.find(cam)
+        assertEquals(Hikvision.Login.OK, r.hik?.login)
+        assertEquals("DS-7608NI-K2", r.device?.get("Model"))
+        assertEquals(2, r.channels)
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/101", r.streams.first().url)
+        assertEquals(2592, r.streams.first().width)
+        assertEquals("H265", r.streams.first().codec)
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/102", r.subUrl)
+        val r2 = StreamFinder.find(cam.copy(channel = 2))
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/201", r2.streams.first().url)
+        assertEquals("0", isapi("count"))
+    }
+
+    /** Wrong password: one refused login, the camera's own answer (tries left), then the lock with its time. */
+    @Test fun hikvisionWrongThenLocked() = runBlocking {
+        live()
+        isapi("reset", post = true)
+        val cam = Camera(brand = "hikvision", host = "127.0.0.1", onvifPort = 8097, port = 8556, username = "admin", password = "wrong")
+        val r = StreamFinder.find(cam)
+        assertTrue(r.authFailed)
+        assertEquals(Hikvision.Login.WRONG, r.hik?.login)
+        assertEquals(2, r.hik?.triesLeft)
+        assertEquals("1", isapi("count")) // no RTSP probing after the camera said "wrong"
+        StreamFinder.find(cam); StreamFinder.find(cam)
+        val locked = StreamFinder.find(cam.copy(password = "12345")) // even the right one is refused while locked
+        assertEquals(Hikvision.Login.LOCKED, locked.hik?.login)
+        assertEquals(25, locked.hik?.unlockMinutes)
+        isapi("reset", post = true)
+        Unit
     }
 
     private fun resetFake() {

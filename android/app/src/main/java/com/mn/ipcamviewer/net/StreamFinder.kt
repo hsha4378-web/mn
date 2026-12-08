@@ -25,6 +25,8 @@ class FindResult(
     val onvifAuthFailed: Boolean = false,
     /** number of channels (video inputs) the device has: > 1 = NVR / DVR */
     val channels: Int = 1,
+    /** Hikvision's own answer about the login (null = not a Hikvision or not reachable over ISAPI) */
+    val hik: Hikvision.Check? = null,
 )
 
 /**
@@ -46,6 +48,7 @@ object StreamFinder {
     suspend fun find(
         cam: Camera, onvifPorts: List<Int> = emptyList(), progress: (Int, Int) -> Unit = { _, _ -> },
     ): FindResult = withContext(Dispatchers.IO) {
+        val cam = cam.copy(username = Creds.clean(cam.username), password = Creds.clean(cam.password))
         val streams = mutableListOf<StreamInfo>()
         var device: Map<String, String>? = null
         var ptz = ""
@@ -53,8 +56,37 @@ object StreamFinder {
         var channels = 1
         var onvifAuth = false
         val authFails = AtomicInteger(0)
+        var hik: Hikvision.Check? = null
 
-        if (cam.host.isNotEmpty()) {
+        // Hikvision first, over its own protocol: one request tells if the login is right, wrong or locked
+        if (cam.host.isNotEmpty() && cam.brand in setOf("hikvision", "generic", "onvif")) {
+            for (port in listOf(80, 8080, cam.onvifPort).filter { it > 0 && it != 8000 }.distinct()) {
+                val c = Hikvision.check(cam.host, port, cam.username, cam.password)
+                if (c.login == Hikvision.Login.NOT_HIKVISION) continue
+                hik = c
+                break
+            }
+            val h = hik
+            if (h != null && h.login != Hikvision.Login.OK) {
+                // the camera itself said why: no more attempts (they would only lengthen a lock-out)
+                return@withContext FindResult(emptyList(), "", null, "", "", true, false, 1, h)
+            }
+            if (h != null) runCatching { Hikvision.info(cam.host, h.port, cam.username, cam.password) }.getOrNull()?.let { info ->
+                device = mapOf("Manufacturer" to "Hikvision", "Model" to info.model, "Name" to info.name)
+                val mains = info.channels.filter { it.id % 100 == 1 }.sortedBy { it.id }
+                channels = mains.size.coerceAtLeast(1)
+                val main = mains.firstOrNull { it.id == cam.channel * 100 + 1 } ?: mains.getOrNull(cam.channel - 1) ?: mains.firstOrNull()
+                if (main != null) {
+                    val url = "rtsp://${cam.host}:${info.rtspPort}/Streaming/Channels/${main.id}"
+                    streams += StreamInfo(url, main.width, main.height, main.codec, "Hikvision ISAPI")
+                    info.channels.filter { it.id / 100 == main.id / 100 && it.id != main.id }.sortedBy { it.id }.forEach { sub ->
+                        streams += StreamInfo("rtsp://${cam.host}:${info.rtspPort}/Streaming/Channels/${sub.id}", sub.width, sub.height, sub.codec, "Hikvision ISAPI")
+                    }
+                }
+            }
+        }
+
+        if (cam.host.isNotEmpty() && (streams.isEmpty() || hik?.login == Hikvision.Login.OK)) {
             val attempts = mutableListOf<Pair<Int, String>>(cam.onvifPort to cam.onvifXaddr)
             onvifPorts.filter { it != cam.onvifPort }.forEach { attempts += it to "" }
             for ((port, xa) in attempts) {
@@ -66,12 +98,13 @@ object StreamFinder {
                     val all = c.sortedProfiles()
                     // NVR / DVR: one video source per channel, in the device's order
                     val sources = c.profiles().map { it.sourceToken }.filter { it.isNotEmpty() }.distinct()
-                    channels = sources.size.coerceAtLeast(1)
                     val profiles = if (sources.size > 1) {
                         val src = sources[(cam.channel - 1).coerceIn(0, sources.size - 1)]
                         all.filter { it.sourceToken == src }
                     } else all
                     if (c.ptzUrl.isNotEmpty()) ptz = profiles.firstOrNull { it.hasPtz }?.token ?: ""
+                    if (streams.isNotEmpty()) break // Hikvision ISAPI already gave the streams; ONVIF only for PTZ
+                    if (sources.size > 1) channels = sources.size
                     for (p in profiles) {
                         val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
                         if (uri.isNotEmpty() && streams.none { it.url == uri })
@@ -115,7 +148,7 @@ object StreamFinder {
         } else if (cam.host.isEmpty() && cam.url.isNotEmpty()) {
             RtspProbe.check(cam.url, cam.username, cam.password) { authFails.incrementAndGet() }?.let { streams += it }
         }
-        FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFails.get() > 0 && streams.isEmpty(), onvifAuth, channels)
+        FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFails.get() > 0 && streams.isEmpty(), onvifAuth, channels, hik)
     }
 
     /**

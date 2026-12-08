@@ -147,4 +147,9 @@
     <string name="onvif_user_hint">ONVIF ئەم یوسەر و پاسۆردەی ڕەتکردەوە، بۆیە PTZ و ڕێکخستنی کامیرا بەردەست نین. لە هایکڤیژن ONVIF یوسەری تایبەتی خۆی هەیە: پەڕەی وێبی کامیرا ← Configuration ← Network ← Advanced Settings ← Integration Protocol ← ONVIF چالاک بکە و یوسەرێک زیاد بکە (دەتوانیت هەمان ناو و پاسۆرد بەکاربهێنیت).</string>
     <string name="channel_n">چەناڵی %d</string>
     <string name="channels_added">✓ %1$d چەناڵ زیاد کران: %2$s %3$s</string>
+    <string name="hik_locked">کامیرای هایکڤیژنەکە بەهۆی هەوڵی هەڵەی پێشووەوە چوونەژوورەوەی قوفڵ کردووە. نزیکەی %d خولەکی تر دەکرێتەوە. چاوەڕێ بکە، یان کامیراکە ڕیستارت بکە (کارەباکەی ١٠ چرکە لێ بکەرەوە)، پاشان بە پاسۆردی ڕاست دووبارە هەوڵ بدەرەوە.</string>
+    <string name="hik_not_activated">ئەم کامیرای هایکڤیژنە هێشتا Activate نەکراوە، بۆیە هیچ پاسۆردێکی نییە. سەرەتا بە SADP یان ئەپی Hik-Connect یان پەڕەی وێبەکەی Activate ی بکە و پاسۆردی بۆ دابنێ، پاشان لێرە زیادی بکە.</string>
+    <string name="hik_wrong">خودی کامیرای هایکڤیژنەکە دەڵێت یوسەر یان پاسۆرد هەڵەیە.</string>
+    <string name="hik_tries_left">هەوڵی ماوە پێش قوفڵبوون: %d</string>
+    <string name="hik_password_tips">بپشکنە: یوسەر زۆرجار admin ە (بە پیتی بچووک)؛ پیتی گەورە و بچووک جیاوازن؛ ئەگەر کامیراکە لە Hik-Connect یان EZVIZ زیاد کراوە، لەوانەیە پاسۆردەکە کۆدی Verification ی ٦ پیتی بێت کە لەسەر لەیبڵی کامیراکە نووسراوە؛ پاسۆردی NVR ەکە لەوانەیە جیاواز بێت لە پاسۆردی کامیراکە.</string>
 </resources>

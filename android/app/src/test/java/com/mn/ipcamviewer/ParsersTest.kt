@@ -80,4 +80,10 @@ class ParsersTest {
         // generic paths follow the channel too
         assertTrue("rtsp://h:554/Streaming/Channels/301" in Brands.candidateUrls("generic", "h", 554, 3))
     }
+
+    @Test fun credentialsFromKurdishKeyboard() {
+        assertEquals("12345", com.mn.ipcamviewer.net.Creds.clean("١٢٣٤٥"))
+        assertEquals("Abc123", com.mn.ipcamviewer.net.Creds.clean("\u200FAbc۱۲۳ "))
+        assertEquals("pa ss@1", com.mn.ipcamviewer.net.Creds.clean(" pa ss@1\u200E"))
+    }
 }
