@@ -86,6 +86,50 @@ class LiveCameraTest {
         } finally { resetFake() }
     }
 
+    private fun hikCount(path: String) = RtspProbe.describe("rtsp://127.0.0.1:8556/$path", "", "").sdp.trim()
+
+    /** Wrong password on a Hikvision-like camera: only 2 refused logins (it locks after ~5), reported as wrong password. */
+    @Test fun wrongPasswordFewAttempts() = runBlocking {
+        live()
+        hikCount("reset")
+        val r = StreamFinder.find(Camera(brand = "generic", host = "127.0.0.1", port = 8556, onvifPort = 0, username = "admin", password = "bad"))
+        assertTrue(r.streams.isEmpty())
+        assertTrue(r.authFailed)
+        assertEquals("2", hikCount("count"))
+    }
+
+    /** Right password: generic paths find /Streaming/Channels/101 without any refused login; channel 2 = 201. */
+    @Test fun hikvisionChannels() = runBlocking {
+        live()
+        hikCount("reset")
+        val cam = Camera(brand = "generic", host = "127.0.0.1", port = 8556, onvifPort = 0, username = "admin", password = "12345")
+        val r = StreamFinder.find(cam)
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/101", r.streams.first().url)
+        assertEquals(2560, r.streams.first().width)
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/102", r.subUrl)
+        assertFalse(r.authFailed)
+        val r2 = StreamFinder.find(cam.copy(channel = 2))
+        assertEquals("rtsp://127.0.0.1:8556/Streaming/Channels/201", r2.streams.first().url)
+        // NVR without ONVIF: channels 2 and 4 answer, 3 is empty
+        val chans = StreamFinder.findChannels(cam, r.streams.first().url)
+        assertEquals(listOf(2, 4), chans.map { it.first })
+        assertEquals("0", hikCount("count"))
+    }
+
+    /** NVR over ONVIF: 3 video sources = 3 channels, each channel gets its own best profile. */
+    @Test fun onvifNvrChannels() = runBlocking {
+        live()
+        val cam = Camera(brand = "onvif", host = "127.0.0.1", onvifPort = 8096, username = "admin", password = "12345")
+        val r1 = StreamFinder.find(cam)
+        assertEquals(3, r1.channels)
+        assertEquals("rtsp://127.0.0.1:554/c1main", r1.streams.first().url)
+        assertEquals("rtsp://127.0.0.1:554/c1sub", r1.subUrl)
+        val r2 = StreamFinder.find(cam.copy(channel = 2))
+        assertEquals("rtsp://127.0.0.1:554/c2main", r2.streams.first().url)
+        assertEquals(2560, r2.streams.first().width)
+        assertEquals("rtsp://127.0.0.1:554/c3main", StreamFinder.find(cam.copy(channel = 3)).streams.first().url)
+    }
+
     private fun resetFake() {
         val con = java.net.URL("http://127.0.0.1:8095/").openConnection() as java.net.HttpURLConnection
         con.requestMethod = "POST"; con.doOutput = true

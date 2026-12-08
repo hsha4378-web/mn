@@ -38,7 +38,7 @@
     <string name="reconnecting">Reconnecting…</string>
     <string name="cannot_open">Cannot open stream</string>
     <string name="stream_lost">Stream lost</string>
-    <string name="auth_failed">Wrong username or password</string>
+    <string name="auth_failed">The camera refused the username or password.</string>
     <!-- edit camera -->
     <string name="camera">Camera</string>
     <string name="name">Name</string>
@@ -82,7 +82,7 @@
     <string name="none_on_network">No cameras found. Make sure the phone is on the same Wi-Fi as the cameras.</string>
     <string name="already_added">Already added</string>
     <string name="added_ok">✓ Added: %1$s %2$s</string>
-    <string name="wrong_password_row">✗ Wrong username or password. Long-press to enter different ones for this camera.</string>
+    <string name="wrong_password_row">✗ The camera refused the username or password. Long-press to enter others. If you are sure they are right, the camera may have locked logins after earlier wrong attempts (Hikvision: up to 30 minutes): wait or restart the camera.</string>
     <string name="no_stream_row">✗ No video stream found</string>
     <string name="cameras_added">%d cameras added</string>
     <string name="done">Done</string>
@@ -145,4 +145,8 @@
     <string name="ai_settings_text">On the phone (no internet): people and vehicles are found, the plate text is read and the colour is estimated.\n\nOnline (optional): with a Plate Recognizer API token (platerecognizer.com) plates are read more accurately, and the make, model and colour are recognised if your plan includes them. Only the picture of the vehicle is sent.</string>
     <string name="plate_token">Plate Recognizer API token (empty = off)</string>
     <string name="plate_region">Country code (iq = Iraq)</string>
+    <string name="auth_lock_hint">If you are sure the password is right: Hikvision and other cameras lock logins for up to 30 minutes after a few wrong attempts. Wait, or restart the camera, then try again.</string>
+    <string name="onvif_user_hint">ONVIF refused this login, so PTZ and camera settings are not available. On Hikvision ONVIF has its own users: camera web page → Configuration → Network → Advanced Settings → Integration Protocol → enable ONVIF and add a user (you can use the same name and password).</string>
+    <string name="channel_n">Channel %d</string>
+    <string name="channels_added">✓ Added %1$d channels: %2$s %3$s</string>
 </resources>

@@ -23,6 +23,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.mn.ipcamviewer.R
+import com.mn.ipcamviewer.data.Brands
 import com.mn.ipcamviewer.data.Camera
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.net.DiscoveredDevice
@@ -234,21 +235,46 @@ class AutoSetupActivity : AppCompatActivity() {
         )
         val res = try { StreamFinder.find(cam, onvifPorts) } catch (e: Exception) { null }
         val best = res?.streams?.firstOrNull()
+        // NVR / DVR: every channel becomes its own camera
+        val more = mutableListOf<Camera>()
+        if (res != null && best != null) {
+            if (res.channels > 1) {
+                for (ch in 2..res.channels) {
+                    val c = cam.copy(id = java.util.UUID.randomUUID().toString().take(12), channel = ch, onvifXaddr = res.onvifXaddr)
+                    val r = try { StreamFinder.find(c) } catch (e: Exception) { null } ?: continue
+                    val s = r.streams.firstOrNull() ?: continue
+                    more += c.apply { url = s.url; subUrl = r.subUrl; ptzProfile = r.ptzProfile }
+                }
+            } else {
+                for ((ch, s) in StreamFinder.findChannels(cam, best.url)) {
+                    val c = cam.copy(id = java.util.UUID.randomUUID().toString().take(12), channel = ch)
+                    more += c.apply { url = s.url; subUrl = Brands.guessSubUrl(s.url)?.takeIf { res.subUrl.isNotEmpty() } ?: "" }
+                }
+            }
+        }
         withContext(Dispatchers.Main) {
             if (res == null || best == null) {
                 row.state = if (res?.authFailed == true) State.AUTH_FAILED else State.NO_STREAM
                 row.detail = getString(if (row.state == State.AUTH_FAILED) R.string.wrong_password_row else R.string.no_stream_row)
+                if (res?.onvifAuthFailed == true && row.state != State.AUTH_FAILED) row.detail += "\n" + getString(R.string.onvif_user_hint)
             } else {
                 val model = res.device?.let { listOf(it["Manufacturer"], it["Model"]).filter { s -> !s.isNullOrBlank() }.joinToString(" ") } ?: ""
-                cam.name = d.name.ifBlank { model }.ifBlank { getString(R.string.camera_n, d.ip.substringAfterLast('.')) }
+                val base = d.name.ifBlank { model }.ifBlank { getString(R.string.camera_n, d.ip.substringAfterLast('.')) }
+                cam.name = if (more.isEmpty()) base else "$base - " + getString(R.string.channel_n, cam.channel)
                 cam.url = best.url
                 cam.subUrl = res.subUrl
                 cam.ptzProfile = res.ptzProfile
                 if (res.onvifXaddr.isNotEmpty()) cam.onvifXaddr = res.onvifXaddr
                 store.upsert(cam)
+                for (c in more) {
+                    c.name = "$base - " + getString(R.string.channel_n, c.channel)
+                    store.upsert(c)
+                }
                 row.state = State.ADDED
                 row.checked = false
-                row.detail = getString(R.string.added_ok, best.resolution, best.codec)
+                row.detail = if (more.isEmpty()) getString(R.string.added_ok, best.resolution, best.codec)
+                else getString(R.string.channels_added, more.size + 1, best.resolution, best.codec)
+                if (res.onvifAuthFailed) row.detail += "\n" + getString(R.string.onvif_user_hint)
             }
             refresh()
         }

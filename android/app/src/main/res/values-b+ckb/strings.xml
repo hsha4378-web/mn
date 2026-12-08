@@ -38,7 +38,7 @@
     <string name="reconnecting">دووبارە پەیوەندی دەکرێت…</string>
     <string name="cannot_open">ستریمەکە ناکرێتەوە</string>
     <string name="stream_lost">پەیوەندی پچڕا</string>
-    <string name="auth_failed">ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە</string>
+    <string name="auth_failed">کامیراکە یوسەر یان پاسۆردەکەی ڕەتکردەوە.</string>
     <string name="camera">کامیرا</string>
     <string name="name">ناو</string>
     <string name="brand">جۆر / مارکە</string>
@@ -80,7 +80,7 @@
     <string name="none_on_network">هیچ کامیرایەک نەدۆزرایەوە. دڵنیابە مۆبایلەکەت بە هەمان Wi-Fi ی کامیراکانەوە بەستراوە.</string>
     <string name="already_added">پێشتر زیاد کراوە</string>
     <string name="added_ok">✓ زیاد کرا: %1$s %2$s</string>
-    <string name="wrong_password_row">✗ یوسەر یان پاسۆرد هەڵەیە. دەستی لەسەر دابگرە بۆ نووسینی یوسەر و پاسۆردێکی تر بۆ ئەم کامیرایە.</string>
+    <string name="wrong_password_row">✗ کامیراکە یوسەر یان پاسۆردەکەی ڕەتکردەوە. دەستی لەسەر دابگرە بۆ نووسینی یوسەر و پاسۆردێکی تر. ئەگەر دڵنیایت ڕاستە، لەوانەیە کامیراکە بەهۆی هەوڵی هەڵەی پێشووەوە چوونەژوورەوەی قوفڵ کردبێت (هایکڤیژن: تا ٣٠ خولەک). چاوەڕێ بکە یان کامیراکە ڕیستارت بکە.</string>
     <string name="no_stream_row">✗ هیچ ستریمێکی ڤیدیۆ نەدۆزرایەوە</string>
     <string name="cameras_added">%d کامیرا زیاد کران</string>
     <string name="done">تەواو</string>
@@ -143,4 +143,8 @@
     <string name="ai_settings_text">لەسەر مۆبایل (بێ ئینتەرنێت): مرۆڤ و ئۆتۆمبێل دەدۆزرێنەوە، ژمارەی ئۆتۆمبێل دەخوێندرێتەوە و ڕەنگەکەی دەناسرێتەوە.\n\nبە ئینتەرنێت (ئارەزوومەندانە): ئەگەر API Token ی Plate Recognizer (platerecognizer.com) دابنێیت، ژمارەکان وردتر دەخوێندرێنەوە و مارکە و مۆدێل و ڕەنگی ئۆتۆمبێلەکەش دەناسرێنەوە (ئەگەر پلانەکەت ئەمەی تێدابێت). تەنها وێنەی ئۆتۆمبێلەکە دەنێردرێت.</string>
     <string name="plate_token">API Token ی Plate Recognizer (بەتاڵ = ناچالاک)</string>
     <string name="plate_region">کۆدی وڵات (iq = عێراق)</string>
+    <string name="auth_lock_hint">ئەگەر دڵنیایت پاسۆردەکە ڕاستە: هایکڤیژن و کامیراکانی تر دوای چەند هەوڵێکی هەڵە، چوونەژوورەوە تا ٣٠ خولەک قوفڵ دەکەن. چاوەڕێ بکە یان کامیراکە ڕیستارت بکە، پاشان دووبارە هەوڵ بدەرەوە.</string>
+    <string name="onvif_user_hint">ONVIF ئەم یوسەر و پاسۆردەی ڕەتکردەوە، بۆیە PTZ و ڕێکخستنی کامیرا بەردەست نین. لە هایکڤیژن ONVIF یوسەری تایبەتی خۆی هەیە: پەڕەی وێبی کامیرا ← Configuration ← Network ← Advanced Settings ← Integration Protocol ← ONVIF چالاک بکە و یوسەرێک زیاد بکە (دەتوانیت هەمان ناو و پاسۆرد بەکاربهێنیت).</string>
+    <string name="channel_n">چەناڵی %d</string>
+    <string name="channels_added">✓ %1$d چەناڵ زیاد کران: %2$s %3$s</string>
 </resources>

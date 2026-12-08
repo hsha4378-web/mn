@@ -26,6 +26,8 @@ class OnvifException(msg: String) : Exception(msg)
 data class OnvifProfile(
     val token: String, val name: String, val encoding: String, val width: Int, val height: Int,
     val fps: Float, val bitrate: Int, val hasPtz: Boolean, val encoderToken: String = "",
+    /** video source = camera input; an NVR / DVR has one per channel */
+    val sourceToken: String = "",
 )
 
 /** What the camera's encoder can do (from GetVideoEncoderConfigurationOptions). */
@@ -155,6 +157,7 @@ class OnvifClient(
             bitrate = rc?.text("BitrateLimit")?.toFloatOrNull()?.toInt() ?: 0,
             hasPtz = p.first("PTZConfiguration") != null,
             encoderToken = vec?.getAttribute("token") ?: "",
+            sourceToken = p.first("VideoSourceConfiguration")?.text("SourceToken") ?: "",
         )
     }
 

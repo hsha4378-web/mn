@@ -188,8 +188,11 @@ class EditCameraActivity : AppCompatActivity() {
             if (res.onvifXaddr.isNotEmpty()) cam.onvifXaddr = res.onvifXaddr
             cam.ptzProfile = res.ptzProfile
             if (res.ptzProfile.isNotEmpty()) lines += getString(R.string.ptz_available)
+            if (res.channels > 1) lines += getString(R.string.channel_n, c.channel) + " / ${res.channels}"
+            if (res.onvifAuthFailed) lines += getString(R.string.onvif_user_hint)
             if (res.streams.isEmpty()) {
                 lines += getString(if (res.authFailed) R.string.auth_failed else R.string.none_found)
+                if (res.authFailed) lines += getString(R.string.auth_lock_hint)
                 info.text = lines.joinToString("\n")
                 return@launch
             }

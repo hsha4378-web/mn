@@ -41,9 +41,9 @@ object Brands {
     )
 
     val COMMON_RTSP_PATHS = listOf(
-        "/Streaming/Channels/101", "/cam/realmonitor?channel=1&subtype=0", "/stream1", "/Preview_01_main",
-        "/h264Preview_01_main", "/unicast/c1/s0/live", "/live/ch00_0", "/onvif1", "/profile2/media.smp",
-        "/axis-media/media.amp", "/live1s1.sdp", "/videoMain", "/h264/ch1/main/av_stream", "/live/main",
+        "/Streaming/Channels/{hik}", "/cam/realmonitor?channel={ch}&subtype=0", "/stream1", "/Preview_{ch2}_main",
+        "/h264Preview_{ch2}_main", "/unicast/c{ch}/s0/live", "/live/ch00_0", "/onvif1", "/profile2/media.smp",
+        "/axis-media/media.amp", "/live1s1.sdp", "/videoMain", "/h264/ch{ch}/main/av_stream", "/live/main",
         "/main", "/live", "/live.sdp", "/11", "/1", "/ch0_0.h264", "/stream0", "/",
     )
 
@@ -59,13 +59,29 @@ object Brands {
     fun candidateUrls(brandKey: String, host: String, port: Int, channel: Int): List<String> {
         val b = byKey(brandKey)
         val p = if (port > 0) port else b.port
-        val urls = if (b.key == "generic" || b.key == "onvif") COMMON_RTSP_PATHS.map { "rtsp://$host:$p$it" }
+        val urls = if (b.key == "generic" || b.key == "onvif") COMMON_RTSP_PATHS.map { fmt("rtsp://{host}:{port}$it", host, p, channel) }
         else b.paths.map { fmt(it, host, p, channel) }
         return urls.distinct()
     }
 
     fun defaultUrl(brandKey: String, host: String, port: Int, channel: Int): String =
         candidateUrls(brandKey, host, port, channel).firstOrNull() ?: ""
+
+    /**
+     * The same stream URL for another channel of an NVR / DVR (Hikvision 101 -> 201, Dahua channel=1 -> 2...),
+     * or null when the URL has no known channel part.
+     */
+    fun channelUrl(url: String, n: Int): String? {
+        val rules = listOf<Pair<Regex, (MatchResult) -> String>>(
+            Regex("(/Streaming/Channels/)(\\d+)(0[12])(?=\\b|\\?|$)", RegexOption.IGNORE_CASE) to { m -> m.groupValues[1] + n + m.groupValues[3] },
+            Regex("([?&]channel=)\\d+") to { m -> m.groupValues[1] + n },
+            Regex("(/h264/ch)\\d+(/)") to { m -> m.groupValues[1] + n + m.groupValues[2] },
+            Regex("(/unicast/c)\\d+(/)") to { m -> m.groupValues[1] + n + m.groupValues[2] },
+            Regex("(Preview_)\\d{2}(_)") to { m -> m.groupValues[1] + "%02d".format(n) + m.groupValues[2] },
+        )
+        for ((re, f) in rules) re.find(url)?.let { m -> return url.replaceRange(m.range, f(m)) }
+        return null
+    }
 
     /** Guess the sub (low resolution) stream URL from a main stream URL of a known brand. */
     fun guessSubUrl(main: String): String? {

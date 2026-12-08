@@ -19,15 +19,26 @@ class FindResult(
     val device: Map<String, String>?,
     val ptzProfile: String,
     val onvifXaddr: String,
+    /** the camera's RTSP / HTTP server refused the username / password */
     val authFailed: Boolean,
+    /** only ONVIF refused the login (Hikvision: ONVIF has its own users) */
+    val onvifAuthFailed: Boolean = false,
+    /** number of channels (video inputs) the device has: > 1 = NVR / DVR */
+    val channels: Int = 1,
 )
 
 /**
  * Finds the highest-quality stream of a camera:
- * 1. ONVIF: asks the camera for all its profiles, sorted by resolution.
+ * 1. ONVIF: asks the camera for all its profiles, sorted by resolution (of the chosen channel on an NVR).
  * 2. Otherwise tries the brand's / common RTSP paths and reads each stream's real resolution from its SDP.
+ *
+ * Wrong passwords are tried as few times as possible: Hikvision and others lock the login for up to
+ * 30 minutes after a few failures, and then even the right password is refused.
  */
 object StreamFinder {
+    /** stop probing after this many refused logins */
+    private const val AUTH_FAIL_BUDGET = 2
+
     /**
      * @param onvifPorts extra ports to try ONVIF on (e.g. open ports found by the network scan);
      *                   the camera's own onvifPort / onvifXaddr are always tried first.
@@ -39,7 +50,9 @@ object StreamFinder {
         var device: Map<String, String>? = null
         var ptz = ""
         var xaddr = ""
-        val authFailed = AtomicBoolean(false)
+        var channels = 1
+        var onvifAuth = false
+        val authFails = AtomicInteger(0)
 
         if (cam.host.isNotEmpty()) {
             val attempts = mutableListOf<Pair<Int, String>>(cam.onvifPort to cam.onvifXaddr)
@@ -50,7 +63,14 @@ object StreamFinder {
                     val c = OnvifClient(cam.host, port, cam.username, cam.password, xa)
                     device = c.connect()
                     xaddr = c.deviceUrl
-                    val profiles = c.sortedProfiles()
+                    val all = c.sortedProfiles()
+                    // NVR / DVR: one video source per channel, in the device's order
+                    val sources = c.profiles().map { it.sourceToken }.filter { it.isNotEmpty() }.distinct()
+                    channels = sources.size.coerceAtLeast(1)
+                    val profiles = if (sources.size > 1) {
+                        val src = sources[(cam.channel - 1).coerceIn(0, sources.size - 1)]
+                        all.filter { it.sourceToken == src }
+                    } else all
                     if (c.ptzUrl.isNotEmpty()) ptz = profiles.firstOrNull { it.hasPtz }?.token ?: ""
                     for (p in profiles) {
                         val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
@@ -59,7 +79,8 @@ object StreamFinder {
                     }
                     break
                 } catch (e: OnvifException) {
-                    if (e.message?.contains("auth", true) == true) { authFailed.set(true); break }
+                    // one refused ONVIF login is enough: more tries only count towards the lock-out
+                    if (e.message?.contains("auth", true) == true) { onvifAuth = true; break }
                 }
             }
         }
@@ -70,25 +91,58 @@ object StreamFinder {
             if (brand != "generic") Brands.candidateUrls("generic", cam.host, if (cam.port > 0) cam.port else 554, cam.channel)
                 .forEach { if (it !in urls) urls.add(it) }
             val done = AtomicInteger(0)
-            val sem = Semaphore(6)
-            val found = coroutineScope {
-                urls.mapIndexed { i, u ->
-                    async {
-                        sem.withPermit {
-                            val r = RtspProbe.check(u, cam.username, cam.password) { authFailed.set(true) }
-                            progress(done.incrementAndGet(), urls.size)
-                            r?.let { i to it }
-                        }
-                    }
-                }.awaitAll().filterNotNull()
+            val onAuthFail = { authFails.incrementAndGet(); Unit }
+            fun probe(u: String): StreamInfo? {
+                if (authFails.get() >= AUTH_FAIL_BUDGET) return null
+                return RtspProbe.check(u, cam.username, cam.password, onAuthFail).also { progress(done.incrementAndGet(), urls.size) }
+            }
+            // the most likely URL first, alone: a refused login here stops the search early
+            val found = mutableListOf<Pair<Int, StreamInfo>>()
+            probe(urls[0])?.let { found += 0 to it }
+            if (found.isEmpty() && authFails.get() > 0 && urls.size > 1) probe(urls[1])?.let { found += 1 to it }
+            val start = if (found.isEmpty() && authFails.get() > 0) 2 else 1
+            if (authFails.get() < AUTH_FAIL_BUDGET && !(found.isNotEmpty() && brand != "generic")) {
+                val sem = Semaphore(4)
+                found += coroutineScope {
+                    urls.drop(start).mapIndexed { i, u ->
+                        async { sem.withPermit { probe(u)?.let { (i + start) to it } } }
+                    }.awaitAll().filterNotNull()
+                }
             }
             // highest resolution first; when unknown keep the template order (main stream is listed first)
             streams += found.sortedWith(compareByDescending<Pair<Int, StreamInfo>> { it.second.pixels }.thenBy { it.first })
                 .map { it.second }
         } else if (cam.host.isEmpty() && cam.url.isNotEmpty()) {
-            RtspProbe.check(cam.url, cam.username, cam.password) { authFailed.set(true) }?.let { streams += it }
+            RtspProbe.check(cam.url, cam.username, cam.password) { authFails.incrementAndGet() }?.let { streams += it }
         }
-        FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFailed.get())
+        FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFails.get() > 0 && streams.isEmpty(), onvifAuth, channels)
+    }
+
+    /**
+     * Other channels of an NVR / DVR found by RTSP (no ONVIF): rewrites the channel number in the URL of
+     * channel 1 and keeps the ones that answer. Stops after several empty channels in a row.
+     */
+    suspend fun findChannels(cam: Camera, firstUrl: String, max: Int = 32): List<Pair<Int, StreamInfo>> = withContext(Dispatchers.IO) {
+        if (Brands.channelUrl(firstUrl, 2) == null) return@withContext emptyList()
+        val out = mutableListOf<Pair<Int, StreamInfo>>()
+        var misses = 0
+        var n = 2
+        while (n <= max && misses < 4) {
+            // 4 at a time
+            val batch = (n until minOf(n + 4, max + 1)).toList()
+            val res = coroutineScope {
+                batch.map { ch ->
+                    async {
+                        val u = Brands.channelUrl(firstUrl, ch) ?: return@async null
+                        val authFailed = AtomicBoolean(false)
+                        RtspProbe.check(u, cam.username, cam.password) { authFailed.set(true) }?.let { ch to it }
+                    }
+                }.awaitAll()
+            }
+            for (r in res) if (r == null) misses++ else { misses = 0; out += r }
+            n += batch.size
+        }
+        out
     }
 
     /** Smallest real stream (>= 320 px wide) that is smaller than the main one; else the brand's sub-stream URL if it answers. */

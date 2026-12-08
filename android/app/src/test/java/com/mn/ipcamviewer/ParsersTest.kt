@@ -68,4 +68,16 @@ class ParsersTest {
         assertEquals("rtsp://h:554/stream2", Brands.guessSubUrl("rtsp://h:554/stream1"))
         assertEquals(null, Brands.guessSubUrl("rtsp://h:554/live"))
     }
+
+    @Test fun channelUrls() {
+        assertEquals("rtsp://h:554/Streaming/Channels/301", Brands.channelUrl("rtsp://h:554/Streaming/Channels/101", 3))
+        assertEquals("rtsp://h:554/Streaming/Channels/1201", Brands.channelUrl("rtsp://h:554/Streaming/Channels/101", 12))
+        assertEquals("rtsp://h:554/Streaming/Channels/202", Brands.channelUrl("rtsp://h:554/Streaming/Channels/102", 2))
+        assertEquals("rtsp://h/cam/realmonitor?channel=5&subtype=0", Brands.channelUrl("rtsp://h/cam/realmonitor?channel=1&subtype=0", 5))
+        assertEquals("rtsp://h/h264/ch4/main/av_stream", Brands.channelUrl("rtsp://h/h264/ch1/main/av_stream", 4))
+        assertEquals("rtsp://h/h264Preview_07_main", Brands.channelUrl("rtsp://h/h264Preview_01_main", 7))
+        assertEquals(null, Brands.channelUrl("rtsp://h/stream1", 2))
+        // generic paths follow the channel too
+        assertTrue("rtsp://h:554/Streaming/Channels/301" in Brands.candidateUrls("generic", "h", 554, 3))
+    }
 }
