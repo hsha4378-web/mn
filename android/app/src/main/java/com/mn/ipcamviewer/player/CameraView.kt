@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.Gravity
@@ -24,6 +25,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.mn.ipcamviewer.App
 import com.mn.ipcamviewer.R
+import com.mn.ipcamviewer.net.RtspProbe
 import com.mn.ipcamviewer.data.Camera
 import com.mn.ipcamviewer.net.Http
 import org.videolan.libvlc.Media
@@ -140,6 +142,13 @@ class CameraView(context: Context) : FrameLayout(context) {
     private var lastStatsAt = 0L
     private var failedAttempts = 0
     private var flipTransport = false
+    /** hardware decoding gave no picture on this phone: decode in software (sticky for this view) */
+    private var useSoftware = false
+    /** libVLC statistics work: "live" is decided by really decoded pictures, not by events */
+    private var statsWorking = false
+    private var blackChecks = 0
+    private var lastBlackCheck = 0L
+    private var sdpAsked = false
     private var recordingStarted = false
     private var reconnectPending = false
 
@@ -302,7 +311,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         p.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
         p.setEventListener { e -> if (gen == generation) onVlcEvent(e) }
         val m = Media(vlc, Uri.parse(vlcUrl()))
-        m.setHWDecoderEnabled(camera.hwDecoding, false)
+        m.setHWDecoderEnabled(camera.hwDecoding && !useSoftware, false)
         // 1 s buffer: smooth playback over Wi-Fi without losing parts of big 4K key frames
         m.addOption(":network-caching=1000")
         if (streamUrl.lowercase().startsWith("rtsp")) {
@@ -320,6 +329,9 @@ class CameraView(context: Context) : FrameLayout(context) {
         p.setVolume(if (muted) 0 else 100)
         lastDecoded = -1
         lastRead = -1
+        statsWorking = false
+        blackChecks = 0
+        sdpAsked = false
         fps = 0f
         bitrateKbps = 0
         p.play()
@@ -340,8 +352,9 @@ class CameraView(context: Context) : FrameLayout(context) {
         when (e.type) {
             MediaPlayer.Event.Playing, MediaPlayer.Event.ESSelected -> readTrackInfo()
             // a video output exists = pictures are being shown
-            MediaPlayer.Event.Vout -> if (e.voutCount > 0) markLive()
-            MediaPlayer.Event.TimeChanged -> markLive()
+            // only when libVLC gives no statistics: events alone do not prove that pictures are shown
+            MediaPlayer.Event.Vout -> if (e.voutCount > 0 && !statsWorking) markLive()
+            MediaPlayer.Event.TimeChanged -> if (!statsWorking) markLive()
             MediaPlayer.Event.EncounteredError -> failAttempt(context.getString(R.string.cannot_open))
             MediaPlayer.Event.EndReached -> failAttempt(context.getString(R.string.stream_lost))
             MediaPlayer.Event.RecordChanged -> onRecordChanged(e.recording, e.recordPath)
@@ -365,7 +378,8 @@ class CameraView(context: Context) : FrameLayout(context) {
         if (t == null) { main.post { updateOverlay() }; return }
         // the measured rate (watchdog) is more truthful than the declared one; use declared only until measured
         if (t.frameRateDen > 0 && fps == 0f) fps = t.frameRateNum.toFloat() / t.frameRateDen
-        codec = (t.codec ?: "").uppercase().trim().let { if (it == "HEVC") "H265" else it }
+        // libVLC names codecs like "H264 - MPEG-4 AVC (part 10)": keep the short name
+        codec = (t.codec ?: "").uppercase().substringBefore(" - ").trim().let { if (it == "HEVC") "H265" else it }
         main.post { updateOverlay() }
     }
 
@@ -380,6 +394,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             if (!snapshotMode && player != null && !reconnectPending) {
                 media?.stats?.let { st ->
                     val decoded = max(st.decodedVideo, st.displayedPictures)
+                    if (decoded > 0) statsWorking = true
                     if (lastDecoded >= 0 && decoded > lastDecoded) markLive()
                     // real frame rate and data rate, measured over the last second
                     val dt = now - lastStatsAt
@@ -395,6 +410,9 @@ class CameraView(context: Context) : FrameLayout(context) {
                     lastDecoded = decoded
                     lastRead = st.readBytes
                 }
+                if (status == Status.LIVE) checkBlack(now)
+                if (status == Status.LIVE && videoWidth == 0 && !sdpAsked && now - attemptStartedAt > 4000) askSdp()
+                if (reconnectPending) { main.postDelayed(this, 1000); return }
                 if (status == Status.LIVE && now - lastProgress > FROZEN_TIMEOUT_MS) {
                     failAttempt(context.getString(R.string.stream_lost))
                 } else if (status != Status.LIVE && now - attemptStartedAt > CONNECT_TIMEOUT_MS) {
@@ -407,9 +425,43 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     private fun failAttempt(reason: String) {
         failedAttempts++
-        // alternate RTSP over TCP / UDP after a failed attempt
+        // alternate RTSP over TCP / UDP after a failed attempt, and every second failure hardware / software decoding
         if (streamUrl.lowercase().startsWith("rtsp")) flipTransport = !flipTransport
+        if (camera.hwDecoding && failedAttempts % 2 == 0) useSoftware = !useSoftware
         scheduleReconnect(reason)
+    }
+
+    /**
+     * Pictures are decoded but the view stays pure black: on some phones the hardware decoder cannot draw
+     * a stream (often H.265 / unusual sizes). Then the camera is played with software decoding.
+     */
+    private fun checkBlack(now: Long) {
+        if (snapshotMode || useSoftware || !camera.hwDecoding || now - lastBlackCheck < 3000) return
+        lastBlackCheck = now
+        if (blackChecks < 0) return // a real picture was seen: stop checking
+        val b = runCatching { grabFrame(32, 18) }.getOrNull() ?: return
+        val px = IntArray(32 * 18)
+        b.getPixels(px, 0, 32, 0, 0, 32, 18)
+        val brightest = px.maxOf { c -> maxOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff) }
+        if (brightest > 10) { blackChecks = -1; return }
+        if (++blackChecks >= 4) {
+            useSoftware = true
+            blackChecks = 0
+            Log.w("CameraView", "${camera.name}: black picture with hardware decoding, switching to software")
+            scheduleReconnect(context.getString(R.string.switching_software))
+        }
+    }
+
+    /** the player did not report the picture size: read it from the camera's stream description (SDP) */
+    private fun askSdp() {
+        sdpAsked = true
+        val url = streamUrl
+        if (!url.lowercase().startsWith("rtsp")) return
+        val gen = generation
+        io.execute {
+            val info = runCatching { RtspProbe.check(url, camera.username, camera.password) }.getOrNull()
+            if (info != null && info.width > 0) main.post { if (gen == generation) setStreamInfoFallback(info.width, info.height, info.codec) }
+        }
     }
 
     private fun releasePlayer() {
