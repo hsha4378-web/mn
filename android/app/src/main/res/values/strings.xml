@@ -108,4 +108,5 @@
     <string name="max_quality_done">Done: %1$s → %2$s. Reconnecting…</string>
     <string name="max_quality_same">The camera already sends its highest resolution.</string>
     <string name="max_quality_failed">The camera refused the change (%1$s). Set it on the camera\'s web page: Video → Main stream → highest resolution.</string>
+    <string name="ptz_hint">Drag anywhere on the picture to move the camera. Two fingers: zoom.</string>
 </resources>

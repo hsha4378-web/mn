@@ -65,6 +65,8 @@ class CameraView(context: Context) : FrameLayout(context) {
     var videoHeight = 0
         private set
     var fps = 0f
+    /** measured data rate of the stream, kbit/s (0 = unknown) */
+    var bitrateKbps = 0
         private set
     var codec = ""
         private set
@@ -109,6 +111,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private var attemptStartedAt = 0L
     private var lastDecoded = -1
     private var lastRead = -1
+    private var lastStatsAt = 0L
     private var failedAttempts = 0
     private var flipTransport = false
     private var recordingStarted = false
@@ -289,6 +292,8 @@ class CameraView(context: Context) : FrameLayout(context) {
         p.setVolume(if (muted) 0 else 100)
         lastDecoded = -1
         lastRead = -1
+        fps = 0f
+        bitrateKbps = 0
         p.play()
         lastProgress = System.currentTimeMillis()
     }
@@ -321,7 +326,8 @@ class CameraView(context: Context) : FrameLayout(context) {
             videoWidth = t.width
             videoHeight = t.height
         }
-        if (t.frameRateDen > 0) fps = t.frameRateNum.toFloat() / t.frameRateDen
+        // the measured rate (watchdog) is more truthful than the declared one; use declared only until measured
+        if (t.frameRateDen > 0 && fps == 0f) fps = t.frameRateNum.toFloat() / t.frameRateDen
         codec = (t.codec ?: "").uppercase().trim().let { if (it == "HEVC") "H265" else it }
         main.post { updateOverlay() }
     }
@@ -338,6 +344,16 @@ class CameraView(context: Context) : FrameLayout(context) {
                 media?.stats?.let { st ->
                     val decoded = max(st.decodedVideo, st.displayedPictures)
                     if (lastDecoded >= 0 && decoded > lastDecoded) markLive()
+                    // real frame rate and data rate, measured over the last second
+                    val dt = now - lastStatsAt
+                    if (lastDecoded >= 0 && lastRead >= 0 && dt in 500..5000) {
+                        val f = (decoded - lastDecoded) * 1000f / dt
+                        if (f > 0) fps = if (fps > 0) fps * 0.5f + f * 0.5f else f
+                        val b = ((st.readBytes - lastRead).toLong() * 8 / dt).toInt()
+                        if (b > 0) bitrateKbps = if (bitrateKbps > 0) (bitrateKbps + b) / 2 else b
+                        updateOverlay()
+                    }
+                    lastStatsAt = now
                     lastDecoded = decoded
                     lastRead = st.readBytes
                 }

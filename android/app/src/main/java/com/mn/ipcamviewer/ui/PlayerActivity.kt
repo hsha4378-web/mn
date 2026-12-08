@@ -7,7 +7,6 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
@@ -43,6 +42,13 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var bottomBar: View
     private lateinit var ptzPanel: View
     private lateinit var btnPin: ImageButton
+    private lateinit var btnPtz: ImageButton
+    private lateinit var ptzTouch: PtzTouchView
+    private lateinit var streamInfo: TextView
+    private var insetTop = 0
+    private val infoTick = object : Runnable {
+        override fun run() { updateStreamInfo(); handler.postDelayed(this, 1000) }
+    }
     private lateinit var btnRecord: ImageButton
     private lateinit var btnSound: ImageButton
     private lateinit var btnMotion: ImageButton
@@ -69,7 +75,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             bind(cam.copy())
             zoomEnabled = true
             listener = this@PlayerActivity
-            showOverlay = CameraStore.get(context).showOverlay
+            showOverlay = false // replaced by the small line at the top (streamInfo)
             setOnClickListener { toggleControls() }
         }
         findViewById<FrameLayout>(R.id.videoHost).addView(view, FrameLayout.LayoutParams(-1, -1))
@@ -82,9 +88,13 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             topBar.setPadding(i.left + pad, i.top + pad, i.right + pad, pad)
             bottomBar.setPadding(i.left + pad, pad, i.right + pad, i.bottom + pad)
             ptzPanel.translationX = -i.right.toFloat()
+            insetTop = i.top
+            placeStreamInfo()
             insets
         }
         ptzPanel = findViewById(R.id.ptzPanel)
+        ptzTouch = findViewById(R.id.ptzTouch)
+        streamInfo = findViewById(R.id.streamInfo)
         findViewById<TextView>(R.id.title).text = cam.name
         findViewById<View>(R.id.back).setOnClickListener { finish() }
         findViewById<View>(R.id.btnSnapshot).setOnClickListener { view.takeSnapshot(); bump() }
@@ -103,9 +113,16 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             toast(getString(if (view.camera.motionEnabled) R.string.motion_on else R.string.motion_off))
             refreshButtons(); bump()
         }
-        findViewById<View>(R.id.btnPtz).setOnClickListener {
+        btnPtz = findViewById(R.id.btnPtz)
+        btnPtz.setOnClickListener {
             if (view.camera.ptzProfile.isEmpty()) toast(getString(R.string.no_ptz))
-            else ptzPanel.visibility = if (ptzPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            else {
+                val on = ptzTouch.visibility != View.VISIBLE
+                ptzTouch.visibility = if (on) View.VISIBLE else View.GONE
+                ptzPanel.visibility = ptzTouch.visibility
+                if (on) toast(getString(R.string.ptz_hint))
+                refreshButtons()
+            }
             bump()
         }
         findViewById<View>(R.id.btnZoom).setOnClickListener { view.resetZoom(); bump() }
@@ -123,8 +140,8 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         bump()
     }
 
-    override fun onStart() { super.onStart(); view.start() }
-    override fun onStop() { super.onStop(); view.stop() }
+    override fun onStart() { super.onStart(); view.start(); handler.post(infoTick) }
+    override fun onStop() { super.onStop(); handler.removeCallbacks(infoTick); view.stop() }
     override fun onDestroy() { if (::view.isInitialized) view.release(); super.onDestroy() }
 
     private fun refreshButtons() {
@@ -132,6 +149,9 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         btnRecord.setColorFilter(if (view.recording) 0xFFFF5050.toInt() else 0xFFFFFFFF.toInt())
         btnSound.setImageResource(if (view.muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on)
         btnMotion.alpha = if (view.camera.motionEnabled) 1f else 0.45f
+        btnPtz.alpha = if (ptzTouch.visibility == View.VISIBLE) 1f else 0.6f
+        findViewById<View>(R.id.invertX).alpha = if (view.camera.ptzInvertX) 1f else 0.45f
+        findViewById<View>(R.id.invertY).alpha = if (view.camera.ptzInvertY) 1f else 0.45f
         btnPin.alpha = if (CameraStore.get(this).startupCameraId == view.camera.id) 1f else 0.45f
     }
 
@@ -139,6 +159,26 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         val vis = if (v) View.VISIBLE else View.GONE
         topBar.visibility = vis
         bottomBar.visibility = vis
+        placeStreamInfo()
+    }
+
+    /** the info line sits just under the top bar when it is shown, else at the top edge */
+    private fun placeStreamInfo() {
+        streamInfo.post {
+            streamInfo.translationY = (if (topBar.visibility == View.VISIBLE) topBar.height else insetTop).toFloat()
+        }
+    }
+
+    private fun updateStreamInfo() {
+        val v = view
+        val text = buildString {
+            if (v.videoWidth > 0) append("${v.videoWidth}×${v.videoHeight}  ${"%.1f".format(v.videoWidth * v.videoHeight / 1e6)}MP")
+            if (v.fps > 0) append("  ·  ${v.fps.roundToInt()} fps")
+            if (v.codec.isNotEmpty()) append("  ·  ${v.codec}")
+            if (v.bitrateKbps > 0) append("  ·  ${if (v.bitrateKbps >= 1000) "%.1f Mbps".format(v.bitrateKbps / 1000f) else "${v.bitrateKbps} kbps"}")
+        }
+        streamInfo.text = text
+        streamInfo.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun toggleControls() {
@@ -156,9 +196,11 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     @SuppressLint("ClickableViewAccessibility")
     private fun buildPtzPanel() {
         val cam = view.camera
-        val joy = findViewById<JoystickView>(R.id.joystick)
-        joy.onMove = { x, y -> setPtz(x, y, 0f); handler.removeCallbacks(hideControls) }
-        joy.onRelease = { setPtz(0f, 0f, 0f); bump() }
+        // drag anywhere on the video = pan/tilt, two fingers = optical zoom, tap = show/hide the bars
+        ptzTouch.onMove = { x, y -> setPtz(x, y, 0f); handler.removeCallbacks(hideControls) }
+        ptzTouch.onZoom = { z -> setPtz(0f, 0f, z * 0.5f) }
+        ptzTouch.onRelease = { setPtz(0f, 0f, 0f) }
+        ptzTouch.onTap = { toggleControls() }
         fun holdZoom(id: Int, dir: Float) = findViewById<View>(id).setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> setPtz(0f, 0f, dir)
@@ -170,16 +212,17 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         holdZoom(R.id.ptzZoomIn, 0.5f)
         holdZoom(R.id.ptzZoomOut, -0.5f)
         findViewById<View>(R.id.ptzHome).setOnClickListener { ptz { c, t -> c.gotoHome(t) }; bump() }
-        fun invert(id: Int, get: () -> Boolean, set: (Boolean) -> Unit) = findViewById<CheckBox>(id).apply {
-            isChecked = get()
-            setOnCheckedChangeListener { _, on ->
-                set(on)
-                CameraStore.get(this@PlayerActivity).let { st -> st.get(cam.id)?.let { c -> st.upsert(c.copy(ptzInvertX = cam.ptzInvertX, ptzInvertY = cam.ptzInvertY)) } }
-                bump()
-            }
+        fun saveInvert() = CameraStore.get(this).let { st ->
+            st.get(cam.id)?.let { c -> st.upsert(c.copy(ptzInvertX = cam.ptzInvertX, ptzInvertY = cam.ptzInvertY)) }
         }
-        invert(R.id.invertX, { cam.ptzInvertX }) { cam.ptzInvertX = it }
-        invert(R.id.invertY, { cam.ptzInvertY }) { cam.ptzInvertY = it }
+        findViewById<View>(R.id.invertX).setOnClickListener {
+            cam.ptzInvertX = !cam.ptzInvertX; saveInvert(); refreshButtons()
+            toast(getString(R.string.invert_lr) + if (cam.ptzInvertX) " ✓" else " ✗"); bump()
+        }
+        findViewById<View>(R.id.invertY).setOnClickListener {
+            cam.ptzInvertY = !cam.ptzInvertY; saveInvert(); refreshButtons()
+            toast(getString(R.string.invert_ud) + if (cam.ptzInvertY) " ✓" else " ✗"); bump()
+        }
 
         // one sender: always sends the newest speed, in order, never more than one request at a time
         lifecycleScope.launch(Dispatchers.IO) {

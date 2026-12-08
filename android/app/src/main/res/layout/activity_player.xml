@@ -10,6 +10,28 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- PTZ mode: drag anywhere on the video -->
+    <com.mn.ipcamviewer.ui.PtzTouchView
+        android:id="@+id/ptzTouch"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- always visible: resolution · fps · codec · data rate -->
+    <TextView
+        android:id="@+id/streamInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:background="#66000000"
+        android:paddingStart="6dp"
+        android:paddingTop="1dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="1dp"
+        android:textColor="#E6FFFFFF"
+        android:textDirection="ltr"
+        android:textSize="11sp" />
+
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -56,31 +78,23 @@
         <ImageButton android:id="@+id/btnZoom" style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
     </LinearLayout>
 
+    <!-- small PTZ tools, bottom corner -->
     <LinearLayout
         android:id="@+id/ptzPanel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|end"
-        android:layout_marginEnd="12dp"
-        android:background="#88000000"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="8dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="76dp"
+        android:background="#55000000"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:padding="2dp"
         android:visibility="gone">
-        <com.mn.ipcamviewer.ui.JoystickView
-            android:id="@+id/joystick"
-            android:layout_width="170dp"
-            android:layout_height="170dp" />
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal">
-            <Button android:id="@+id/ptzZoomOut" style="@style/PtzButton" android:text="−" />
-            <Button android:id="@+id/ptzHome" style="@style/PtzButton" android:contentDescription="@string/ptz_home" android:text="⌂" />
-            <Button android:id="@+id/ptzZoomIn" style="@style/PtzButton" android:text="+" />
-        </LinearLayout>
-        <CheckBox android:id="@+id/invertX" style="@style/PtzCheck" android:text="@string/invert_lr" />
-        <CheckBox android:id="@+id/invertY" style="@style/PtzCheck" android:text="@string/invert_ud" />
+        <Button android:id="@+id/ptzZoomOut" style="@style/PtzButton" android:text="−" />
+        <Button android:id="@+id/ptzZoomIn" style="@style/PtzButton" android:text="+" />
+        <Button android:id="@+id/ptzHome" style="@style/PtzButton" android:contentDescription="@string/ptz_home" android:text="⌂" />
+        <Button android:id="@+id/invertX" style="@style/PtzButton" android:contentDescription="@string/invert_lr" android:text="⇄" />
+        <Button android:id="@+id/invertY" style="@style/PtzButton" android:contentDescription="@string/invert_ud" android:text="⇅" />
     </LinearLayout>
 </FrameLayout>
