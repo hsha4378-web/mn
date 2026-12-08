@@ -33,6 +33,7 @@
             android:theme="@style/Theme.IPCam.Fullscreen" />
         <activity android:name=".ui.EditCameraActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.AutoSetupActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.EventsActivity" android:windowSoftInputMode="stateHidden" />
 
         <!-- stores the chosen app language on Android 12 and older -->
         <service

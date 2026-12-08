@@ -122,6 +122,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             if (v.recording) menu.add(0, 2, 0, R.string.stop_record)
             menu.add(0, 3, 0, R.string.reconnect)
             menu.add(0, 9, 0, R.string.open_on_start).apply { isCheckable = true; isChecked = store.startupCameraId == id }
+            menu.add(0, 10, 0, R.string.ai).apply { isCheckable = true; isChecked = v.camera.aiEnabled }
             menu.add(0, 4, 0, R.string.edit)
             menu.add(0, 5, 0, R.string.move_up)
             menu.add(0, 6, 0, R.string.move_down)
@@ -129,6 +130,14 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     8 -> openPlayer(id)
+                    10 -> {
+                        val on = !v.camera.aiEnabled
+                        v.camera.aiEnabled = on
+                        store.get(id)?.aiEnabled = on
+                        store.save()
+                        v.reconnect() // AI needs the full-resolution main stream
+                        Toast.makeText(this@MainActivity, if (on) R.string.ai_on else R.string.ai_off, Toast.LENGTH_SHORT).show()
+                    }
                     9 -> {
                         val on = store.startupCameraId != id
                         store.startupCameraId = if (on) id else ""
@@ -145,6 +154,38 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             }
             show()
         }
+    }
+
+    private fun showAiSettings() {
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val token = android.widget.EditText(this).apply {
+            hint = getString(R.string.plate_token)
+            setText(com.mn.ipcamviewer.ai.AiSettings.cloudToken(this@MainActivity))
+            isSingleLine = true
+        }
+        val region = android.widget.EditText(this).apply {
+            hint = getString(R.string.plate_region)
+            setText(com.mn.ipcamviewer.ai.AiSettings.region(this@MainActivity))
+            isSingleLine = true
+        }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(android.widget.TextView(context).apply { text = getString(R.string.ai_settings_text) })
+            addView(android.widget.TextView(context).apply { text = getString(R.string.plate_token); setPadding(0, pad, 0, 0) })
+            addView(token)
+            addView(android.widget.TextView(context).apply { text = getString(R.string.plate_region) })
+            addView(region)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.ai_settings)
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setPositiveButton(R.string.save) { _, _ ->
+                com.mn.ipcamviewer.ai.AiSettings.setCloudToken(this, token.text.toString())
+                com.mn.ipcamviewer.ai.AiSettings.setRegion(this, region.text.toString())
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun confirmDelete(id: String) {
@@ -165,6 +206,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_discover -> openAutoSetup()
+            R.id.action_events -> startActivity(Intent(this, EventsActivity::class.java))
+            R.id.action_ai_settings -> showAiSettings()
             R.id.action_layout -> chooseLayout()
             R.id.action_overlay -> {
                 store.showOverlay = !store.showOverlay

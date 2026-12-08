@@ -109,4 +109,40 @@
     <string name="max_quality_same">The camera already sends its highest resolution.</string>
     <string name="max_quality_failed">The camera refused the change (%1$s). Set it on the camera\'s web page: Video → Main stream → highest resolution.</string>
     <string name="ptz_hint">Drag anywhere on the picture to move the camera. Two fingers: zoom.</string>
+    <string name="detections">Detections</string>
+    <string name="ai_settings">AI settings</string>
+    <string name="ai">AI detection</string>
+    <string name="ai_on">AI on: people, vehicles and number plates are recorded</string>
+    <string name="ai_off">AI off</string>
+    <string name="search_plate">Search plate, make or model</string>
+    <string name="filter_all">All</string>
+    <string name="filter_vehicles">Vehicles</string>
+    <string name="filter_plates">Plates</string>
+    <string name="filter_people">People</string>
+    <string name="detections_count">%d found</string>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_all_confirm">Delete all detections and their pictures?</string>
+    <string name="plate">Plate</string>
+    <string name="read_online">read online</string>
+    <string name="read_on_phone">read on the phone</string>
+    <string name="label_person">Person</string>
+    <string name="label_car">Car</string>
+    <string name="label_truck">Truck</string>
+    <string name="label_bus">Bus</string>
+    <string name="label_motorcycle">Motorcycle</string>
+    <string name="color_white">White</string>
+    <string name="color_black">Black</string>
+    <string name="color_gray">Gray</string>
+    <string name="color_silver">Silver</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_beige">Beige</string>
+    <string name="color_purple">Purple</string>
+    <string name="ai_settings_text">On the phone (no internet): people and vehicles are found, the plate text is read and the colour is estimated.\n\nOnline (optional): with a Plate Recognizer API token (platerecognizer.com) plates are read more accurately, and the make, model and colour are recognised if your plan includes them. Only the picture of the vehicle is sent.</string>
+    <string name="plate_token">Plate Recognizer API token (empty = off)</string>
+    <string name="plate_region">Country code (iq = Iraq)</string>
 </resources>

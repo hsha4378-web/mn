@@ -43,6 +43,8 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var ptzPanel: View
     private lateinit var btnPin: ImageButton
     private lateinit var btnPtz: ImageButton
+    private lateinit var btnAi: ImageButton
+    private var sdpProbed = false
     private lateinit var ptzTouch: PtzTouchView
     private lateinit var streamInfo: TextView
     private var insetTop = 0
@@ -127,6 +129,17 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         }
         findViewById<View>(R.id.btnZoom).setOnClickListener { view.resetZoom(); bump() }
         findViewById<View>(R.id.btnInfo).setOnClickListener { showStreamInfo() }
+        findViewById<View>(R.id.btnEvents).setOnClickListener {
+            startActivity(android.content.Intent(this, EventsActivity::class.java))
+        }
+        btnAi = findViewById(R.id.btnAi)
+        btnAi.setOnClickListener {
+            val on = !view.camera.aiEnabled
+            view.camera.aiEnabled = on
+            CameraStore.get(this).let { st -> st.get(cam.id)?.aiEnabled = on; st.save() }
+            toast(getString(if (on) R.string.ai_on else R.string.ai_off))
+            refreshButtons(); bump()
+        }
         btnPin = findViewById(R.id.btnPin)
         btnPin.setOnClickListener {
             val store = CameraStore.get(this)
@@ -152,6 +165,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         btnPtz.alpha = if (ptzTouch.visibility == View.VISIBLE) 1f else 0.6f
         findViewById<View>(R.id.invertX).alpha = if (view.camera.ptzInvertX) 1f else 0.45f
         findViewById<View>(R.id.invertY).alpha = if (view.camera.ptzInvertY) 1f else 0.45f
+        btnAi.alpha = if (view.camera.aiEnabled) 1f else 0.45f
         btnPin.alpha = if (CameraStore.get(this).startupCameraId == view.camera.id) 1f else 0.45f
     }
 
@@ -171,6 +185,17 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
 
     private fun updateStreamInfo() {
         val v = view
+        // the player could not tell the size: read it from the camera's stream description (SDP)
+        if (v.videoWidth == 0 && v.fps > 0 && !sdpProbed) {
+            sdpProbed = true
+            val cam = v.camera
+            lifecycleScope.launch(Dispatchers.IO) {
+                val info = runCatching { RtspProbe.check(cam.url, cam.username, cam.password) }.getOrNull()
+                if (info != null && info.width > 0) withContext(Dispatchers.Main) {
+                    v.setStreamInfoFallback(info.width, info.height, info.codec)
+                }
+            }
+        }
         val text = buildString {
             if (v.videoWidth > 0) append("${v.videoWidth}×${v.videoHeight}  ${"%.1f".format(v.videoWidth * v.videoHeight / 1e6)}MP")
             if (v.fps > 0) append("  ·  ${v.fps.roundToInt()} fps")

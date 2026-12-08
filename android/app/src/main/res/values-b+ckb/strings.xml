@@ -107,4 +107,40 @@
     <string name="max_quality_same">کامیراکە ئێستا بەرزترین ڕیسلەیشنی خۆی دەنێرێت.</string>
     <string name="max_quality_failed">کامیراکە گۆڕانکارییەکەی ڕەتکردەوە (%1$s). لە پەڕەی وێبی کامیراکە بیگۆڕە: Video ← Main Stream ← بەرزترین ڕیسلەیشن.</string>
     <string name="ptz_hint">پەنجە لە هەر شوێنێکی وێنەکە دابنێ و ڕایبکێشە بۆ سووڕاندنی کامیراکە. بە دوو پەنجە: زووم.</string>
+    <string name="detections">دۆزراوەکان</string>
+    <string name="ai_settings">ڕێکخستنی زیرەکی دەستکرد</string>
+    <string name="ai">ناسینەوەی زیرەک</string>
+    <string name="ai_on">AI کارایە: مرۆڤ و ئۆتۆمبێل و ژمارەی ئۆتۆمبێل تۆمار دەکرێن</string>
+    <string name="ai_off">AI ناچالاکە</string>
+    <string name="search_plate">گەڕان بە ژمارە، مارکە یان مۆدێل</string>
+    <string name="filter_all">هەموو</string>
+    <string name="filter_vehicles">ئۆتۆمبێل</string>
+    <string name="filter_plates">ژمارە</string>
+    <string name="filter_people">مرۆڤ</string>
+    <string name="detections_count">%d دۆزرایەوە</string>
+    <string name="delete_all">سڕینەوەی هەموو</string>
+    <string name="delete_all_confirm">هەموو دۆزراوەکان و وێنەکانیان بسڕدرێنەوە؟</string>
+    <string name="plate">ژمارە</string>
+    <string name="read_online">بە ئینتەرنێت خوێندراوەتەوە</string>
+    <string name="read_on_phone">لەسەر مۆبایل خوێندراوەتەوە</string>
+    <string name="label_person">مرۆڤ</string>
+    <string name="label_car">ئۆتۆمبێل</string>
+    <string name="label_truck">بارهەڵگر</string>
+    <string name="label_bus">پاس</string>
+    <string name="label_motorcycle">ماتۆڕ</string>
+    <string name="color_white">سپی</string>
+    <string name="color_black">ڕەش</string>
+    <string name="color_gray">خۆڵەمێشی</string>
+    <string name="color_silver">زیوی</string>
+    <string name="color_red">سوور</string>
+    <string name="color_orange">پرتەقاڵی</string>
+    <string name="color_yellow">زەرد</string>
+    <string name="color_green">سەوز</string>
+    <string name="color_blue">شین</string>
+    <string name="color_brown">قاوەیی</string>
+    <string name="color_beige">بێژ</string>
+    <string name="color_purple">مۆر</string>
+    <string name="ai_settings_text">لەسەر مۆبایل (بێ ئینتەرنێت): مرۆڤ و ئۆتۆمبێل دەدۆزرێنەوە، ژمارەی ئۆتۆمبێل دەخوێندرێتەوە و ڕەنگەکەی دەناسرێتەوە.\n\nبە ئینتەرنێت (ئارەزوومەندانە): ئەگەر API Token ی Plate Recognizer (platerecognizer.com) دابنێیت، ژمارەکان وردتر دەخوێندرێنەوە و مارکە و مۆدێل و ڕەنگی ئۆتۆمبێلەکەش دەناسرێنەوە (ئەگەر پلانەکەت ئەمەی تێدابێت). تەنها وێنەی ئۆتۆمبێلەکە دەنێردرێت.</string>
+    <string name="plate_token">API Token ی Plate Recognizer (بەتاڵ = ناچالاک)</string>
+    <string name="plate_region">کۆدی وڵات (iq = عێراق)</string>
 </resources>

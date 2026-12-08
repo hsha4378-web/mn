@@ -27,6 +27,8 @@ data class Camera(
     /** some cameras pan/tilt the wrong way: reverse left/right or up/down */
     var ptzInvertX: Boolean = false,
     var ptzInvertY: Boolean = false,
+    /** AI: find people and vehicles, read number plates */
+    var aiEnabled: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("name", name); put("url", url); put("subUrl", subUrl); put("username", username)
@@ -36,6 +38,7 @@ data class Camera(
         put("motionEnabled", motionEnabled); put("motionSensitivity", motionSensitivity)
         put("recordOnMotion", recordOnMotion)
         put("ptzInvertX", ptzInvertX); put("ptzInvertY", ptzInvertY)
+        put("aiEnabled", aiEnabled)
     }
 
     companion object {
@@ -60,6 +63,7 @@ data class Camera(
             recordOnMotion = o.optBoolean("recordOnMotion", false),
             ptzInvertX = o.optBoolean("ptzInvertX", false),
             ptzInvertY = o.optBoolean("ptzInvertY", false),
+            aiEnabled = o.optBoolean("aiEnabled", false),
         )
     }
 }

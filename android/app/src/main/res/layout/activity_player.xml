@@ -57,6 +57,7 @@
             android:paddingEnd="8dp"
             android:textColor="@android:color/white"
             android:textSize="17sp" />
+        <ImageButton android:id="@+id/btnEvents" style="@style/PlayerButton" android:contentDescription="@string/detections" android:src="@drawable/ic_list" />
         <ImageButton android:id="@+id/btnInfo" style="@style/PlayerButton" android:contentDescription="@string/stream_info" android:src="@drawable/ic_info" />
         <ImageButton android:id="@+id/btnPin" style="@style/PlayerButton" android:contentDescription="@string/open_on_start" android:src="@drawable/ic_pin" />
     </LinearLayout>
@@ -74,6 +75,7 @@
         <ImageButton android:id="@+id/btnRecord" style="@style/PlayerButton" android:contentDescription="@string/record" android:src="@drawable/ic_record" />
         <ImageButton android:id="@+id/btnSound" style="@style/PlayerButton" android:contentDescription="@string/sound" android:src="@drawable/ic_volume_off" />
         <ImageButton android:id="@+id/btnMotion" style="@style/PlayerButton" android:contentDescription="@string/motion" android:src="@drawable/ic_motion" />
+        <ImageButton android:id="@+id/btnAi" style="@style/PlayerButton" android:contentDescription="@string/ai" android:src="@drawable/ic_ai" />
         <ImageButton android:id="@+id/btnPtz" style="@style/PlayerButton" android:contentDescription="@string/ptz" android:src="@drawable/ic_ptz" />
         <ImageButton android:id="@+id/btnZoom" style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
     </LinearLayout>

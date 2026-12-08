@@ -70,6 +70,13 @@ class CameraView(context: Context) : FrameLayout(context) {
         private set
     var codec = ""
         private set
+
+    /** size/codec from the camera's SDP, used only when the player does not report them */
+    fun setStreamInfoFallback(w: Int, h: Int, c: String) {
+        if (videoWidth == 0 && w > 0) { videoWidth = w; videoHeight = h }
+        if (codec.isEmpty()) codec = c
+        updateOverlay()
+    }
     var recording = false
         private set
     var motion = false
@@ -96,6 +103,25 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
     private val spinner = ProgressBar(context)
 
+    // ------------------------------------------------------------------ AI (people / vehicles / plates)
+    private var aiBoxes: List<Pair<com.mn.ipcamviewer.ai.Box, String>> = emptyList()
+    private val ai by lazy {
+        com.mn.ipcamviewer.ai.AiWatcher(context, { camera.id }, { camera.name },
+            { w, h -> if (status == Status.LIVE) grabFrame(w, h) else null }, { videoWidth to videoHeight },
+            { b -> aiBoxes = b; invalidate() })
+    }
+    private val aiTick = object : Runnable {
+        override fun run() {
+            if (!running) return
+            if (camera.aiEnabled && status == Status.LIVE) ai.tick()
+            else if (aiBoxes.isNotEmpty()) { aiBoxes = emptyList(); invalidate() }
+            main.postDelayed(this, 1000)
+        }
+    }
+    private val aiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val aiText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val aiTextBg = Paint().apply { color = Color.argb(160, 0, 0, 0) }
+
     private var player: MediaPlayer? = null
     private var snapshotMode = false
     @Volatile private var running = false
@@ -120,7 +146,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     /** Grid tiles play the camera's smaller sub stream (if known); full screen always plays the main stream. */
     var preferSubStream = false
     private val streamUrl: String
-        get() = (if (preferSubStream && camera.subUrl.isNotEmpty() && !camera.recordOnMotion) camera.subUrl else camera.url).trim()
+        get() = (if (preferSubStream && camera.subUrl.isNotEmpty() && !camera.recordOnMotion && !camera.aiEnabled) camera.subUrl else camera.url).trim()
 
     companion object {
         /** libVLC stop()/release() can block for seconds on a dead stream: never run them on the UI thread. */
@@ -172,6 +198,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         connect()
         main.postDelayed(watchdog, 1000)
         main.postDelayed(motionTick, 500)
+        main.postDelayed(aiTick, 1500)
     }
 
     fun stop() {
@@ -179,6 +206,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         reconnectPending = false
         generation++
         main.removeCallbacksAndMessages(null)
+        if (aiBoxes.isNotEmpty()) { aiBoxes = emptyList(); invalidate() }
         if (recording) stopRecording()
         releasePlayer()
         setStatus(Status.IDLE)
@@ -321,11 +349,20 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun readTrackInfo() {
-        val t = player?.currentVideoTrack ?: return
-        if (t.width > 0) {
+        val p = player ?: return
+        val t = p.currentVideoTrack
+        if (t != null && t.width > 0) {
             videoWidth = t.width
             videoHeight = t.height
+        } else {
+            // hardware decoding often reports the size later, or only in the media's track list
+            val m = media
+            if (m != null) for (i in 0 until m.trackCount) {
+                val mt = m.getTrack(i) as? org.videolan.libvlc.interfaces.IMedia.VideoTrack ?: continue
+                if (mt.width > 0) { videoWidth = mt.width; videoHeight = mt.height; break }
+            }
         }
+        if (t == null) { main.post { updateOverlay() }; return }
         // the measured rate (watchdog) is more truthful than the declared one; use declared only until measured
         if (t.frameRateDen > 0 && fps == 0f) fps = t.frameRateNum.toFloat() / t.frameRateDen
         codec = (t.codec ?: "").uppercase().trim().let { if (it == "HEVC") "H265" else it }
@@ -354,6 +391,7 @@ class CameraView(context: Context) : FrameLayout(context) {
                         updateOverlay()
                     }
                     lastStatsAt = now
+                    if (videoWidth == 0 || codec.isEmpty()) readTrackInfo()
                     lastDecoded = decoded
                     lastRead = st.readBytes
                 }
@@ -566,10 +604,37 @@ class CameraView(context: Context) : FrameLayout(context) {
         }
     }
 
+    /** AI boxes over the picture: the video is fitted in the view keeping its aspect, then zoomed/panned */
+    private fun drawAiBoxes(canvas: Canvas) {
+        if (aiBoxes.isEmpty() || videoWidth <= 0 || videoHeight <= 0 || width == 0) return
+        val va = videoWidth.toFloat() / videoHeight
+        val fw: Float
+        val fh: Float
+        if (width.toFloat() / height > va) { fh = height.toFloat(); fw = fh * va } else { fw = width.toFloat(); fh = fw / va }
+        val cx = width / 2f
+        val cy = height / 2f
+        fun x(v: Float) = cx + ((cx - fw / 2 + v * fw) - cx) * zoom + content.translationX
+        fun y(v: Float) = cy + ((cy - fh / 2 + v * fh) - cy) * zoom + content.translationY
+        val d = resources.displayMetrics.density
+        aiPaint.strokeWidth = 2 * d
+        aiText.textSize = 11 * d
+        for ((b, label) in aiBoxes) {
+            aiPaint.color = if (label.startsWith("person")) Color.rgb(255, 200, 0) else Color.rgb(0, 220, 255)
+            val r = RectF(x(b.l), y(b.t), x(b.r), y(b.b))
+            canvas.drawRect(r, aiPaint)
+            val tw = aiText.measureText(label) + 8 * d
+            val th = aiText.textSize + 4 * d
+            val ty = if (r.top - th >= 0) r.top - th else r.top
+            canvas.drawRect(r.left, ty, r.left + tw, ty + th, aiTextBg)
+            canvas.drawText(label, r.left + 4 * d, ty + aiText.textSize, aiText)
+        }
+    }
+
     private val borderPaint = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3 * resources.displayMetrics.density }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        drawAiBoxes(canvas)
         val color = when {
             motion && camera.motionEnabled -> Color.rgb(255, 50, 50)
             selectedBorder -> Color.rgb(60, 150, 255)

@@ -1,6 +1,6 @@
 # بینەری کامیرای IP — ئەپی ئەندرۆید
 
-ئەپێکی ئەندرۆیدە کە **هەموو جۆرە کامیرایەکی IP** دەخوێنێتەوە و بە **بەرزترین کوالیتی و ڕیسلەیشنی ڕەسەنی کامیرا** پیشانی دەدات. ئەندرۆیدی 8.0 یان نوێتری پێویستە.
+ئەپێکی ئەندرۆیدە کە **هەموو جۆرە کامیرایەکی IP** دەخوێنێتەوە و بە **بەرزترین کوالیتی و ڕیسلەیشنی ڕەسەنی کامیرا** پیشانی دەدات. ئەندرۆیدی 9 یان نوێتری پێویستە.
 
 ## دامەزراندن لەسەر مۆبایل
 
@@ -25,6 +25,8 @@
 | 🚶 **هەستکردن بە جوڵە** | چوارچێوەی سوور لە دەوری ڤیدیۆکە، و تۆمارکردنی خۆکار کاتی جوڵە |
 | 🎮 **PTZ** | دوگمەی PTZ دابگرە، پاشان پەنجە لە هەر شوێنێکی وێنەکە دابنێ و ڕایبکێشە: کامیراکە بەو لایەدا دەسووڕێت (هەتا دوورتر ڕابکێشیت خێراترە). بە دوو پەنجە زووم دەکات. لە خوارەوە دوگمەی بچووک هەیە بۆ زووم، Home، ⇄ پێچەوانەی چەپ/ڕاست و ⇅ پێچەوانەی سەر/خوار |
 | ℹ️ **زانیاری ستریم** | لە سەرەوە بە بچووکی ڕیسلەیشن، fps ی ڕاستەقینە، کۆدێک و خێرایی داتا (Mbps) پیشان دەدرێت |
+| 🤖 **ناسینەوەی زیرەک (AI)** | دوگمەی AI لە پڕ بە شاشە (یان پەنجە ڕاگرتن لەسەر کامیرا ← «ناسینەوەی زیرەک»): مرۆڤ و ئۆتۆمبێل و پاس و بارهەڵگر و ماتۆڕ دەدۆزێتەوە و چوارگۆشەیان لەسەر دەکێشێت. هەر یەکێک **یەک جار** تۆمار دەکرێت لەگەڵ وێنەکەی |
+| 🔢 **خوێندنەوەی ژمارەی ئۆتۆمبێل** | ژمارەکە لەسەر مۆبایل دەخوێندرێتەوە (بێ ئینتەرنێت) و ڕەنگی ئۆتۆمبێلەکەش دەناسرێتەوە. بە API Token ی Plate Recognizer (ئارەزوومەندانە، بە ئینتەرنێت) مارکە و مۆدێلیش دەناسرێتەوە. لە «دۆزراوەکان» بە ژمارە دەگەڕێیت |
 | 📶 **کوالیتیی کامیرا** | دوگمەی ⓘ ڕیسلەیشنی ئێستا و هەموو پرۆفایلەکان و بەرزترین ڕیسلەیشنی کامیراکە پیشان دەدات. «کامیراکە بکە بە بەرزترین کوالیتی» Main Stream ی کامیراکە لە ڕێگەی ONVIF دەکات بە بەرزترین ڕیسلەیشن (بۆ نموونە ٥ مێگاپێکسڵ) |
 | 🏠 **کردنەوەی ڕاستەوخۆ** | دوگمەی 🏠 لە پڕ بە شاشە (یان پەنجە ڕاگرتن لەسەر کامیرا ← «ئەم کامیرایە لە کاتی کردنەوەی ئەپەکە بکەرەوە»): ئەپەکە ڕاستەوخۆ ئەو کامیرایە دەکاتەوە |
 | 🔊 **دەنگ** | لە شاشەی تەواودا دەنگ دادەگیرسێت یان دەکوژێتەوە |
@@ -48,7 +50,7 @@ An Android app (Kotlin, libVLC) that plays any IP camera (RTSP, ONVIF, HTTP MJPE
 
 - **Best stream:** ONVIF profiles are sorted by resolution. Without ONVIF, brand and common RTSP paths are probed with `DESCRIBE` (Basic/Digest auth), and the real resolution is read from the H.264/H.265 SPS in the SDP.
 - **Quality:** RTSP over TCP, hardware H.264/H.265 decoding, and no frame dropping. Recording is a stream copy through `MediaPlayer.record()`, so there is no re-encoding. Snapshots are full-resolution PNG taken from the TextureView.
-- **Other features:** multi-camera grid, pinch zoom, motion detection with auto-record, touch PTZ (drag anywhere on the video, two fingers = optical zoom, per-camera reverse pan/tilt), a live resolution/fps/bitrate line, "set camera to maximum quality" over ONVIF (SetVideoEncoderConfiguration), a startup camera, auto-reconnect with a stall watchdog, LAN discovery, and a Kurdish/English UI.
+- **Other features:** multi-camera grid, pinch zoom, motion detection with auto-record, touch PTZ (drag anywhere on the video, two fingers = optical zoom, per-camera reverse pan/tilt), a live resolution/fps/bitrate line, on-device AI (MediaPipe EfficientDet-Lite0 for people and vehicles, ML Kit OCR for number plates, vehicle colour) with a searchable detections log and optional Plate Recognizer cloud lookup for make/model, "set camera to maximum quality" over ONVIF (SetVideoEncoderConfiguration), a startup camera, auto-reconnect with a stall watchdog, LAN discovery, and a Kurdish/English UI.
 
 | Path | Contents |
 |---|---|
