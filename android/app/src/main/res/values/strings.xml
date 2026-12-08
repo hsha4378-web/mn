@@ -161,4 +161,6 @@
     <string name="new_group">New group…</string>
     <string name="group_name">Group name</string>
     <string name="group_by_ip">Group by IP address</string>
+    <string name="delete_group">Delete group</string>
+    <string name="confirm_delete_group">Delete the group %1$s and its %2$d cameras?</string>
 </resources>

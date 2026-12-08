@@ -159,4 +159,6 @@
     <string name="new_group">گروپی نوێ…</string>
     <string name="group_name">ناوی گروپ</string>
     <string name="group_by_ip">گروپکردن بەپێی ئایپی</string>
+    <string name="delete_group">سڕینەوەی گروپ</string>
+    <string name="confirm_delete_group">گروپی %1$s و %2$d کامیراکەی بسڕدرێنەوە؟</string>
 </resources>

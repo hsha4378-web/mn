@@ -160,6 +160,18 @@ class CameraView(context: Context) : FrameLayout(context) {
     companion object {
         /** libVLC stop()/release() can block for seconds on a dead stream: never run them on the UI thread. */
         private val RELEASER = Executors.newCachedThreadPool()
+
+        /**
+         * Connections still being closed, per camera / DVR address. A DVR or NVR accepts only a few streams
+         * at a time: a new stream waits until the old ones of the same device are really closed.
+         */
+        private val closing = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
+        /** last stream start per device: starts are spread out so a DVR is not flooded with 16 requests at once */
+        private val lastStart = HashMap<String, Long>()
+        private const val START_GAP_MS = 350L
+        private const val MAX_WAIT_FOR_CLOSE_MS = 6000L
+
+        fun hostOf(url: String): String = runCatching { java.net.URI(url.trim()).host }.getOrNull() ?: ""
         private const val CONNECT_TIMEOUT_MS = 20_000L
         private const val FROZEN_TIMEOUT_MS = 12_000L
     }
@@ -250,7 +262,7 @@ class CameraView(context: Context) : FrameLayout(context) {
                 releasePlayer()
                 connect()
             }
-        }, backoffMs)
+        }, backoffMs + kotlin.random.Random.nextLong(0, 1000)) // random part: cameras of one DVR do not all retry at once
         backoffMs = min(backoffMs * 2, 15000)
     }
 
@@ -282,8 +294,24 @@ class CameraView(context: Context) : FrameLayout(context) {
                 }
             }
         } else {
-            startVlc(gen)
+            startWhenDeviceReady(gen, System.currentTimeMillis())
         }
+    }
+
+    /** Waits until earlier streams of the same device are closed, and keeps a small gap between starts. */
+    private fun startWhenDeviceReady(gen: Int, since: Long) {
+        if (!running || gen != generation) return
+        val host = hostOf(streamUrl)
+        val now = System.currentTimeMillis()
+        if ((closing[host]?.get() ?: 0) > 0 && now - since < MAX_WAIT_FOR_CLOSE_MS) {
+            main.postDelayed({ startWhenDeviceReady(gen, since) }, 200)
+            return
+        }
+        val slot = maxOf(now, (lastStart[host] ?: 0L) + START_GAP_MS)
+        lastStart[host] = slot
+        attemptStartedAt = slot
+        if (slot <= now) startVlc(gen)
+        else main.postDelayed({ if (running && gen == generation) startVlc(gen) }, slot - now)
     }
 
     // ------------------------------------------------------------------ libVLC
@@ -473,10 +501,14 @@ class CameraView(context: Context) : FrameLayout(context) {
         recordingStarted = false
         p.setEventListener(null)
         try { p.detachViews() } catch (_: Throwable) {}
+        val host = hostOf(streamUrl)
+        val counter = closing.getOrPut(host) { java.util.concurrent.atomic.AtomicInteger() }
+        counter.incrementAndGet()
         RELEASER.execute {
             try { p.stop() } catch (_: Throwable) {}
             try { p.release() } catch (_: Throwable) {}
             try { m?.release() } catch (_: Throwable) {}
+            counter.decrementAndGet()
             // the recording-finished event is not delivered any more: publish the file here
             if (hadRecording) main.post { publishRecordings() }
         }

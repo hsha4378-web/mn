@@ -155,6 +155,12 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
 
     override fun onStart() { super.onStart(); view.start(); handler.post(infoTick) }
     override fun onStop() { super.onStop(); handler.removeCallbacks(infoTick); view.stop() }
+
+    // leaving: close the stream right away (before the grid restarts), so a DVR never gets one stream too many
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing && ::view.isInitialized) { handler.removeCallbacks(infoTick); view.stop() }
+    }
     override fun onDestroy() { if (::view.isInitialized) view.release(); super.onDestroy() }
 
     private fun refreshButtons() {

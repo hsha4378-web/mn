@@ -117,6 +117,29 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         if (g.isEmpty()) getString(R.string.all_cameras) + " (${store.cameras.size})" else "$g (${store.inGroup(g).size})"
 
     private fun showGroupMenu(g: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(g)
+            .setItems(arrayOf(getString(R.string.rename_group), getString(R.string.delete_group))) { _, i ->
+                if (i == 0) renameGroup(g) else confirmDeleteGroup(g)
+            }
+            .show()
+    }
+
+    private fun confirmDeleteGroup(g: String) {
+        val cams = store.inGroup(g)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_group)
+            .setMessage(getString(R.string.confirm_delete_group, g, cams.size))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                cams.forEach { store.remove(it.id) }
+                store.selectedGroup = ""
+                syncViews()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun renameGroup(g: String) {
         val input = android.widget.EditText(this).apply { setText(g); setSelection(g.length); isSingleLine = true }
         val pad = (20 * resources.displayMetrics.density).toInt()
         MaterialAlertDialogBuilder(this)
@@ -187,8 +210,12 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
 
     private fun openAutoSetup() = startActivity(Intent(this, AutoSetupActivity::class.java))
 
-    private fun openPlayer(id: String) =
+    private fun openPlayer(id: String) {
+        // close the grid's streams first: a DVR / NVR allows only a few streams at the same time
+        started = false
+        views.values.forEach { it.stop() }
         startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_ID, id))
+    }
 
     private fun showTileMenu(v: CameraView) {
         val id = v.camera.id
