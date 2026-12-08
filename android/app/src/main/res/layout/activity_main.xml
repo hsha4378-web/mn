@@ -16,6 +16,15 @@
             android:layout_height="?attr/actionBarSize"
             app:title="@string/app_name" />
 
+        <!-- one tab per group (by default one group per IP address) -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/groupTabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:tabGravity="start"
+            app:tabMode="scrollable" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">

@@ -153,4 +153,10 @@
     <string name="hik_tries_left">هەوڵی ماوە پێش قوفڵبوون: %d</string>
     <string name="hik_password_tips">بپشکنە: یوسەر زۆرجار admin ە (بە پیتی بچووک)؛ پیتی گەورە و بچووک جیاوازن؛ ئەگەر کامیراکە لە Hik-Connect یان EZVIZ زیاد کراوە، لەوانەیە پاسۆردەکە کۆدی Verification ی ٦ پیتی بێت کە لەسەر لەیبڵی کامیراکە نووسراوە؛ پاسۆردی NVR ەکە لەوانەیە جیاواز بێت لە پاسۆردی کامیراکە.</string>
     <string name="switching_software">بە دیکۆدی GPU وێنە نییە: دەگۆڕدرێت بۆ دیکۆدی سۆفتوێر…</string>
+    <string name="all_cameras">هەموو</string>
+    <string name="rename_group">گۆڕینی ناوی گروپ</string>
+    <string name="move_to_group">گواستنەوە بۆ گروپ…</string>
+    <string name="new_group">گروپی نوێ…</string>
+    <string name="group_name">ناوی گروپ</string>
+    <string name="group_by_ip">گروپکردن بەپێی ئایپی</string>
 </resources>

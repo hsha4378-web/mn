@@ -155,4 +155,10 @@
     <string name="hik_tries_left">Tries left before it locks: %d</string>
     <string name="hik_password_tips">Check: the username is usually admin (small letters); capital and small letters matter; for a camera added to Hik-Connect / EZVIZ the password can be the 6-letter verification code on the camera\'s label; the NVR\'s password can differ from the camera\'s.</string>
     <string name="switching_software">No picture with hardware decoding: switching to software decoding…</string>
+    <string name="all_cameras">All</string>
+    <string name="rename_group">Rename group</string>
+    <string name="move_to_group">Move to group…</string>
+    <string name="new_group">New group…</string>
+    <string name="group_name">Group name</string>
+    <string name="group_by_ip">Group by IP address</string>
 </resources>

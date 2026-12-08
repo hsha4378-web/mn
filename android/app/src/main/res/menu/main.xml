@@ -5,6 +5,7 @@
         android:icon="@android:drawable/ic_menu_search" app:showAsAction="ifRoom" />
     <item android:id="@+id/action_layout" android:title="@string/layout"
         android:icon="@android:drawable/ic_dialog_dialer" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_group_by_ip" android:title="@string/group_by_ip" />
     <item android:id="@+id/action_events" android:title="@string/detections" />
     <item android:id="@+id/action_ai_settings" android:title="@string/ai_settings" />
     <item android:id="@+id/action_overlay" android:title="@string/overlay" android:checkable="true" />

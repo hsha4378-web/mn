@@ -29,6 +29,8 @@ data class Camera(
     var ptzInvertY: Boolean = false,
     /** AI: find people and vehicles, read number plates */
     var aiEnabled: Boolean = false,
+    /** group shown as a tab ("" = automatic: one group per IP address) */
+    var group: String = "",
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("name", name); put("url", url); put("subUrl", subUrl); put("username", username)
@@ -39,6 +41,7 @@ data class Camera(
         put("recordOnMotion", recordOnMotion)
         put("ptzInvertX", ptzInvertX); put("ptzInvertY", ptzInvertY)
         put("aiEnabled", aiEnabled)
+        put("group", group)
     }
 
     companion object {
@@ -64,6 +67,7 @@ data class Camera(
             ptzInvertX = o.optBoolean("ptzInvertX", false),
             ptzInvertY = o.optBoolean("ptzInvertY", false),
             aiEnabled = o.optBoolean("aiEnabled", false),
+            group = o.optString("group"),
         )
     }
 }

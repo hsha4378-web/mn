@@ -21,6 +21,30 @@ class CameraStore private constructor(context: Context) {
         get() = prefs.getString("startup", "") ?: ""
         set(v) = prefs.edit().putString("startup", v).apply()
 
+    /** selected group tab ("" = all cameras) */
+    var selectedGroup: String
+        get() = prefs.getString("group", "") ?: ""
+        set(v) = prefs.edit().putString("group", v).apply()
+
+    /** the group a camera is shown in: its own group name, else its IP address (one group per device) */
+    fun groupOf(c: Camera): String = c.group.ifBlank {
+        c.host.ifBlank { runCatching { java.net.URI(c.url.trim()).host }.getOrNull() ?: "" }
+    }
+
+    /** groups in the order of their first camera */
+    fun groups(): List<String> = cameras.map { groupOf(it) }.filter { it.isNotEmpty() }.distinct()
+
+    /** cameras of a group ("" = all) */
+    fun inGroup(g: String): List<Camera> = if (g.isEmpty()) cameras.toList() else cameras.filter { groupOf(it) == g }
+
+    fun renameGroup(old: String, new: String) {
+        val n = new.trim()
+        if (n.isEmpty()) return
+        cameras.filter { groupOf(it) == old }.forEach { it.group = n }
+        if (selectedGroup == old) selectedGroup = n
+        save()
+    }
+
     init {
         val arr = JSONArray(prefs.getString("cameras", "[]"))
         for (i in 0 until arr.length()) cameras.add(Camera.fromJson(arr.getJSONObject(i)))

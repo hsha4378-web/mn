@@ -15,6 +15,7 @@ import androidx.core.os.LocaleListCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.tabs.TabLayout
 import com.mn.ipcamviewer.R
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.player.CameraView
@@ -23,6 +24,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var store: CameraStore
     private lateinit var grid: GridContainer
     private lateinit var empty: View
+    private lateinit var tabs: TabLayout
+    private var buildingTabs = false
     private val views = LinkedHashMap<String, CameraView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +34,16 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         store = CameraStore.get(this)
         grid = findViewById(R.id.grid)
         empty = findViewById(R.id.empty)
+        tabs = findViewById(R.id.groupTabs)
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (buildingTabs) return
+                store.selectedGroup = tab.tag as? String ?: ""
+                syncViews()
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         findViewById<FloatingActionButton>(R.id.fab).setOnClickListener {
             startActivity(Intent(this, EditCameraActivity::class.java))
@@ -79,11 +92,73 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         grid.requestLayout()
     }
 
-    /** Create / update / remove tiles to match the stored camera list. */
+    /** One tab per group, plus "All". Hidden while there is only one group. */
+    private fun buildTabs() {
+        val groups = store.groups()
+        if (store.selectedGroup.isNotEmpty() && store.selectedGroup !in groups) store.selectedGroup = ""
+        val wanted = listOf("") + groups
+        val current = (0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag as? String ?: "" }
+        tabs.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
+        if (wanted == current && (0 until tabs.tabCount).all { i -> tabs.getTabAt(i)?.text == tabTitle(wanted[i]) }) {
+            tabs.getTabAt(wanted.indexOf(store.selectedGroup).coerceAtLeast(0))?.let { if (!it.isSelected) { buildingTabs = true; it.select(); buildingTabs = false } }
+            return
+        }
+        buildingTabs = true
+        tabs.removeAllTabs()
+        for (g in wanted) {
+            val t = tabs.newTab().setText(tabTitle(g)).setTag(g)
+            tabs.addTab(t, g == store.selectedGroup)
+            if (g.isNotEmpty()) t.view.setOnLongClickListener { showGroupMenu(g); true }
+        }
+        buildingTabs = false
+    }
+
+    private fun tabTitle(g: String) =
+        if (g.isEmpty()) getString(R.string.all_cameras) + " (${store.cameras.size})" else "$g (${store.inGroup(g).size})"
+
+    private fun showGroupMenu(g: String) {
+        val input = android.widget.EditText(this).apply { setText(g); setSelection(g.length); isSingleLine = true }
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.rename_group)
+            .setView(android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) })
+            .setPositiveButton(R.string.save) { _, _ -> store.renameGroup(g, input.text.toString()); syncViews() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun moveToGroup(id: String) {
+        val cam = store.get(id) ?: return
+        val groups = store.groups()
+        val items = (groups + getString(R.string.new_group)).toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.move_to_group)
+            .setItems(items) { _, i ->
+                if (i < groups.size) { cam.group = groups[i]; store.save(); syncViews() }
+                else {
+                    val input = android.widget.EditText(this).apply { hint = getString(R.string.group_name); isSingleLine = true }
+                    val pad = (20 * resources.displayMetrics.density).toInt()
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.new_group)
+                        .setView(android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) })
+                        .setPositiveButton(R.string.save) { _, _ ->
+                            val n = input.text.toString().trim()
+                            if (n.isNotEmpty()) { cam.group = n; store.save(); store.selectedGroup = n; syncViews() }
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    /** Create / update / remove tiles to match the stored camera list (only the selected group plays). */
     private fun syncViews() {
-        val ids = store.cameras.map { it.id }.toSet()
+        buildTabs()
+        val shown = store.inGroup(store.selectedGroup)
+        val ids = shown.map { it.id }.toSet()
         views.keys.filter { it !in ids }.forEach { id -> views.remove(id)?.let { it.release(); grid.removeView(it) } }
-        for (cam in store.cameras) {
+        for (cam in shown) {
             val existing = views[cam.id]
             if (existing != null && existing.camera == cam) continue
             existing?.let { it.release(); grid.removeView(it) }
@@ -99,7 +174,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             }
             views[cam.id] = v
         }
-        val wanted = store.cameras.mapNotNull { views[it.id] }
+        val wanted = shown.mapNotNull { views[it.id] }
         val current = (0 until grid.childCount).map { grid.getChildAt(it) }
         if (wanted != current) {
             grid.removeAllViews()
@@ -123,6 +198,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             menu.add(0, 3, 0, R.string.reconnect)
             menu.add(0, 9, 0, R.string.open_on_start).apply { isCheckable = true; isChecked = store.startupCameraId == id }
             menu.add(0, 10, 0, R.string.ai).apply { isCheckable = true; isChecked = v.camera.aiEnabled }
+            menu.add(0, 11, 0, R.string.move_to_group)
             menu.add(0, 4, 0, R.string.edit)
             menu.add(0, 5, 0, R.string.move_up)
             menu.add(0, 6, 0, R.string.move_down)
@@ -130,6 +206,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     8 -> openPlayer(id)
+                    11 -> moveToGroup(id)
                     10 -> {
                         val on = !v.camera.aiEnabled
                         v.camera.aiEnabled = on
@@ -209,6 +286,11 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             R.id.action_events -> startActivity(Intent(this, EventsActivity::class.java))
             R.id.action_ai_settings -> showAiSettings()
             R.id.action_layout -> chooseLayout()
+            R.id.action_group_by_ip -> {
+                store.cameras.forEach { it.group = "" }
+                store.save()
+                syncViews()
+            }
             R.id.action_overlay -> {
                 store.showOverlay = !store.showOverlay
                 item.isChecked = store.showOverlay
