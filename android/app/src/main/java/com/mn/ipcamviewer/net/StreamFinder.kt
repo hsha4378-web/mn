@@ -180,17 +180,25 @@ object StreamFinder {
                 break
             }
             val xmFound = streams.isNotEmpty()
+            var budget = AUTH_FAIL_BUDGET
             fun probe(u: String): StreamInfo? {
-                if (xmFound || authFails.get() >= AUTH_FAIL_BUDGET) return null
+                if (xmFound || authFails.get() >= budget) return null
                 return RtspProbe.check(u, cam.username, cam.password, onAuthFail).also { progress(done.incrementAndGet(), urls.size) }
             }
             // the most likely URL first, alone: a refused login here stops the search early
             val found = mutableListOf<Pair<Int, StreamInfo>>()
             probe(urls[0])?.let { found += 0 to it }
+            // many cameras (e.g. Xiongmai / iCSee) answer 401 for a WRONG PATH even with the right password:
+            // then every path must be tried, like the first versions did. Only brands that lock the account
+            // after wrong logins (Hikvision, Dahua) keep the small limit.
+            if (found.isEmpty() && authFails.get() > 0 && !hikRefused && hik == null && !locksLogins(RtspProbe.lastChallenge)) {
+                budget = Int.MAX_VALUE
+                NetLog.add(cam.host, "401 does not prove a wrong password on this camera (realm is not Hikvision/Dahua): trying every path")
+            }
             if (found.isEmpty() && authFails.get() > 0 && urls.size > 1) probe(urls[1])?.let { found += 1 to it }
             val start = if (found.isEmpty() && authFails.get() > 0) 2 else 1
-            if (authFails.get() < AUTH_FAIL_BUDGET && !(found.isNotEmpty() && brand != "generic")) {
-                val sem = Semaphore(4)
+            if (authFails.get() < budget && !(found.isNotEmpty() && brand != "generic")) {
+                val sem = Semaphore(if (budget == Int.MAX_VALUE) 6 else 4)
                 found += coroutineScope {
                     urls.drop(start).mapIndexed { i, u ->
                         async { sem.withPermit { probe(u)?.let { (i + start) to it } } }
@@ -204,6 +212,12 @@ object StreamFinder {
             RtspProbe.check(cam.url, cam.username, cam.password) { authFails.incrementAndGet() }?.let { streams += it }
         }
         FindResult(streams, findSub(streams, cam), device, ptz, xaddr, authFails.get() > 0 && streams.isEmpty(), onvifAuth, channels, hik)
+    }
+
+    /** Hikvision ("IP Camera(...)", "Hikvision", "HikvisionDS") and Dahua ("Login to ...") lock after wrong logins */
+    private fun locksLogins(challenge: String): Boolean {
+        val c = challenge.lowercase()
+        return "ip camera" in c || "hikvision" in c || "login to" in c || "dahua" in c || "ds-" in c
     }
 
     /**

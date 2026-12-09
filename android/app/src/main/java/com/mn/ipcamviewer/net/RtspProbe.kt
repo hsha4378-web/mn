@@ -16,6 +16,9 @@ data class StreamInfo(
 object RtspProbe {
     class Describe(val status: Int, val sdp: String)
 
+    /** the last login challenge a camera sent (its realm tells the brand: Hikvision / Dahua lock logins) */
+    @Volatile var lastChallenge = ""
+
     /** RTSP DESCRIBE with Basic/Digest auth. status -1 = connection error. */
     fun describe(url: String, user: String, pass: String, timeoutMs: Int = 3000): Describe {
         val u = try { URI(url) } catch (e: Exception) { return Describe(-1, "") }
@@ -63,6 +66,7 @@ object RtspProbe {
         return try {
             sock = open()
             var (st, ch, body) = exchange(sock, "", 1)
+            if (st == 401) lastChallenge = ch.joinToString(" | ")
             NetLog.add(u.host, "RTSP DESCRIBE $url → $st" + (if (st == 401) "  [offered: ${NetLog.describeChallenges(Http.splitChallenges(ch))}]" else ""), "RTSP $st")
             if (st == 401 && user.isNotEmpty()) {
                 val h = Http.authHeader(ch, "DESCRIBE", url, user, pass)
