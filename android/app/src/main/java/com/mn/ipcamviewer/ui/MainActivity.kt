@@ -312,6 +312,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_discover -> openAutoSetup()
+            R.id.action_network_scan -> startActivity(Intent(this, NetworkScanActivity::class.java))
             R.id.action_events -> startActivity(Intent(this, EventsActivity::class.java))
             R.id.action_ai_settings -> showAiSettings()
             R.id.action_layout -> chooseLayout()

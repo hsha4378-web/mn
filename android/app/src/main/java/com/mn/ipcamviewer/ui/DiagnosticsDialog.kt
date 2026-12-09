@@ -14,6 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mn.ipcamviewer.R
 import com.mn.ipcamviewer.player.CameraView
 import com.mn.ipcamviewer.player.VlcLog
+import com.mn.ipcamviewer.net.Hikvision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,7 +30,16 @@ object DiagnosticsDialog {
             setPadding(pad, pad / 2, pad, 0)
             textDirection = TextView.TEXT_DIRECTION_LTR
         }
-        val scroll = ScrollView(activity).apply { addView(text) }
+        val box = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        // Hikvision: one tap sets the channel to plain H.264 (no H.265+ / Smart Codec), which every phone plays
+        val hikId = Hikvision.channelId(view.streamUrl)
+        if (hikId != null) box.addView(com.google.android.material.button.MaterialButton(activity).apply {
+            setText(R.string.hik_set_h264)
+            isAllCaps = false
+            setOnClickListener { confirmH264(activity, view, hikId) }
+        }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, pad / 2, pad, 0) })
+        box.addView(text)
+        val scroll = ScrollView(activity).apply { addView(box) }
         var report = view.diagnosticsReport()
         text.text = report
         MaterialAlertDialogBuilder(activity)
@@ -54,6 +64,34 @@ object DiagnosticsDialog {
                 text.text = report
             }
         }
+    }
+
+    private fun confirmH264(activity: AppCompatActivity, view: CameraView, id: Int) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.hik_set_h264)
+            .setMessage(R.string.hik_set_h264_confirm)
+            .setPositiveButton(R.string.hik_set_h264_go) { _, _ ->
+                val cam = view.camera
+                val host = CameraView.hostOf(view.streamUrl)
+                activity.lifecycleScope.launch {
+                    val err = withContext(Dispatchers.IO) {
+                        var last: String? = "?"
+                        for (port in listOf(cam.onvifPort, 80, 8080).filter { it > 0 }.distinct()) {
+                            last = runCatching { Hikvision.setPlainH264(host, port, cam.username, cam.password, id) }.getOrElse { it.javaClass.simpleName }
+                            if (last == null || last.startsWith("HTTP 401")) break
+                        }
+                        last
+                    }
+                    if (err == null) {
+                        Toast.makeText(activity, R.string.hik_set_h264_done, Toast.LENGTH_LONG).show()
+                        view.reconnect()
+                    } else {
+                        Toast.makeText(activity, activity.getString(R.string.hik_set_h264_failed, err), Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** recent player (VLC) warnings and errors of all cameras */

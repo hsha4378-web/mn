@@ -34,6 +34,8 @@
         <activity android:name=".ui.EditCameraActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.AutoSetupActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.EventsActivity" android:windowSoftInputMode="stateHidden" />
+        <activity android:name=".ui.NetworkScanActivity" />
+        <activity android:name=".ui.WebViewActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
 
         <!-- stores the chosen app language on Android 12 and older -->
         <service

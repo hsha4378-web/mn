@@ -168,6 +168,13 @@ class CameraView(context: Context) : FrameLayout(context) {
     private var rtspAsked = false
     /** what the camera itself answered (more exact than libVLC's generic "SETUP failed") */
     @Volatile private var cameraWhy = ""
+    /** Hikvision: RTSP gave no picture, so the device's own picture endpoint (ISAPI) is shown instead */
+    private var hikFallback = false
+    private var hikTried = false
+    private var snapshotUrl = ""
+    /** Hikvision: the channel's settings as the device reports them (for the diagnostics) */
+    var hikReport = ""
+        private set
     /** user/password refused: no automatic retries (Hikvision locks the account after a few failures) */
     private var authBlocked = false
     var decoderInUse = ""
@@ -189,7 +196,7 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     /** Grid tiles play the camera's smaller sub stream (if known); full screen always plays the main stream. */
     var preferSubStream = false
-    private val streamUrl: String
+    val streamUrl: String
         get() = (if (preferSubStream && camera.subUrl.isNotEmpty() && !camera.recordOnMotion && !camera.aiEnabled) camera.subUrl else camera.url).trim()
 
     companion object {
@@ -282,6 +289,9 @@ class CameraView(context: Context) : FrameLayout(context) {
         authBlocked = false
         cameraWhy = ""
         rtspAsked = false
+        hikFallback = false
+        hikTried = false
+        snapshotUrl = ""
         releasePlayer()
         connect()
     }
@@ -323,6 +333,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         }
         attempts++
         diag("connect #$attempts ${maskUrl(url)}")
+        if (hikFallback && snapshotUrl.isNotEmpty()) { startSnapshotMode(gen); return }
         val low = url.lowercase()
         val isHttp = low.startsWith("http://") || low.startsWith("https://")
         val looksVideo = Regex("\\.(m3u8|ts|flv|mp4|mkv|mpd)(\\?|$)").containsMatchIn(low)
@@ -529,6 +540,8 @@ class CameraView(context: Context) : FrameLayout(context) {
         // alternate RTSP over TCP / UDP after a failed attempt, and every second failure hardware / software decoding
         if (streamUrl.lowercase().startsWith("rtsp")) flipTransport = !flipTransport
         if (camera.hwDecoding && failedAttempts % 2 == 0) useSoftware = !useSoftware
+        // data arrives but is never decoded (encrypted / unsupported): Hikvision can still give pictures
+        if (failedAttempts >= 4 && lastRead > 0 && lastDecoded <= 0) tryHikPicture()
         scheduleReconnect(vlcWhy.ifEmpty { reason })
     }
 
@@ -563,7 +576,72 @@ class CameraView(context: Context) : FrameLayout(context) {
             blackNote = diagnosis()
             diag("still black: $blackNote")
             updateOverlay()
+            tryHikPicture()
         }
+    }
+
+    /**
+     * Hikvision (camera, NVR or DVR): when the RTSP video stays black or cannot be decoded, read the
+     * channel's settings over ISAPI (codec, H.265+, stream encryption) and show the device's own JPEG
+     * pictures instead, so the channel is never just black.
+     */
+    private fun tryHikPicture() {
+        if (hikTried) return
+        val id = com.mn.ipcamviewer.net.Hikvision.channelId(streamUrl) ?: return
+        hikTried = true
+        val host = hostOf(streamUrl)
+        val ports = listOf(camera.onvifPort, 80, 8080).filter { it > 0 }.distinct()
+        val user = camera.username
+        val pass = camera.password
+        diag("Hikvision: asking the device (ISAPI) about channel $id")
+        io.execute {
+            var pic: String? = null
+            var bmp: Bitmap? = null
+            var report: com.mn.ipcamviewer.net.Hikvision.Report? = null
+            for (port in ports) {
+                val url = com.mn.ipcamviewer.net.Hikvision.pictureUrl(host, port, id)
+                val r = runCatching { Http.request(url, user, pass, timeoutMs = 8000) }.getOrNull() ?: continue
+                if (r.code == 401) break // wrong login: do not try more ports (lockout)
+                val b = r.body?.takeIf { r.code in 200..299 }?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: continue
+                pic = url; bmp = b
+                report = runCatching { com.mn.ipcamviewer.net.Hikvision.streamReport(host, port, user, pass, id) }.getOrNull()
+                break
+            }
+            main.post {
+                if (!running) return@post
+                report?.let { hikReport = it.text; it.text.lines().forEach { l -> diag("ISAPI $l") } }
+                val p = pic
+                val b = bmp
+                if (p == null || b == null) { diag("Hikvision picture endpoint: not available"); return@post }
+                val hints = buildList {
+                    if (report?.encrypted == true) add(context.getString(R.string.hik_encrypted))
+                    if (report?.smartCodec == true) add(context.getString(R.string.hik_smart_codec, report.codec))
+                }
+                if (brightness(b) <= 10) {
+                    // the device itself gives a black picture: nothing wrong in the app or the stream
+                    diag("Hikvision picture is black too")
+                    blackNote = (listOf(context.getString(R.string.hik_device_black)) + hints).joinToString("\n")
+                    updateOverlay()
+                    return@post
+                }
+                diag("RTSP black but the device's picture is fine: showing ISAPI pictures")
+                releasePlayer()
+                val g = ++generation
+                reconnectPending = false
+                hikFallback = true
+                snapshotUrl = p
+                blackNote = ""
+                startSnapshotMode(g)
+                listener?.onMessage(this, (listOf(context.getString(R.string.hik_fallback)) + hints).joinToString("\n"))
+            }
+        }
+    }
+
+    private fun brightness(b: Bitmap): Int {
+        val s = Bitmap.createScaledBitmap(b, 32, 18, true)
+        val px = IntArray(32 * 18)
+        s.getPixels(px, 0, 32, 0, 0, 32, 18)
+        return px.maxOf { c -> maxOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff) }
     }
 
     /** reads libVLC's error lines for this camera and shows their meaning on the tile */
@@ -655,6 +733,12 @@ class CameraView(context: Context) : FrameLayout(context) {
         appendLine()
         appendLine("--- log ---")
         diagLines().forEach { appendLine(it) }
+        if (hikReport.isNotEmpty()) {
+            appendLine()
+            appendLine("--- Hikvision (ISAPI) ---")
+            appendLine(hikReport)
+            if (hikFallback) appendLine("showing: ${maskUrl(snapshotUrl)}")
+        }
         if (vlcLines.isNotEmpty()) {
             appendLine()
             appendLine("--- VLC (this camera) ---")
@@ -703,7 +787,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         snapshotMode = true
         videoLayout.visibility = GONE
         imageView.visibility = VISIBLE
-        codec = "JPEG"
+        codec = if (hikFallback) "JPEG (ISAPI)" else "JPEG"
         io.execute {
             var frames = 0
             var t0 = System.currentTimeMillis()
@@ -711,7 +795,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             while (running && gen == generation) {
                 val started = System.currentTimeMillis()
                 val bmp = try {
-                    Http.request(streamUrl, camera.username, camera.password, timeoutMs = 8000).body
+                    Http.request(snapshotUrl.ifEmpty { streamUrl }, camera.username, camera.password, timeoutMs = 8000).body
                         ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
                 } catch (e: Exception) { null }
                 if (bmp == null) {

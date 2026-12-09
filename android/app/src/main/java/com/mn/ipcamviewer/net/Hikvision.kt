@@ -80,4 +80,81 @@ object Hikvision {
         }
         return Info(model, name, rtsp, channels)
     }
+
+    /** channel id (101, 201 ...) in a Hikvision RTSP address, or null */
+    fun channelId(url: String): Int? =
+        Regex("(?i)/Streaming/(?:Channels|tracks)/(\\d+)").find(url)?.groupValues?.get(1)?.toIntOrNull()
+
+    fun pictureUrl(host: String, port: Int, id: Int) = "http://$host:$port/ISAPI/Streaming/channels/$id/picture"
+
+    data class Report(val text: String, val encrypted: Boolean, val smartCodec: Boolean, val codec: String)
+
+    /**
+     * The channel's video settings, and every "encrypt" switch the device reports (Hik-Connect stream
+     * encryption makes the video unreadable for every app except Hikvision's own).
+     */
+    fun streamReport(host: String, port: Int, user: String, pass: String, id: Int): Report {
+        val base = "http://$host:$port"
+        fun get(path: String): Element? = runCatching {
+            val r = Http.request(base + path, user, pass, timeoutMs = 5000)
+            if (r.code in 200..299) OnvifClient.parse(r.body!!).documentElement else null
+        }.getOrNull()
+        val sb = StringBuilder()
+        var codec = ""
+        var smart = false
+        get("/ISAPI/Streaming/channels/$id")?.let { ch ->
+            val v = ch.first("Video")
+            codec = v?.text("videoCodecType") ?: ""
+            smart = v?.first("SmartCodec")?.text("enabled").equals("true", true) || codec.contains("+")
+            sb.append("ISAPI channel $id: codec=$codec smartCodec=$smart ")
+            sb.append("${v?.text("videoResolutionWidth")}x${v?.text("videoResolutionHeight")} ")
+            sb.append("fps=${v?.text("maxFrameRate")} bitrate=${v?.text("vbrUpperCap")?.ifEmpty { null } ?: v?.text("constantBitRate")} ")
+            sb.append("GOP=${v?.text("GovLength")} profile=${v?.text("H264Profile")?.ifEmpty { null } ?: v?.text("H265Profile")}\n")
+        }
+        var encrypted = false
+        for (path in listOf("/ISAPI/System/Network/EZVIZ", "/ISAPI/System/Network/Ezviz", "/ISAPI/Streaming/encryption")) {
+            val x = get(path) ?: continue
+            walk(x) { name, value ->
+                if (name.contains("ncrypt", true)) {
+                    sb.append("$path: $name=$value\n")
+                    if (value.equals("true", true)) encrypted = true
+                }
+            }
+        }
+        get("/ISAPI/System/workingstatus")?.all("ChanStatus")?.firstOrNull { it.text("chanNo").toIntOrNull() == id / 100 }?.let { c ->
+            val fields = mutableListOf<String>()
+            var n = c.firstChild
+            while (n != null) { if (n is Element && n.firstChild?.nextSibling == null) fields += "${n.localName ?: n.nodeName}=${n.textContent.trim()}"; n = n.nextSibling }
+            sb.append("working status: ${fields.joinToString(" ")}\n")
+        }
+        return Report(sb.toString().trim(), encrypted, smart, codec)
+    }
+
+    private fun walk(e: Element, f: (String, String) -> Unit) {
+        var n = e.firstChild
+        var leaf = true
+        while (n != null) {
+            if (n is Element) { leaf = false; walk(n, f) }
+            n = n.nextSibling
+        }
+        if (leaf) f(e.localName ?: e.nodeName, e.textContent.trim())
+    }
+
+    /**
+     * Sets the channel to plain H.264 and turns off H.264+/H.265+ (Smart Codec): the format every phone
+     * decodes. Returns null when the device accepted it, else the device's answer.
+     */
+    fun setPlainH264(host: String, port: Int, user: String, pass: String, id: Int): String? {
+        val url = "http://$host:$port/ISAPI/Streaming/channels/$id"
+        val r = Http.request(url, user, pass, timeoutMs = 6000)
+        if (r.code !in 200..299 || r.body == null) return "HTTP ${r.code}"
+        var xml = r.body.toString(Charsets.UTF_8)
+        xml = xml.replace(Regex("<videoCodecType>[^<]*</videoCodecType>"), "<videoCodecType>H.264</videoCodecType>")
+        xml = xml.replace(Regex("(<SmartCodec[^>]*>\\s*<enabled>)true(</enabled>)"), "$1false$2")
+        val put = Http.request(url, user, pass, method = "PUT", body = xml.toByteArray(), contentType = "application/xml", timeoutMs = 10000)
+        val answer = put.body?.toString(Charsets.UTF_8) ?: ""
+        val status = Regex("<statusCode>(\\d+)</statusCode>").find(answer)?.groupValues?.get(1)?.toIntOrNull()
+        return if (put.code in 200..299 && (status == null || status == 1 || status == 7)) null
+        else Regex("<subStatusCode>([^<]*)</subStatusCode>").find(answer)?.groupValues?.get(1) ?: "HTTP ${put.code}"
+    }
 }
