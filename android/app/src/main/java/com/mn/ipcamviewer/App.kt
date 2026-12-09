@@ -31,6 +31,7 @@ class App : Application() {
                 "--clock-synchro=0",
                 "--http-reconnect",
                 "--ipv4-timeout=8000",
+                "-v", // warnings and errors in the log: shown in the diagnostics screen
             )).also { vlc = it }
         }
     }

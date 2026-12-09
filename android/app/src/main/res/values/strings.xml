@@ -163,4 +163,27 @@
     <string name="group_by_ip">Group by IP address</string>
     <string name="delete_group">Delete group</string>
     <string name="confirm_delete_group">Delete the group %1$s and its %2$d cameras?</string>
+    <string name="diagnostics">Diagnostics (why no picture?)</string>
+    <string name="diag_copy">Copy</string>
+    <string name="diag_share">Send</string>
+    <string name="diag_copied">Copied</string>
+    <string name="diag_vlc_log">--- player messages (VLC) ---</string>
+    <string name="diag_no_data">No data arrives from the camera. Check the IP address, the RTSP port (554), that the camera is on, and the network.</string>
+    <string name="diag_corrupt">Data arrives (%1$d KB) but is damaged (%2$d broken packets). Turn on \"RTSP over TCP\" in Edit, or lower the camera\'s bitrate.</string>
+    <string name="diag_not_decoded">Data arrives (%1$d KB) but no picture can be decoded (codec %2$s). Most likely \"Video Encryption\" is on in Hik-Connect/EZVIZ (turn it off), or the camera uses H.265+ / Smart Codec: set it to H.264 in the camera\'s web page.</string>
+    <string name="diag_not_displayed">%1$d pictures were decoded but none was shown (decoder: %2$s). Try turning off \"Hardware decoding (GPU)\" in Edit.</string>
+    <string name="diag_black_picture">Pictures arrive but are completely black (decoder: %1$s). Likely: Video Encryption in Hik-Connect, H.265+ / Smart Codec, or the camera itself sends black (lens covered, night without IR).</string>
+    <string name="diag_became_dark">The picture became black: the camera sends a dark picture (night without IR, covered lens) or the stream changed.</string>
+    <string name="diag_stalled">The camera stopped sending new pictures.</string>
+    <string name="vlc_auth">The camera refused the user name or password (401).</string>
+    <string name="vlc_refused">The camera refused the connection: port %1$s is closed or wrong. Check the RTSP port in the camera\'s web page (Network → Port).</string>
+    <string name="vlc_timeout">No answer from the camera: wrong IP address, the camera is off, or the network blocks it.</string>
+    <string name="vlc_too_many">The camera/DVR refuses more streams (too many connections). Close other apps (Hik-Connect, NVR) or use the sub stream.</string>
+    <string name="vlc_not_found">The camera says this stream address does not exist (404): wrong channel or path. Use \"Find best stream\" in Edit.</string>
+    <string name="vlc_transport">The camera does not accept this transport (TCP/UDP). The other one is tried automatically.</string>
+    <string name="vlc_codec">The camera\'s video codec cannot be decoded. Set the camera to H.264 (turn off H.265+ / Smart Codec).</string>
+    <string name="vlc_hw">The phone\'s hardware decoder failed on this stream. Turn off \"Hardware decoding (GPU)\" in Edit.</string>
+    <string name="vlc_setup">The camera refused to start the stream (RTSP SETUP). Usually: too many connections to the DVR, or UDP is blocked. TCP/UDP are tried in turn.</string>
+    <string name="rtsp_answer">The camera answered RTSP error %1$s.</string>
+    <string name="auth_fix_hint">Automatic retries stopped so the camera does not lock. Fix the password in Edit, then choose Reconnect.</string>
 </resources>

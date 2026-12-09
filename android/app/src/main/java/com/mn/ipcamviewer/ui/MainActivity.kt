@@ -223,6 +223,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             menu.add(0, 8, 0, R.string.open_full)
             if (v.recording) menu.add(0, 2, 0, R.string.stop_record)
             menu.add(0, 3, 0, R.string.reconnect)
+            menu.add(0, 12, 0, R.string.diagnostics)
             menu.add(0, 9, 0, R.string.open_on_start).apply { isCheckable = true; isChecked = store.startupCameraId == id }
             menu.add(0, 10, 0, R.string.ai).apply { isCheckable = true; isChecked = v.camera.aiEnabled }
             menu.add(0, 11, 0, R.string.move_to_group)
@@ -249,6 +250,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
                     }
                     2 -> v.stopRecording()
                     3 -> v.reconnect()
+                    12 -> DiagnosticsDialog.show(this@MainActivity, v)
                     4 -> startActivity(Intent(this@MainActivity, EditCameraActivity::class.java).putExtra(EditCameraActivity.EXTRA_ID, id))
                     5 -> { store.move(id, -1); syncViews() }
                     6 -> { store.move(id, 1); syncViews() }

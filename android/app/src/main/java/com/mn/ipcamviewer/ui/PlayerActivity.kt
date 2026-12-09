@@ -305,6 +305,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.stream_info)
             .setMessage(getString(R.string.info_checking))
+            .setNeutralButton(R.string.diagnostics) { _, _ -> DiagnosticsDialog.show(this, view) { bump() } }
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener { bump() }
             .show()
@@ -341,6 +342,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
                 .setTitle(R.string.stream_info)
                 .setMessage(text)
                 .setPositiveButton(R.string.set_max_quality) { _, _ -> setMaxQuality(p) }
+                .setNeutralButton(R.string.diagnostics) { _, _ -> DiagnosticsDialog.show(this@PlayerActivity, view) { bump() } }
                 .setNegativeButton(R.string.cancel, null)
                 .setOnDismissListener { bump() }
                 .show()

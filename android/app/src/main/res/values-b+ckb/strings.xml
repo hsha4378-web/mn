@@ -161,4 +161,27 @@
     <string name="group_by_ip">گروپکردن بەپێی ئایپی</string>
     <string name="delete_group">سڕینەوەی گروپ</string>
     <string name="confirm_delete_group">گروپی %1$s و %2$d کامیراکەی بسڕدرێنەوە؟</string>
+    <string name="diagnostics">پشکنینی هەڵە (بۆچی وێنە نییە؟)</string>
+    <string name="diag_copy">کۆپی</string>
+    <string name="diag_share">ناردن</string>
+    <string name="diag_copied">کۆپی کرا</string>
+    <string name="diag_vlc_log">--- پەیامەکانی پلەیەر (VLC) ---</string>
+    <string name="diag_no_data">هیچ داتایەک لە کامیراکەوە ناگات. ئایپی، پۆرتی RTSP (554)، داگیرسانی کامیرا و تۆڕەکە بپشکنە.</string>
+    <string name="diag_corrupt">داتا دەگات (%1$d KB) بەڵام تێکچووە (%2$d پاکێتی شکاو). لە «دەستکاری» «RTSP بە TCP» چالاک بکە، یان Bitrate ی کامیراکە کەم بکەرەوە.</string>
+    <string name="diag_not_decoded">داتا دەگات (%1$d KB) بەڵام هیچ وێنەیەک دیکۆد ناکرێت (کۆدێک %2$s). زۆرترین ئەگەر: «Video Encryption» لە Hik-Connect/EZVIZ کارایە (ناچالاکی بکە)، یان کامیراکە H.265+ / Smart Codec بەکاردەهێنێت: لە پەڕەی وێبی کامیرا بیکە بە H.264.</string>
+    <string name="diag_not_displayed">%1$d وێنە دیکۆد کران بەڵام هیچیان پیشان نەدران (دیکۆدەر: %2$s). لە «دەستکاری» «دیکۆدکردن بە کارتی شاشە (GPU)» ناچالاک بکە.</string>
+    <string name="diag_black_picture">وێنە دەگات بەڵام تەواو ڕەشە (دیکۆدەر: %1$s). ئەگەرەکان: Video Encryption لە Hik-Connect، H.265+ / Smart Codec، یان خودی کامیراکە ڕەش دەنێرێت (لێنزەکە داپۆشراوە، شەو بێ IR).</string>
+    <string name="diag_became_dark">وێنەکە ڕەش بوو: کامیراکە وێنەیەکی تاریک دەنێرێت (شەو بێ IR، لێنزی داپۆشراو) یان ستریمەکە گۆڕا.</string>
+    <string name="diag_stalled">کامیراکە وێنەی نوێ نانێرێت.</string>
+    <string name="vlc_auth">کامیراکە یوسەر یان پاسۆردەکەی ڕەتکردەوە (401).</string>
+    <string name="vlc_refused">کامیراکە پەیوەندییەکەی ڕەتکردەوە: پۆرتی %1$s داخراوە یان هەڵەیە. پۆرتی RTSP لە پەڕەی وێبی کامیرا بپشکنە (Network ← Port).</string>
+    <string name="vlc_timeout">کامیراکە وەڵام ناداتەوە: ئایپی هەڵەیە، کامیراکە کوژاوەتەوە، یان تۆڕەکە ڕێگری دەکات.</string>
+    <string name="vlc_too_many">کامیرا/DVR ەکە ستریمی زیاتر وەرناگرێت (پەیوەندی زۆرە). ئەپەکانی تر (Hik-Connect، NVR) دابخە یان ستریمی بچووک بەکاربهێنە.</string>
+    <string name="vlc_not_found">کامیراکە دەڵێت ئەم ناونیشانی ستریمە بوونی نییە (404): چەناڵ یان ڕێڕەو هەڵەیە. لە «دەستکاری» «دۆزینەوەی باشترین ستریم» دابگرە.</string>
+    <string name="vlc_transport">کامیراکە ئەم جۆرە پەیوەندییە (TCP/UDP) وەرناگرێت. ئەوی تر خۆکارانە تاقی دەکرێتەوە.</string>
+    <string name="vlc_codec">کۆدێکی ڤیدیۆی کامیراکە دیکۆد ناکرێت. کامیراکە بکە بە H.264 (H.265+ / Smart Codec ناچالاک بکە).</string>
+    <string name="vlc_hw">دیکۆدەری GPU ی مۆبایلەکە لەسەر ئەم ستریمە شکستی هێنا. لە «دەستکاری» «دیکۆدکردن بە کارتی شاشە (GPU)» ناچالاک بکە.</string>
+    <string name="vlc_setup">کامیراکە ڕازی نەبوو ستریمەکە دەست پێبکات (RTSP SETUP). زۆرجار: پەیوەندی زۆر بە DVR ەکەوە، یان UDP داخراوە. TCP و UDP بە نۆبە تاقی دەکرێنەوە.</string>
+    <string name="rtsp_answer">کامیراکە بە هەڵەی RTSP %1$s وەڵامی دایەوە.</string>
+    <string name="auth_fix_hint">هەوڵدانەوەی خۆکار وەستێنرا بۆ ئەوەی کامیراکە قوفڵ نەبێت. لە «دەستکاری» پاسۆردەکە ڕاست بکەرەوە، پاشان «دووبارە پەیوەندیکردن» هەڵبژێرە.</string>
 </resources>

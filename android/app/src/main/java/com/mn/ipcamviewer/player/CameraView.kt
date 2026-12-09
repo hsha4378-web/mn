@@ -101,7 +101,8 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val recLabel = label(Gravity.BOTTOM or Gravity.START).apply { setTextColor(Color.rgb(255, 80, 80)); text = "● REC" }
     private val statusLabel = TextView(context).apply {
         setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(12), dp(8))
-        setBackgroundColor(Color.argb(150, 0, 0, 0)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setBackgroundColor(Color.argb(150, 0, 0, 0)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        maxLines = 7; ellipsize = android.text.TextUtils.TruncateAt.END
     }
     private val spinner = ProgressBar(context)
 
@@ -151,6 +152,40 @@ class CameraView(context: Context) : FrameLayout(context) {
     private var sdpAsked = false
     private var recordingStarted = false
     private var reconnectPending = false
+    /** last libVLC statistics, kept for the diagnostics screen */
+    @Volatile var lastStats: org.videolan.libvlc.interfaces.IMedia.Stats? = null
+        private set
+    /** black picture even with software decoding: explanation shown on the tile */
+    private var blackNote = ""
+    /** a real (not black) picture was seen since the player started */
+    private var sawPicture = false
+    private val diagLog = ArrayDeque<String>()
+    /** the player's own error lines for this camera (from libVLC's log) and their meaning */
+    var vlcLines: List<String> = emptyList()
+        private set
+    private var vlcWhy = ""
+    /** the camera was asked once (RTSP DESCRIBE) why it refuses: asking again would count as more failed logins */
+    private var rtspAsked = false
+    /** what the camera itself answered (more exact than libVLC's generic "SETUP failed") */
+    @Volatile private var cameraWhy = ""
+    /** user/password refused: no automatic retries (Hikvision locks the account after a few failures) */
+    private var authBlocked = false
+    var decoderInUse = ""
+        private set
+    var transportInUse = ""
+        private set
+    var attempts = 0
+        private set
+
+    /** one timestamped line in this camera's diagnostics log (kept small) */
+    fun diag(msg: String) {
+        val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        synchronized(diagLog) {
+            diagLog.addLast("$t  $msg")
+            while (diagLog.size > 40) diagLog.removeFirst()
+        }
+    }
+    fun diagLines(): List<String> = synchronized(diagLog) { diagLog.toList() }
 
     /** Grid tiles play the camera's smaller sub stream (if known); full screen always plays the main stream. */
     var preferSubStream = false
@@ -171,6 +206,8 @@ class CameraView(context: Context) : FrameLayout(context) {
         private const val START_GAP_MS = 350L
         private const val MAX_WAIT_FOR_CLOSE_MS = 6000L
 
+        /** cameras whose login was refused, with those exact credentials (kept across views and screens) */
+        private val refusedLogins: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         fun hostOf(url: String): String = runCatching { java.net.URI(url.trim()).host }.getOrNull() ?: ""
         private const val CONNECT_TIMEOUT_MS = 20_000L
         private const val FROZEN_TIMEOUT_MS = 12_000L
@@ -237,8 +274,14 @@ class CameraView(context: Context) : FrameLayout(context) {
         stop()
     }
 
+    private fun loginKey() = "${camera.id}|${camera.username}|${camera.password.hashCode()}|$streamUrl"
+
     fun reconnect() {
         if (!running) return
+        refusedLogins.remove(loginKey())
+        authBlocked = false
+        cameraWhy = ""
+        rtspAsked = false
         releasePlayer()
         connect()
     }
@@ -253,7 +296,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun scheduleReconnect(reason: String) {
-        if (!running || reconnectPending) return
+        if (!running || reconnectPending || authBlocked) return
         reconnectPending = true
         val gen = generation
         setStatus(Status.RECONNECTING, reason)
@@ -272,7 +315,14 @@ class CameraView(context: Context) : FrameLayout(context) {
         setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING, errorText)
         attemptStartedAt = System.currentTimeMillis()
         val url = streamUrl
-        if (url.isEmpty()) { setStatus(Status.ERROR, "no URL"); return }
+        if (url.isEmpty()) { setStatus(Status.ERROR, "no URL"); diag("no URL"); return }
+        if (loginKey() in refusedLogins) {
+            authBlocked = true
+            setStatus(Status.ERROR, context.getString(R.string.vlc_auth) + "\n" + context.getString(R.string.auth_fix_hint))
+            return
+        }
+        attempts++
+        diag("connect #$attempts ${maskUrl(url)}")
         val low = url.lowercase()
         val isHttp = low.startsWith("http://") || low.startsWith("https://")
         val looksVideo = Regex("\\.(m3u8|ts|flv|mp4|mkv|mpd)(\\?|$)").containsMatchIn(low)
@@ -285,6 +335,7 @@ class CameraView(context: Context) : FrameLayout(context) {
                 } catch (e: Exception) { "error:${e.javaClass.simpleName}" }
                 main.post {
                     if (!running || gen != generation) return@post
+                    diag("HTTP check: ${if (type == "auth") "401 wrong user/password" else type}")
                     when {
                         type == "auth" -> setStatus(Status.ERROR, context.getString(R.string.auth_failed)).also { scheduleReconnect(errorText) }
                         type.startsWith("error:") -> scheduleReconnect(type.removePrefix("error:"))
@@ -338,6 +389,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         p.attachViews(videoLayout, null, false, true) // TextureView: allows full-resolution snapshots and zoom
         p.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
         p.setEventListener { e -> if (gen == generation) onVlcEvent(e) }
+        decoderInUse = if (camera.hwDecoding && !useSoftware) "hardware (GPU)" else "software"
         val m = Media(vlc, Uri.parse(vlcUrl()))
         m.setHWDecoderEnabled(camera.hwDecoding && !useSoftware, false)
         // 1 s buffer: smooth playback over Wi-Fi without losing parts of big 4K key frames
@@ -346,6 +398,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             // some cameras only work over UDP (or only over TCP): after a failed attempt the other one is tried
             val tcp = (camera.transport == "tcp") != flipTransport
             if (tcp) m.addOption(":rtsp-tcp")
+            transportInUse = if (tcp) "TCP" else "UDP"
             if (camera.username.isNotEmpty()) {
                 m.addOption(":rtsp-user=${camera.username}")
                 m.addOption(":rtsp-pwd=${camera.password}")
@@ -359,9 +412,13 @@ class CameraView(context: Context) : FrameLayout(context) {
         lastRead = -1
         statsWorking = false
         blackChecks = 0
+        sawPicture = false
+        blackNote = ""
         sdpAsked = false
         fps = 0f
         bitrateKbps = 0
+        if (!streamUrl.lowercase().startsWith("rtsp")) transportInUse = "HTTP"
+        diag("start player: decoder=$decoderInUse transport=$transportInUse")
         p.play()
         lastProgress = System.currentTimeMillis()
     }
@@ -372,11 +429,19 @@ class CameraView(context: Context) : FrameLayout(context) {
             readTrackInfo()
             backoffMs = 1000
             failedAttempts = 0
+            diag("pictures decoded: LIVE")
+            vlcWhy = ""
             setStatus(Status.LIVE)
         }
     }
 
     private fun onVlcEvent(e: MediaPlayer.Event) {
+        when (e.type) {
+            MediaPlayer.Event.Playing -> diag("VLC: playing")
+            MediaPlayer.Event.Vout -> diag("VLC: video outputs=${e.voutCount}")
+            MediaPlayer.Event.EncounteredError -> diag("VLC: ERROR (stream could not be opened or decoded)")
+            MediaPlayer.Event.EndReached -> diag("VLC: stream ended (camera closed the connection)")
+        }
         when (e.type) {
             MediaPlayer.Event.Playing, MediaPlayer.Event.ESSelected -> readTrackInfo()
             // a video output exists = pictures are being shown
@@ -419,8 +484,9 @@ class CameraView(context: Context) : FrameLayout(context) {
         override fun run() {
             if (!running) return
             val now = System.currentTimeMillis()
-            if (!snapshotMode && player != null && !reconnectPending) {
+            if (!snapshotMode && player != null && !reconnectPending && !authBlocked) {
                 media?.stats?.let { st ->
+                    lastStats = st
                     val decoded = max(st.decodedVideo, st.displayedPictures)
                     if (decoded > 0) statsWorking = true
                     if (lastDecoded >= 0 && decoded > lastDecoded) markLive()
@@ -439,12 +505,16 @@ class CameraView(context: Context) : FrameLayout(context) {
                     lastRead = st.readBytes
                 }
                 if (status == Status.LIVE) checkBlack(now)
+                else if (status != Status.LIVE && now - attemptStartedAt > 8000 && errorText.isEmpty()) {
+                    // still no picture: show the reason while waiting
+                    errorText = diagnosis(); updateOverlay()
+                }
                 if (status == Status.LIVE && videoWidth == 0 && !sdpAsked && now - attemptStartedAt > 4000) askSdp()
                 if (reconnectPending) { main.postDelayed(this, 1000); return }
                 if (status == Status.LIVE && now - lastProgress > FROZEN_TIMEOUT_MS) {
                     failAttempt(context.getString(R.string.stream_lost))
                 } else if (status != Status.LIVE && now - attemptStartedAt > CONNECT_TIMEOUT_MS) {
-                    failAttempt(context.getString(if (lastRead > 0) R.string.no_video_decoded else R.string.no_answer))
+                    failAttempt(diagnosis())
                 }
             }
             main.postDelayed(this, 1000)
@@ -452,11 +522,14 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun failAttempt(reason: String) {
+        if (authBlocked) return
         failedAttempts++
+        diag("failed: $reason")
+        readVlcReason()
         // alternate RTSP over TCP / UDP after a failed attempt, and every second failure hardware / software decoding
         if (streamUrl.lowercase().startsWith("rtsp")) flipTransport = !flipTransport
         if (camera.hwDecoding && failedAttempts % 2 == 0) useSoftware = !useSoftware
-        scheduleReconnect(reason)
+        scheduleReconnect(vlcWhy.ifEmpty { reason })
     }
 
     /**
@@ -464,21 +537,129 @@ class CameraView(context: Context) : FrameLayout(context) {
      * a stream (often H.265 / unusual sizes). Then the camera is played with software decoding.
      */
     private fun checkBlack(now: Long) {
-        if (snapshotMode || useSoftware || !camera.hwDecoding || now - lastBlackCheck < 3000) return
+        if (snapshotMode || now - lastBlackCheck < 3000) return
         lastBlackCheck = now
-        if (blackChecks < 0) return // a real picture was seen: stop checking
         val b = runCatching { grabFrame(32, 18) }.getOrNull() ?: return
         val px = IntArray(32 * 18)
         b.getPixels(px, 0, 32, 0, 0, 32, 18)
         val brightest = px.maxOf { c -> maxOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff) }
-        if (brightest > 10) { blackChecks = -1; return }
-        if (++blackChecks >= 4) {
+        if (brightest > 10) {
+            if (blackChecks != -1 || blackNote.isNotEmpty()) diag("picture OK (brightness $brightest)")
+            blackChecks = -1; sawPicture = true
+            if (blackNote.isNotEmpty()) { blackNote = ""; updateOverlay() }
+            return
+        }
+        if (blackChecks < 0) blackChecks = 0
+        blackChecks++
+        if (blackChecks == 1) diag("picture is black (brightness $brightest), decoder=$decoderInUse")
+        // only when no picture was ever shown: a camera that became dark (night) keeps its decoder
+        if (camera.hwDecoding && !useSoftware && !sawPicture && blackChecks >= 4) {
             useSoftware = true
             blackChecks = 0
+            diag("black with hardware decoding: switching to software")
             Log.w("CameraView", "${camera.name}: black picture with hardware decoding, switching to software")
             scheduleReconnect(context.getString(R.string.switching_software))
+        } else if (blackChecks >= 3 && blackNote.isEmpty()) {
+            blackNote = diagnosis()
+            diag("still black: $blackNote")
+            updateOverlay()
         }
     }
+
+    /** reads libVLC's error lines for this camera and shows their meaning on the tile */
+    private fun readVlcReason() {
+        val url = streamUrl
+        val askCamera = !rtspAsked && url.lowercase().startsWith("rtsp")
+        if (askCamera) rtspAsked = true
+        val gen = generation
+        io.execute {
+            val lines = VlcLog.linesFor(url)
+            var why = VlcLog.explain(context, lines, url)
+            var refusedLogin = why == context.getString(R.string.vlc_auth)
+            // libVLC does not log the camera's answer code: ask the camera itself, once
+            if (askCamera && (why == null || why == context.getString(R.string.vlc_setup))) {
+                val d = runCatching { RtspProbe.describe(url, camera.username, camera.password, 5000) }.getOrNull()
+                val st = d?.status ?: -1
+                if (st != -1) main.post { diag("camera answered RTSP $st") }
+                when (st) {
+                    401, 403 -> { why = context.getString(R.string.vlc_auth); refusedLogin = true }
+                    404, 454 -> why = context.getString(R.string.vlc_not_found)
+                    453, 503 -> why = context.getString(R.string.vlc_too_many)
+                    -1, 200 -> {}
+                    else -> why = context.getString(R.string.rtsp_answer, st.toString())
+                }
+                if (st != -1 && st != 200) cameraWhy = why ?: ""
+            } else if (cameraWhy.isNotEmpty() && (why == null || why == context.getString(R.string.vlc_setup))) {
+                why = cameraWhy
+            }
+            main.post {
+                if (refusedLogin && running) {
+                    // stop retrying: every retry with a wrong password brings a Hikvision lockout closer
+                    authBlocked = true
+                    refusedLogins.add(loginKey())
+                    generation++
+                    releasePlayer()
+                    reconnectPending = false
+                    vlcWhy = why ?: ""
+                    diag("login refused: automatic retries stopped (use Reconnect after fixing the password)")
+                    setStatus(Status.ERROR, context.getString(R.string.vlc_auth) + "\n" + context.getString(R.string.auth_fix_hint))
+                    return@post
+                }
+                if (authBlocked) return@post
+                if (gen != generation && status == Status.LIVE) return@post
+                if (!running) return@post
+                if (lines.isNotEmpty()) vlcLines = lines
+                if (why != null) {
+                    if (why != vlcWhy) diag("reason: $why")
+                    vlcWhy = why
+                    if (status != Status.LIVE) { errorText = why; updateOverlay() }
+                }
+            }
+        }
+    }
+
+    /** The most likely reason why no picture is shown, from libVLC's counters (in the user's language). */
+    fun diagnosis(): String {
+        val st = lastStats
+        val read = st?.readBytes ?: 0
+        val decoded = st?.let { max(it.decodedVideo, it.displayedPictures) } ?: 0
+        val shown = st?.displayedPictures ?: 0
+        val corrupted = st?.demuxCorrupted ?: 0
+        val kb = read / 1024
+        return when {
+            status == Status.LIVE && blackChecks > 0 && sawPicture -> context.getString(R.string.diag_became_dark)
+            status == Status.LIVE && blackChecks > 0 -> context.getString(R.string.diag_black_picture, decoderInUse)
+            read <= 0 -> vlcWhy.ifEmpty { context.getString(R.string.diag_no_data) }
+            decoded <= 0 && corrupted > 0 -> context.getString(R.string.diag_corrupt, kb, corrupted)
+            decoded <= 0 -> context.getString(R.string.diag_not_decoded, kb, codec.ifEmpty { "?" })
+            shown <= 0 -> context.getString(R.string.diag_not_displayed, decoded, decoderInUse)
+            else -> context.getString(R.string.diag_stalled)
+        }
+    }
+
+    /** full report for the diagnostics screen (password hidden) */
+    fun diagnosticsReport(): String = buildString {
+        val st = lastStats
+        appendLine("${camera.name}")
+        appendLine("URL: ${maskUrl(streamUrl)}")
+        appendLine("Status: $status ${errorText.take(200)}")
+        appendLine("Diagnosis: ${diagnosis()}")
+        appendLine("Video: ${if (videoWidth > 0) "${videoWidth}x$videoHeight" else "?"} ${codec.ifEmpty { "?" }} ${"%.1f".format(fps)} fps ${bitrateKbps} kbps")
+        appendLine("Decoder: $decoderInUse (HW allowed in settings: ${camera.hwDecoding}), transport: $transportInUse, attempts: $attempts")
+        if (st != null) appendLine("Stats: read=${st.readBytes}B demux=${st.demuxReadBytes}B corrupted=${st.demuxCorrupted} discontinuity=${st.demuxDiscontinuity} decoded=${st.decodedVideo} displayed=${st.displayedPictures} lost=${st.lostPictures}")
+        else appendLine("Stats: none")
+        appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}")
+        appendLine()
+        appendLine("--- log ---")
+        diagLines().forEach { appendLine(it) }
+        if (vlcLines.isNotEmpty()) {
+            appendLine()
+            appendLine("--- VLC (this camera) ---")
+            vlcLines.forEach { appendLine(it) }
+        }
+    }
+
+    private fun maskUrl(u: String): String = u.replace(Regex("(://[^:/@]+):[^@/]*@"), "$1:***@")
 
     /** the player did not report the picture size: read it from the camera's stream description (SDP) */
     private fun askSdp() {
@@ -679,9 +860,13 @@ class CameraView(context: Context) : FrameLayout(context) {
         infoLabel.text = info
         infoLabel.visibility = if (showOverlay && info.isNotEmpty()) VISIBLE else GONE
         recLabel.visibility = if (recording) VISIBLE else GONE
-        spinner.visibility = if (status == Status.CONNECTING || status == Status.RECONNECTING) VISIBLE else GONE
-        statusLabel.visibility = if (status == Status.ERROR || (status == Status.RECONNECTING && errorText.isNotEmpty())) VISIBLE else GONE
+        val waiting = status == Status.CONNECTING || status == Status.RECONNECTING
+        spinner.visibility = if (waiting && errorText.isEmpty()) VISIBLE else GONE
+        val showStatus = status == Status.ERROR || (status != Status.LIVE && errorText.isNotEmpty()) || (status == Status.LIVE && blackNote.isNotEmpty())
+        statusLabel.visibility = if (showStatus) VISIBLE else GONE
         statusLabel.text = when (status) {
+            Status.LIVE -> blackNote
+            Status.CONNECTING -> errorText
             Status.ERROR -> context.getString(R.string.error) + if (errorText.isNotEmpty()) "\n$errorText" else ""
             Status.RECONNECTING -> context.getString(R.string.reconnecting) + if (errorText.isNotEmpty()) "\n$errorText" else ""
             else -> ""
