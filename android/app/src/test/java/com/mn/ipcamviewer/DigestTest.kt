@@ -87,4 +87,41 @@ class DigestTest {
             assertEquals(401, com.mn.ipcamviewer.net.RtspProbe.describe(url, "admin", "nope").status)
         } finally { server.close() }
     }
+
+    /** iCSee / XMEye camera: Digest always refused; the address with user/password inside works */
+    @Test fun xiongmaiAddress() {
+        val server = java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"))
+        val seen = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val t = Thread {
+            while (!server.isClosed) {
+                val so = runCatching { server.accept() }.getOrNull() ?: break
+                Thread {
+                    so.use {
+                        val rd = so.getInputStream().bufferedReader()
+                        while (true) {
+                            val head = generateSequence { rd.readLine() }.takeWhile { it.isNotEmpty() }.toList()
+                            if (head.isEmpty()) break
+                            val uri = head[0].split(" ")[1]
+                            seen += head[0]
+                            val cseq = head.first { it.startsWith("CSeq") }.substringAfter(':').trim()
+                            val ok = uri.contains("user=admin&password=pw12345678&channel=1&stream=0.sdp")
+                            val sdp = "v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H265/90000\r\n"
+                            val resp = if (ok) "RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n$sdp"
+                            else "RTSP/1.0 401 Unauthorized\r\nCSeq: $cseq\r\nWWW-Authenticate: Digest realm=\"67aa8fde11f7b61b\", nonce=\"n\"\r\n\r\n"
+                            so.getOutputStream().write(resp.toByteArray()); so.getOutputStream().flush()
+                        }
+                    }
+                }.start()
+            }
+        }
+        t.isDaemon = true; t.start()
+        try {
+            val cam = com.mn.ipcamviewer.data.Camera(host = "127.0.0.1", port = server.localPort, brand = "onvif", username = "admin", password = "pw12345678", onvifPort = 1)
+            val r = kotlinx.coroutines.runBlocking { com.mn.ipcamviewer.net.StreamFinder.find(cam) }
+            assertTrue(r.trace.joinToString("\n"), r.streams.firstOrNull()?.url?.contains("user=admin&password=pw12345678") == true)
+            assertEquals("H265", r.streams.first().codec)
+            // the password never appears in the technical log
+            assertTrue(r.trace.none { it.contains("pw12345678") && !it.startsWith("host=") })
+        } finally { server.close() }
+    }
 }

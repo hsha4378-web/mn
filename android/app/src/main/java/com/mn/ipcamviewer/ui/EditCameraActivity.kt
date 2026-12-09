@@ -163,7 +163,7 @@ class EditCameraActivity : AppCompatActivity() {
     private fun regenUrl() {
         if (urlTouched || brandKey == "onvif") return
         val h = txt(host)
-        if (h.isNotEmpty()) setUrl(Brands.defaultUrl(brandKey, h, txt(port).toIntOrNull() ?: 0, txt(channel).toIntOrNull() ?: 1))
+        if (h.isNotEmpty()) setUrl(Brands.withCreds(Brands.defaultUrl(brandKey, h, txt(port).toIntOrNull() ?: 0, txt(channel).toIntOrNull() ?: 1), txt(username), txt(password)))
     }
 
     private fun busy(on: Boolean) {
@@ -240,7 +240,7 @@ class EditCameraActivity : AppCompatActivity() {
     private fun save() {
         var c = collect()
         if (c.url.isEmpty() && c.host.isNotEmpty() && c.brand != "onvif")
-            c = c.copy(url = Brands.defaultUrl(c.brand, c.host, c.port, c.channel))
+            c = c.copy(url = Brands.withCreds(Brands.defaultUrl(c.brand, c.host, c.port, c.channel), c.username, c.password))
         if (c.url.isEmpty()) { toast(getString(R.string.need_url)); return }
         // sub stream belongs to the main stream it was found with; a changed URL drops it
         c = c.copy(subUrl = when {

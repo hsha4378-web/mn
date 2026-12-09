@@ -38,7 +38,7 @@ object NetScan {
         37777 in ports -> "dahua"
         9000 in ports -> "reolink"
         2020 in ports -> "tapo"
-        34567 in ports -> "yoosee"
+        34567 in ports -> "xmeye" // Xiongmai DVR-IP port: iCSee / XMEye cameras
         else -> ""
     }
 

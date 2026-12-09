@@ -27,7 +27,7 @@ object VlcLog {
         }
     }.getOrDefault(emptyList())
 
-    fun mask(s: String) = s.replace(credsRe, "$1***@")
+    fun mask(s: String) = com.mn.ipcamviewer.net.NetLog.mask(s.replace(credsRe, "$1***@"))
 
     /** warning/error lines of the newest player thread that worked on this URL */
     fun linesFor(url: String, all: List<Line> = read()): List<String> {

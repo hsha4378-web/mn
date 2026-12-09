@@ -29,6 +29,8 @@ object Brands {
             "rtsp://{host}:{port}/profile2/media.smp", "rtsp://{host}:{port}/profile1/media.smp")),
         Brand("vivotek", "Vivotek", 554, listOf("rtsp://{host}:{port}/live1s1.sdp")),
         Brand("foscam", "Foscam", 88, listOf("rtsp://{host}:{port}/videoMain")),
+        // Xiongmai: the login goes in the address itself ({user} / {pass} are filled in from the camera)
+        Brand("xmeye", "XMEye / iCSee / Xiongmai (NetSurveillance)", 554, XM_PATHS),
         Brand("yoosee", "Yoosee / V380 / Chinese ONVIF cams", 554, listOf(
             "rtsp://{host}:{port}/onvif1", "rtsp://{host}:{port}/live/ch00_0", "rtsp://{host}:{port}/11")),
         Brand("ipwebcam", "Android 'IP Webcam' app (HTTP)", 8080, listOf(
@@ -39,6 +41,15 @@ object Brands {
         Brand("snapshot", "HTTP JPEG snapshot", 80, listOf(
             "http://{host}:{port}/snapshot.jpg", "http://{host}:{port}/image.jpg")),
     )
+
+    /** Xiongmai (iCSee / XMEye) RTSP addresses: user and password inside the address, no Digest login */
+    val XM_PATHS get() = listOf(
+        "rtsp://{host}:{port}/user={user}&password={pass}&channel={ch}&stream=0.sdp?",
+        "rtsp://{host}:{port}/user={user}_password={pass}_channel={ch}_stream=0.sdp?real_stream",
+    )
+
+    /** fills {user} / {pass} of Xiongmai addresses */
+    fun withCreds(url: String, user: String, pass: String) = url.replace("{user}", user).replace("{pass}", pass)
 
     val COMMON_RTSP_PATHS = listOf(
         "/Streaming/Channels/{hik}", "/cam/realmonitor?channel={ch}&subtype=0", "/stream1", "/Preview_{ch2}_main",

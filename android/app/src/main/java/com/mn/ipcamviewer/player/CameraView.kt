@@ -746,7 +746,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         }
     }
 
-    private fun maskUrl(u: String): String = u.replace(Regex("(://[^:/@]+):[^@/]*@"), "$1:***@")
+    private fun maskUrl(u: String): String = com.mn.ipcamviewer.net.NetLog.mask(u.replace(Regex("(://[^:/@]+):[^@/]*@"), "$1:***@"))
 
     /** the player did not report the picture size: read it from the camera's stream description (SDP) */
     private fun askSdp() {

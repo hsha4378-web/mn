@@ -15,7 +15,11 @@ object NetLog {
 
     fun active(host: String?) = host != null && (logs.containsKey(host) || logs.size == 1)
 
-    fun add(host: String?, line: String, code: String? = null) {
+    /** hides passwords inside addresses (Xiongmai: ...&password=XXX&..., or user:pass@) */
+    fun mask(s: String) = s.replace(Regex("(?i)(password=)[^&_\\s?]*"), "$1***").replace(Regex("""(\w+://)[^:/@\s]+:[^@\s]*@"""), "$1***@")
+
+    fun add(host: String?, line0: String, code: String? = null) {
+        val line = mask(line0)
         val l = logs[host ?: return] ?: logs.values.singleOrNull() ?: return
         synchronized(l) {
             if (l.lines.size < 300) l.lines += line

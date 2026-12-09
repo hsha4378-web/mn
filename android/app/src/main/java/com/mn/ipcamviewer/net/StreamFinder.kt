@@ -155,13 +155,27 @@ object StreamFinder {
 
         if (streams.isEmpty() && cam.host.isNotEmpty()) {
             val brand = if (cam.brand == "onvif") "generic" else cam.brand
-            val urls = Brands.candidateUrls(brand, cam.host, cam.port, cam.channel).toMutableList()
+            val urls = Brands.candidateUrls(brand, cam.host, cam.port, cam.channel).filter { "{user}" !in it }.toMutableList()
             if (brand != "generic") Brands.candidateUrls("generic", cam.host, if (cam.port > 0) cam.port else 554, cam.channel)
                 .forEach { if (it !in urls) urls.add(it) }
             val done = AtomicInteger(0)
             val onAuthFail = { authFails.incrementAndGet(); Unit }
+            // Xiongmai (iCSee / XMEye): the login is inside the address and their RTSP often refuses Digest
+            // even with the right password. Asked without a Digest answer, so a refusal is not a failed login.
+            val xm = Brands.XM_PATHS.map { Brands.withCreds(it.replace("{host}", cam.host).replace("{port}", (if (cam.port > 0) cam.port else 554).toString())
+                .replace("{ch}", cam.channel.coerceAtLeast(1).toString()), cam.username, cam.password) }
+            for (u in xm) {
+                val info = RtspProbe.check(u, "", "") ?: continue
+                NetLog.add(cam.host, "Xiongmai (iCSee/XMEye) address works", "XMEye OK")
+                streams += info
+                // the sub stream: same address with stream=1
+                val sub = u.replace("stream=0", "stream=1")
+                RtspProbe.check(sub, "", "")?.let { streams += it }
+                break
+            }
+            val xmFound = streams.isNotEmpty()
             fun probe(u: String): StreamInfo? {
-                if (authFails.get() >= AUTH_FAIL_BUDGET) return null
+                if (xmFound || authFails.get() >= AUTH_FAIL_BUDGET) return null
                 return RtspProbe.check(u, cam.username, cam.password, onAuthFail).also { progress(done.incrementAndGet(), urls.size) }
             }
             // the most likely URL first, alone: a refused login here stops the search early
