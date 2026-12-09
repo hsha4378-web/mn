@@ -59,15 +59,18 @@ object RtspProbe {
 
         return try {
             var (st, ch, body) = send("", 1)
+            NetLog.add(u.host, "RTSP DESCRIBE $url → $st" + (if (st == 401) "  [offered: ${NetLog.describeChallenges(Http.splitChallenges(ch))}]" else ""), "RTSP $st")
             if (st == 401 && user.isNotEmpty()) {
                 val h = Http.authHeader(ch, "DESCRIBE", url, user, pass)
                 if (h != null) {
                     val r = send("Authorization: $h\r\n", 2)
                     st = r.first; body = r.third
-                }
+                    NetLog.add(u.host, "RTSP DESCRIBE $url  (sent ${Http.lastAuthUsed}) → $st", "RTSP $st")
+                } else NetLog.add(u.host, "RTSP: cannot answer the login request (${Http.lastAuthUsed})", "RTSP auth unsupported")
             }
             Describe(st, body)
         } catch (e: Exception) {
+            NetLog.add(u.host, "RTSP DESCRIBE $url → ${e.javaClass.simpleName}: ${e.message}", "RTSP ${e.javaClass.simpleName}")
             Describe(-1, "")
         }
     }

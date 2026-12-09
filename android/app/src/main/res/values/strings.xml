@@ -217,4 +217,7 @@
     <string name="hik_set_h264_go">Change</string>
     <string name="hik_set_h264_done">Changed on the device. Reconnecting…</string>
     <string name="hik_set_h264_failed">The device did not accept the change (%1$s). Change it in the web page: Configuration → Video → Video Encoding H.264, H.264+ off.</string>
+    <string name="tech_details">Technical details (codes)</string>
+    <string name="error_codes">Codes: %1$s</string>
+    <string name="tap_for_details">Tap for the full technical details.</string>
 </resources>

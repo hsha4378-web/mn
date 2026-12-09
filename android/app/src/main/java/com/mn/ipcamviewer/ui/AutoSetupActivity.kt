@@ -54,6 +54,7 @@ class AutoSetupActivity : AppCompatActivity() {
         var checked: Boolean = true,
         var state: State = State.FOUND,
         var detail: String = "",
+        var trace: List<String> = emptyList(),
         var user: String? = null,
         var pass: String? = null,
     )
@@ -92,6 +93,7 @@ class AutoSetupActivity : AppCompatActivity() {
         list.adapter = adapter
         list.setOnItemClickListener { _, _, pos, _ ->
             val r = rows[pos]
+            if ((r.state == State.AUTH_FAILED || r.state == State.NO_STREAM) && r.trace.isNotEmpty() && !adding) { TraceDialog.show(this, r.trace); return@setOnItemClickListener }
             if (r.state != State.ADDED && r.state != State.EXISTING && !adding) { r.checked = !r.checked; refresh() }
         }
         list.setOnItemLongClickListener { _, _, pos, _ -> askLogin(rows[pos]); true }
@@ -259,6 +261,11 @@ class AutoSetupActivity : AppCompatActivity() {
                 row.detail = getString(if (row.state == State.AUTH_FAILED) R.string.wrong_password_row else R.string.no_stream_row)
                 if (res != null && row.state == State.AUTH_FAILED) AuthText.explain(this@AutoSetupActivity, res)?.let { row.detail = "✗ $it" }
                 if (res?.onvifAuthFailed == true && row.state != State.AUTH_FAILED) row.detail += "\n" + getString(R.string.onvif_user_hint)
+                if (res != null) {
+                    if (res.codes.isNotEmpty()) row.detail += "\n" + getString(R.string.error_codes, res.codes.joinToString(" · "))
+                    row.detail += "\n" + getString(R.string.tap_for_details)
+                    row.trace = res.trace
+                }
             } else {
                 val model = res.device?.let { listOf(it["Manufacturer"], it["Model"]).filter { s -> !s.isNullOrBlank() }.joinToString(" ") } ?: ""
                 val base = d.name.ifBlank { model }.ifBlank { getString(R.string.camera_n, d.ip.substringAfterLast('.')) }

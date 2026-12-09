@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-class FindResult(
+data class FindResult(
     val streams: List<StreamInfo>,
     /** smaller stream for grid tiles ("" = none found) */
     val subUrl: String,
@@ -27,6 +27,10 @@ class FindResult(
     val channels: Int = 1,
     /** Hikvision's own answer about the login (null = not a Hikvision or not reachable over ISAPI) */
     val hik: Hikvision.Check? = null,
+    /** every request and its answer code (for the user, when something fails) */
+    val trace: List<String> = emptyList(),
+    /** short answer codes, e.g. "HTTP 401", "RTSP 404" */
+    val codes: List<String> = emptyList(),
 )
 
 /**
@@ -48,6 +52,23 @@ object StreamFinder {
     suspend fun find(
         cam: Camera, onvifPorts: List<Int> = emptyList(), progress: (Int, Int) -> Unit = { _, _ -> },
     ): FindResult = withContext(Dispatchers.IO) {
+        val logHost = cam.host.ifEmpty { runCatching { java.net.URI(cam.url).host }.getOrNull() ?: "" }
+        NetLog.start(logHost)
+        val r = try { findInner(cam, onvifPorts, progress) } catch (e: Exception) {
+            NetLog.add(logHost, "error: ${e.javaClass.simpleName}: ${e.message}")
+            null
+        }
+        val (lines, codes) = NetLog.stop(logHost)
+        val head = buildList {
+            add("host=$logHost brand=${cam.brand} channel=${cam.channel} user=\"${cam.username}\" password: ${cam.password.length} characters" +
+                if (Creds.needsCleaning(cam.password) || Creds.needsCleaning(cam.username)) " (cleaned: Kurdish/Arabic digits or hidden marks)" else "")
+        }
+        (r ?: FindResult(emptyList(), "", null, "", "", false)).copy(trace = head + lines, codes = codes)
+    }
+
+    private suspend fun findInner(
+        cam: Camera, onvifPorts: List<Int>, progress: (Int, Int) -> Unit,
+    ): FindResult = withContext(Dispatchers.IO) {
         val cam = cam.copy(username = Creds.clean(cam.username), password = Creds.clean(cam.password))
         val streams = mutableListOf<StreamInfo>()
         var device: Map<String, String>? = null
@@ -57,6 +78,7 @@ object StreamFinder {
         var onvifAuth = false
         val authFails = AtomicInteger(0)
         var hik: Hikvision.Check? = null
+        var hikRefused = false
 
         // Hikvision first, over its own protocol: one request tells if the login is right, wrong or locked
         if (cam.host.isNotEmpty() && cam.brand in setOf("hikvision", "generic", "onvif")) {
@@ -68,8 +90,15 @@ object StreamFinder {
             }
             val h = hik
             if (h != null && h.login != Hikvision.Login.OK) {
-                // the camera itself said why: no more attempts (they would only lengthen a lock-out)
-                return@withContext FindResult(emptyList(), "", null, "", "", true, false, 1, h)
+                val tryRtspOnce = h.login == Hikvision.Login.WRONG && (h.triesLeft < 0 || h.triesLeft >= 3)
+                if (!tryRtspOnce) {
+                    // locked / not activated / almost locked: no more attempts (they would only lengthen a lock-out)
+                    return@withContext FindResult(emptyList(), "", null, "", "", true, false, 1, h)
+                }
+                // the web login was refused: RTSP gets ONE try (other apps sign in over RTSP)
+                NetLog.add(cam.host, "ISAPI refused the login: trying RTSP once")
+                authFails.set(AUTH_FAIL_BUDGET - 1)
+                hikRefused = true
             }
             if (h != null) runCatching { Hikvision.info(cam.host, h.port, cam.username, cam.password) }.getOrNull()?.let { info ->
                 device = mapOf("Manufacturer" to "Hikvision", "Model" to info.model, "Name" to info.name)
@@ -86,7 +115,7 @@ object StreamFinder {
             }
         }
 
-        if (cam.host.isNotEmpty() && (streams.isEmpty() || hik?.login == Hikvision.Login.OK)) {
+        if (cam.host.isNotEmpty() && !hikRefused && (streams.isEmpty() || hik?.login == Hikvision.Login.OK)) {
             val attempts = mutableListOf<Pair<Int, String>>(cam.onvifPort to cam.onvifXaddr)
             onvifPorts.filter { it != cam.onvifPort }.forEach { attempts += it to "" }
             for ((port, xa) in attempts) {
@@ -112,6 +141,7 @@ object StreamFinder {
                     }
                     break
                 } catch (e: OnvifException) {
+                    NetLog.add(cam.host, "ONVIF port $port → ${e.message}", "ONVIF " + (e.message ?: "?").take(40))
                     // one refused ONVIF login is enough: more tries only count towards the lock-out
                     if (e.message?.contains("auth", true) == true) { onvifAuth = true; break }
                 }

@@ -194,9 +194,13 @@ class EditCameraActivity : AppCompatActivity() {
             if (res.streams.isEmpty()) {
                 lines += getString(if (res.authFailed) R.string.auth_failed else R.string.none_found)
                 if (res.authFailed) lines += AuthText.explain(this@EditCameraActivity, res) ?: getString(R.string.auth_lock_hint)
+                if (res.codes.isNotEmpty()) lines += getString(R.string.error_codes, res.codes.joinToString(" · "))
+                lines += getString(R.string.tap_for_details)
                 info.text = lines.joinToString("\n")
+                info.setOnClickListener { TraceDialog.show(this@EditCameraActivity, res.trace) }
                 return@launch
             }
+            info.setOnClickListener { TraceDialog.show(this@EditCameraActivity, res.trace) }
             val best = res.streams.first()
             lines += getString(R.string.best_found, best.resolution, best.codec)
             info.text = lines.joinToString("\n")

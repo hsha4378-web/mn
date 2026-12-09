@@ -35,6 +35,8 @@ object Hikvision {
         val lock = x?.text("lockStatus") ?: ""
         val unlock = x?.text("unlockTime")?.toIntOrNull() ?: 0
         val retry = x?.text("retryLoginTime")?.toIntOrNull() ?: -1
+        NetLog.add(host, "ISAPI userCheck port $port → statusValue=$status statusString=${x?.text("statusString")} lockStatus=$lock unlockTime=$unlock retryLoginTime=$retry isActivated=$activated",
+            "ISAPI $status" + if (lock.equals("lock", true)) " locked" else "")
         return when {
             lock.equals("lock", true) || (status == 401 && unlock > 0) -> Check(Login.LOCKED, (unlock + 59) / 60, port = port)
             status == 200 && r.code in 200..299 -> Check(Login.OK, port = port)

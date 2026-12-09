@@ -215,4 +215,7 @@
     <string name="hik_set_h264_go">گۆڕین</string>
     <string name="hik_set_h264_done">لەسەر ئامێرەکە گۆڕدرا. دووبارە پەیوەندی دەکرێت…</string>
     <string name="hik_set_h264_failed">ئامێرەکە گۆڕانکارییەکەی وەرنەگرت (%1$s). لە پەڕەی وێب بیگۆڕە: Configuration ← Video ← Video Encoding بکە بە H.264، و H.264+ ناچالاک بکە.</string>
+    <string name="tech_details">وردەکاری تەکنیکی (کۆدەکان)</string>
+    <string name="error_codes">کۆدەکان: %1$s</string>
+    <string name="tap_for_details">لێی بدە بۆ بینینی هەموو وردەکارییە تەکنیکییەکان.</string>
 </resources>
