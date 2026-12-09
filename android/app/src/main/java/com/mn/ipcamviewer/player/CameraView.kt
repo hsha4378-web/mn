@@ -495,14 +495,14 @@ class CameraView(context: Context) : FrameLayout(context) {
                     if (lastDecoded >= 0 && lastRead >= 0 && dt in 500..5000) {
                         val f = (decoded - lastDecoded) * 1000f / dt
                         if (f > 0) fps = if (fps > 0) fps * 0.5f + f * 0.5f else f
-                        val b = ((st.readBytes - lastRead).toLong() * 8 / dt).toInt()
+                        val b = ((bytesIn(st) - lastRead).toLong() * 8 / dt).toInt()
                         if (b > 0) bitrateKbps = if (bitrateKbps > 0) (bitrateKbps + b) / 2 else b
                         updateOverlay()
                     }
                     lastStatsAt = now
                     if (videoWidth == 0 || codec.isEmpty()) readTrackInfo()
                     lastDecoded = decoded
-                    lastRead = st.readBytes
+                    lastRead = bytesIn(st)
                 }
                 if (status == Status.LIVE) checkBlack(now)
                 else if (status != Status.LIVE && now - attemptStartedAt > 8000 && errorText.isEmpty()) {
@@ -559,7 +559,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             diag("black with hardware decoding: switching to software")
             Log.w("CameraView", "${camera.name}: black picture with hardware decoding, switching to software")
             scheduleReconnect(context.getString(R.string.switching_software))
-        } else if (blackChecks >= 3 && blackNote.isEmpty()) {
+        } else if (blackChecks >= 3 && blackNote.isEmpty() && (!camera.hwDecoding || useSoftware || sawPicture)) {
             blackNote = diagnosis()
             diag("still black: $blackNote")
             updateOverlay()
@@ -618,10 +618,13 @@ class CameraView(context: Context) : FrameLayout(context) {
         }
     }
 
+    /** bytes received: libVLC counts RTSP data only at the demuxer (its input counter stays 0) */
+    private fun bytesIn(st: org.videolan.libvlc.interfaces.IMedia.Stats) = max(st.readBytes, st.demuxReadBytes)
+
     /** The most likely reason why no picture is shown, from libVLC's counters (in the user's language). */
     fun diagnosis(): String {
         val st = lastStats
-        val read = st?.readBytes ?: 0
+        val read = st?.let { bytesIn(it) } ?: 0
         val decoded = st?.let { max(it.decodedVideo, it.displayedPictures) } ?: 0
         val shown = st?.displayedPictures ?: 0
         val corrupted = st?.demuxCorrupted ?: 0
@@ -644,7 +647,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         appendLine("URL: ${maskUrl(streamUrl)}")
         appendLine("Status: $status ${errorText.take(200)}")
         appendLine("Diagnosis: ${diagnosis()}")
-        appendLine("Video: ${if (videoWidth > 0) "${videoWidth}x$videoHeight" else "?"} ${codec.ifEmpty { "?" }} ${"%.1f".format(fps)} fps ${bitrateKbps} kbps")
+        appendLine("Video: ${if (videoWidth > 0) "${videoWidth}x$videoHeight" else "?"} ${codec.ifEmpty { "?" }} ${"%.1f".format(java.util.Locale.US, fps)} fps ${bitrateKbps} kbps")
         appendLine("Decoder: $decoderInUse (HW allowed in settings: ${camera.hwDecoding}), transport: $transportInUse, attempts: $attempts")
         if (st != null) appendLine("Stats: read=${st.readBytes}B demux=${st.demuxReadBytes}B corrupted=${st.demuxCorrupted} discontinuity=${st.demuxDiscontinuity} decoded=${st.decodedVideo} displayed=${st.displayedPictures} lost=${st.lostPictures}")
         else appendLine("Stats: none")
@@ -854,7 +857,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         nameLabel.visibility = if (showOverlay) VISIBLE else GONE
         val info = buildString {
             if (videoWidth > 0) append("${videoWidth}×$videoHeight")
-            if (fps > 0) append("  %.0f fps".format(fps))
+            if (fps > 0) append("  %.0f fps".format(java.util.Locale.US, fps))
             if (codec.isNotEmpty()) append("  $codec")
         }
         infoLabel.text = info

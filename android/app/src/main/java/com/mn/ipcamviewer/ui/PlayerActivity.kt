@@ -203,10 +203,10 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             }
         }
         val text = buildString {
-            if (v.videoWidth > 0) append("${v.videoWidth}×${v.videoHeight}  ${"%.1f".format(v.videoWidth * v.videoHeight / 1e6)}MP")
+            if (v.videoWidth > 0) append("${v.videoWidth}×${v.videoHeight}  ${"%.1f".format(java.util.Locale.US, v.videoWidth * v.videoHeight / 1e6)}MP")
             if (v.fps > 0) append("  ·  ${v.fps.roundToInt()} fps")
             if (v.codec.isNotEmpty()) append("  ·  ${v.codec}")
-            if (v.bitrateKbps > 0) append("  ·  ${if (v.bitrateKbps >= 1000) "%.1f Mbps".format(v.bitrateKbps / 1000f) else "${v.bitrateKbps} kbps"}")
+            if (v.bitrateKbps > 0) append("  ·  ${if (v.bitrateKbps >= 1000) "%.1f Mbps".format(java.util.Locale.US, v.bitrateKbps / 1000f) else "${v.bitrateKbps} kbps"}")
         }
         streamInfo.text = text
         streamInfo.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
@@ -297,7 +297,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     }
 
     // ---------------------------------------------------------------- stream quality
-    private fun res(w: Int, h: Int) = if (w > 0) "${w}×$h (${"%.1f".format(w * h / 1e6)} MP)" else "?"
+    private fun res(w: Int, h: Int) = if (w > 0) "${w}×$h (${"%.1f".format(java.util.Locale.US, w * h / 1e6)} MP)" else "?"
 
     private fun showStreamInfo() {
         handler.removeCallbacks(hideControls)
