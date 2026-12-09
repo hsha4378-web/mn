@@ -90,6 +90,8 @@ object Http {
                 c.requestMethod = method
                 c.instanceFollowRedirects = true
                 c.setRequestProperty("User-Agent", "IPCamViewer/1.0")
+                // cheap cameras serve one connection at a time: a kept-open connection blocks the next request
+                c.setRequestProperty("Connection", "close")
                 auth?.let { c.setRequestProperty("Authorization", it) }
                 if (body != null) {
                     c.doOutput = true

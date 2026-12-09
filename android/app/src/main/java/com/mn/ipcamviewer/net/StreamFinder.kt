@@ -82,7 +82,9 @@ object StreamFinder {
 
         // Hikvision first, over its own protocol: one request tells if the login is right, wrong or locked
         if (cam.host.isNotEmpty() && cam.brand in setOf("hikvision", "generic", "onvif")) {
-            for (port in listOf(80, 8080, cam.onvifPort).filter { it > 0 && it != 8000 }.distinct()) {
+            // never on ONVIF-only ports (Xiongmai 8899, Tapo 2020) or Hikvision's SDK port 8000: an extra request
+            // there can block a weak ONVIF server
+            for (port in listOf(80, 8080, cam.onvifPort).filter { it > 0 && it !in setOf(8000, 8899, 2020) }.distinct()) {
                 val c = Hikvision.check(cam.host, port, cam.username, cam.password)
                 if (c.login == Hikvision.Login.NOT_HIKVISION) continue
                 hik = c
@@ -120,7 +122,7 @@ object StreamFinder {
             onvifPorts.filter { it != cam.onvifPort }.forEach { attempts += it to "" }
             for ((port, xa) in attempts) {
                 if (xa.isEmpty() && port <= 0) continue
-                try {
+                for (attempt in 0..1) try {
                     val c = OnvifClient(cam.host, port, cam.username, cam.password, xa)
                     device = c.connect()
                     xaddr = c.deviceUrl
@@ -149,7 +151,11 @@ object StreamFinder {
                     NetLog.add(cam.host, "ONVIF port $port → ${e.message}", "ONVIF " + (e.message ?: "?").take(40))
                     // one refused ONVIF login is enough: more tries only count towards the lock-out
                     if (e.message?.contains("auth", true) == true) { onvifAuth = true; break }
+                    // slow ONVIF servers: one more try after a pause
+                    if (attempt == 0 && e.message?.contains("Timeout", true) == true) { Thread.sleep(1000); continue }
+                    break
                 }
+                if (onvifAuth || streams.isNotEmpty() || device != null) break
             }
         }
 
