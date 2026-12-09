@@ -124,7 +124,9 @@ object StreamFinder {
                     val c = OnvifClient(cam.host, port, cam.username, cam.password, xa)
                     device = c.connect()
                     xaddr = c.deviceUrl
+                    NetLog.add(cam.host, "ONVIF ${c.deviceUrl}: ${device?.values?.filter { it.isNotBlank() }?.joinToString(" ")} media=${c.mediaUrl}")
                     val all = c.sortedProfiles()
+                    NetLog.add(cam.host, "ONVIF profiles: ${all.size} " + all.joinToString { "${it.token}(${it.width}x${it.height} ${it.encoding})" }, "ONVIF profiles ${all.size}")
                     // NVR / DVR: one video source per channel, in the device's order
                     val sources = c.profiles().map { it.sourceToken }.filter { it.isNotEmpty() }.distinct()
                     val profiles = if (sources.size > 1) {
@@ -135,7 +137,10 @@ object StreamFinder {
                     if (streams.isNotEmpty()) break // Hikvision ISAPI already gave the streams; ONVIF only for PTZ
                     if (sources.size > 1) channels = sources.size
                     for (p in profiles) {
-                        val uri = runCatching { c.streamUri(p.token) }.getOrNull() ?: continue
+                        val uri = runCatching { c.streamUri(p.token) }
+                            .onFailure { NetLog.add(cam.host, "ONVIF GetStreamUri ${p.token} → ${it.message}", "ONVIF GetStreamUri error") }
+                            .onSuccess { NetLog.add(cam.host, "ONVIF GetStreamUri ${p.token} → \"$it\"") }
+                            .getOrNull() ?: continue
                         if (uri.isNotEmpty() && streams.none { it.url == uri })
                             streams.add(StreamInfo(uri, p.width, p.height, p.encoding, "ONVIF ${p.name}"))
                     }

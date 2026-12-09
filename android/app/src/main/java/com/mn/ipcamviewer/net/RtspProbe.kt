@@ -22,10 +22,10 @@ object RtspProbe {
         if (!u.scheme.equals("rtsp", true) || u.host == null) return Describe(-1, "")
         val port = if (u.port > 0) u.port else 554
 
-        fun send(auth: String, cseq: Int): Triple<Int, List<String>, String> {
-            Socket().use { s ->
-                s.connect(InetSocketAddress(u.host, port), timeoutMs)
-                s.soTimeout = timeoutMs
+        /** one request / answer on an open connection (the login answer must use the SAME connection:
+         *  many cameras tie the Digest nonce to it and refuse a correct password on a new connection) */
+        fun exchange(s: Socket, auth: String, cseq: Int): Triple<Int, List<String>, String> {
+            run {
                 val msg = "DESCRIBE $url RTSP/1.0\r\nCSeq: $cseq\r\nAccept: application/sdp\r\nUser-Agent: IPCamViewer\r\n$auth\r\n"
                 s.getOutputStream().write(msg.toByteArray())
                 val inp = s.getInputStream()
@@ -57,21 +57,37 @@ object RtspProbe {
             }
         }
 
+        fun open(): Socket = Socket().apply { connect(InetSocketAddress(u.host, port), timeoutMs); soTimeout = timeoutMs }
+
+        var sock: Socket? = null
         return try {
-            var (st, ch, body) = send("", 1)
+            sock = open()
+            var (st, ch, body) = exchange(sock, "", 1)
             NetLog.add(u.host, "RTSP DESCRIBE $url → $st" + (if (st == 401) "  [offered: ${NetLog.describeChallenges(Http.splitChallenges(ch))}]" else ""), "RTSP $st")
             if (st == 401 && user.isNotEmpty()) {
                 val h = Http.authHeader(ch, "DESCRIBE", url, user, pass)
                 if (h != null) {
-                    val r = send("Authorization: $h\r\n", 2)
+                    var r = runCatching { exchange(sock, "Authorization: $h\r\n", 2) }.getOrNull()
+                    if (r == null || r.first == -1) {
+                        // the camera closed the connection after the 401: new connection, new challenge
+                        sock.close()
+                        sock = open()
+                        val c2 = exchange(sock, "", 3)
+                        val h2 = if (c2.first == 401) Http.authHeader(c2.second, "DESCRIBE", url, user, pass) else null
+                        r = if (h2 != null) exchange(sock, "Authorization: $h2\r\n", 4) else c2
+                        NetLog.add(u.host, "RTSP: camera closed the connection after 401, retried on a new one")
+                    }
                     st = r.first; body = r.third
-                    NetLog.add(u.host, "RTSP DESCRIBE $url  (sent ${Http.lastAuthUsed}) → $st", "RTSP $st")
+                    NetLog.add(u.host, "RTSP DESCRIBE $url  (sent ${Http.lastAuthUsed}, same connection) → $st" +
+                        (if (st == 401) "  [offered again: ${NetLog.describeChallenges(Http.splitChallenges(r.second))}]" else ""), "RTSP $st")
                 } else NetLog.add(u.host, "RTSP: cannot answer the login request (${Http.lastAuthUsed})", "RTSP auth unsupported")
             }
             Describe(st, body)
         } catch (e: Exception) {
             NetLog.add(u.host, "RTSP DESCRIBE $url → ${e.javaClass.simpleName}: ${e.message}", "RTSP ${e.javaClass.simpleName}")
             Describe(-1, "")
+        } finally {
+            runCatching { sock?.close() }
         }
     }
 

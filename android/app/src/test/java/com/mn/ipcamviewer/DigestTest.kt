@@ -51,4 +51,40 @@ class DigestTest {
             assertEquals(401, Http.request("http://127.0.0.1:${server.localPort}/ISAPI/x", "admin", "wrong").code)
         } finally { server.close() }
     }
+
+    /** RTSP camera that ties the Digest nonce to the TCP connection (no qop), like many cheap cameras */
+    @Test fun rtspNoncePerConnection() {
+        val realm = "67aa8fde11f7b61b"
+        val server = java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"))
+        val t = Thread {
+            while (!server.isClosed) {
+                val so = runCatching { server.accept() }.getOrNull() ?: break
+                Thread {
+                    so.use {
+                        val nonce = java.util.UUID.randomUUID().toString().replace("-", "")
+                        val rd = so.getInputStream().bufferedReader()
+                        while (true) {
+                            val head = generateSequence { rd.readLine() }.takeWhile { it.isNotEmpty() }.toList()
+                            if (head.isEmpty()) break
+                            val uri = head[0].split(" ")[1]
+                            val cseq = head.first { it.startsWith("CSeq") }.substringAfter(':').trim()
+                            val auth = head.firstOrNull { it.startsWith("Authorization:", true) }?.substringAfter(':')?.trim() ?: ""
+                            val p = Regex("""(\w+)=("([^"]*)"|[^,\s]+)""").findAll(auth.removePrefix("Digest ")).associate { it.groupValues[1] to it.groupValues[3].ifEmpty { it.groupValues[2] } }
+                            val ok = p["response"] == h("MD5", "${h("MD5", "admin:$realm:pass1234")}:$nonce:${h("MD5", "DESCRIBE:$uri")}")
+                            val sdp = "v=0\r\nm=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n"
+                            val resp = if (ok) "RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nContent-Type: application/sdp\r\nContent-Length: ${sdp.length}\r\n\r\n$sdp"
+                            else "RTSP/1.0 401 Unauthorized\r\nCSeq: $cseq\r\nWWW-Authenticate: Digest realm=\"$realm\", nonce=\"$nonce\"\r\n\r\n"
+                            so.getOutputStream().write(resp.toByteArray()); so.getOutputStream().flush()
+                        }
+                    }
+                }.start()
+            }
+        }
+        t.isDaemon = true; t.start()
+        try {
+            val url = "rtsp://127.0.0.1:${server.localPort}/Streaming/Channels/101"
+            assertEquals(200, com.mn.ipcamviewer.net.RtspProbe.describe(url, "admin", "pass1234").status)
+            assertEquals(401, com.mn.ipcamviewer.net.RtspProbe.describe(url, "admin", "nope").status)
+        } finally { server.close() }
+    }
 }

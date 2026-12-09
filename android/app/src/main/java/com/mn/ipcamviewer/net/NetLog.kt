@@ -13,10 +13,10 @@ object NetLog {
 
     fun start(host: String) { if (host.isNotEmpty()) logs[host] = Log() }
 
-    fun active(host: String?) = host != null && logs.containsKey(host)
+    fun active(host: String?) = host != null && (logs.containsKey(host) || logs.size == 1)
 
     fun add(host: String?, line: String, code: String? = null) {
-        val l = logs[host ?: return] ?: return
+        val l = logs[host ?: return] ?: logs.values.singleOrNull() ?: return
         synchronized(l) {
             if (l.lines.size < 300) l.lines += line
             if (code != null) l.codes += code
@@ -34,6 +34,6 @@ object NetLog {
         if (ch.isEmpty()) "no login method offered" else ch.joinToString(" | ") { c ->
             val scheme = c.trim().substringBefore(' ')
             val p = Http.parseChallenge(c.trim())
-            listOfNotNull(scheme, p["algorithm"]?.let { "algorithm=$it" }, p["qop"]?.let { "qop=$it" }, p["realm"]?.let { "realm=\"$it\"" }).joinToString(" ")
+            listOfNotNull(scheme, p["algorithm"]?.let { "algorithm=$it" }, p["qop"]?.let { "qop=$it" }, p["stale"]?.let { "stale=$it" }, p["realm"]?.let { "realm=\"$it\"" }).joinToString(" ")
         }
 }
