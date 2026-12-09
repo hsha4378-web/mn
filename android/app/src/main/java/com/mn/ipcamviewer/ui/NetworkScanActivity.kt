@@ -30,6 +30,7 @@ import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.net.LanScan
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
 
 /** Every device on the network: IP, name, open ports, web page (open in Chrome or inside the app), copy IP. */
 class NetworkScanActivity : AppCompatActivity() {
@@ -72,19 +73,19 @@ class NetworkScanActivity : AppCompatActivity() {
         bar.visibility = View.VISIBLE
         val own = LanScan.localIpv4()
         if (own.isEmpty()) { status.setText(R.string.scan_no_wifi); bar.visibility = View.GONE; return }
+        val detailSem = kotlinx.coroutines.sync.Semaphore(12)
         job = lifecycleScope.launch {
-            LanScan.scan(
+            val found = LanScan.scan(
                 progress = { done, total -> runOnUiThread { bar.max = total; bar.progress = done; status.text = getString(R.string.scan_progress, done, total, hosts.size) } },
-                onFound = { h -> runOnUiThread { put(h) } },
+                onFound = { h ->
+                    runOnUiThread { put(h) }
+                    // title / name as soon as a device is found, not after the whole scan
+                    if (!h.isPhone) launch { val d = detailSem.withPermit { LanScan.details(h) }; put(d) }
+                },
             )
-            status.text = getString(R.string.scan_done, hosts.size, own.joinToString())
+            status.text = getString(R.string.scan_done, found.size, own.joinToString())
             bar.visibility = View.GONE
-            // page titles and names, one device after the other
-            hosts.toList().forEach { h ->
-                if (h.isPhone) return@forEach
-                val d = LanScan.details(h)
-                put(d)
-            }
+
         }
     }
 

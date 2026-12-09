@@ -2,6 +2,7 @@ package com.mn.ipcamviewer.net
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
@@ -74,35 +75,45 @@ object LanScan {
         .mapNotNull { it.hostAddress }
         .filter { !it.startsWith("127.") }
 
+    /** ports that almost every kind of device has: enough to find it (a refusal also counts) */
+    private val QUICK_PORTS = listOf(80, 443, 554, 8000, 22, 445, 62078, 53)
+
     suspend fun scan(
         progress: (Int, Int) -> Unit,
         onFound: (Host) -> Unit,
-    ): List<Host> = withContext(Dispatchers.IO) {
+    ): List<Host> {
         val own = localIpv4()
         val gw = gateway()
         val targets = own.flatMap { ip -> val b = ip.substringBeforeLast('.'); (1..254).map { "$b.$it" } }.distinct()
-        val sem = Semaphore(160)
         val done = AtomicInteger()
-        coroutineScope {
-            targets.map { ip ->
-                async {
-                    val h = if (ip in own) Host(ip, emptyList(), isPhone = true) else probeHost(ip, sem, gw)
-                    progress(done.incrementAndGet(), targets.size)
-                    h?.also(onFound)
-                }
-            }.awaitAll().filterNotNull()
+        // blocking connects need their own threads: the shared IO pool runs only 64 at a time
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(256)
+        val dispatcher = pool.asCoroutineDispatcher()
+        try {
+            return withContext(dispatcher) {
+                targets.map { ip ->
+                    async {
+                        val h = if (ip in own) Host(ip, emptyList(), isPhone = true) else probeHost(ip, gw)
+                        progress(done.incrementAndGet(), targets.size)
+                        h?.also(onFound)
+                    }
+                }.awaitAll().filterNotNull()
+            }
+        } finally {
+            pool.shutdownNow()
         }
     }
 
-    private suspend fun probeHost(ip: String, sem: Semaphore, gw: String?): Host? = coroutineScope {
-        val results = ALL_PORTS.map { p -> async { sem.withPermit { p to probe(ip, p, 400) } } }.awaitAll()
-        var open = results.filter { it.second == Probe.OPEN }.map { it.first }
-        var alive = open.isNotEmpty() || results.any { it.second == Probe.REFUSED }
-        if (!alive) alive = runCatching { InetAddress.getByName(ip).isReachable(600) }.getOrDefault(false)
+    private suspend fun probeHost(ip: String, gw: String?): Host? = coroutineScope {
+        // 1) a quick look: a few common ports and a ping, all at once
+        val ping = async { runCatching { InetAddress.getByName(ip).isReachable(700) }.getOrDefault(false) }
+        val quick = QUICK_PORTS.map { p -> async { p to probe(ip, p, 350) } }.awaitAll()
+        val alive = quick.any { it.second != Probe.NONE } || ping.await()
         if (!alive) return@coroutineScope null
-        // slow devices: try the web ports once more with a longer wait
-        if (open.isEmpty()) open = listOf(80, 443).filter { probe(ip, it, 1200) == Probe.OPEN }
-        Host(ip, open.sorted(), isGateway = ip == gw)
+        // 2) only for devices that exist: the other ports, with a longer wait
+        val rest = (ALL_PORTS - QUICK_PORTS.toSet()).map { p -> async { p to probe(ip, p, 700) } }.awaitAll()
+        val open = (quick + rest).filter { it.second == Probe.OPEN }.map { it.first }.sorted()
+        Host(ip, open, isGateway = ip == gw)
     }
 
     /** reads the page title / server of each web port, and the device's network name */
@@ -110,7 +121,7 @@ object LanScan {
         val webs = h.ports.filter { it in WEB_PORTS }.mapNotNull { port ->
             web(h.ip, port, https = port == 443 || port == 8443)
         }
-        val name = withTimeoutOrNull(2500) {
+        val name = withTimeoutOrNull(1500) {
             runCatching { InetAddress.getByName(h.ip).canonicalHostName }.getOrNull()?.takeIf { it != h.ip } ?: ""
         } ?: ""
         h.copy(web = webs, name = name)
