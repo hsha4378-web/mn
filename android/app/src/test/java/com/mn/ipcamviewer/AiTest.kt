@@ -3,7 +3,6 @@ package com.mn.ipcamviewer
 import com.mn.ipcamviewer.ai.Box
 import com.mn.ipcamviewer.ai.Colors
 import com.mn.ipcamviewer.ai.Kind
-import com.mn.ipcamviewer.ai.PlateCloud
 import com.mn.ipcamviewer.ai.Plates
 import com.mn.ipcamviewer.ai.Tracker
 import org.junit.Assert.assertEquals
@@ -57,18 +56,5 @@ class AiTest {
         // a second car elsewhere is new
         val other = Kind.VEHICLE to ("car" to Box(0.5f, 0.5f, 0.9f, 0.9f))
         assertTrue(t.update(listOf(car2, other), 41_000).first { it.first.box == other.second.second }.second)
-    }
-
-    @Test fun plateRecognizerAnswer() {
-        val json = """{"processing_time":120,"results":[
-            {"box":{"xmin":1,"ymin":2,"xmax":3,"ymax":4},"plate":"21b34567","score":0.91,"region":{"code":"iq","score":0.8},
-             "vehicle":{"type":"Sedan","score":0.9},
-             "model_make":[{"make":"Toyota","model":"Camry","score":0.7}],
-             "color":[{"color":"white","score":0.8}]},
-            {"plate":"999","score":0.3}]}"""
-        val r = PlateCloud.parse(json)!!
-        assertEquals("21B34567", r.plate)
-        assertEquals("Toyota", r.make); assertEquals("Camry", r.model); assertEquals("white", r.color); assertEquals("Sedan", r.type)
-        assertNull(PlateCloud.parse("""{"results":[]}"""))
     }
 }

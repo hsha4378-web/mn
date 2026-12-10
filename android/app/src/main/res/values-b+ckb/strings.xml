@@ -112,7 +112,7 @@
     <string name="ai">ناسینەوەی زیرەک</string>
     <string name="ai_on">AI کارایە: مرۆڤ و ئۆتۆمبێل و ژمارەی ئۆتۆمبێل تۆمار دەکرێن</string>
     <string name="ai_off">AI ناچالاکە</string>
-    <string name="search_plate">گەڕان بە ژمارە، مارکە یان مۆدێل</string>
+    <string name="search_plate">گەڕان بە ژمارەی ئۆتۆمبێل</string>
     <string name="filter_all">هەموو</string>
     <string name="filter_vehicles">ئۆتۆمبێل</string>
     <string name="filter_plates">ژمارە</string>
@@ -140,9 +140,7 @@
     <string name="color_brown">قاوەیی</string>
     <string name="color_beige">بێژ</string>
     <string name="color_purple">مۆر</string>
-    <string name="ai_settings_text">لەسەر مۆبایل (بێ ئینتەرنێت): مرۆڤ و ئۆتۆمبێل دەدۆزرێنەوە، ژمارەی ئۆتۆمبێل دەخوێندرێتەوە و ڕەنگەکەی دەناسرێتەوە.\n\nبە ئینتەرنێت (ئارەزوومەندانە): ئەگەر API Token ی Plate Recognizer (platerecognizer.com) دابنێیت، ژمارەکان وردتر دەخوێندرێنەوە و مارکە و مۆدێل و ڕەنگی ئۆتۆمبێلەکەش دەناسرێنەوە (ئەگەر پلانەکەت ئەمەی تێدابێت). تەنها وێنەی ئۆتۆمبێلەکە دەنێردرێت.</string>
-    <string name="plate_token">API Token ی Plate Recognizer (بەتاڵ = ناچالاک)</string>
-    <string name="plate_region">کۆدی وڵات (iq = عێراق)</string>
+    <string name="ai_settings_text">هەموو شتێک لەسەر مۆبایلەکە خۆی دەکرێت، بێ ئینتەرنێت و بێ هیچ خزمەتگوزارییەکی ئۆنلاین: مرۆڤ و ئۆتۆمبێل دەدۆزرێنەوە، ژمارەی ئۆتۆمبێل دەخوێندرێتەوە و ڕەنگەکەی دەناسرێتەوە. هیچ وێنەیەک لە مۆبایلەکە دەرناچێت.</string>
     <string name="auth_lock_hint">ئەگەر دڵنیایت پاسۆردەکە ڕاستە: هایکڤیژن و کامیراکانی تر دوای چەند هەوڵێکی هەڵە، چوونەژوورەوە تا ٣٠ خولەک قوفڵ دەکەن. چاوەڕێ بکە یان کامیراکە ڕیستارت بکە، پاشان دووبارە هەوڵ بدەرەوە.</string>
     <string name="onvif_user_hint">ONVIF ئەم یوسەر و پاسۆردەی ڕەتکردەوە، بۆیە PTZ و ڕێکخستنی کامیرا بەردەست نین. لە هایکڤیژن ONVIF یوسەری تایبەتی خۆی هەیە: پەڕەی وێبی کامیرا ← Configuration ← Network ← Advanced Settings ← Integration Protocol ← ONVIF چالاک بکە و یوسەرێک زیاد بکە (دەتوانیت هەمان ناو و پاسۆرد بەکاربهێنیت).</string>
     <string name="channel_n">چەناڵی %d</string>

@@ -6,7 +6,6 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
 import kotlin.math.max
@@ -15,7 +14,7 @@ import kotlin.math.min
 /**
  * AI for one camera. Every second (while live): looks for people and vehicles in a small copy of the
  * frame; for each new one saves a picture and an event; for vehicles grabs the full-resolution frame and
- * reads the plate (on the phone, and optionally online for make / model / colour).
+ * reads the plate on the phone itself (no internet, no online service).
  */
 class AiWatcher(
     private val context: Context,
@@ -85,22 +84,11 @@ class AiWatcher(
         t.plateTries++
         // plates are small: give the OCR a bigger picture when the vehicle is small in the frame
         val big = if (crop.width < 900) Bitmap.createScaledBitmap(crop, crop.width * 2, crop.height * 2, true) else crop
-        var plate = runCatching { Vision.get(context).readPlate(big) }.getOrNull()
-        var source = "device"
-        var cloud: PlateCloud.Result? = null
-        val token = AiSettings.cloudToken(context)
-        // online: once per vehicle, when the vehicle is big enough for a plate to be readable
-        if (token.isNotEmpty() && !t.cloudDone && (plate != null || t.plateTries >= 2) && crop.width >= 160) {
-            t.cloudDone = true
-            cloud = runCatching { PlateCloud.recognize(token, jpeg(crop, 90), AiSettings.region(context)) }
-                .onFailure { Log.w("AiWatcher", "cloud", it) }.getOrNull()
-            if (cloud != null && cloud.plate.isNotEmpty()) { plate = cloud.plate; source = "cloud" }
-        }
-        if (plate == null && cloud == null) return
-        if (plate != null) t.plate = plate
+        val plate = runCatching { Vision.get(context).readPlate(big) }.getOrNull() ?: return
+        t.plate = plate
         val id = t.eventId
         // the same plate seen again shortly: update the earlier event instead of keeping two
-        val earlier = plate?.let { store.recentPlate(cameraId(), it, 30 * 60_000L) }
+        val earlier = store.recentPlate(cameraId(), plate, 30 * 60_000L)
         if (earlier != null && earlier.id != id) {
             store.update(earlier.id) { it.lastSeen = System.currentTimeMillis() }
             store.delete(id)
@@ -108,12 +96,7 @@ class AiWatcher(
             return
         }
         store.update(id) { e ->
-            if (plate != null) { e.plate = plate; e.plateSource = source }
-            cloud?.let { c ->
-                if (c.make.isNotEmpty()) e.make = c.make
-                if (c.model.isNotEmpty()) e.model = c.model
-                if (c.color.isNotEmpty()) e.color = c.color
-            }
+            e.plate = plate; e.plateSource = "device"
         }
         // keep the clearest picture: the one the plate was read from
         store.all().firstOrNull { it.id == id }?.let { saveJpeg(crop, it) }
@@ -158,7 +141,6 @@ class AiWatcher(
         return Colors.dominant(px)
     }
 
-    private fun jpeg(b: Bitmap, q: Int): ByteArray = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
 
     private fun saveJpeg(b: Bitmap, e: AiEvent) {
         // limit stored pictures to 1280 px on the long side
@@ -174,11 +156,3 @@ class AiWatcher(
     }
 }
 
-object AiSettings {
-    private fun prefs(c: Context) = c.getSharedPreferences("ipcam", Context.MODE_PRIVATE)
-    fun cloudToken(c: Context) = prefs(c).getString("plate_token", "") ?: ""
-    fun setCloudToken(c: Context, v: String) = prefs(c).edit().putString("plate_token", v.trim()).apply()
-    /** Plate Recognizer region code, e.g. "iq" (Iraq) */
-    fun region(c: Context) = prefs(c).getString("plate_region", "iq") ?: "iq"
-    fun setRegion(c: Context, v: String) = prefs(c).edit().putString("plate_region", v.trim().lowercase()).apply()
-}

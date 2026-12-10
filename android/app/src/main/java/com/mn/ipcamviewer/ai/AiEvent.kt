@@ -21,7 +21,7 @@ data class AiEvent(
     var color: String = "",
     var make: String = "",
     var model: String = "",
-    /** "device" = read on the phone, "cloud" = Plate Recognizer */
+    /** "device" = read on the phone ("cloud" only in detections saved by older versions) */
     var plateSource: String = "",
 ) {
     fun toJson() = JSONObject().apply {

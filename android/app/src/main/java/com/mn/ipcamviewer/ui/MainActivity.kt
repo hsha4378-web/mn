@@ -263,34 +263,12 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     }
 
     private fun showAiSettings() {
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val token = android.widget.EditText(this).apply {
-            hint = getString(R.string.plate_token)
-            setText(com.mn.ipcamviewer.ai.AiSettings.cloudToken(this@MainActivity))
-            isSingleLine = true
-        }
-        val region = android.widget.EditText(this).apply {
-            hint = getString(R.string.plate_region)
-            setText(com.mn.ipcamviewer.ai.AiSettings.region(this@MainActivity))
-            isSingleLine = true
-        }
-        val box = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(android.widget.TextView(context).apply { text = getString(R.string.ai_settings_text) })
-            addView(android.widget.TextView(context).apply { text = getString(R.string.plate_token); setPadding(0, pad, 0, 0) })
-            addView(token)
-            addView(android.widget.TextView(context).apply { text = getString(R.string.plate_region) })
-            addView(region)
-        }
+        // plates are read on the phone only; forget any token saved by an older version
+        getSharedPreferences("ipcam", MODE_PRIVATE).edit().remove("plate_token").remove("plate_region").apply()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.ai_settings)
-            .setView(android.widget.ScrollView(this).apply { addView(box) })
-            .setPositiveButton(R.string.save) { _, _ ->
-                com.mn.ipcamviewer.ai.AiSettings.setCloudToken(this, token.text.toString())
-                com.mn.ipcamviewer.ai.AiSettings.setRegion(this, region.text.toString())
-            }
-            .setNegativeButton(R.string.cancel, null)
+            .setMessage(R.string.ai_settings_text)
+            .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 

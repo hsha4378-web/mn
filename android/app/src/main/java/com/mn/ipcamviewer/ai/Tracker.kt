@@ -20,7 +20,6 @@ class Track(val id: Int, val kind: Kind, var label: String, var box: Box, var la
     var eventId = ""
     var plate = ""
     var plateTries = 0
-    var cloudDone = false
     var seenCount = 1
 }
 
