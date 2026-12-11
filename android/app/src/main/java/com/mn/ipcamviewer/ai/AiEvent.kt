@@ -23,11 +23,14 @@ data class AiEvent(
     var model: String = "",
     /** "device" = read on the phone ("cloud" only in detections saved by older versions) */
     var plateSource: String = "",
+    /** "black" = the plate is on the black list */
+    var listed: String = "",
 ) {
     fun toJson() = JSONObject().apply {
         put("id", id); put("time", time); put("lastSeen", lastSeen); put("cameraId", cameraId); put("cameraName", cameraName)
         put("kind", kind.name); put("label", label); put("plate", plate); put("color", color); put("make", make)
         put("model", model); put("plateSource", plateSource)
+        put("listed", listed)
     }
 
     companion object {
@@ -37,6 +40,7 @@ data class AiEvent(
             kind = runCatching { Kind.valueOf(o.optString("kind")) }.getOrDefault(Kind.PERSON),
             label = o.optString("label"), plate = o.optString("plate"), color = o.optString("color"),
             make = o.optString("make"), model = o.optString("model"), plateSource = o.optString("plateSource"),
+            listed = o.optString("listed"),
         )
     }
 }

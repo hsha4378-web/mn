@@ -81,6 +81,7 @@ class EventsActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(0, 2, 0, R.string.plate_lists)
         menu.add(0, 1, 0, R.string.delete_all)
         return true
     }
@@ -88,6 +89,7 @@ class EventsActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             android.R.id.home -> finish()
+            2 -> PlateListsDialog.show(this)
             1 -> MaterialAlertDialogBuilder(this).setMessage(R.string.delete_all_confirm)
                 .setPositiveButton(R.string.delete) { _, _ -> store.clear() }
                 .setNegativeButton(R.string.cancel, null).show()
@@ -109,12 +111,13 @@ class EventsActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             addView(img); addView(text)
         }
-        MaterialAlertDialogBuilder(this)
+        val b = MaterialAlertDialogBuilder(this)
             .setTitle(title(this, e))
             .setView(box)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(R.string.delete) { _, _ -> store.delete(e.id) }
-            .show()
+        if (e.plate.isNotEmpty()) b.setNeutralButton(R.string.add_to_list) { _, _ -> PlateListsDialog.addFromEvent(this, e.plate) }
+        b.show()
     }
 
     companion object {
@@ -135,7 +138,14 @@ class EventsActivity : AppCompatActivity() {
             return if (id != 0) c.getString(id) else color
         }
 
-        fun title(c: Context, e: AiEvent) = if (e.plate.isNotEmpty()) ltr(e.plate) else labelName(c, e.label)
+        fun title(c: Context, e: AiEvent) = when {
+            e.plate.isEmpty() -> labelName(c, e.label)
+            e.listed == "black" -> "⛔ " + ltr(e.plate)
+            else -> ltr(e.plate)
+        }
+
+        private fun time(c: Context, t: Long) =
+            DateFormat.getMediumDateFormat(c).format(Date(t)) + " " + DateFormat.getTimeFormat(c).format(Date(t))
 
         fun details(c: Context, e: AiEvent) = buildString {
             append(labelName(c, e.label))
@@ -146,9 +156,11 @@ class EventsActivity : AppCompatActivity() {
                 append("\n").append(c.getString(R.string.plate)).append(": ").append(ltr(e.plate))
                 append(" (").append(c.getString(if (e.plateSource == "cloud") R.string.read_online else R.string.read_on_phone)).append(")")
             }
+            if (e.listed == "black") append("\n⛔ ").append(c.getString(R.string.on_black_list))
             append("\n").append(e.cameraName)
-            append("\n").append(DateFormat.getMediumDateFormat(c).format(Date(e.time))).append(" ")
-                .append(DateFormat.getTimeFormat(c).format(Date(e.time)))
+            append("\n").append(time(c, e.time))
+            // the same vehicle stayed or came back: when it was seen last
+            if (e.lastSeen - e.time > 60_000L) append("\n").append(c.getString(R.string.last_seen)).append(": ").append(time(c, e.lastSeen))
         }
     }
 

@@ -1,14 +1,19 @@
 package com.mn.ipcamviewer.ui
 
+import android.Manifest
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -17,6 +22,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
 import com.mn.ipcamviewer.R
+import com.mn.ipcamviewer.ai.PlateList
+import com.mn.ipcamviewer.ai.PlateLists
+import com.mn.ipcamviewer.data.Backup
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.player.CameraView
 
@@ -27,6 +35,16 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private lateinit var tabs: TabLayout
     private var buildingTabs = false
     private val views = LinkedHashMap<String, CameraView>()
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) toast(getString(R.string.alerts_no_permission))
+    }
+    private val backupSave = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) writeBackup(uri)
+    }
+    private val backupOpen = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) readBackup(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -293,6 +311,10 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             R.id.action_network_scan -> startActivity(Intent(this, NetworkScanActivity::class.java))
             R.id.action_events -> startActivity(Intent(this, EventsActivity::class.java))
             R.id.action_ai_settings -> showAiSettings()
+            R.id.action_alerts -> AlertsDialog.show(this) { askNotificationPermission() }
+            R.id.action_plate_lists -> PlateListsDialog.show(this)
+            R.id.action_backup -> showBackup()
+            R.id.action_pin -> PinDialog.show(this)
             R.id.action_layout -> chooseLayout()
             R.id.action_group_by_ip -> {
                 store.cameras.forEach { it.group = "" }
@@ -311,6 +333,89 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else runCatching {
+            // notifications were turned off in the phone's settings: open them
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        }.onFailure { toast(getString(R.string.alerts_no_permission)) }
+    }
+
+    private fun showBackup() {
+        MaterialAlertDialogBuilder(this).setTitle(R.string.backup)
+            .setItems(arrayOf(getString(R.string.backup_save), getString(R.string.backup_restore))) { _, i ->
+                if (i == 0) MaterialAlertDialogBuilder(this).setTitle(R.string.backup_save)
+                    .setMessage(R.string.backup_warning)
+                    .setPositiveButton(R.string.continue_) { _, _ ->
+                        val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                        runCatching { backupSave.launch("IPCam-backup-$day.json") }.onFailure { toast(getString(R.string.backup_failed, it.message ?: "")) }
+                    }
+                    .setNegativeButton(R.string.cancel, null).show()
+                else runCatching { backupOpen.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                    .onFailure { toast(getString(R.string.backup_failed, it.message ?: "")) }
+            }
+            .show()
+    }
+
+    private fun writeBackup(uri: Uri) {
+        try {
+            val lists = PlateLists.get(this)
+            val prefs = getSharedPreferences("ipcam", MODE_PRIVATE).all
+            val text = Backup.build(store.cameras.toList(), lists.get(PlateList.BLACK), lists.get(PlateList.WHITE), prefs, System.currentTimeMillis())
+            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+            toast(getString(R.string.backup_saved, store.cameras.size))
+        } catch (e: Exception) {
+            toast(getString(R.string.backup_failed, e.message ?: e.javaClass.simpleName))
+        }
+    }
+
+    private fun readBackup(uri: Uri) {
+        val parsed = try {
+            val text = contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+            Backup.parse(text)
+        } catch (e: IllegalArgumentException) {
+            toast(getString(R.string.backup_not_valid)); return
+        } catch (e: Exception) {
+            toast(getString(R.string.backup_failed, e.message ?: e.javaClass.simpleName)); return
+        }
+        MaterialAlertDialogBuilder(this).setTitle(R.string.backup_restore)
+            .setMessage(getString(R.string.restore_question, parsed.cameras.size))
+            .setPositiveButton(R.string.restore_add) { _, _ -> applyBackup(parsed, replace = false) }
+            .setNeutralButton(R.string.restore_replace) { _, _ -> applyBackup(parsed, replace = true) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun applyBackup(p: Backup.Parsed, replace: Boolean) {
+        val cams = if (replace) p.cameras else Backup.merge(store.cameras, p.cameras)
+        store.cameras.clear()
+        store.cameras.addAll(cams)
+        store.save()
+        val lists = PlateLists.get(this)
+        if (replace) {
+            lists.set(PlateList.BLACK, p.black)
+            lists.set(PlateList.WHITE, p.white)
+            val e = getSharedPreferences("ipcam", MODE_PRIVATE).edit()
+            for ((k, v) in p.settings) when (v) {
+                is Boolean -> e.putBoolean(k, v)
+                is String -> e.putString(k, v)
+                is Number -> e.putInt(k, v.toInt())
+            }
+            e.apply()
+        } else {
+            p.black.forEach { lists.add(PlateList.BLACK, it) }
+            p.white.forEach { lists.add(PlateList.WHITE, it) }
+        }
+        grid.columns = store.gridColumns
+        views.values.forEach { it.showOverlay = store.showOverlay }
+        invalidateOptionsMenu()
+        syncViews()
+        if (started) views.values.forEach { if (it.status == CameraView.Status.IDLE) it.start() }
+        toast(getString(R.string.restored, p.cameras.size))
     }
 
     private fun chooseLayout() {

@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.mn.ipcamviewer.alert.Alerts
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
 import kotlin.math.max
@@ -78,15 +79,33 @@ class AiWatcher(
         t.eventId = e.id
         saveJpeg(crop, e)
         store.add(e)
+        // vehicles: the alert waits for the plate, so white-listed vehicles send none
+        if (t.kind == Kind.PERSON) { t.notified = true; Alerts.detection(context, e, store.image(e)) }
     }
 
     private fun readPlate(t: Track, crop: Bitmap) {
         t.plateTries++
         // plates are small: give the OCR a bigger picture when the vehicle is small in the frame
         val big = if (crop.width < 900) Bitmap.createScaledBitmap(crop, crop.width * 2, crop.height * 2, true) else crop
-        val plate = runCatching { Vision.get(context).readPlate(big) }.getOrNull() ?: return
+        val plate = runCatching { Vision.get(context).readPlate(big) }.getOrNull()
+        if (plate == null) {
+            // the plate could not be read: send the vehicle alert without it
+            if (t.plateTries >= MAX_PLATE_TRIES && !t.notified) {
+                t.notified = true
+                store.all().firstOrNull { it.id == t.eventId }?.let { Alerts.detection(context, it, store.image(it)) }
+            }
+            return
+        }
         t.plate = plate
         val id = t.eventId
+        val list = PlateLists.get(context).find(plate)
+        if (list == PlateList.WHITE) {
+            // a known vehicle (family, staff): not logged, no alert
+            store.delete(id)
+            t.eventId = ""
+            t.notified = true
+            return
+        }
         // the same plate seen again shortly: update the earlier event instead of keeping two
         val earlier = store.recentPlate(cameraId(), plate, 30 * 60_000L)
         if (earlier != null && earlier.id != id) {
@@ -97,9 +116,14 @@ class AiWatcher(
         }
         store.update(id) { e ->
             e.plate = plate; e.plateSource = "device"
+            if (list == PlateList.BLACK) e.listed = "black"
         }
         // keep the clearest picture: the one the plate was read from
-        store.all().firstOrNull { it.id == id }?.let { saveJpeg(crop, it) }
+        val e = store.all().firstOrNull { it.id == id } ?: return
+        saveJpeg(crop, e)
+        if (list == PlateList.BLACK) Alerts.blackPlate(context, e, store.image(e))
+        else if (!t.notified) Alerts.detection(context, e, store.image(e))
+        t.notified = true
     }
 
     private fun grabFullOnMain(w: Int, h: Int): Bitmap? {

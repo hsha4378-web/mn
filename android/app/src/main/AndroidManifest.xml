@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".App"
@@ -35,6 +37,10 @@
         <activity android:name=".ui.AutoSetupActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.EventsActivity" android:windowSoftInputMode="stateHidden" />
         <activity android:name=".ui.NetworkScanActivity" />
+        <activity
+            android:name=".ui.LockActivity"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible" />
         <activity android:name=".ui.WebViewActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
 
         <!-- stores the chosen app language on Android 12 and older -->

@@ -1,9 +1,15 @@
 package com.mn.ipcamviewer
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.os.Bundle
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.mn.ipcamviewer.alert.Alerts
+import com.mn.ipcamviewer.security.AppLock
+import com.mn.ipcamviewer.ui.LockActivity
 import org.videolan.libvlc.LibVLC
 
 class App : Application() {
@@ -16,6 +22,20 @@ class App : Application() {
             if (AppCompatDelegate.getApplicationLocales().isEmpty)
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ckb"))
         }
+        Alerts.createChannels(this)
+        // PIN lock: asked when the app opens and after it was in the background for a while
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(a: Activity) {
+                if (AppLock.onActivityStarted(a, a is LockActivity))
+                    a.startActivity(Intent(a, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
+            }
+            override fun onActivityStopped(a: Activity) = AppLock.onActivityStopped()
+            override fun onActivityCreated(a: Activity, b: Bundle?) {}
+            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+            override fun onActivityDestroyed(a: Activity) {}
+        })
     }
 
     companion object {

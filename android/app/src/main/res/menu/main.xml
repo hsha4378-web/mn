@@ -9,6 +9,10 @@
     <item android:id="@+id/action_group_by_ip" android:title="@string/group_by_ip" />
     <item android:id="@+id/action_events" android:title="@string/detections" />
     <item android:id="@+id/action_ai_settings" android:title="@string/ai_settings" />
+    <item android:id="@+id/action_alerts" android:title="@string/alerts" />
+    <item android:id="@+id/action_plate_lists" android:title="@string/plate_lists" />
+    <item android:id="@+id/action_backup" android:title="@string/backup" />
+    <item android:id="@+id/action_pin" android:title="@string/pin_lock" />
     <item android:id="@+id/action_overlay" android:title="@string/overlay" android:checkable="true" />
     <item android:id="@+id/action_language" android:title="@string/language" />
     <item android:id="@+id/action_about" android:title="@string/about" />

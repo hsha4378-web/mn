@@ -302,6 +302,12 @@ class CameraView(context: Context) : FrameLayout(context) {
         main.post {
             updateOverlay()
             listener?.onStateChanged(this)
+            if (::camera.isInitialized) com.mn.ipcamviewer.alert.Alerts.cameraState(
+                context, camera.id, camera.name,
+                live = s == Status.LIVE,
+                down = s == Status.RECONNECTING || s == Status.ERROR,
+                stopped = s == Status.IDLE,
+            )
         }
     }
 

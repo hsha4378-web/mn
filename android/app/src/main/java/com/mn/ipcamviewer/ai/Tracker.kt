@@ -21,6 +21,8 @@ class Track(val id: Int, val kind: Kind, var label: String, var box: Box, var la
     var plate = ""
     var plateTries = 0
     var seenCount = 1
+    /** a phone alert was sent (or is not wanted) for this object */
+    var notified = false
 }
 
 /**
