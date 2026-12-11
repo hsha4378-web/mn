@@ -834,21 +834,71 @@ class CameraView(context: Context) : FrameLayout(context) {
         return null
     }
 
-    /** Current frame at the camera's full resolution. */
+    /**
+     * Current frame, in the video's own shape (never stretched). The player draws the video into the
+     * on-screen picture with black bars around it, so only the video's area is cut out. [w] is the width
+     * wanted: a smaller picture is made for the AI; asking for the full width gives every pixel the
+     * screen has (the screen's picture can be smaller than the camera's).
+     */
     fun grabFrame(w: Int = videoWidth, h: Int = videoHeight): Bitmap? {
         if (snapshotMode) return lastBitmap
         val tv = textureView() ?: return null
         if (!tv.isAvailable) return null
-        return if (w > 0 && h > 0) tv.getBitmap(w, h) else tv.bitmap
+        val vw = videoWidth
+        val vh = videoHeight
+        if (vw <= 0 || vh <= 0 || tv.width <= 0 || tv.height <= 0) return if (w > 0 && h > 0) tv.getBitmap(w, h) else tv.bitmap
+        // the player's picture has the shape of the video view, which can be the whole player area with
+        // the video in the middle (black bars above and below in portrait)
+        val aw = tv.width
+        val ah = tv.height
+        val areas = listOf(aw to ah)
+        val big = FrameMath.fitRect(aw, ah, vw, vh)
+        // read the picture only as big as needed: the video's part becomes about w pixels wide
+        val scale = if (w > 0 && w < big[2]) w.toFloat() / big[2] else 1f
+        val bw = maxOf(1, (aw * scale).toInt())
+        val bh = maxOf(1, (ah * scale).toInt())
+        val pic = tv.getBitmap(bw, bh) ?: return null
+        for ((cw, ch) in areas) {
+            val r = FrameMath.fitRect(cw, ch, vw, vh)
+            val x = (r[0].toFloat() / cw * bw).toInt().coerceIn(0, bw - 1)
+            val y = (r[1].toFloat() / ch * bh).toInt().coerceIn(0, bh - 1)
+            val rw = (r[2].toFloat() / cw * bw).toInt().coerceIn(1, bw - x)
+            val rh = (r[3].toFloat() / ch * bh).toInt().coerceIn(1, bh - y)
+            if (rw >= bw - 2 && rh >= bh - 2) continue
+            // cut out the video only where the parts around it really are black bars
+            if (FrameMath.barsAreBlack(bw, bh, x, y, rw, rh) { px, py -> pic.getPixel(px, py) })
+                return Bitmap.createBitmap(pic, x, y, rw, rh)
+        }
+        return pic
     }
 
+    /**
+     * Snapshot at the camera's real resolution. Hikvision cameras, NVRs and DVRs give their own full
+     * picture (5 MP for a 5 MP camera); for other cameras the frame on screen is saved, in its own shape.
+     */
     fun takeSnapshot() {
-        val bmp = grabFrame()
-        if (bmp == null) { listener?.onMessage(this, context.getString(R.string.no_frame)); return }
+        val screen = grabFrame()
         val name = camera.name
+        val id = com.mn.ipcamviewer.net.Hikvision.channelId(streamUrl)
+        val host = hostOf(streamUrl)
+        val ports = listOf(camera.onvifPort, 80, 8080).filter { it > 0 }.distinct()
+        val user = camera.username
+        val pass = camera.password
+        if (screen == null && id == null) { listener?.onMessage(this, context.getString(R.string.no_frame)); return }
         io.execute {
-            val msg = try {
-                context.getString(R.string.snapshot_saved, MediaSaver.saveSnapshot(context, bmp, name))
+            var bmp: Bitmap? = null
+            if (id != null && host.isNotEmpty() && !snapshotMode) for (port in ports) {
+                val r = runCatching { Http.request(com.mn.ipcamviewer.net.Hikvision.pictureUrl(host, port, id), user, pass, timeoutMs = 6000) }.getOrNull() ?: continue
+                if (r.code == 401) break // wrong login: do not try more ports (lockout)
+                val b = r.body?.takeIf { r.code in 200..299 }?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: continue
+                // use the device's picture only when it is bigger than the one on screen
+                if (screen == null || b.width * b.height > screen.width * screen.height) bmp = b
+                break
+            }
+            val pic = bmp ?: screen
+            val msg = if (pic == null) context.getString(R.string.no_frame) else try {
+                context.getString(R.string.snapshot_saved, MediaSaver.saveSnapshot(context, pic, name)) +
+                    " (${pic.width}×${pic.height})"
             } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
             main.post { listener?.onMessage(this, msg) }
         }

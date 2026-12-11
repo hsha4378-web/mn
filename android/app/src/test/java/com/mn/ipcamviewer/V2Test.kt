@@ -5,6 +5,7 @@ import com.mn.ipcamviewer.ai.PlateMatch
 import com.mn.ipcamviewer.alert.AlertHours
 import com.mn.ipcamviewer.data.Backup
 import com.mn.ipcamviewer.data.Camera
+import com.mn.ipcamviewer.player.FrameMath
 import com.mn.ipcamviewer.security.PinRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,5 +84,18 @@ class V2Test {
         for (bad in listOf("", "hello", "{}", "{\"format\":\"other\"}")) {
             try { Backup.parse(bad); throw AssertionError("accepted: $bad") } catch (_: IllegalArgumentException) {}
         }
+    }
+
+    @Test fun videoInsidePicture() {
+        // a 5 MP 4:3 camera on a phone held upright (1080×2340): bars above and below
+        assertEquals(listOf(0, 765, 1080, 810), FrameMath.fitRect(1080, 2340, 2560, 1920).toList())
+        // the same camera full screen on a wide phone: bars left and right
+        assertEquals(listOf(480, 0, 1440, 1080), FrameMath.fitRect(2400, 1080, 2560, 1920).toList())
+        // same shape: nothing to cut
+        assertEquals(listOf(0, 0, 1280, 960), FrameMath.fitRect(1280, 960, 2560, 1920).toList())
+        val black = FrameMath.barsAreBlack(100, 200, 0, 50, 100, 100) { _, y -> if (y in 50 until 150) 0xFFFFFF else 0x000000 }
+        assertTrue(black)
+        // a dark picture with no bars is not cut
+        assertFalse(FrameMath.barsAreBlack(100, 200, 0, 50, 100, 100) { _, _ -> 0x808080 })
     }
 }
