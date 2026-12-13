@@ -42,8 +42,8 @@ class StatsActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(16)) }
         val row = LinearLayout(this)
-        camBtn = Button(this).apply { setOnClickListener { chooseCamera() } }
-        rangeBtn = Button(this).apply { setOnClickListener { chooseRange() } }
+        camBtn = com.google.android.material.button.MaterialButton(this).apply { setOnClickListener { chooseCamera() } }
+        rangeBtn = com.google.android.material.button.MaterialButton(this).apply { setOnClickListener { chooseRange() } }
         row.addView(camBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(rangeBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         box.addView(row)

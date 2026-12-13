@@ -45,6 +45,13 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
+        <item name="actionBarStyle">@style/ActionBar.IPCam</item>
+        <item name="materialButtonStyle">@style/Button.IPCam</item>
+    </style>
+
+    <style name="ActionBar.IPCam" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/bg</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <style name="Theme.IPCam.Fullscreen">
