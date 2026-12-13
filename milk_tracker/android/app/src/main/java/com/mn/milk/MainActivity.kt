@@ -25,7 +25,9 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
     private lateinit var store: Store
+    private val ui by lazy { getSharedPreferences("ui", MODE_PRIVATE) }
 
     private val pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) restoreFrom(uri)
@@ -36,18 +38,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         store = Store(applicationContext)
 
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val bg = if (night) Color.parseColor("#0E1522") else Color.parseColor("#F4F6F9")
-
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !night
-            isAppearanceLightNavigationBars = !night
-        }
 
         web = WebView(this)
-        web.setBackgroundColor(bg)
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -59,8 +52,7 @@ class MainActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
         }
 
-        val root = FrameLayout(this)
-        root.setBackgroundColor(bg)
+        root = FrameLayout(this)
         root.addView(web)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
@@ -68,6 +60,7 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(root)
+        applyTheme(ui.getString("theme", "auto") ?: "auto")
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
@@ -82,6 +75,27 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
+    }
+
+    private fun systemNight() =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** mode is "auto" (follow the phone), "light" or "dark"; also colours the status bar and background. */
+    private fun applyTheme(mode: String) {
+        val night = mode == "dark" || (mode != "light" && systemNight())
+        val bg = if (night) Color.parseColor("#0E1522") else Color.parseColor("#F4F6F9")
+        web.setBackgroundColor(bg)
+        root.setBackgroundColor(bg)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyTheme(ui.getString("theme", "auto") ?: "auto")
+        web.evaluateJavascript("window.onSystemTheme&&window.onSystemTheme()", null)
     }
 
     override fun onStop() {
@@ -109,6 +123,15 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun save(json: String) = store.save(json)
+
+        @JavascriptInterface
+        fun systemDark(): Boolean = systemNight()
+
+        @JavascriptInterface
+        fun setTheme(mode: String) = runOnUiThread {
+            ui.edit().putString("theme", mode).apply()
+            applyTheme(mode)
+        }
 
         @JavascriptInterface
         fun backupNow(): Boolean = store.backupNow()
