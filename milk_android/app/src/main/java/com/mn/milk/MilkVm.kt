@@ -145,7 +145,22 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
 
     fun saveHealth(h: Health) = write({ db.saveHealth(h) })
     fun deleteHealth(id: Long) = write({ db.deleteHealth(id) })
-    fun saveBreeding(b: Breeding) = write({ db.saveBreeding(b) })
+    fun saveBreeding(b: Breeding) = write({
+        val isNew = b.id == 0L
+        val all = db.breeding().filter { it.cowId == b.cowId }
+        if (isNew && b.type == BreedType.INSEM) {
+            // a new insemination means the earlier unconfirmed one did not take
+            val lastCalving = all.filter { it.type == BreedType.CALVING }.maxOfOrNull { it.date }
+            all.filter { it.type == BreedType.INSEM && it.result == InsemResult.PENDING && it.date < b.date && (lastCalving == null || it.date > lastCalving) }
+                .forEach { db.saveBreeding(it.copy(result = InsemResult.FAILED)) }
+        }
+        db.saveBreeding(b)
+        if (isNew && b.type != BreedType.INSEM && all.none { it.date > b.date }) {
+            db.cows().firstOrNull { it.id == b.cowId }?.let {
+                db.saveCow(it.copy(status = if (b.type == BreedType.CALVING) CowStatus.MILKING else CowStatus.DRY))
+            }
+        }
+    })
     fun deleteBreeding(id: Long) = write({ db.deleteBreeding(id) })
 
     fun saveExpense(e: Expense, oldPhoto: String?) = write({

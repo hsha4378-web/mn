@@ -19,6 +19,8 @@ data class Cow(
     val status: CowStatus = CowStatus.MILKING,
     val photo: String = "",
     val note: String = "",
+    /** Calvings before the app was used; added to the recorded ones. */
+    val calvings0: Int = 0,
 )
 
 enum class HealthType(val label: String) { SICK("نەخۆشی"), VACCINE("ڤاکسین"), CHECK("پشکنین / چارەسەر") }
@@ -40,7 +42,12 @@ data class Health(
 
 enum class BreedType(val label: String) { INSEM("تۆوکردن"), CALVING("زان"), DRY("وشککردنەوە") }
 
-data class Breeding(val id: Long = 0, val cowId: Long, val date: String, val type: BreedType, val note: String = "")
+enum class InsemResult(val label: String) { PENDING("چاوەڕێی پشکنین"), PREGNANT("سکپڕ (دڵنیاکراوە)"), FAILED("سەرنەکەوتوو") }
+
+data class Breeding(
+    val id: Long = 0, val cowId: Long, val date: String, val type: BreedType, val note: String = "",
+    val result: InsemResult = InsemResult.PENDING,
+)
 
 /** Average cattle gestation. */
 const val GESTATION_DAYS = 283L

@@ -44,7 +44,8 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
     val today = LocalDate.now()
     val health = vm.health.filter { it.cowId == id }
     val breeding = vm.breeding.filter { it.cowId == id }
-    val due = expectedCalving(id, vm.breeding)
+    val st = reproStats(c, vm.breeding, today)
+    val attempt = attemptNumbers(id, vm.breeding)
     val wd = withdrawUntil(id, vm.health, today)
 
     Scaffold(
@@ -92,6 +93,8 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                             Spacer(Modifier.height(6.dp))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Pill(c.status.label, null, P.tealInk, P.tealSoft)
+                                st.pregnancyNo?.let { Pill("سکی $it", Icons.Rounded.ChildCare, P.moon, P.moonSoft) }
+                                if (st.lactation > 0) Pill("جاری دۆشینی ${st.lactation}", Icons.Rounded.WaterDrop, P.sunInk, P.sunSoft)
                                 if (!c.active) Pill("ناچالاک", null, P.muted, P.segBg)
                             }
                         }
@@ -107,23 +110,6 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                         Text("ماوەی دەرمان: شیرەکەی تا ${wd.ku()} مەفرۆشە", color = P.danger, fontWeight = FontWeight.Bold)
                     }
                 }
-            }
-            if (due != null) item {
-                val left = ChronoUnit.DAYS.between(today, due)
-                AppCard(color = P.moonSoft) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.ChildCare, null, tint = P.moon)
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("سکپڕە · زانی چاوەڕوانکراو: ${due.ku()}", color = P.moon, fontWeight = FontWeight.Bold)
-                            Text(if (left >= 0) "$left ڕۆژی ماوە" else "${-left} ڕۆژ دواکەوتووە", color = P.moon, fontSize = 13.sp)
-                            Text("پشکنینی سک: ${due.minusDays(GESTATION_DAYS - 60).kuShort()}", color = P.moon, fontSize = 13.sp)
-                        }
-                    }
-                }
-            }
-            if (due == null && c.active) item {
-                BigButton("تۆوکردنی ئەمڕۆ", Icons.Rounded.Favorite, P.moon) { insem = true }
             }
             item {
                 Segmented(
@@ -141,6 +127,7 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                     items(health, key = { "h${it.id}" }) { h -> HealthCard(h, today) { editHealth = h } }
                 }
                 CowTab.BREED -> {
+                    item { BreedingSummary(vm, c, st, today) { insem = true } }
                     if (breeding.isEmpty()) item { EmptyText("هیچ تۆمارێکی زاوزێ نییە") }
                     items(breeding, key = { "b${it.id}" }) { b ->
                         val (icon, fg, bg) = when (b.type) {
@@ -153,10 +140,20 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                                 IconBox(icon, fg, bg)
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(b.type.label, fontWeight = FontWeight.Bold)
+                                    Text(if (b.type == BreedType.INSEM) "تۆوکردن · جاری ${attempt[b.id] ?: 1}" else b.type.label, fontWeight = FontWeight.Bold)
                                     Text(b.date.toDateOrNull()?.ku() ?: b.date, color = P.muted, fontSize = 13.sp)
-                                    if (b.type == BreedType.INSEM) b.date.toDateOrNull()?.let {
-                                        Text("زانی چاوەڕوانکراو: ${it.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontSize = 13.sp)
+                                    if (b.type == BreedType.INSEM) {
+                                        val calved = breeding.any { it.type == BreedType.CALVING && it.date > b.date }
+                                        Spacer(Modifier.height(4.dp))
+                                        when {
+                                            b.result == InsemResult.FAILED -> Pill("سەرنەکەوتوو", Icons.Rounded.Close, P.danger, P.dangerSoft)
+                                            calved -> Pill("سەرکەوتوو · زاو", Icons.Rounded.Check, P.good, P.tealSoft)
+                                            b.result == InsemResult.PREGNANT -> Pill("سکپڕ", Icons.Rounded.Check, P.good, P.tealSoft)
+                                            else -> Pill("چاوەڕێی پشکنین", Icons.Rounded.Schedule, P.moon, P.moonSoft)
+                                        }
+                                        if (b.result != InsemResult.FAILED && !calved) b.date.toDateOrNull()?.let {
+                                            Text("زانی چاوەڕوانکراو: ${it.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontSize = 13.sp)
+                                        }
                                     }
                                     if (b.note.isNotBlank()) Text(b.note, color = P.muted, fontSize = 13.sp)
                                 }
@@ -174,6 +171,63 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
     editHealth?.let { h -> HealthForm(vm, h) { editHealth = null } }
     editBreed?.let { b -> BreedingForm(vm, b) { editBreed = null } }
     if (viewer) PhotoViewer(File(mediaDir(ctx), c.photo)) { viewer = false }
+}
+
+@Composable
+private fun StatRow(label: String, value: String, strong: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = P.muted)
+        Text(value, fontWeight = if (strong) FontWeight.Black else FontWeight.SemiBold, color = if (strong) P.moon else P.ink)
+    }
+}
+
+/** Reproduction numbers worked out from the records, plus the rarely-used insemination button. */
+@Composable
+private fun BreedingSummary(vm: MilkVm, c: Cow, st: ReproStats, today: LocalDate, insem: () -> Unit) {
+    AppCard {
+        Text("ئامارەکانی زاوزێ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Spacer(Modifier.height(6.dp))
+        StatRow("ژمارەی زان", "${st.calvings}")
+        StatRow("جاری دۆشین", if (st.calvings > 0) "${st.lactation}" else "—")
+        StatRow("ڕۆژی شیر لە دوای زان", st.daysInMilk?.let { "$it ڕۆژ" } ?: "—")
+        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = P.line)
+        if (st.active != null) {
+            StatRow("ئێستا", "سکی ${st.pregnancyNo}", strong = true)
+            StatRow("جاری تۆوکردن لەم خولەدا", "${st.attempts}")
+            st.daysPregnant?.let { StatRow("تەمەنی سک", "$it ڕۆژ لە $GESTATION_DAYS") }
+            st.due?.let {
+                val left = ChronoUnit.DAYS.between(today, it)
+                StatRow("زانی چاوەڕوانکراو", it.ku())
+                StatRow("ماوە", if (left >= 0) "$left ڕۆژ" else "${-left} ڕۆژ دواکەوتووە")
+                StatRow("پشکنینی سک", it.minusDays(GESTATION_DAYS - 60).kuShort())
+            }
+            if (st.active.result == InsemResult.PENDING) {
+                Spacer(Modifier.height(8.dp))
+                Text("ئەنجامی پشکنین چی بوو؟", color = P.muted, fontSize = 13.sp)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        { vm.saveBreeding(st.active.copy(result = InsemResult.PREGNANT)) }, Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = P.teal),
+                    ) { Text("سکپڕە", fontWeight = FontWeight.Bold) }
+                    OutlinedButton({ vm.saveBreeding(st.active.copy(result = InsemResult.FAILED)) }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                        Text("سەرنەکەوت", color = P.danger, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        } else {
+            StatRow("ئێستا", "سکپڕ نییە", strong = true)
+            StatRow("جاری تۆوکردن لەم خولەدا", if (st.attempts > 0) "${st.attempts} (هەمووی سەرنەکەوتوو)" else "هێشتا تۆو نەکراوە")
+            if (c.active) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(insem, Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                    Icon(Icons.Rounded.Favorite, null, tint = P.moon)
+                    Spacer(Modifier.width(8.dp))
+                    Text("تۆوکردن (ئەمڕۆ)", color = P.moon, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -298,6 +352,9 @@ fun HealthForm(vm: MilkVm, start: Health, close: () -> Unit) {
 @Composable
 fun BreedingForm(vm: MilkVm, start: Breeding, close: () -> Unit) {
     var b by remember { mutableStateOf(start) }
+    val cow = vm.cow(start.cowId)
+    val attempt = if (start.id != 0L) attemptNumbers(start.cowId, vm.breeding)[start.id] ?: 1
+    else (cow?.let { reproStats(it, vm.breeding, LocalDate.now()).attempts } ?: 0) + 1
     FormScreen(
         if (start.id == 0L) "تۆماری زاوزێ" else "دەستکاریی تۆمار",
         onDismiss = close,
@@ -306,13 +363,20 @@ fun BreedingForm(vm: MilkVm, start: Breeding, close: () -> Unit) {
     ) {
         Segmented(BreedType.entries.map { SegOption(it, it.label) }, b.type, { b = b.copy(type = it) })
         DateField("بەروار", b.date, { if (it.isNotBlank()) b = b.copy(date = it) })
-        if (b.type == BreedType.INSEM) b.date.toDateOrNull()?.let {
+        if (b.type == BreedType.INSEM) {
             AppCard(color = P.moonSoft) {
-                Text("زانی چاوەڕوانکراو: ${it.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontWeight = FontWeight.Bold)
-                Text("(${GESTATION_DAYS} ڕۆژ دوای تۆوکردن)", color = P.moon, fontSize = 12.sp)
+                Text("جاری $attempt ی تۆوکردنە لەم خولەدا", color = P.moon, fontWeight = FontWeight.Black)
+                b.date.toDateOrNull()?.let {
+                    Text("زانی چاوەڕوانکراو: ${it.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontWeight = FontWeight.Bold)
+                    Text("پشکنینی سک: ${it.plusDays(60).kuShort()}", color = P.moon, fontSize = 13.sp)
+                }
             }
+            Text("ئەنجام", fontWeight = FontWeight.Bold)
+            ChipPicker(InsemResult.entries.map { it to it.label }, b.result) { b = b.copy(result = it) }
+            if (start.id == 0L && attempt > 1) Text("ئەگەر تۆوکردنی پێشوو هێشتا «چاوەڕێی پشکنین» بێت، بە خۆکار دەبێتە «سەرنەکەوتوو».", color = P.muted, fontSize = 12.sp)
         }
-        if (b.type == BreedType.CALVING) Text("دوای زان، دۆخی مانگاکە لە «دەستکاری»دا بکە بە «دۆشراو».", color = P.muted, fontSize = 13.sp)
+        if (b.type == BreedType.CALVING) Text("دوای تۆمارکردنی زان، دۆخی مانگاکە خۆکار دەبێتە «دۆشراو» و ژمارەی زان و جاری دۆشین زیاد دەبێت.", color = P.muted, fontSize = 13.sp)
+        if (b.type == BreedType.DRY) Text("دۆخی مانگاکە خۆکار دەبێتە «وشک».", color = P.muted, fontSize = 13.sp)
         TextInput(b.note, { b = b.copy(note = it) }, if (b.type == BreedType.INSEM) "تێبینی (جۆری تۆو، دکتۆر...)" else "تێبینی (نێر/مێ، ...)", lines = 3, icon = Icons.Rounded.EditNote)
     }
 }

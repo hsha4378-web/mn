@@ -109,11 +109,11 @@ object Backup {
     private fun JSONObject.str(k: String) = optString(k, "")
 
     fun export(ctx: Context, db: MilkDb, out: OutputStream) {
-        val json = JSONObject().put("version", 3)
+        val json = JSONObject().put("version", 4)
         json.put("cows", JSONArray().apply {
             db.cows().forEach {
                 put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.active).put("tag", it.tag)
-                    .put("birth", it.birth).put("mother", it.mother).put("status", it.status.name).put("photo", it.photo).put("note", it.note))
+                    .put("birth", it.birth).put("mother", it.mother).put("status", it.status.name).put("photo", it.photo).put("note", it.note).put("calvings0", it.calvings0))
             }
         })
         json.put("days", JSONArray().apply {
@@ -143,7 +143,7 @@ object Backup {
             }
         })
         json.put("breeding", JSONArray().apply {
-            db.breeding().forEach { put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("note", it.note)) }
+            db.breeding().forEach { put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("note", it.note).put("result", it.result.name)) }
         })
         json.put("expenses", JSONArray().apply {
             db.expenses().forEach {
@@ -169,7 +169,7 @@ object Backup {
         }
     }
 
-    /** Replaces all data with the backup's contents. Reads version 1, 2 and 3 backups. */
+    /** Replaces all data with the backup's contents. Reads versions 1 to 4 backups. */
     fun import(ctx: Context, db: MilkDb, input: InputStream) {
         val tmp = File(ctx.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         var text: String? = null
@@ -199,7 +199,7 @@ object Backup {
             db.clearAll()
             each("cows") {
                 db.saveCow(Cow(it.getLong("id"), it.getString("name"), it.optBoolean("active", true), it.str("tag"), it.str("birth"),
-                    it.str("mother"), enumOr(it.str("status"), CowStatus.MILKING), File(it.str("photo")).name, it.str("note")), keepId = true)
+                    it.str("mother"), enumOr(it.str("status"), CowStatus.MILKING), File(it.str("photo")).name, it.str("note"), it.optInt("calvings0", 0)), keepId = true)
             }
             each("stockItems") {
                 db.saveStockItem(StockItem(it.getLong("id"), it.getString("name"), it.str("unit").ifBlank { "کیلۆ" }, enumOr(it.str("cat"), ExpenseCat.FEED)), keepId = true)
@@ -223,7 +223,7 @@ object Backup {
                     it.str("medicine"), it.optDouble("cost", 0.0), it.str("vet"), it.str("withdrawUntil"), it.str("nextDue"),
                     it.optBoolean("healed", false), it.str("note")))
             }
-            each("breeding") { db.saveBreeding(Breeding(0, it.getLong("cowId"), it.getString("date"), enumOr(it.str("type"), BreedType.INSEM), it.str("note"))) }
+            each("breeding") { db.saveBreeding(Breeding(0, it.getLong("cowId"), it.getString("date"), enumOr(it.str("type"), BreedType.INSEM), it.str("note"), enumOr(it.str("result"), InsemResult.PENDING))) }
             each("expenses") {
                 db.saveExpense(Expense(0, it.getString("date"), enumOr(it.str("cat"), ExpenseCat.OTHER), it.optDouble("amount", 0.0),
                     it.optDouble("qty", 0.0), it.str("unit"), it.str("note"), File(it.str("photo")).name))

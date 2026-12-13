@@ -27,7 +27,6 @@ import java.time.LocalDate
 fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var showInactive by remember { mutableStateOf(false) }
-    var insem by remember { mutableStateOf<Cow?>(null) }
     val today = LocalDate.now()
     val list = vm.cows.filter { it.active || showInactive }
     LazyColumn(
@@ -49,7 +48,7 @@ fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
         }
         if (vm.cows.isEmpty()) item { AppCard { Text("هێشتا هیچ مانگایەک زیاد نەکراوە.", color = P.muted) } }
         items(list, key = { it.id }) { c ->
-            val due = expectedCalving(c.id, vm.breeding)
+            val st = reproStats(c, vm.breeding, today)
             val wd = withdrawUntil(c.id, vm.health, today)
             val sick = isSick(c.id, vm.health)
             AppCard(Modifier.alpha(if (c.active) 1f else .55f), onClick = { open(c.id) }) {
@@ -64,19 +63,18 @@ fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Pill(c.status.label, null, P.tealInk, P.tealSoft)
-                            if (due != null) Pill("سکپڕ · ${due.kuShort()}", Icons.Rounded.ChildCare, P.moon, P.moonSoft)
+                            st.pregnancyNo?.let { Pill("سکی $it", Icons.Rounded.ChildCare, P.moon, P.moonSoft) }
+                            if (st.lactation > 0) Pill("دۆشینی ${st.lactation}", Icons.Rounded.WaterDrop, P.sunInk, P.sunSoft)
                             if (sick) Pill("نەخۆش", Icons.Rounded.Sick, P.danger, P.dangerSoft)
                             if (wd != null) Pill("دەرمان", Icons.Rounded.Medication, P.danger, P.dangerSoft)
                             if (!c.active) Pill("ناچالاک", null, P.muted, P.segBg)
                         }
                     }
-                    if (c.active && due == null) IconButton({ insem = c }) { Icon(Icons.Rounded.Favorite, "تۆوکردنی ئەمڕۆ", tint = P.moon) }
                 }
             }
         }
     }
     if (adding) CowForm(vm, Cow(0, "")) { adding = false }
-    insem?.let { InseminateDialog(vm, it) { insem = null } }
 }
 
 @Composable
@@ -112,6 +110,10 @@ fun CowForm(vm: MilkVm, start: Cow, close: () -> Unit) {
         DateField("بەرواری لەدایکبوون", c.birth, { c = c.copy(birth = it) }, optional = true)
         c.birth.toDateOrNull()?.let { Text("تەمەن: ${ageText(it)}", color = P.muted, fontSize = 13.sp) }
         TextInput(c.mother, { c = c.copy(mother = it) }, "ناوی دایکی ئەم مانگایە (ئارەزوومەندانە)", icon = Icons.Rounded.FamilyRestroom)
+        NumField(
+            if (c.calvings0 > 0) c.calvings0.toString() else "", { c = c.copy(calvings0 = it.filter(Char::isDigit).take(2).toIntOrNull() ?: 0) },
+            Modifier.fillMaxWidth(), "جار", label = "چەند جار زاوە؟ (پێش بەکارهێنانی ئەپ)", money = true,
+        )
         Text("دۆخ", fontWeight = FontWeight.Bold)
         ChipPicker(CowStatus.entries.map { it to it.label }, c.status) { c = c.copy(status = it) }
         TextInput(c.note, { c = c.copy(note = it) }, "تێبینی", lines = 3, icon = Icons.Rounded.EditNote)
@@ -132,6 +134,7 @@ fun CowForm(vm: MilkVm, start: Cow, close: () -> Unit) {
 @Composable
 fun InseminateDialog(vm: MilkVm, c: Cow, close: () -> Unit) {
     val today = LocalDate.now()
+    val stats = reproStats(c, vm.breeding, today)
     val recent = vm.breeding.firstOrNull { it.cowId == c.id && it.type == BreedType.INSEM }
         ?.takeIf { it.date.toDateOrNull()?.let { d -> d >= today.minusDays(21) } == true }
     AlertDialog(
@@ -140,7 +143,8 @@ fun InseminateDialog(vm: MilkVm, c: Cow, close: () -> Unit) {
         title = { Text("تۆوکردنی ئەمڕۆ بۆ ${c.name}؟") },
         text = {
             Column {
-                Text("بەرواری ${today.ku()} تۆمار دەکرێت.")
+                Text("جاری ${stats.attempts + 1} ی تۆوکردنە لەم خولەدا · ${today.ku()}", fontWeight = FontWeight.SemiBold)
+                if (stats.active?.result == InsemResult.PENDING) Text("تۆوکردنی پێشوو وەک «سەرنەکەوتوو» تۆمار دەکرێت.", color = P.sunInk, fontSize = 13.sp)
                 Text("زانی چاوەڕوانکراو: ${today.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontWeight = FontWeight.Bold)
                 Text("پشکنینی سک: ${today.plusDays(60).kuShort()} (دوای ٦٠ ڕۆژ)", color = P.muted, fontSize = 13.sp)
                 recent?.let { Text("ئاگادار: پێشتر لە ${it.date.toDateOrNull()?.kuShort()} تۆو کراوە.", color = P.sunInk, fontSize = 13.sp) }

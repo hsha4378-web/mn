@@ -87,6 +87,7 @@ private fun AlertCard(a: Alert, onClick: () -> Unit) {
         AlertKind.CALVING -> Triple(Icons.Rounded.ChildCare, P.teal, P.tealSoft)
         AlertKind.MILK_DROP -> Triple(Icons.Rounded.TrendingDown, P.sunInk, P.sunSoft)
         AlertKind.STOCK -> Triple(Icons.Rounded.Inventory2, P.sunInk, P.sunSoft)
+        AlertKind.PREG_CHECK -> Triple(Icons.Rounded.Favorite, P.moon, P.moonSoft)
     }
     AppCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {

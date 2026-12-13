@@ -11,7 +11,7 @@ private fun Cursor.d(n: String) = getDouble(getColumnIndexOrThrow(n))
 private fun Cursor.l(n: String) = getLong(getColumnIndexOrThrow(n))
 private fun Cursor.b(n: String) = getInt(getColumnIndexOrThrow(n)) == 1
 
-class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
+class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE cows(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)")
@@ -21,11 +21,13 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
         db.execSQL("CREATE INDEX media_date ON media(date)")
         upgradeTo2(db)
         upgradeTo3(db)
+        upgradeTo4(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) upgradeTo2(db)
         if (oldVersion < 3) upgradeTo3(db)
+        if (oldVersion < 4) upgradeTo4(db)
     }
 
     private fun upgradeTo2(db: SQLiteDatabase) {
@@ -45,6 +47,11 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
             "CREATE TABLE sales(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, buyer TEXT NOT NULL, liters REAL NOT NULL, " +
                 "price REAL NOT NULL, paid REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')"
         )
+    }
+
+    private fun upgradeTo4(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE cows ADD COLUMN calvings0 INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE breeding ADD COLUMN result TEXT NOT NULL DEFAULT 'PENDING'")
     }
 
     private fun upgradeTo3(db: SQLiteDatabase) {
@@ -75,12 +82,12 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
     // ---- cows ----
     fun cows(): List<Cow> = query("SELECT * FROM cows ORDER BY id") {
         Cow(it.l("id"), it.s("name"), it.b("active"), it.s("tag"), it.s("birth"), it.s("mother"),
-            enumOr(it.s("status"), CowStatus.MILKING), it.s("photo"), it.s("note"))
+            enumOr(it.s("status"), CowStatus.MILKING), it.s("photo"), it.s("note"), it.getInt(it.getColumnIndexOrThrow("calvings0")))
     }
 
     fun saveCow(c: Cow, keepId: Boolean = false): Long = upsert("cows", c.id, ContentValues().apply {
         put("name", c.name); put("active", if (c.active) 1 else 0); put("tag", c.tag); put("birth", c.birth)
-        put("mother", c.mother); put("status", c.status.name); put("photo", c.photo); put("note", c.note)
+        put("mother", c.mother); put("status", c.status.name); put("photo", c.photo); put("note", c.note); put("calvings0", c.calvings0)
     }, keepId)
 
     // ---- health ----
@@ -99,11 +106,11 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
 
     // ---- breeding ----
     fun breeding(): List<Breeding> = query("SELECT * FROM breeding ORDER BY date DESC, id DESC") {
-        Breeding(it.l("id"), it.l("cow_id"), it.s("date"), enumOr(it.s("type"), BreedType.INSEM), it.s("note"))
+        Breeding(it.l("id"), it.l("cow_id"), it.s("date"), enumOr(it.s("type"), BreedType.INSEM), it.s("note"), enumOr(it.s("result"), InsemResult.PENDING))
     }
 
     fun saveBreeding(b: Breeding): Long = upsert("breeding", b.id, ContentValues().apply {
-        put("cow_id", b.cowId); put("date", b.date); put("type", b.type.name); put("note", b.note)
+        put("cow_id", b.cowId); put("date", b.date); put("type", b.type.name); put("note", b.note); put("result", b.result.name)
     })
 
     fun deleteBreeding(id: Long) = remove("breeding", id)

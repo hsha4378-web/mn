@@ -4,16 +4,61 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
-enum class AlertKind { WITHDRAW, SICK, VACCINE, CALVING, MILK_DROP, STOCK }
+enum class AlertKind { WITHDRAW, SICK, VACCINE, CALVING, MILK_DROP, STOCK, PREG_CHECK }
 
 data class Alert(val kind: AlertKind, val cowId: Long?, val title: String, val detail: String, val urgent: Boolean)
 
-/** Expected calving date if the last insemination came after the last calving. */
-fun expectedCalving(cowId: Long, breeding: List<Breeding>): LocalDate? {
-    val mine = breeding.filter { it.cowId == cowId }.sortedBy { it.date }
-    val insem = mine.lastOrNull { it.type == BreedType.INSEM } ?: return null
-    val after = mine.any { it.date > insem.date && it.type == BreedType.CALVING }
-    return if (after) null else insem.date.toDateOrNull()?.plusDays(GESTATION_DAYS)
+/** Insemination attempts since the last calving, oldest first. */
+private fun cycle(cowId: Long, breeding: List<Breeding>): List<Breeding> {
+    val mine = breeding.filter { it.cowId == cowId }
+    val lastCalving = mine.filter { it.type == BreedType.CALVING }.maxOfOrNull { it.date }
+    return mine.filter { it.type == BreedType.INSEM && (lastCalving == null || it.date > lastCalving) }.sortedWith(compareBy({ it.date }, { it.id }))
+}
+
+/** The insemination the cow is currently carrying (latest one that did not fail), if any. */
+fun activeInsem(cowId: Long, breeding: List<Breeding>): Breeding? = cycle(cowId, breeding).lastOrNull { it.result != InsemResult.FAILED }
+
+fun expectedCalving(cowId: Long, breeding: List<Breeding>): LocalDate? = activeInsem(cowId, breeding)?.date?.toDateOrNull()?.plusDays(GESTATION_DAYS)
+
+/** Attempt number (1, 2, 3 ...) of every insemination within its own cycle, by record id. */
+fun attemptNumbers(cowId: Long, breeding: List<Breeding>): Map<Long, Int> {
+    val out = HashMap<Long, Int>()
+    var n = 0
+    breeding.filter { it.cowId == cowId }.sortedWith(compareBy({ it.date }, { it.id })).forEach {
+        when (it.type) {
+            BreedType.CALVING -> n = 0
+            BreedType.INSEM -> out[it.id] = ++n
+            BreedType.DRY -> {}
+        }
+    }
+    return out
+}
+
+data class ReproStats(
+    val calvings: Int,          // all calvings, including those before the app
+    val lactation: Int,         // which milking period this is (= calvings)
+    val pregnancyNo: Int?,      // which pregnancy, only while pregnant
+    val attempts: Int,          // inseminations in the current cycle
+    val failed: Int,
+    val active: Breeding?,
+    val lastCalving: LocalDate?,
+    val daysInMilk: Long?,
+    val daysPregnant: Long?,
+    val due: LocalDate?,
+)
+
+fun reproStats(cow: Cow, breeding: List<Breeding>, today: LocalDate): ReproStats {
+    val mine = breeding.filter { it.cowId == cow.id }
+    val calvings = cow.calvings0 + mine.count { it.type == BreedType.CALVING }
+    val cyc = cycle(cow.id, breeding)
+    val active = cyc.lastOrNull { it.result != InsemResult.FAILED }
+    val last = mine.filter { it.type == BreedType.CALVING }.maxOfOrNull { it.date }?.toDateOrNull()
+    val ins = active?.date?.toDateOrNull()
+    return ReproStats(
+        calvings, calvings, if (active != null) calvings + 1 else null, cyc.size, cyc.count { it.result == InsemResult.FAILED },
+        active, last, last?.let { ChronoUnit.DAYS.between(it, today) }, ins?.let { ChronoUnit.DAYS.between(it, today) },
+        ins?.plusDays(GESTATION_DAYS),
+    )
 }
 
 /** Last day the cow's milk must not be sold, if a medicine withdrawal is still running. */
@@ -50,6 +95,12 @@ fun buildAlerts(today: LocalDate, cows: List<Cow>, health: List<Health>, breedin
             if (left in -14..14) out += Alert(
                 AlertKind.CALVING, c.id, "زانی ${c.name} نزیکە",
                 if (left >= 0) "${d.kuShort()} · $left ڕۆژی ماوە" else "${-left} ڕۆژ دواکەوتووە", left <= 3,
+            )
+        }
+        activeInsem(c.id, breeding)?.takeIf { it.result == InsemResult.PENDING }?.let { b ->
+            val since = b.date.toDateOrNull()?.let { ChronoUnit.DAYS.between(it, today) } ?: 0
+            if (since in 45..120) out += Alert(
+                AlertKind.PREG_CHECK, c.id, "پشکنینی سکی ${c.name}", "$since ڕۆژ لە دوای تۆوکردن · ئەنجامەکە تۆمار بکە", since >= 60,
             )
         }
         milkDrop(c.id, days, today)?.let { (r, b) ->
