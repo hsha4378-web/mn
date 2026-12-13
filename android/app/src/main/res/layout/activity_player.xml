@@ -59,7 +59,9 @@
             android:textSize="17sp" />
         <ImageButton android:id="@+id/btnEvents" style="@style/PlayerButton" android:contentDescription="@string/detections" android:src="@drawable/ic_list" />
         <ImageButton android:id="@+id/btnInfo" style="@style/PlayerButton" android:contentDescription="@string/stream_info" android:src="@drawable/ic_info" />
+        <ImageButton android:id="@+id/btnPlayback" style="@style/PlayerButton" android:contentDescription="@string/playback" android:src="@drawable/ic_history" />
         <ImageButton android:id="@+id/btnPin" style="@style/PlayerButton" android:contentDescription="@string/open_on_start" android:src="@drawable/ic_pin" />
+        <ImageButton android:id="@+id/btnMore" style="@style/PlayerButton" android:contentDescription="@string/more" android:src="@drawable/ic_more" />
     </LinearLayout>
 
     <LinearLayout
@@ -74,6 +76,7 @@
         <ImageButton android:id="@+id/btnSnapshot" style="@style/PlayerButton" android:contentDescription="@string/snapshot" android:src="@drawable/ic_snapshot" />
         <ImageButton android:id="@+id/btnRecord" style="@style/PlayerButton" android:contentDescription="@string/record" android:src="@drawable/ic_record" />
         <ImageButton android:id="@+id/btnSound" style="@style/PlayerButton" android:contentDescription="@string/sound" android:src="@drawable/ic_volume_off" />
+        <ImageButton android:id="@+id/btnTalk" style="@style/PlayerButton" android:contentDescription="@string/talk" android:src="@drawable/ic_mic" />
         <ImageButton android:id="@+id/btnMotion" style="@style/PlayerButton" android:contentDescription="@string/motion" android:src="@drawable/ic_motion" />
         <ImageButton android:id="@+id/btnAi" style="@style/PlayerButton" android:contentDescription="@string/ai" android:src="@drawable/ic_ai" />
         <ImageButton android:id="@+id/btnPtz" style="@style/PlayerButton" android:contentDescription="@string/ptz" android:src="@drawable/ic_ptz" />

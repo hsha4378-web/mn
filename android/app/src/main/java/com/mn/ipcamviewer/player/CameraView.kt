@@ -111,7 +111,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val ai by lazy {
         com.mn.ipcamviewer.ai.AiWatcher(context, { camera.id }, { camera.name },
             { w, h -> if (status == Status.LIVE) grabFrame(w, h) else null }, { videoWidth to videoHeight },
-            { b -> aiBoxes = b; invalidate() })
+            { b -> aiBoxes = b; invalidate() }, { camera.zones })
     }
     private val aiTick = object : Runnable {
         override fun run() {
@@ -197,7 +197,10 @@ class CameraView(context: Context) : FrameLayout(context) {
     /** Grid tiles play the camera's smaller sub stream (if known); full screen always plays the main stream. */
     var preferSubStream = false
     val streamUrl: String
-        get() = (if (preferSubStream && camera.subUrl.isNotEmpty() && !camera.recordOnMotion && !camera.aiEnabled) camera.subUrl else camera.url).trim()
+        get() {
+            val c = com.mn.ipcamviewer.net.Endpoint.effective(camera)
+            return (if (preferSubStream && c.subUrl.isNotEmpty() && !c.recordOnMotion && !c.aiEnabled) c.subUrl else c.url).trim()
+        }
 
     companion object {
         /** libVLC stop()/release() can block for seconds on a dead stream: never run them on the UI thread. */
@@ -314,6 +317,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private fun scheduleReconnect(reason: String) {
         if (!running || reconnectPending || authBlocked) return
         reconnectPending = true
+        com.mn.ipcamviewer.net.Endpoint.forget(camera.id) // check again which address answers
         val gen = generation
         setStatus(Status.RECONNECTING, reason)
         main.postDelayed({
@@ -325,7 +329,26 @@ class CameraView(context: Context) : FrameLayout(context) {
         backoffMs = min(backoffMs * 2, 15000)
     }
 
+    /** first decides between the inside and the outside address (when the camera has both) */
     private fun connect() {
+        if (com.mn.ipcamviewer.net.Endpoint.stale(camera)) {
+            val gen = ++generation
+            setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING, errorText)
+            val cam = camera
+            io.execute {
+                val remote = com.mn.ipcamviewer.net.Endpoint.refresh(cam)
+                main.post {
+                    if (!running || gen != generation) return@post
+                    diag(if (remote) "inside address does not answer: using the outside address ${cam.remoteHost}" else "inside address answers")
+                    connectNow()
+                }
+            }
+            return
+        }
+        connectNow()
+    }
+
+    private fun connectNow() {
         val gen = ++generation
         reconnectPending = false
         setStatus(if (videoWidth == 0) Status.CONNECTING else Status.RECONNECTING, errorText)

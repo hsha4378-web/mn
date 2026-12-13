@@ -31,6 +31,15 @@ data class Camera(
     var aiEnabled: Boolean = false,
     /** group shown as a tab ("" = automatic: one group per IP address) */
     var group: String = "",
+    /** address from outside the home network (DDNS / public IP / VPN), used when the local one does not answer */
+    var remoteHost: String = "",
+    /** outside ports (0 = same as inside) */
+    var remoteRtspPort: Int = 0,
+    var remoteHttpPort: Int = 0,
+    /** AI only inside these areas: "l,t,r,b;l,t,r,b" in 0..1 of the picture ("" = whole picture) */
+    var zones: String = "",
+    /** watched in the background (notifications), also when the app is closed */
+    var monitor: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("name", name); put("url", url); put("subUrl", subUrl); put("username", username)
@@ -42,6 +51,8 @@ data class Camera(
         put("ptzInvertX", ptzInvertX); put("ptzInvertY", ptzInvertY)
         put("aiEnabled", aiEnabled)
         put("group", group)
+        put("remoteHost", remoteHost); put("remoteRtspPort", remoteRtspPort); put("remoteHttpPort", remoteHttpPort)
+        put("zones", zones); put("monitor", monitor)
     }
 
     companion object {
@@ -68,6 +79,11 @@ data class Camera(
             ptzInvertY = o.optBoolean("ptzInvertY", false),
             aiEnabled = o.optBoolean("aiEnabled", false),
             group = o.optString("group"),
+            remoteHost = o.optString("remoteHost"),
+            remoteRtspPort = o.optInt("remoteRtspPort", 0),
+            remoteHttpPort = o.optInt("remoteHttpPort", 0),
+            zones = o.optString("zones"),
+            monitor = o.optBoolean("monitor", false),
         )
     }
 }

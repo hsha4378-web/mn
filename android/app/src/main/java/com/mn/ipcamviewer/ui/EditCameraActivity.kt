@@ -61,6 +61,9 @@ class EditCameraActivity : AppCompatActivity() {
     private lateinit var motion: MaterialSwitch
     private lateinit var sensitivity: Slider
     private lateinit var recordOnMotion: MaterialSwitch
+    private lateinit var remoteHost: TextInputEditText
+    private lateinit var remoteRtspPort: TextInputEditText
+    private lateinit var remoteHttpPort: TextInputEditText
     private var brandKey = "generic"
     private var urlTouched = false
     private var settingUrl = false
@@ -106,6 +109,13 @@ class EditCameraActivity : AppCompatActivity() {
         motion.isChecked = cam.motionEnabled
         sensitivity.value = cam.motionSensitivity.coerceIn(1, 100).toFloat()
         recordOnMotion.isChecked = cam.recordOnMotion
+
+        remoteHost = findViewById(R.id.remoteHost)
+        remoteRtspPort = findViewById(R.id.remoteRtspPort)
+        remoteHttpPort = findViewById(R.id.remoteHttpPort)
+        remoteHost.setText(cam.remoteHost)
+        remoteRtspPort.setText(if (cam.remoteRtspPort > 0) cam.remoteRtspPort.toString() else "")
+        remoteHttpPort.setText(if (cam.remoteHttpPort > 0) cam.remoteHttpPort.toString() else "")
         if (cam.ptzProfile.isNotEmpty()) info.text = getString(R.string.ptz_available)
 
         brandKey = cam.brand
@@ -152,6 +162,9 @@ class EditCameraActivity : AppCompatActivity() {
         motionEnabled = motion.isChecked,
         motionSensitivity = sensitivity.value.toInt(),
         recordOnMotion = recordOnMotion.isChecked,
+        remoteHost = txt(remoteHost),
+        remoteRtspPort = txt(remoteRtspPort).toIntOrNull() ?: 0,
+        remoteHttpPort = txt(remoteHttpPort).toIntOrNull() ?: 0,
     )
 
     private fun setUrl(u: String) {

@@ -148,13 +148,124 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
             toast(if (on) getString(R.string.startup_set, cam.name) else getString(R.string.startup_cleared))
             refreshButtons(); bump()
         }
+        findViewById<View>(R.id.btnPlayback).setOnClickListener {
+            startActivity(android.content.Intent(this, PlaybackActivity::class.java).putExtra(PlaybackActivity.EXTRA_ID, cam.id))
+        }
+        btnTalk = findViewById(R.id.btnTalk)
+        btnTalk.setOnClickListener { toggleTalk(); bump() }
+        findViewById<View>(R.id.btnMore).setOnClickListener { showMore(it) }
         buildPtzPanel()
         refreshButtons()
         bump()
     }
 
+    // ---------------------------------------------------------------- more: AI areas, alerts
+    private fun showMore(anchor: View) {
+        val cam = view.camera
+        android.widget.PopupMenu(this, anchor).apply {
+            menu.add(0, 1, 0, R.string.ai_zones)
+            menu.add(0, 2, 0, R.string.alerts_for_camera).apply { isCheckable = true; isChecked = cam.monitor }
+            menu.add(0, 3, 0, R.string.diagnostics)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    1 -> editZones()
+                    2 -> {
+                        val on = !cam.monitor
+                        cam.monitor = on
+                        CameraStore.get(this@PlayerActivity).let { st -> st.get(cam.id)?.monitor = on; st.save() }
+                        if (on && !com.mn.ipcamviewer.ai.Alerts.enabled(this@PlayerActivity)) toast(getString(R.string.alerts_turn_on_hint))
+                        else toast(getString(if (on) R.string.alerts_camera_on else R.string.alerts_camera_off))
+                        com.mn.ipcamviewer.service.MonitorService.sync(this@PlayerActivity)
+                    }
+                    3 -> DiagnosticsDialog.show(this@PlayerActivity, view)
+                }
+                true
+            }
+            show()
+        }
+        bump()
+    }
+
+    private var zoneOverlay: View? = null
+
+    private fun editZones() {
+        if (zoneOverlay != null) return
+        view.resetZoom()
+        setControlsVisible(false)
+        handler.removeCallbacks(hideControls)
+        val host = findViewById<FrameLayout>(R.id.videoHost)
+        val ed = ZoneEditView(this, view.videoWidth, view.videoHeight)
+        ed.zones += com.mn.ipcamviewer.ai.Zones.parse(view.camera.zones)
+        val d = resources.displayMetrics.density
+        val box = FrameLayout(this)
+        box.addView(ed, FrameLayout.LayoutParams(-1, -1))
+        val bar = android.widget.LinearLayout(this).apply {
+            setBackgroundColor(0xAA000000.toInt())
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (4 * d).toInt())
+        }
+        bar.addView(TextView(this).apply {
+            text = getString(R.string.ai_zones_hint); setTextColor(0xFFFFFFFF.toInt()); textSize = 13f
+        }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        fun b(t: Int, f: () -> Unit) = bar.addView(android.widget.Button(this).apply { setText(t); setOnClickListener { f() } })
+        fun close() { host.removeView(box); zoneOverlay = null; bump() }
+        b(R.string.clear) { ed.zones.clear(); ed.invalidate() }
+        b(R.string.cancel) { close() }
+        b(R.string.save) {
+            val z = com.mn.ipcamviewer.ai.Zones.format(ed.zones)
+            view.camera.zones = z
+            CameraStore.get(this).let { st -> st.get(view.camera.id)?.zones = z; st.save() }
+            toast(getString(if (ed.zones.isEmpty()) R.string.ai_zones_none else R.string.ai_zones_saved, ed.zones.size))
+            close()
+        }
+        val top = (insetTop + 4 * d).toInt()
+        box.addView(bar, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP).apply { topMargin = top })
+        host.addView(box, FrameLayout.LayoutParams(-1, -1))
+        zoneOverlay = box
+        if (!view.camera.aiEnabled) toast(getString(R.string.ai_zones_ai_off))
+    }
+
+    // ---------------------------------------------------------------- talk through the camera
+    private lateinit var btnTalk: ImageButton
+    private var talk: com.mn.ipcamviewer.net.TwoWayAudio? = null
+    private var talkStarting = false
+    private val micPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) toggleTalk() else toast(getString(R.string.talk_no_mic))
+    }
+
+    private fun toggleTalk() {
+        talk?.let { t ->
+            talk = null
+            lifecycleScope.launch(Dispatchers.IO) { t.stop() }
+            refreshButtons()
+            toast(getString(R.string.talk_stopped))
+            return
+        }
+        if (talkStarting) return
+        val t = com.mn.ipcamviewer.net.TwoWayAudio(view.camera)
+        if (!t.supported()) { toast(getString(R.string.talk_not_supported)); return }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            micPermission.launch(android.Manifest.permission.RECORD_AUDIO); return
+        }
+        talkStarting = true
+        toast(getString(R.string.talk_connecting))
+        lifecycleScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { t.start() } }
+            talkStarting = false
+            r.onSuccess { talk = t; toast(getString(R.string.talk_on, t.codec)) }
+                .onFailure { e -> toast(getString(R.string.talk_failed, e.message ?: e.javaClass.simpleName)) }
+            refreshButtons()
+        }
+    }
+
+    private fun stopTalk() {
+        val t = talk ?: return
+        talk = null
+        Thread { t.stop() }.start()
+    }
+
     override fun onStart() { super.onStart(); view.start(); handler.post(infoTick) }
-    override fun onStop() { super.onStop(); handler.removeCallbacks(infoTick); view.stop() }
+    override fun onStop() { super.onStop(); handler.removeCallbacks(infoTick); view.stop(); stopTalk() }
 
     // leaving: close the stream right away (before the grid restarts), so a DVR never gets one stream too many
     override fun onPause() {
@@ -173,6 +284,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         findViewById<View>(R.id.invertY).alpha = if (view.camera.ptzInvertY) 1f else 0.45f
         btnAi.alpha = if (view.camera.aiEnabled) 1f else 0.45f
         btnPin.alpha = if (CameraStore.get(this).startupCameraId == view.camera.id) 1f else 0.45f
+        if (::btnTalk.isInitialized) btnTalk.setColorFilter(if (talk != null) 0xFFFF5050.toInt() else 0xFFFFFFFF.toInt())
     }
 
     private fun setControlsVisible(v: Boolean) {
@@ -291,7 +403,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
     }
 
     private fun onvifClient(): OnvifClient {
-        val cam = view.camera
+        val cam = com.mn.ipcamviewer.net.Endpoint.effective(view.camera)
         return onvif ?: OnvifClient(cam.host, cam.onvifPort, cam.username, cam.password, cam.onvifXaddr)
             .also { it.connect(); onvif = it }
     }
