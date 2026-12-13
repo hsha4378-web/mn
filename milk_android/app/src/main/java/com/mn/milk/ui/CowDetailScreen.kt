@@ -40,6 +40,7 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
     var editHealth by remember { mutableStateOf<Health?>(null) }
     var editBreed by remember { mutableStateOf<Breeding?>(null) }
     var viewer by remember { mutableStateOf(false) }
+    var insem by remember { mutableStateOf(false) }
     val today = LocalDate.now()
     val health = vm.health.filter { it.cowId == id }
     val breeding = vm.breeding.filter { it.cowId == id }
@@ -116,9 +117,13 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                         Column {
                             Text("سکپڕە · زانی چاوەڕوانکراو: ${due.ku()}", color = P.moon, fontWeight = FontWeight.Bold)
                             Text(if (left >= 0) "$left ڕۆژی ماوە" else "${-left} ڕۆژ دواکەوتووە", color = P.moon, fontSize = 13.sp)
+                            Text("پشکنینی سک: ${due.minusDays(GESTATION_DAYS - 60).kuShort()}", color = P.moon, fontSize = 13.sp)
                         }
                     }
                 }
+            }
+            if (due == null && c.active) item {
+                BigButton("تۆوکردنی ئەمڕۆ", Icons.Rounded.Favorite, P.moon) { insem = true }
             }
             item {
                 Segmented(
@@ -165,6 +170,7 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
     }
 
     if (editCow) CowForm(vm, c) { editCow = false }
+    if (insem) InseminateDialog(vm, c) { insem = false }
     editHealth?.let { h -> HealthForm(vm, h) { editHealth = null } }
     editBreed?.let { b -> BreedingForm(vm, b) { editBreed = null } }
     if (viewer) PhotoViewer(File(mediaDir(ctx), c.photo)) { viewer = false }

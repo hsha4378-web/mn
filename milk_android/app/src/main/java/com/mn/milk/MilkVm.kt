@@ -36,6 +36,9 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
     var breeding by mutableStateOf<List<Breeding>>(emptyList()); private set
     var alerts by mutableStateOf<List<Alert>>(emptyList()); private set
     var allSales by mutableStateOf<List<Sale>>(emptyList()); private set
+    var stock by mutableStateOf<List<StockInfo>>(emptyList()); private set
+    var stockMoves by mutableStateOf<List<StockMove>>(emptyList()); private set
+    var monthStockBuys by mutableStateOf<List<Pair<StockItem, StockMove>>>(emptyList()); private set
 
     // ---- milk report ----
     var reportDay by mutableStateOf(LocalDate.now()); private set
@@ -83,15 +86,18 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         val today = LocalDate.now()
         val from = YearMonth.now().minusMonths(12).atDay(1).toString()
         withContext(Dispatchers.IO) {
-            listOf(db.cows(), db.recent(40), db.days(from, today.toString()), db.health(), db.breeding(), db.sales())
+            listOf(db.cows(), db.recent(40), db.days(from, today.toString()), db.health(), db.breeding(), db.sales(),
+                db.stockItems(), db.stockMoves(), db.feedTotals())
         }.let {
             @Suppress("UNCHECKED_CAST")
             run {
                 cows = it[0] as List<Cow>; recent = it[1] as List<DayRecord>; year = it[2] as List<DayRecord>
                 health = it[3] as List<Health>; breeding = it[4] as List<Breeding>; allSales = it[5] as List<Sale>
+                stockMoves = it[7] as List<StockMove>
+                stock = buildStock(it[6] as List<StockItem>, stockMoves, it[8] as Map<Long, Double>, year.take(20), today)
             }
         }
-        alerts = buildAlerts(today, cows, health, breeding, year.take(15))
+        alerts = buildAlerts(today, cows, health, breeding, year.take(15), stock)
         refreshReport()
         refreshFinance()
     }
@@ -108,7 +114,9 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         val (f, t) = finRange()
         val (e, s, l) = withContext(Dispatchers.IO) { Triple(db.expenses(f, t), db.sales(f, t), db.days(f, t).sumOf { it.total }) }
         expenses = e; sales = s
-        finance = buildFinance(s, e, health.filter { it.date in f..t }, l)
+        val byId = stock.associate { it.item.id to it.item }
+        monthStockBuys = stockMoves.filter { it.kind == MoveKind.BUY && it.date in f..t }.mapNotNull { m -> byId[m.itemId]?.let { it to m } }
+        finance = buildFinance(s, e, health.filter { it.date in f..t }, l, monthStockBuys.groupBy { it.first.cat }.mapValues { g -> g.value.sumOf { it.second.cost } })
     }
 
     private fun write(block: () -> Unit, done: () -> Unit = {}) = viewModelScope.launch {
@@ -150,6 +158,18 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         if (e.photo.isNotBlank()) File(mediaDir(ctx), e.photo).delete()
     })
 
+    fun inseminate(cowId: Long, date: LocalDate = LocalDate.now()) = saveBreeding(Breeding(cowId = cowId, date = date.toString(), type = BreedType.INSEM))
+
+    fun saveStockItem(i: StockItem) = write({ db.saveStockItem(i) })
+    fun deleteStockItem(id: Long) = write({ db.deleteStockItem(id) })
+    fun saveStockMove(m: StockMove) = write({ db.saveStockMove(m) })
+    fun deleteStockMove(id: Long) = write({ db.deleteStockMove(id) })
+
+    /** Days (newest first) on which [itemId] was fed, from the full history. */
+    suspend fun feedHistory(itemId: Long): List<Pair<String, Double>> = withContext(Dispatchers.IO) {
+        db.allDays().mapNotNull { d -> d.feed[itemId]?.takeIf { it > 0 }?.let { d.date to it } }
+    }
+
     fun saveSale(s: Sale) = write({ db.saveSale(s) })
     fun deleteSale(id: Long) = write({ db.deleteSale(id) })
 
@@ -183,6 +203,7 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         writeText(uri, FinanceCsv.build(
             if (all) "" else f, if (all) "" else t, db.sales(f, t), db.expenses(f, t),
             db.health().filter { it.date in f..t }, cows, db.days(f, t).sumOf { it.total },
+            db.stockItems(), db.stockMoves(f, t),
         ))
     }
 

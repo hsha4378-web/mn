@@ -109,7 +109,7 @@ object Backup {
     private fun JSONObject.str(k: String) = optString(k, "")
 
     fun export(ctx: Context, db: MilkDb, out: OutputStream) {
-        val json = JSONObject().put("version", 2)
+        val json = JSONObject().put("version", 3)
         json.put("cows", JSONArray().apply {
             db.cows().forEach {
                 put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.active).put("tag", it.tag)
@@ -120,6 +120,7 @@ object Backup {
             db.allDays().forEach { d ->
                 put(JSONObject()
                     .put("date", d.date).put("amAll", d.amAll).put("pmAll", d.pmAll).put("note", d.note)
+                    .put("feed", JSONObject().apply { d.feed.forEach { (k, v) -> put(k.toString(), v) } })
                     .put("am", JSONObject().apply { d.am.forEach { (k, v) -> put(k.toString(), v) } })
                     .put("pm", JSONObject().apply { d.pm.forEach { (k, v) -> put(k.toString(), v) } })
                     .put("media", JSONArray().apply { d.media.forEach { put(JSONObject().put("type", it.type).put("file", it.file)) } }))
@@ -130,6 +131,15 @@ object Backup {
                 put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("title", it.title)
                     .put("medicine", it.medicine).put("cost", it.cost).put("vet", it.vet).put("withdrawUntil", it.withdrawUntil)
                     .put("nextDue", it.nextDue).put("healed", it.healed).put("note", it.note))
+            }
+        })
+        json.put("stockItems", JSONArray().apply {
+            db.stockItems().forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("unit", it.unit).put("cat", it.cat.name)) }
+        })
+        json.put("stockMoves", JSONArray().apply {
+            db.stockMoves().forEach {
+                put(JSONObject().put("itemId", it.itemId).put("date", it.date).put("qty", it.qty).put("cost", it.cost)
+                    .put("kind", it.kind.name).put("note", it.note))
             }
         })
         json.put("breeding", JSONArray().apply {
@@ -159,7 +169,7 @@ object Backup {
         }
     }
 
-    /** Replaces all data with the backup's contents. Reads version 1 and 2 backups. */
+    /** Replaces all data with the backup's contents. Reads version 1, 2 and 3 backups. */
     fun import(ctx: Context, db: MilkDb, input: InputStream) {
         val tmp = File(ctx.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         var text: String? = null
@@ -191,6 +201,13 @@ object Backup {
                 db.saveCow(Cow(it.getLong("id"), it.getString("name"), it.optBoolean("active", true), it.str("tag"), it.str("birth"),
                     it.str("mother"), enumOr(it.str("status"), CowStatus.MILKING), File(it.str("photo")).name, it.str("note")), keepId = true)
             }
+            each("stockItems") {
+                db.saveStockItem(StockItem(it.getLong("id"), it.getString("name"), it.str("unit").ifBlank { "کیلۆ" }, enumOr(it.str("cat"), ExpenseCat.FEED)), keepId = true)
+            }
+            each("stockMoves") {
+                db.saveStockMove(StockMove(0, it.getLong("itemId"), it.getString("date"), it.optDouble("qty", 0.0), it.optDouble("cost", 0.0),
+                    enumOr(it.str("kind"), MoveKind.BUY), it.str("note")))
+            }
             each("days") { d ->
                 val date = d.getString("date")
                 val media = d.optJSONArray("media") ?: JSONArray()
@@ -198,6 +215,7 @@ object Backup {
                     date, nums(d.optJSONObject("am")), nums(d.optJSONObject("pm")),
                     d.optDouble("amAll", 0.0), d.optDouble("pmAll", 0.0), d.str("note"),
                     (0 until media.length()).map { j -> media.getJSONObject(j).let { Media(0, date, it.getString("type"), File(it.getString("file")).name) } },
+                    nums(d.optJSONObject("feed")),
                 ))
             }
             each("health") {

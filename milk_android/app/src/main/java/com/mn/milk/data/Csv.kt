@@ -32,8 +32,14 @@ object FinanceCsv {
     private fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
     private fun n(v: Double) = Math.round(v).toString()
 
-    fun build(from: String, to: String, sales: List<Sale>, expenses: List<Expense>, health: List<Health>, cows: List<Cow>, liters: Double): String {
-        val f = buildFinance(sales, expenses, health, liters)
+    fun build(
+        from: String, to: String, sales: List<Sale>, expenses: List<Expense>, health: List<Health>, cows: List<Cow>, liters: Double,
+        items: List<StockItem> = emptyList(), moves: List<StockMove> = emptyList(),
+    ): String {
+        val byItem = items.associateBy { it.id }
+        val buys = moves.filter { it.kind == MoveKind.BUY && byItem.containsKey(it.itemId) }
+        val stockCosts = buys.groupBy { byItem.getValue(it.itemId).cat }.mapValues { e -> e.value.sumOf { it.cost } }
+        val f = buildFinance(sales, expenses, health, liters, stockCosts)
         val names = cows.associate { it.id to it.name }
         val sb = StringBuilder("﻿")
         fun line(vararg c: String) = sb.append(c.joinToString(",")).append("\r\n")
@@ -47,6 +53,12 @@ object FinanceCsv {
         line()
         line(q("خەرجییەکان")); line(q("بەروار"), q("جۆر"), q("بڕی پارە"), q("ژمارە"), q("یەکە"), q("تێبینی"))
         expenses.sortedBy { it.date }.forEach { line(it.date, q(it.cat.label), n(it.amount), lit(it.qty), q(it.unit), q(it.note)) }
+        line()
+        line(q("کڕینی کۆگا")); line(q("بەروار"), q("کاڵا"), q("بڕ"), q("یەکە"), q("کۆی نرخ"), q("نرخی یەکە"))
+        buys.sortedBy { it.date }.forEach { m ->
+            val i = byItem.getValue(m.itemId)
+            line(m.date, q(i.name), lit(m.qty), q(i.unit), n(m.cost), n(if (m.qty > 0) m.cost / m.qty else 0.0))
+        }
         line()
         line(q("دەرمان و نەخۆشی")); line(q("بەروار"), q("مانگا"), q("جۆر"), q("ناونیشان"), q("دەرمان"), q("تێچوو"))
         health.sortedBy { it.date }.forEach { line(it.date, q(names[it.cowId] ?: "؟"), q(it.type.label), q(it.title), q(it.medicine), n(it.cost)) }

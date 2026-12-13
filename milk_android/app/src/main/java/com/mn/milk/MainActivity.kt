@@ -11,7 +11,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -40,7 +46,14 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(bars, bars)
             }
             MilkTheme(dark) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { App(vm) }
+                val sys = PaddingValues(
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Rtl,
+                    LocalSystemInsets provides sys,
+                ) { App(vm) }
             }
         }
     }
@@ -49,6 +62,24 @@ class MainActivity : ComponentActivity() {
 private sealed interface Overlay
 private data class EditDay(val date: String) : Overlay
 private data class CowPage(val id: Long) : Overlay
+private data class StockPage(val id: Long) : Overlay
+private data object SettingsPage : Overlay
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsHost(vm: MilkVm, close: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = close)
+    Scaffold(
+        containerColor = P.bg,
+        topBar = {
+            TopAppBar(
+                title = { Text("ڕێکخستن") },
+                navigationIcon = { IconButton(close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "گەڕانەوە") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = P.bg, titleContentColor = P.ink, navigationIconContentColor = P.ink),
+            )
+        },
+    ) { pad -> SettingsScreen(vm, pad) }
+}
 
 @Composable
 fun App(vm: MilkVm) {
@@ -59,6 +90,8 @@ fun App(vm: MilkVm) {
         when {
             it.startsWith("d:") -> EditDay(it.drop(2))
             it.startsWith("c:") -> it.drop(2).toLongOrNull()?.let(::CowPage)
+            it.startsWith("k:") -> it.drop(2).toLongOrNull()?.let(::StockPage)
+            it == "s" -> SettingsPage
             else -> null
         }
     }
@@ -67,6 +100,8 @@ fun App(vm: MilkVm) {
         when (ov) {
             is EditDay -> EntryScreen(vm, LocalDate.parse(ov.date)) { overlayKey = null }
             is CowPage -> CowDetailScreen(vm, ov.id) { overlayKey = null }
+            is StockPage -> StockDetailScreen(vm, ov.id) { overlayKey = null }
+            SettingsPage -> SettingsHost(vm) { overlayKey = null }
             null -> Scaffold(
                 containerColor = P.bg,
                 bottomBar = {
@@ -75,8 +110,8 @@ fun App(vm: MilkVm) {
                             Triple("سەرەکی", Icons.Rounded.Home, 0),
                             Triple("ڕاپۆرت", Icons.Rounded.BarChart, 1),
                             Triple("مانگاکان", Icons.Rounded.Pets, 2),
-                            Triple("دارایی", Icons.Rounded.Payments, 3),
-                            Triple("ڕێکخستن", Icons.Rounded.Settings, 4),
+                            Triple("کۆگا", Icons.Rounded.Inventory2, 3),
+                            Triple("دارایی", Icons.Rounded.Payments, 4),
                         ).forEach { (label, icon, i) ->
                             NavigationBarItem(
                                 selected = tab == i, onClick = { tab = i },
@@ -92,11 +127,11 @@ fun App(vm: MilkVm) {
             ) { pad ->
                 val openCow: (Long) -> Unit = { overlayKey = "c:$it" }
                 when (tab) {
-                    0 -> HomeScreen(vm, pad, { overlayKey = "d:$it" }, openCow)
+                    0 -> HomeScreen(vm, pad, { overlayKey = "d:$it" }, openCow) { overlayKey = "s" }
                     1 -> ReportScreen(vm, pad)
                     2 -> CowsScreen(vm, pad, openCow)
-                    3 -> FinanceScreen(vm, pad)
-                    else -> SettingsScreen(vm, pad)
+                    3 -> StockScreen(vm, pad) { overlayKey = "k:$it" }
+                    else -> FinanceScreen(vm, pad)
                 }
             }
         }

@@ -55,6 +55,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+/** System-bar heights measured in the activity window; dialogs cannot measure them themselves. */
+val LocalSystemInsets = compositionLocalOf { PaddingValues(0.dp) }
+
 private val avatarColors = listOf(
     Color(0xFF0F766E), Color(0xFFB45309), Color(0xFF7C3AED), Color(0xFFBE185D),
     Color(0xFF1D4ED8), Color(0xFF15803D), Color(0xFFC2410C), Color(0xFF0E7490),
@@ -274,12 +277,15 @@ fun FormScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var confirm by remember { mutableStateOf(false) }
+    val sys = LocalSystemInsets.current
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Scaffold(
                 containerColor = P.bg,
                 topBar = {
                     TopAppBar(
+                        modifier = Modifier.padding(top = sys.calculateTopPadding()),
+                        windowInsets = WindowInsets(0, 0, 0, 0),
                         title = { Text(title, fontWeight = FontWeight.Bold) },
                         navigationIcon = { IconButton(onDismiss) { Icon(Icons.Rounded.Close, "داخستن") } },
                         actions = { if (onDelete != null) IconButton({ confirm = true }) { Icon(Icons.Rounded.DeleteOutline, "سڕینەوە", tint = P.danger) } },
@@ -287,7 +293,8 @@ fun FormScreen(
                     )
                 },
                 bottomBar = {
-                    Box(Modifier.imePadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)) {
+                    val ime = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                    Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = maxOf(sys.calculateBottomPadding(), ime) + 16.dp)) {
                         Button(
                             onSave, Modifier.fillMaxWidth().height(56.dp), enabled = saveEnabled,
                             shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = P.teal),

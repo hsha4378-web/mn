@@ -22,7 +22,7 @@ import com.mn.milk.data.*
 import java.time.LocalDate
 
 @Composable
-fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCow: (Long) -> Unit) {
+fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCow: (Long) -> Unit, openSettings: () -> Unit) {
     val today = LocalDate.now()
     val todayRec = vm.year.firstOrNull { it.date == today.toString() }
     LazyColumn(
@@ -30,6 +30,11 @@ fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCo
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            ScreenTitle("شیرەکەم") {
+                IconButton(openSettings) { Icon(Icons.Rounded.Settings, "ڕێکخستن", tint = P.muted) }
+            }
+        }
         item { TodayHero(today, todayRec) }
         item {
             Button(
@@ -81,6 +86,7 @@ private fun AlertCard(a: Alert, onClick: () -> Unit) {
         AlertKind.VACCINE -> Triple(Icons.Rounded.Vaccines, P.moon, P.moonSoft)
         AlertKind.CALVING -> Triple(Icons.Rounded.ChildCare, P.teal, P.tealSoft)
         AlertKind.MILK_DROP -> Triple(Icons.Rounded.TrendingDown, P.sunInk, P.sunSoft)
+        AlertKind.STOCK -> Triple(Icons.Rounded.Inventory2, P.sunInk, P.sunSoft)
     }
     AppCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {

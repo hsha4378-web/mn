@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
-enum class AlertKind { WITHDRAW, SICK, VACCINE, CALVING, MILK_DROP }
+enum class AlertKind { WITHDRAW, SICK, VACCINE, CALVING, MILK_DROP, STOCK }
 
 data class Alert(val kind: AlertKind, val cowId: Long?, val title: String, val detail: String, val urgent: Boolean)
 
@@ -35,7 +35,7 @@ fun milkDrop(cowId: Long, days: List<DayRecord>, today: LocalDate): Pair<Double,
     return if (ba >= 2 && ra < ba * 0.75) ra to ba else null
 }
 
-fun buildAlerts(today: LocalDate, cows: List<Cow>, health: List<Health>, breeding: List<Breeding>, days: List<DayRecord>): List<Alert> {
+fun buildAlerts(today: LocalDate, cows: List<Cow>, health: List<Health>, breeding: List<Breeding>, days: List<DayRecord>, stock: List<StockInfo> = emptyList()): List<Alert> {
     val out = ArrayList<Alert>()
     val names = cows.associate { it.id to it.name }
     for (c in cows.filter { it.active }) {
@@ -66,7 +66,44 @@ fun buildAlerts(today: LocalDate, cows: List<Cow>, health: List<Health>, breedin
             if (left >= 0) "${due.kuShort()} · $left ڕۆژی ماوە" else "${-left} ڕۆژ دواکەوتووە", left <= 1,
         )
     }
+    for (st in stock) {
+        val left = st.daysLeft
+        if (st.used > 0 && st.balance <= 0.0001) out += Alert(AlertKind.STOCK, null, "${st.item.name} لە کۆگا تەواو بووە", "کڕینی نوێ پێویستە", true)
+        else if (left != null && left <= 3) out += Alert(
+            AlertKind.STOCK, null, "${st.item.name} کەم ماوە",
+            "${lit(st.balance)} ${st.item.unit} · نزیکەی ${Math.max(1, Math.ceil(left).toInt())} ڕۆژی ماوە", left <= 1,
+        )
+    }
     return out.sortedByDescending { it.urgent }
+}
+
+data class StockInfo(
+    val item: StockItem,
+    val bought: Double,
+    val spent: Double,
+    val adjust: Double,
+    val used: Double,
+    val avgDaily: Double,
+) {
+    val balance get() = bought + adjust - used
+    val avgPrice get() = if (bought > 0) spent / bought else 0.0
+    val daysLeft: Double? get() = if (avgDaily > 0) balance / avgDaily else null
+    val value get() = balance.coerceAtLeast(0.0) * avgPrice
+}
+
+/** [recent] are the last days of records, used to estimate daily consumption. */
+fun buildStock(items: List<StockItem>, moves: List<StockMove>, feedTotals: Map<Long, Double>, recent: List<DayRecord>, today: LocalDate): List<StockInfo> {
+    val from = today.minusDays(13).toString()
+    return items.map { it0 ->
+        val m = moves.filter { it.itemId == it0.id }
+        val buys = m.filter { it.kind == MoveKind.BUY }
+        val perDay = recent.filter { it.date >= from }.mapNotNull { it.feed[it0.id] }.filter { it > 0 }
+        StockInfo(
+            it0, buys.sumOf { it.qty }, buys.sumOf { it.cost },
+            m.filter { it.kind == MoveKind.ADJUST }.sumOf { it.qty },
+            feedTotals[it0.id] ?: 0.0, if (perDay.isEmpty()) 0.0 else perDay.average(),
+        )
+    }
 }
 
 data class FinanceSummary(
@@ -83,9 +120,10 @@ data class FinanceSummary(
 }
 
 /** Medicine costs entered in health records count as the "دەرمان و دکتۆر" expense. */
-fun buildFinance(sales: List<Sale>, expenses: List<Expense>, health: List<Health>, liters: Double): FinanceSummary {
+fun buildFinance(sales: List<Sale>, expenses: List<Expense>, health: List<Health>, liters: Double, stockCosts: Map<ExpenseCat, Double> = emptyMap()): FinanceSummary {
     val byCat = LinkedHashMap<ExpenseCat, Double>()
     expenses.forEach { byCat[it.cat] = (byCat[it.cat] ?: 0.0) + it.amount }
+    stockCosts.forEach { (k, v) -> byCat[k] = (byCat[k] ?: 0.0) + v }
     val vet = health.sumOf { it.cost }
     if (vet > 0) byCat[ExpenseCat.VET] = (byCat[ExpenseCat.VET] ?: 0.0) + vet
     return FinanceSummary(

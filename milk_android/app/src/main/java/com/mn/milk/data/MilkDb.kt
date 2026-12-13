@@ -11,7 +11,7 @@ private fun Cursor.d(n: String) = getDouble(getColumnIndexOrThrow(n))
 private fun Cursor.l(n: String) = getLong(getColumnIndexOrThrow(n))
 private fun Cursor.b(n: String) = getInt(getColumnIndexOrThrow(n)) == 1
 
-class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
+class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE cows(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)")
@@ -20,10 +20,12 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
         db.execSQL("CREATE TABLE media(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, type TEXT NOT NULL, file TEXT NOT NULL)")
         db.execSQL("CREATE INDEX media_date ON media(date)")
         upgradeTo2(db)
+        upgradeTo3(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) upgradeTo2(db)
+        if (oldVersion < 3) upgradeTo3(db)
     }
 
     private fun upgradeTo2(db: SQLiteDatabase) {
@@ -43,6 +45,15 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
             "CREATE TABLE sales(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, buyer TEXT NOT NULL, liters REAL NOT NULL, " +
                 "price REAL NOT NULL, paid REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')"
         )
+    }
+
+    private fun upgradeTo3(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE stock_items(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, unit TEXT NOT NULL DEFAULT 'کیلۆ', cat TEXT NOT NULL DEFAULT 'FEED')")
+        db.execSQL(
+            "CREATE TABLE stock_moves(id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, date TEXT NOT NULL, qty REAL NOT NULL, " +
+                "cost REAL NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'BUY', note TEXT NOT NULL DEFAULT '')"
+        )
+        db.execSQL("CREATE TABLE feed(date TEXT NOT NULL, item_id INTEGER NOT NULL, qty REAL NOT NULL, PRIMARY KEY(date, item_id))")
     }
 
     private fun <T> query(sql: String, args: Array<String>? = null, map: (Cursor) -> T): List<T> =
@@ -121,6 +132,36 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
 
     fun deleteSale(id: Long) = remove("sales", id)
 
+    // ---- stock ----
+    fun stockItems(): List<StockItem> = query("SELECT * FROM stock_items ORDER BY id") {
+        StockItem(it.l("id"), it.s("name"), it.s("unit"), enumOr(it.s("cat"), ExpenseCat.FEED))
+    }
+
+    fun saveStockItem(i: StockItem, keepId: Boolean = false): Long = upsert("stock_items", i.id, ContentValues().apply {
+        put("name", i.name); put("unit", i.unit); put("cat", i.cat.name)
+    }, keepId)
+
+    fun deleteStockItem(id: Long) {
+        val db = writableDatabase
+        db.delete("stock_items", "id=?", arrayOf(id.toString()))
+        db.delete("stock_moves", "item_id=?", arrayOf(id.toString()))
+        db.delete("feed", "item_id=?", arrayOf(id.toString()))
+    }
+
+    fun stockMoves(from: String = "0000", to: String = "9999"): List<StockMove> =
+        query("SELECT * FROM stock_moves WHERE date BETWEEN ? AND ? ORDER BY date DESC, id DESC", arrayOf(from, to)) {
+            StockMove(it.l("id"), it.l("item_id"), it.s("date"), it.d("qty"), it.d("cost"), enumOr(it.s("kind"), MoveKind.BUY), it.s("note"))
+        }
+
+    fun saveStockMove(m: StockMove): Long = upsert("stock_moves", m.id, ContentValues().apply {
+        put("item_id", m.itemId); put("date", m.date); put("qty", m.qty); put("cost", m.cost); put("kind", m.kind.name); put("note", m.note)
+    })
+
+    fun deleteStockMove(id: Long) = remove("stock_moves", id)
+
+    fun feedTotals(): Map<Long, Double> =
+        query("SELECT item_id, SUM(qty) FROM feed GROUP BY item_id") { it.getLong(0) to it.getDouble(1) }.toMap()
+
     // ---- milk days ----
     fun day(date: String): DayRecord? = days(date, date).firstOrNull()
 
@@ -137,9 +178,13 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
         query("SELECT id, date, type, file FROM media WHERE date BETWEEN ? AND ? ORDER BY id", args) { c ->
             media.getOrPut(c.getString(1)) { ArrayList() } += Media(c.getLong(0), c.getString(1), c.getString(2), c.getString(3))
         }
+        val feed = HashMap<String, MutableMap<Long, Double>>()
+        query("SELECT date, item_id, qty FROM feed WHERE date BETWEEN ? AND ?", args) { c ->
+            feed.getOrPut(c.getString(0)) { HashMap() }[c.getLong(1)] = c.getDouble(2)
+        }
         return query("SELECT date, am_all, pm_all, note FROM days WHERE date BETWEEN ? AND ? ORDER BY date DESC", args) { c ->
             val d = c.getString(0)
-            DayRecord(d, am[d] ?: emptyMap(), pm[d] ?: emptyMap(), c.getDouble(1), c.getDouble(2), c.getString(3), media[d] ?: emptyList())
+            DayRecord(d, am[d] ?: emptyMap(), pm[d] ?: emptyMap(), c.getDouble(1), c.getDouble(2), c.getString(3), media[d] ?: emptyList(), feed[d] ?: emptyMap())
         }
     }
 
@@ -164,6 +209,10 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
                     put("date", r.date); put("cow_id", cow); put("session", s); put("liters", l)
                 })
             }
+            db.delete("feed", "date=?", arrayOf(r.date))
+            for ((item, q) in r.feed) if (q > 0) db.insert("feed", null, ContentValues().apply {
+                put("date", r.date); put("item_id", item); put("qty", q)
+            })
             db.delete("media", "date=?", arrayOf(r.date))
             for (m in r.media) db.insert("media", null, ContentValues().apply {
                 put("date", r.date); put("type", m.type); put("file", m.file)
@@ -176,12 +225,12 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
 
     fun deleteDay(date: String) {
         val db = writableDatabase
-        for (t in listOf("days", "entries", "media")) db.delete(t, "date=?", arrayOf(date))
+        for (t in listOf("days", "entries", "media", "feed")) db.delete(t, "date=?", arrayOf(date))
     }
 
     fun clearAll() {
         val db = writableDatabase
-        for (t in listOf("days", "entries", "media", "cows", "health", "breeding", "expenses", "sales")) db.delete(t, null, null)
+        for (t in listOf("days", "entries", "media", "cows", "health", "breeding", "expenses", "sales", "stock_items", "stock_moves", "feed")) db.delete(t, null, null)
         db.delete("sqlite_sequence", null, null)
     }
 }

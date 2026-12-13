@@ -61,6 +61,16 @@ data class Expense(
     val photo: String = "",
 )
 
+data class StockItem(val id: Long = 0, val name: String, val unit: String = "کیلۆ", val cat: ExpenseCat = ExpenseCat.FEED)
+
+enum class MoveKind { BUY, ADJUST }
+
+/** BUY: bought [qty] for [cost]. ADJUST: stock-take correction (qty may be negative, no cost). */
+data class StockMove(
+    val id: Long = 0, val itemId: Long, val date: String, val qty: Double, val cost: Double = 0.0,
+    val kind: MoveKind = MoveKind.BUY, val note: String = "",
+)
+
 data class Sale(
     val id: Long = 0,
     val date: String,
@@ -92,6 +102,7 @@ data class DayRecord(
     val pmAll: Double = 0.0,
     val note: String = "",
     val media: List<Media> = emptyList(),
+    val feed: Map<Long, Double> = emptyMap(),
 ) {
     fun total(s: Session) = if (s == Session.AM) am.values.sum() + amAll else pm.values.sum() + pmAll
     val total get() = total(Session.AM) + total(Session.PM)

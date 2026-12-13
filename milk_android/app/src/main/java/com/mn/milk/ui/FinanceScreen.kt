@@ -85,8 +85,24 @@ fun FinanceScreen(vm: MilkVm, pad: PaddingValues) {
             FinTab.SUMMARY -> vm.finance?.let { f -> summary(vm, f) { csv.launch("milk_money_${vm.finMonth}.csv") } }
             FinTab.EXPENSES -> {
                 item { BigButton("خەرجیی نوێ", Icons.Rounded.Add, P.sun) { editExp = Expense(date = today, cat = ExpenseCat.FEED, amount = 0.0) } }
-                if (vm.expenses.isEmpty()) item { EmptyText("لەم مانگەدا هیچ خەرجییەک تۆمار نەکراوە") }
+                if (vm.expenses.isEmpty() && vm.monthStockBuys.isEmpty()) item { EmptyText("لەم مانگەدا هیچ خەرجییەک تۆمار نەکراوە") }
                 items(vm.expenses, key = { "e${it.id}" }) { e -> ExpenseCard(e) { editExp = e } }
+                if (vm.monthStockBuys.isNotEmpty()) {
+                    item { SectionTitle("کڕینی کۆگا (لە بەشی کۆگاوە)") }
+                    items(vm.monthStockBuys, key = { "k${it.second.id}" }) { (i, m) ->
+                        AppCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconBox(catIcon(i.cat), P.sunInk, P.sunSoft)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(i.name, fontWeight = FontWeight.SemiBold)
+                                    Text("${m.date.toDateOrNull()?.kuShort() ?: m.date} · ${lit(m.qty)} ${i.unit}", color = P.muted, fontSize = 13.sp)
+                                }
+                                Text(money(m.cost), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
                 val vet = vm.health.filter { it.cost > 0 && it.date.startsWith(vm.finMonth.toString()) }
                 if (vet.isNotEmpty()) {
                     item { SectionTitle("تێچووی دەرمان (لە تۆماری تەندروستییەوە)") }

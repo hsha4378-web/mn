@@ -26,8 +26,10 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val today = LocalDate.now()
         val lines = ArrayList<String>()
         if (db.day(today.toString()) == null) lines += "ئەمڕۆ هێشتا شیرت تۆمار نەکردووە"
-        val alerts = buildAlerts(today, db.cows(), db.health(), db.breeding(), db.days(today.minusDays(10).toString(), today.toString()))
-        alerts.filter { it.urgent || it.kind == AlertKind.MILK_DROP || it.kind == AlertKind.VACCINE }
+        val recent = db.days(today.minusDays(13).toString(), today.toString())
+        val stock = buildStock(db.stockItems(), db.stockMoves(), db.feedTotals(), recent, today)
+        val alerts = buildAlerts(today, db.cows(), db.health(), db.breeding(), recent.filter { it.date >= today.minusDays(10).toString() }, stock)
+        alerts.filter { it.urgent || it.kind == AlertKind.MILK_DROP || it.kind == AlertKind.VACCINE || it.kind == AlertKind.STOCK }
             .forEach { lines += "${it.title} — ${it.detail}" }
         db.close()
         if (lines.isNotEmpty()) Reminders.notify(ctx, lines)

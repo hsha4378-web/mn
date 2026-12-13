@@ -27,6 +27,7 @@ import java.time.LocalDate
 fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var showInactive by remember { mutableStateOf(false) }
+    var insem by remember { mutableStateOf<Cow?>(null) }
     val today = LocalDate.now()
     val list = vm.cows.filter { it.active || showInactive }
     LazyColumn(
@@ -69,11 +70,13 @@ fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
                             if (!c.active) Pill("ناچالاک", null, P.muted, P.segBg)
                         }
                     }
+                    if (c.active && due == null) IconButton({ insem = c }) { Icon(Icons.Rounded.Favorite, "تۆوکردنی ئەمڕۆ", tint = P.moon) }
                 }
             }
         }
     }
     if (adding) CowForm(vm, Cow(0, "")) { adding = false }
+    insem?.let { InseminateDialog(vm, it) { insem = null } }
 }
 
 @Composable
@@ -123,4 +126,27 @@ fun CowForm(vm: MilkVm, start: Cow, close: () -> Unit) {
         }
     }
     if (viewer) PhotoViewer(File(mediaDir(ctx), c.photo)) { viewer = false }
+}
+
+/** One-tap "inseminated today" with a confirmation that shows the expected calving date. */
+@Composable
+fun InseminateDialog(vm: MilkVm, c: Cow, close: () -> Unit) {
+    val today = LocalDate.now()
+    val recent = vm.breeding.firstOrNull { it.cowId == c.id && it.type == BreedType.INSEM }
+        ?.takeIf { it.date.toDateOrNull()?.let { d -> d >= today.minusDays(21) } == true }
+    AlertDialog(
+        onDismissRequest = close,
+        icon = { Icon(Icons.Rounded.Favorite, null, tint = P.moon) },
+        title = { Text("تۆوکردنی ئەمڕۆ بۆ ${c.name}؟") },
+        text = {
+            Column {
+                Text("بەرواری ${today.ku()} تۆمار دەکرێت.")
+                Text("زانی چاوەڕوانکراو: ${today.plusDays(GESTATION_DAYS).ku()}", color = P.moon, fontWeight = FontWeight.Bold)
+                Text("پشکنینی سک: ${today.plusDays(60).kuShort()} (دوای ٦٠ ڕۆژ)", color = P.muted, fontSize = 13.sp)
+                recent?.let { Text("ئاگادار: پێشتر لە ${it.date.toDateOrNull()?.kuShort()} تۆو کراوە.", color = P.sunInk, fontSize = 13.sp) }
+            }
+        },
+        confirmButton = { TextButton({ vm.inseminate(c.id); close() }) { Text("بەڵێ، تۆو کرا") } },
+        dismissButton = { TextButton(close) { Text("نەخێر") } },
+    )
 }

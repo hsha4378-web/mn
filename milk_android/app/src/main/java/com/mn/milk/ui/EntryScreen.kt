@@ -64,13 +64,17 @@ class EntryEditor(start: LocalDate) {
     var pmAll by mutableStateOf("")
     var note by mutableStateOf("")
     val media = mutableStateListOf<Media>()
+    val feed = mutableStateMapOf<Long, String>()
+    var loadedFeed: Map<Long, Double> = emptyMap()
     var exists by mutableStateOf(false)
     var loaded by mutableStateOf(false)
     val newFiles = mutableSetOf<String>()
     val removed = mutableListOf<String>()
 
     fun load(r: DayRecord?) {
-        am.clear(); pm.clear(); media.clear(); removed.clear()
+        am.clear(); pm.clear(); media.clear(); removed.clear(); feed.clear()
+        loadedFeed = r?.feed ?: emptyMap()
+        r?.feed?.forEach { (k, v) -> feed[k] = field(v) }
         r?.am?.forEach { (k, v) -> am[k] = field(v) }
         r?.pm?.forEach { (k, v) -> pm[k] = field(v) }
         amAll = field(r?.amAll); pmAll = field(r?.pmAll)
@@ -90,6 +94,7 @@ class EntryEditor(start: LocalDate) {
         am.mapValues { parseLiters(it.value) }.filterValues { it > 0 },
         pm.mapValues { parseLiters(it.value) }.filterValues { it > 0 },
         parseLiters(amAll), parseLiters(pmAll), note.trim(), media.toList(),
+        feed.mapValues { parseLiters(it.value) }.filterValues { it > 0 },
     )
 }
 
@@ -286,6 +291,38 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                 }
                 if (parseLiters(ed.bulk(s)) > 0) item {
                     Text("+ ${lit(parseLiters(ed.bulk(s)))} لیتر بە شێوازی «هەمووی پێکەوە» تۆمار کراوە", color = P.muted, fontSize = 13.sp)
+                }
+            }
+            item {
+                AppCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBox(Icons.Rounded.Grass, P.sunInk, P.sunSoft, 40)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("عەلەفی ئەمڕۆ", fontWeight = FontWeight.Bold)
+                            Text("ئەوەی دراوە بە مانگاکان؛ لە کۆگا کەم دەبێتەوە", color = P.muted, fontSize = 12.sp)
+                        }
+                    }
+                    if (vm.stock.isEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text("هێشتا هیچ کاڵایەک لە کۆگا نییە. لە بەشی «کۆگا» عەلەف و کاکان زیاد بکە.", color = P.muted, fontSize = 13.sp)
+                    }
+                    vm.stock.forEach { st ->
+                        val id = st.item.id
+                        val left = st.balance + (ed.loadedFeed[id] ?: 0.0) - parseLiters(ed.feed[id] ?: "")
+                        Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(st.item.name, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                                Text("ماوە: ${lit(left)} ${st.item.unit}", color = if (left < 0) P.danger else P.muted, fontSize = 12.sp)
+                                if (st.avgDaily > 0) Text(
+                                    "تێکڕا ${lit(st.avgDaily)}", color = P.teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clickable { ed.feed[id] = field(Math.round(st.avgDaily * 10) / 10.0) },
+                                )
+                            }
+                            NumField(ed.feed[id] ?: "", { ed.feed[id] = it }, Modifier.width(150.dp), st.item.unit)
+                        }
+                    }
                 }
             }
             item {
