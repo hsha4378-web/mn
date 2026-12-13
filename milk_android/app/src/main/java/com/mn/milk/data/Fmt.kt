@@ -1,4 +1,4 @@
-package com.mn.milk.ui
+package com.mn.milk.data
 
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -29,3 +29,18 @@ fun pct(v: Double) = String.format(Locale.US, "%.1f", v) + "%"
 
 /** Value shown in an input box: empty for zero, no trailing ".0". */
 fun field(v: Double?): String = if (v == null || v == 0.0) "" else lit(v)
+
+fun money(v: Double): String = String.format(Locale.US, "%,d", Math.round(v)) + " د.ع"
+
+fun String.toDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
+
+/** "3 ساڵ و 2 مانگ" style age. */
+fun ageText(birth: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val p = java.time.Period.between(birth, today)
+    return when {
+        p.years > 0 && p.months > 0 -> "${p.years} ساڵ و ${p.months} مانگ"
+        p.years > 0 -> "${p.years} ساڵ"
+        p.months > 0 -> "${p.months} مانگ"
+        else -> "${p.days} ڕۆژ"
+    }
+}

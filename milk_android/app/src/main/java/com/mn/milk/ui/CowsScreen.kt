@@ -1,9 +1,6 @@
 package com.mn.milk.ui
 
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,125 +13,114 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mn.milk.MilkVm
-import com.mn.milk.data.Cow
+import com.mn.milk.data.*
+import java.io.File
 import java.time.LocalDate
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun CowsScreen(vm: MilkVm, pad: PaddingValues) {
-    val ctx = LocalContext.current
-    val toast: (String) -> Unit = { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show() }
-    var dialog by remember { mutableStateOf<Cow?>(null) }   // id 0 = new cow
-    var askRestore by remember { mutableStateOf<android.net.Uri?>(null) }
-
-    val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> u?.let { vm.backup(it, toast) } }
-    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> askRestore = u }
-    val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u -> u?.let { vm.exportAllCsv(it, toast) } }
-
+fun CowsScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
+    var adding by remember { mutableStateOf(false) }
+    var showInactive by remember { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val list = vm.cows.filter { it.active || showInactive }
     LazyColumn(
         Modifier.fillMaxSize().padding(pad),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("مانگاکان", fontSize = 26.sp, fontWeight = FontWeight.Black)
-                    Text("${vm.cows.count { it.active }} چالاک · ${vm.cows.count { !it.active }} ناچالاک", color = Muted, fontSize = 13.sp)
-                }
-                Button({ dialog = Cow(0, "", true) }, shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+            ScreenTitle("مانگاکان", "${vm.cows.count { it.active }} چالاک · ${vm.cows.count { !it.active }} ناچالاک") {
+                Button({ adding = true }, shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
                     Icon(Icons.Rounded.Add, null)
                     Spacer(Modifier.width(4.dp))
                     Text("مانگای نوێ", fontWeight = FontWeight.Bold)
                 }
             }
         }
-        if (vm.cows.isEmpty()) item {
-            AppCard { Text("هێشتا هیچ مانگایەک زیاد نەکراوە.", color = Muted) }
+        if (vm.cows.any { !it.active }) item {
+            FilterChip(showInactive, { showInactive = !showInactive }, { Text("پیشاندانی ناچالاکەکان") })
         }
-        items(vm.cows, key = { it.id }) { c ->
-            AppCard(Modifier.alpha(if (c.active) 1f else .6f)) {
+        if (vm.cows.isEmpty()) item { AppCard { Text("هێشتا هیچ مانگایەک زیاد نەکراوە.", color = P.muted) } }
+        items(list, key = { it.id }) { c ->
+            val due = expectedCalving(c.id, vm.breeding)
+            val wd = withdrawUntil(c.id, vm.health, today)
+            val sick = isSick(c.id, vm.health)
+            AppCard(Modifier.alpha(if (c.active) 1f else .55f), onClick = { open(c.id) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CowAvatar(c.id, c.name, 46)
+                    CowAvatar(c, 54)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(c.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text(if (c.active) "چالاک" else "ناچالاک", color = if (c.active) Teal else Muted, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(c.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            if (c.tag.isNotBlank()) Text("  #${c.tag}", color = P.muted, fontSize = 13.sp)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Pill(c.status.label, null, P.tealInk, P.tealSoft)
+                            if (due != null) Pill("سکپڕ · ${due.kuShort()}", Icons.Rounded.ChildCare, P.moon, P.moonSoft)
+                            if (sick) Pill("نەخۆش", Icons.Rounded.Sick, P.danger, P.dangerSoft)
+                            if (wd != null) Pill("دەرمان", Icons.Rounded.Medication, P.danger, P.dangerSoft)
+                            if (!c.active) Pill("ناچالاک", null, P.muted, P.segBg)
+                        }
                     }
-                    IconButton({ dialog = c }) { Icon(Icons.Rounded.Edit, "گۆڕینی ناو", tint = Muted) }
-                    Switch(
-                        c.active, { vm.updateCow(c.copy(active = it)) },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Teal),
-                    )
                 }
             }
         }
-        item { SectionTitle("پاشەکەوت و گواستنەوە", Modifier.padding(top = 12.dp)) }
-        item {
-            AppCard {
-                Text("هەموو تۆمار و مانگا و وێنە و دەنگەکان لە یەک فایلی ZIP دا.", color = Muted, fontSize = 14.sp)
-                Spacer(Modifier.height(12.dp))
-                ActionRow(Icons.Rounded.Backup, "Backup", "پاشەکەوتکردنی هەموو داتاکان", Teal) { backup.launch("milk_backup_${LocalDate.now()}.zip") }
-                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFEDF2F1))
-                ActionRow(Icons.Rounded.Restore, "Restore", "گەڕاندنەوەی داتا لە فایلی Backup", Moon) { restore.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
-                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = Color(0xFFEDF2F1))
-                ActionRow(Icons.Rounded.TableChart, "CSV (Excel)", "هەموو تۆمارەکان وەک خشتە", Sun) { csv.launch("milk_all_${LocalDate.now()}.csv") }
-            }
-        }
-        item {
-            Text("هەموو داتاکان تەنها لەسەر ئەم مۆبایلە دەمێننەوە و پێویستیان بە ئینتەرنێت نییە.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(8.dp))
-        }
     }
-
-    dialog?.let { c ->
-        var name by remember(c) { mutableStateOf(c.name) }
-        AlertDialog(
-            onDismissRequest = { dialog = null },
-            title = { Text(if (c.id == 0L) "مانگای نوێ" else "گۆڕینی ناو") },
-            text = {
-                OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("ناوی مانگا") }, shape = RoundedCornerShape(14.dp))
-            },
-            confirmButton = {
-                TextButton({
-                    val n = name.trim()
-                    if (n.isNotEmpty()) { if (c.id == 0L) vm.addCow(n) else vm.updateCow(c.copy(name = n)) }
-                    dialog = null
-                }) { Text("پاشەکەوت") }
-            },
-            dismissButton = { TextButton({ dialog = null }) { Text("پاشگەزبوونەوە") } },
-        )
-    }
-
-    askRestore?.let { u ->
-        AlertDialog(
-            onDismissRequest = { askRestore = null },
-            icon = { Icon(Icons.Rounded.Warning, null, tint = Danger) },
-            title = { Text("گەڕاندنەوەی Backup") },
-            text = { Text("هەموو داتای ئێستا دەسڕدرێتەوە و داتای ناو فایلەکە جێگەی دەگرێتەوە. بەردەوام دەبیت؟") },
-            confirmButton = { TextButton({ askRestore = null; vm.restore(u, toast) }) { Text("بەڵێ، بیگەڕێنەوە", color = Danger) } },
-            dismissButton = { TextButton({ askRestore = null }) { Text("نەخێر") } },
-        )
-    }
+    if (adding) CowForm(vm, Cow(0, "")) { adding = false }
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, title: String, sub: String, c: Color, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = Color.Transparent, shape = RoundedCornerShape(14.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.copy(.12f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = c)
+fun CowForm(vm: MilkVm, start: Cow, close: () -> Unit) {
+    val ctx = LocalContext.current
+    var c by remember { mutableStateOf(start) }
+    var viewer by remember { mutableStateOf(false) }
+    val photo = rememberPhotoTaker("cow") { name ->
+        if (c.photo.isNotBlank() && c.photo != start.photo) File(mediaDir(ctx), c.photo).delete()
+        c = c.copy(photo = name)
+    }
+    FormScreen(
+        if (start.id == 0L) "مانگای نوێ" else "دەستکاریی ${start.name}",
+        onDismiss = {
+            if (c.photo.isNotBlank() && c.photo != start.photo) File(mediaDir(ctx), c.photo).delete()
+            close()
+        },
+        onSave = { vm.saveCow(c.copy(name = c.name.trim()), start.photo); close() },
+        saveEnabled = c.name.isNotBlank(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.clip(RoundedCornerShape(50)).clickable(enabled = c.photo.isNotBlank()) { viewer = true }) {
+                CowAvatar(c.id.takeIf { it > 0 }, c.name, 84, c.photo)
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold)
-                Text(sub, color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.width(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(photo.camera, shape = RoundedCornerShape(14.dp)) { Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp)); Text("وێنەگرتن") }
+                OutlinedButton(photo.gallery, shape = RoundedCornerShape(14.dp)) { Icon(Icons.Rounded.Image, null); Spacer(Modifier.width(6.dp)); Text("لە گەلەری") }
+            }
+        }
+        TextInput(c.name, { c = c.copy(name = it) }, "ناوی مانگا *", icon = Icons.Rounded.Pets)
+        TextInput(c.tag, { c = c.copy(tag = it) }, "ژمارەی گوێچکە", icon = Icons.Rounded.Tag)
+        DateField("بەرواری لەدایکبوون", c.birth, { c = c.copy(birth = it) }, optional = true)
+        c.birth.toDateOrNull()?.let { Text("تەمەن: ${ageText(it)}", color = P.muted, fontSize = 13.sp) }
+        TextInput(c.mother, { c = c.copy(mother = it) }, "دایک", icon = Icons.Rounded.FamilyRestroom)
+        Text("دۆخ", fontWeight = FontWeight.Bold)
+        ChipPicker(CowStatus.entries.map { it to it.label }, c.status) { c = c.copy(status = it) }
+        TextInput(c.note, { c = c.copy(note = it) }, "تێبینی", lines = 3, icon = Icons.Rounded.EditNote)
+        if (start.id != 0L) AppCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("چالاک", fontWeight = FontWeight.Bold)
+                    Text("مانگای ناچالاک لە فۆڕمی تۆماردا دەرناکەوێت (فرۆشراو، مردوو...)", color = P.muted, fontSize = 13.sp)
+                }
+                Switch(c.active, { c = c.copy(active = it) }, colors = SwitchDefaults.colors(checkedTrackColor = P.teal))
             }
         }
     }
+    if (viewer) PhotoViewer(File(mediaDir(ctx), c.photo)) { viewer = false }
 }

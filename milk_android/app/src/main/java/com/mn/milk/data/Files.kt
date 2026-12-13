@@ -43,6 +43,20 @@ object Images {
         return true
     }
 
+    /** Copies a picked image (gallery or camera) into the media folder, shrunk; returns its file name. */
+    fun saveFromUri(ctx: Context, uri: android.net.Uri, prefix: String = "img"): String? {
+        val tmp = File(ctx.cacheDir, "pick.tmp")
+        return try {
+            ctx.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { i.copyTo(it) } } ?: return null
+            val out = File(mediaDir(ctx), "${prefix}_${System.currentTimeMillis()}.jpg")
+            if (compress(tmp, out)) out.name else null
+        } catch (e: Exception) {
+            null
+        } finally {
+            tmp.delete()
+        }
+    }
+
     fun decode(file: File, maxSide: Int): Bitmap? {
         val b = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, b)
@@ -92,15 +106,18 @@ class AudioRecorder(private val ctx: Context) {
 }
 
 object Backup {
+    private fun JSONObject.str(k: String) = optString(k, "")
+
     fun export(ctx: Context, db: MilkDb, out: OutputStream) {
-        val json = JSONObject()
-        json.put("version", 1)
+        val json = JSONObject().put("version", 2)
         json.put("cows", JSONArray().apply {
-            db.cows().forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.active)) }
+            db.cows().forEach {
+                put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.active).put("tag", it.tag)
+                    .put("birth", it.birth).put("mother", it.mother).put("status", it.status.name).put("photo", it.photo).put("note", it.note))
+            }
         })
-        val days = db.allDays()
         json.put("days", JSONArray().apply {
-            days.forEach { d ->
+            db.allDays().forEach { d ->
                 put(JSONObject()
                     .put("date", d.date).put("amAll", d.amAll).put("pmAll", d.pmAll).put("note", d.note)
                     .put("am", JSONObject().apply { d.am.forEach { (k, v) -> put(k.toString(), v) } })
@@ -108,22 +125,41 @@ object Backup {
                     .put("media", JSONArray().apply { d.media.forEach { put(JSONObject().put("type", it.type).put("file", it.file)) } }))
             }
         })
-        val dir = mediaDir(ctx)
+        json.put("health", JSONArray().apply {
+            db.health().forEach {
+                put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("title", it.title)
+                    .put("medicine", it.medicine).put("cost", it.cost).put("vet", it.vet).put("withdrawUntil", it.withdrawUntil)
+                    .put("nextDue", it.nextDue).put("healed", it.healed).put("note", it.note))
+            }
+        })
+        json.put("breeding", JSONArray().apply {
+            db.breeding().forEach { put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("note", it.note)) }
+        })
+        json.put("expenses", JSONArray().apply {
+            db.expenses().forEach {
+                put(JSONObject().put("date", it.date).put("cat", it.cat.name).put("amount", it.amount).put("qty", it.qty)
+                    .put("unit", it.unit).put("note", it.note).put("photo", it.photo))
+            }
+        })
+        json.put("sales", JSONArray().apply {
+            db.sales().forEach {
+                put(JSONObject().put("date", it.date).put("buyer", it.buyer).put("liters", it.liters).put("price", it.price)
+                    .put("paid", it.paid).put("note", it.note))
+            }
+        })
         ZipOutputStream(out).use { zip ->
             zip.putNextEntry(ZipEntry("data.json"))
             zip.write(json.toString().toByteArray())
             zip.closeEntry()
-            for (d in days) for (m in d.media) {
-                val f = File(dir, m.file)
-                if (!f.exists()) continue
-                zip.putNextEntry(ZipEntry("media/${m.file}"))
+            mediaDir(ctx).listFiles()?.filter { it.isFile }?.forEach { f ->
+                zip.putNextEntry(ZipEntry("media/${f.name}"))
                 f.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
             }
         }
     }
 
-    /** Replaces every cow, record, photo and voice note with the backup's contents. */
+    /** Replaces all data with the backup's contents. Reads version 1 and 2 backups. */
     fun import(ctx: Context, db: MilkDb, input: InputStream) {
         val tmp = File(ctx.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         var text: String? = null
@@ -143,23 +179,40 @@ object Backup {
         val json = JSONObject(text ?: error("data.json missing"))
         fun nums(o: JSONObject?): Map<Long, Double> =
             o?.keys()?.asSequence()?.associate { it.toLong() to o.getDouble(it) } ?: emptyMap()
-        val cows = json.getJSONArray("cows")
-        val days = json.getJSONArray("days")
+        fun each(key: String, f: (JSONObject) -> Unit) {
+            val a = json.optJSONArray(key) ?: return
+            for (i in 0 until a.length()) f(a.getJSONObject(i))
+        }
         val w = db.writableDatabase
         w.beginTransaction()
         try {
             db.clearAll()
-            for (i in 0 until cows.length()) cows.getJSONObject(i).let {
-                db.addCow(it.getString("name"), it.getLong("id"), it.optBoolean("active", true))
+            each("cows") {
+                db.saveCow(Cow(it.getLong("id"), it.getString("name"), it.optBoolean("active", true), it.str("tag"), it.str("birth"),
+                    it.str("mother"), enumOr(it.str("status"), CowStatus.MILKING), File(it.str("photo")).name, it.str("note")), keepId = true)
             }
-            for (i in 0 until days.length()) days.getJSONObject(i).let { d ->
+            each("days") { d ->
                 val date = d.getString("date")
                 val media = d.optJSONArray("media") ?: JSONArray()
                 db.saveDay(DayRecord(
                     date, nums(d.optJSONObject("am")), nums(d.optJSONObject("pm")),
-                    d.optDouble("amAll", 0.0), d.optDouble("pmAll", 0.0), d.optString("note", ""),
+                    d.optDouble("amAll", 0.0), d.optDouble("pmAll", 0.0), d.str("note"),
                     (0 until media.length()).map { j -> media.getJSONObject(j).let { Media(0, date, it.getString("type"), File(it.getString("file")).name) } },
                 ))
+            }
+            each("health") {
+                db.saveHealth(Health(0, it.getLong("cowId"), it.getString("date"), enumOr(it.str("type"), HealthType.SICK), it.str("title"),
+                    it.str("medicine"), it.optDouble("cost", 0.0), it.str("vet"), it.str("withdrawUntil"), it.str("nextDue"),
+                    it.optBoolean("healed", false), it.str("note")))
+            }
+            each("breeding") { db.saveBreeding(Breeding(0, it.getLong("cowId"), it.getString("date"), enumOr(it.str("type"), BreedType.INSEM), it.str("note"))) }
+            each("expenses") {
+                db.saveExpense(Expense(0, it.getString("date"), enumOr(it.str("cat"), ExpenseCat.OTHER), it.optDouble("amount", 0.0),
+                    it.optDouble("qty", 0.0), it.str("unit"), it.str("note"), File(it.str("photo")).name))
+            }
+            each("sales") {
+                db.saveSale(Sale(0, it.getString("date"), it.str("buyer"), it.optDouble("liters", 0.0), it.optDouble("price", 0.0),
+                    it.optDouble("paid", 0.0), it.str("note")))
             }
             w.setTransactionSuccessful()
         } finally {

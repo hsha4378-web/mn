@@ -3,8 +3,76 @@ package com.mn.milk.data
 enum class Session { AM, PM }
 enum class EntryMode { COW, ALL }
 enum class RangeType { DAY, WEEK, MONTH }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-data class Cow(val id: Long, val name: String, val active: Boolean)
+inline fun <reified T : Enum<T>> enumOr(s: String?, d: T): T = runCatching { enumValueOf<T>(s!!) }.getOrDefault(d)
+
+enum class CowStatus(val label: String) { MILKING("دۆشراو"), DRY("وشک"), HEIFER("نەزاو"), CALF("گوێرەکە") }
+
+data class Cow(
+    val id: Long,
+    val name: String,
+    val active: Boolean = true,
+    val tag: String = "",
+    val birth: String = "",
+    val mother: String = "",
+    val status: CowStatus = CowStatus.MILKING,
+    val photo: String = "",
+    val note: String = "",
+)
+
+enum class HealthType(val label: String) { SICK("نەخۆشی"), VACCINE("ڤاکسین"), CHECK("پشکنین / چارەسەر") }
+
+data class Health(
+    val id: Long = 0,
+    val cowId: Long,
+    val date: String,
+    val type: HealthType,
+    val title: String,
+    val medicine: String = "",
+    val cost: Double = 0.0,
+    val vet: String = "",
+    val withdrawUntil: String = "",
+    val nextDue: String = "",
+    val healed: Boolean = false,
+    val note: String = "",
+)
+
+enum class BreedType(val label: String) { INSEM("تۆوکردن"), CALVING("زان"), DRY("وشککردنەوە") }
+
+data class Breeding(val id: Long = 0, val cowId: Long, val date: String, val type: BreedType, val note: String = "")
+
+/** Average cattle gestation. */
+const val GESTATION_DAYS = 283L
+
+enum class ExpenseCat(val label: String) {
+    FEED("ئالیک"), HAY("کا"), COW("کڕینی مانگا"), VET("دەرمان و دکتۆر"),
+    SUPPLY("پێداویستی"), LABOR("کرێی کار"), OTHER("تر"),
+}
+
+data class Expense(
+    val id: Long = 0,
+    val date: String,
+    val cat: ExpenseCat,
+    val amount: Double,
+    val qty: Double = 0.0,
+    val unit: String = "",
+    val note: String = "",
+    val photo: String = "",
+)
+
+data class Sale(
+    val id: Long = 0,
+    val date: String,
+    val buyer: String,
+    val liters: Double,
+    val price: Double,
+    val paid: Double,
+    val note: String = "",
+) {
+    val amount get() = liters * price
+    val debt get() = (amount - paid).coerceAtLeast(0.0)
+}
 
 data class Media(val id: Long, val date: String, val type: String, val file: String) {
     val isPhoto get() = type == PHOTO
@@ -30,6 +98,7 @@ data class DayRecord(
     val bulk get() = amAll + pmAll
     val photos get() = media.count { it.isPhoto }
     val audios get() = media.count { !it.isPhoto }
+    fun cow(id: Long): Double? = if (id in am || id in pm) (am[id] ?: 0.0) + (pm[id] ?: 0.0) else null
 }
 
 /** Accepts 5.5, 5,5, ٥٫٥ and ۵.۵; anything else counts as 0. */
@@ -46,3 +115,6 @@ fun parseLiters(s: String): Double {
     val v = b.toString().toDoubleOrNull() ?: return 0.0
     return if (v.isFinite() && v > 0) v else 0.0
 }
+
+/** Money input: digits only, grouping commas ignored. */
+fun parseMoney(s: String): Double = parseLiters(s.filter { it != ',' && it != '،' && it != ' ' })

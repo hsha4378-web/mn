@@ -180,34 +180,34 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
     BackHandler { if (recording) stopRec(); discard() }
 
     Scaffold(
-        containerColor = Bg,
+        containerColor = P.bg,
         topBar = {
             TopAppBar(
                 title = { Text(if (ed.exists) "دەستکاریی تۆمار" else "تۆماری نوێ", fontWeight = FontWeight.Bold) },
                 navigationIcon = { IconButton(::discard) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "گەڕانەوە") } },
                 actions = {
-                    if (ed.exists) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "سڕینەوە", tint = Danger) }
+                    if (ed.exists) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "سڕینەوە", tint = P.danger) }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Bg),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = P.bg, titleContentColor = P.ink, navigationIconContentColor = P.ink),
             )
         },
         bottomBar = {
-            Surface(color = Color.White, shadowElevation = 12.dp, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+            Surface(color = P.card, shadowElevation = 12.dp, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
                 Column(Modifier.navigationBarsPadding().imePadding().padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("کۆی ${if (ed.session == Session.AM) "بەیانی" else "ئێوارە"}", color = Muted, fontSize = 13.sp)
-                            Text("${lit(ed.total(ed.session))} لیتر", fontWeight = FontWeight.Black, fontSize = 26.sp, color = Teal)
+                            Text("کۆی ${if (ed.session == Session.AM) "بەیانی" else "ئێوارە"}", color = P.muted, fontSize = 13.sp)
+                            Text("${lit(ed.total(ed.session))} لیتر", fontWeight = FontWeight.Black, fontSize = 26.sp, color = P.teal)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("بەیانی ${lit(ed.total(Session.AM))} · ئێوارە ${lit(ed.total(Session.PM))}", color = Muted, fontSize = 13.sp)
+                            Text("بەیانی ${lit(ed.total(Session.AM))} · ئێوارە ${lit(ed.total(Session.PM))}", color = P.muted, fontSize = 13.sp)
                             Text("کۆی ڕۆژ: ${lit(ed.total(Session.AM) + ed.total(Session.PM))} L", fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
                     Button(
                         ::save, Modifier.fillMaxWidth().height(58.dp), enabled = ed.loaded,
-                        shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Teal),
+                        shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = P.teal),
                     ) {
                         Icon(Icons.Rounded.Check, null)
                         Spacer(Modifier.width(8.dp))
@@ -225,23 +225,23 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
             item {
                 AppCard(onClick = { picker = true }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(TealSoft), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.CalendarMonth, null, tint = Teal)
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(P.tealSoft), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.CalendarMonth, null, tint = P.teal)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (ed.date == LocalDate.now()) "ئەمڕۆ" else ed.date.weekday(), color = Muted, fontSize = 13.sp)
+                            Text(if (ed.date == LocalDate.now()) "ئەمڕۆ" else ed.date.weekday(), color = P.muted, fontSize = 13.sp)
                             Text(ed.date.ku(), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         }
-                        Text("گۆڕین", color = Teal, fontWeight = FontWeight.SemiBold)
+                        Text("گۆڕین", color = P.teal, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
             item {
                 Segmented(
                     listOf(
-                        SegOption(Session.AM, "بەیانی", Icons.Rounded.WbSunny, Sun),
-                        SegOption(Session.PM, "ئێوارە", Icons.Rounded.DarkMode, Moon),
+                        SegOption(Session.AM, "بەیانی", Icons.Rounded.WbSunny, P.sun),
+                        SegOption(Session.PM, "ئێوارە", Icons.Rounded.DarkMode, P.moon),
                     ),
                     ed.session, { ed.session = it },
                 )
@@ -261,26 +261,31 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                     AppCard {
                         Text("کۆی شیری ${if (s == Session.AM) "بەیانی" else "ئێوارە"}", fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
-                        LitersField(ed.bulk(s), { ed.setBulk(s, it) }, Modifier.fillMaxWidth(), big = true)
+                        NumField(ed.bulk(s), { ed.setBulk(s, it) }, Modifier.fillMaxWidth(), big = true)
                     }
                 }
             } else {
                 val list = vm.cows.filter { it.active || parseLiters(ed.map(s)[it.id] ?: "") > 0 }
                 if (list.isEmpty()) item {
-                    AppCard { Text("هیچ مانگایەکی چالاک نییە. لە بەشی «مانگاکان» زیادیان بکە، یان «هەمووی پێکەوە» هەڵبژێرە.", color = Muted) }
+                    AppCard { Text("هیچ مانگایەکی چالاک نییە. لە بەشی «مانگاکان» زیادیان بکە، یان «هەمووی پێکەوە» هەڵبژێرە.", color = P.muted) }
                 }
                 items(list, key = { "${s}_${it.id}" }) { c ->
                     AppCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CowAvatar(c.id, c.name)
+                            CowAvatar(c)
                             Spacer(Modifier.width(12.dp))
-                            Text(c.name, Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            LitersField(ed.map(s)[c.id] ?: "", { ed.map(s)[c.id] = it }, Modifier.width(130.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(c.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                withdrawUntil(c.id, vm.health, ed.date)?.let {
+                                    Text("دەرمان تا ${it.kuShort()} · مەیفرۆشە", color = P.danger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                            NumField(ed.map(s)[c.id] ?: "", { ed.map(s)[c.id] = it }, Modifier.width(130.dp))
                         }
                     }
                 }
                 if (parseLiters(ed.bulk(s)) > 0) item {
-                    Text("+ ${lit(parseLiters(ed.bulk(s)))} لیتر بە شێوازی «هەمووی پێکەوە» تۆمار کراوە", color = Muted, fontSize = 13.sp)
+                    Text("+ ${lit(parseLiters(ed.bulk(s)))} لیتر بە شێوازی «هەمووی پێکەوە» تۆمار کراوە", color = P.muted, fontSize = 13.sp)
                 }
             }
             item {
@@ -288,7 +293,7 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                     Text("هاوپێچەکان", fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val recColor = if (recording) Danger else Moon
+                        val recColor = if (recording) P.danger else P.moon
                         Button(
                             onClick = {
                                 when {
@@ -307,7 +312,7 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                         Button(
                             onClick = { runCatching { camera.launch(camUri) }.onFailure { Toast.makeText(ctx, "کامێرا نییە", Toast.LENGTH_SHORT).show() } },
                             modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Sun),
+                            colors = ButtonDefaults.buttonColors(containerColor = P.sun),
                         ) {
                             Icon(Icons.Rounded.PhotoCamera, null)
                             Spacer(Modifier.width(6.dp))
@@ -317,15 +322,15 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                     ed.media.filter { !it.isPhoto }.forEachIndexed { i, m ->
                         Spacer(Modifier.height(8.dp))
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MoonSoft).padding(6.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.moonSoft).padding(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            FilledIconButton({ play(m.file) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Moon)) {
+                            FilledIconButton({ play(m.file) }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = P.moon)) {
                                 Icon(if (playing == m.file) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null)
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text("تێبینیی دەنگی ${i + 1}", Modifier.weight(1f), color = Moon, fontWeight = FontWeight.SemiBold)
-                            IconButton({ removeMedia(m) }) { Icon(Icons.Rounded.Close, "سڕینەوە", tint = Muted) }
+                            Text("تێبینیی دەنگی ${i + 1}", Modifier.weight(1f), color = P.moon, fontWeight = FontWeight.SemiBold)
+                            IconButton({ removeMedia(m) }) { Icon(Icons.Rounded.Close, "سڕینەوە", tint = P.muted) }
                         }
                     }
                     val photos = ed.media.filter { it.isPhoto }
@@ -381,39 +386,11 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                 stopPlay()
                 ed.newFiles.forEach { File(dir, it).delete() }
                 vm.deleteDay(ed.date.toString(), close)
-            }) { Text("بیسڕەوە", color = Danger) }
+            }) { Text("بیسڕەوە", color = P.danger) }
         },
         dismissButton = { TextButton({ confirmDelete = false }) { Text("نەخێر") } },
     )
 
-    viewPhoto?.let { f ->
-        Dialog({ viewPhoto = null }, DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(Color.Black).clickable { viewPhoto = null }, contentAlignment = Alignment.Center) {
-                Thumb(f, Modifier.fillMaxWidth(), max = 1600, crop = false)
-            }
-        }
-    }
+    PhotoViewer(viewPhoto) { viewPhoto = null }
 }
 
-@Composable
-fun LitersField(value: String, onChange: (String) -> Unit, modifier: Modifier, big: Boolean = false) {
-    OutlinedTextField(
-        value, { v -> if (v.length <= 7) onChange(v) }, modifier,
-        singleLine = true,
-        placeholder = { Text("0", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Muted.copy(.5f)) },
-        suffix = { Text("L", color = Muted) },
-        textStyle = TextStyle(fontSize = if (big) 28.sp else 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Teal, unfocusedBorderColor = Color(0xFFD3DEDB)),
-    )
-}
-
-@Composable
-fun Thumb(file: File, modifier: Modifier, max: Int = 300, crop: Boolean = true) {
-    val img by produceState<ImageBitmap?>(null, file) {
-        value = withContext(Dispatchers.IO) { Images.decode(file, max)?.asImageBitmap() }
-    }
-    img?.let { Image(it, null, modifier, contentScale = if (crop) ContentScale.Crop else ContentScale.Fit) }
-        ?: Box(modifier.background(Color(0xFFE6EEEC)))
-}

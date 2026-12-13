@@ -20,21 +20,55 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
     val db = MilkDb(app)
     private val prefs = app.getSharedPreferences("milk", 0)
 
+    // ---- settings ----
+    var mode by mutableStateOf(enumOr(prefs.getString("mode", null), EntryMode.COW)); private set
+    var range by mutableStateOf(enumOr(prefs.getString("range", null), RangeType.DAY)); private set
+    var theme by mutableStateOf(enumOr(prefs.getString("theme", null), ThemeMode.SYSTEM)); private set
+    var milkPrice by mutableStateOf(prefs.getFloat("price", 0f).toDouble()); private set
+    var reminderOn by mutableStateOf(prefs.getBoolean("remind", true)); private set
+    var reminderHour by mutableStateOf(prefs.getInt("remindHour", 20)); private set
+
+    // ---- data ----
     var cows by mutableStateOf<List<Cow>>(emptyList()); private set
     var recent by mutableStateOf<List<DayRecord>>(emptyList()); private set
-    var week by mutableStateOf<List<DayRecord>>(emptyList()); private set
-    var mode by mutableStateOf(runCatching { EntryMode.valueOf(prefs.getString("mode", "")!!) }.getOrDefault(EntryMode.COW)); private set
-    var range by mutableStateOf(runCatching { RangeType.valueOf(prefs.getString("range", "")!!) }.getOrDefault(RangeType.DAY)); private set
+    var year by mutableStateOf<List<DayRecord>>(emptyList()); private set   // last ~13 months, newest first
+    var health by mutableStateOf<List<Health>>(emptyList()); private set
+    var breeding by mutableStateOf<List<Breeding>>(emptyList()); private set
+    var alerts by mutableStateOf<List<Alert>>(emptyList()); private set
+    var allSales by mutableStateOf<List<Sale>>(emptyList()); private set
+
+    // ---- milk report ----
     var reportDay by mutableStateOf(LocalDate.now()); private set
     var reportMonth by mutableStateOf<YearMonth?>(null); private set
     var report by mutableStateOf<Report?>(null); private set
 
-    init { refresh() }
+    // ---- finance ----
+    var finMonth by mutableStateOf(YearMonth.now()); private set
+    var expenses by mutableStateOf<List<Expense>>(emptyList()); private set
+    var sales by mutableStateOf<List<Sale>>(emptyList()); private set
+    var finance by mutableStateOf<FinanceSummary?>(null); private set
+
+    val week get() = LocalDate.now().minusDays(6).toString().let { f -> year.filter { it.date >= f } }
+
+    init {
+        refresh()
+        Reminders.schedule(app, reminderOn, reminderHour)
+    }
 
     fun updateMode(m: EntryMode) { mode = m; prefs.edit().putString("mode", m.name).apply() }
     fun updateRange(r: RangeType) { range = r; prefs.edit().putString("range", r.name).apply(); refreshReport() }
     fun updateReportDay(d: LocalDate) { reportDay = d; refreshReport() }
     fun updateReportMonth(m: YearMonth?) { reportMonth = m; refreshReport() }
+    fun updateTheme(t: ThemeMode) { theme = t; prefs.edit().putString("theme", t.name).apply() }
+    fun updatePrice(p: Double) { milkPrice = p; prefs.edit().putFloat("price", p.toFloat()).apply() }
+    fun updateReminder(on: Boolean, hour: Int) {
+        reminderOn = on; reminderHour = hour
+        prefs.edit().putBoolean("remind", on).putInt("remindHour", hour).apply()
+        Reminders.schedule(ctx, on, hour)
+    }
+    fun updateFinMonth(m: YearMonth) { finMonth = m; refreshFinance() }
+
+    fun cow(id: Long) = cows.firstOrNull { it.id == id }
 
     fun reportRange(): Pair<LocalDate, LocalDate> {
         val today = LocalDate.now()
@@ -47,11 +81,19 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
 
     fun refresh() = viewModelScope.launch {
         val today = LocalDate.now()
-        val (c, r, w) = withContext(Dispatchers.IO) {
-            Triple(db.cows(), db.recent(40), db.days(today.minusDays(6).toString(), today.toString()))
+        val from = YearMonth.now().minusMonths(12).atDay(1).toString()
+        withContext(Dispatchers.IO) {
+            listOf(db.cows(), db.recent(40), db.days(from, today.toString()), db.health(), db.breeding(), db.sales())
+        }.let {
+            @Suppress("UNCHECKED_CAST")
+            run {
+                cows = it[0] as List<Cow>; recent = it[1] as List<DayRecord>; year = it[2] as List<DayRecord>
+                health = it[3] as List<Health>; breeding = it[4] as List<Breeding>; allSales = it[5] as List<Sale>
+            }
         }
-        cows = c; recent = r; week = w
+        alerts = buildAlerts(today, cows, health, breeding, year.take(15))
         refreshReport()
+        refreshFinance()
     }
 
     fun refreshReport() = viewModelScope.launch {
@@ -60,52 +102,95 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         report = buildReport(f, t, days, cows)
     }
 
+    fun finRange() = finMonth.atDay(1).toString() to finMonth.atEndOfMonth().toString()
+
+    fun refreshFinance() = viewModelScope.launch {
+        val (f, t) = finRange()
+        val (e, s, l) = withContext(Dispatchers.IO) { Triple(db.expenses(f, t), db.sales(f, t), db.days(f, t).sumOf { it.total }) }
+        expenses = e; sales = s
+        finance = buildFinance(s, e, health.filter { it.date in f..t }, l)
+    }
+
+    private fun write(block: () -> Unit, done: () -> Unit = {}) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { block() }
+        refresh(); done()
+    }
+
+    // ---- milk ----
     suspend fun loadDay(date: LocalDate) = withContext(Dispatchers.IO) { db.day(date.toString()) }
 
-    fun saveDay(r: DayRecord, removedFiles: List<String>, done: () -> Unit) = viewModelScope.launch {
-        withContext(Dispatchers.IO) {
-            db.saveDay(r)
-            removedFiles.forEach { File(mediaDir(ctx), it).delete() }
-        }
-        refresh(); done()
-    }
+    fun saveDay(r: DayRecord, removedFiles: List<String>, done: () -> Unit) = write({
+        db.saveDay(r)
+        removedFiles.forEach { File(mediaDir(ctx), it).delete() }
+    }, done)
 
-    fun deleteDay(date: String, done: () -> Unit) = viewModelScope.launch {
-        withContext(Dispatchers.IO) {
-            db.day(date)?.media?.forEach { File(mediaDir(ctx), it.file).delete() }
-            db.deleteDay(date)
-        }
-        refresh(); done()
-    }
+    fun deleteDay(date: String, done: () -> Unit) = write({
+        db.day(date)?.media?.forEach { File(mediaDir(ctx), it.file).delete() }
+        db.deleteDay(date)
+    }, done)
 
-    fun addCow(name: String) = viewModelScope.launch { withContext(Dispatchers.IO) { db.addCow(name) }; refresh() }
-    fun updateCow(c: Cow) = viewModelScope.launch { withContext(Dispatchers.IO) { db.updateCow(c) }; refresh() }
+    // ---- cows & records ----
+    fun saveCow(c: Cow, oldPhoto: String?) = write({
+        db.saveCow(c)
+        if (!oldPhoto.isNullOrBlank() && oldPhoto != c.photo) File(mediaDir(ctx), oldPhoto).delete()
+    })
 
-    private fun io(uri: Uri, ok: String, msg: (String) -> Unit, block: (Uri) -> Unit) = viewModelScope.launch {
-        val res = withContext(Dispatchers.IO) { runCatching { block(uri) } }
+    fun saveHealth(h: Health) = write({ db.saveHealth(h) })
+    fun deleteHealth(id: Long) = write({ db.deleteHealth(id) })
+    fun saveBreeding(b: Breeding) = write({ db.saveBreeding(b) })
+    fun deleteBreeding(id: Long) = write({ db.deleteBreeding(id) })
+
+    fun saveExpense(e: Expense, oldPhoto: String?) = write({
+        db.saveExpense(e)
+        if (!oldPhoto.isNullOrBlank() && oldPhoto != e.photo) File(mediaDir(ctx), oldPhoto).delete()
+    })
+
+    fun deleteExpense(e: Expense) = write({
+        db.deleteExpense(e.id)
+        if (e.photo.isNotBlank()) File(mediaDir(ctx), e.photo).delete()
+    })
+
+    fun saveSale(s: Sale) = write({ db.saveSale(s) })
+    fun deleteSale(id: Long) = write({ db.deleteSale(id) })
+
+    fun buyers() = allSales.map { it.buyer.trim() }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount()
+        .entries.sortedByDescending { it.value }.map { it.key }
+
+    // ---- files ----
+    private fun io(ok: String, msg: (String) -> Unit, block: () -> Unit) = viewModelScope.launch {
+        val res = withContext(Dispatchers.IO) { runCatching { block() } }
         msg(if (res.isSuccess) ok else "هەڵە: ${res.exceptionOrNull()?.message ?: ""}")
         refresh()
     }
 
+    private fun writeText(uri: Uri, text: String) =
+        ctx.contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }
+
     fun exportCsv(uri: Uri, msg: (String) -> Unit) {
         val r = report ?: return
-        io(uri, "CSV پاشەکەوت کرا ✓", msg) {
-            ctx.contentResolver.openOutputStream(it)!!.use { o -> o.write(Csv.report(r, cows).toByteArray()) }
-        }
+        io("CSV پاشەکەوت کرا ✓", msg) { writeText(uri, Csv.report(r, cows)) }
     }
 
-    fun exportAllCsv(uri: Uri, msg: (String) -> Unit) = io(uri, "CSV پاشەکەوت کرا ✓", msg) {
+    fun exportAllCsv(uri: Uri, msg: (String) -> Unit) = io("CSV پاشەکەوت کرا ✓", msg) {
         val days = db.allDays()
         val r = if (days.isEmpty()) buildReport(LocalDate.now(), LocalDate.now(), days, cows)
         else buildReport(LocalDate.parse(days.last().date), LocalDate.parse(days.first().date), days, cows)
-        ctx.contentResolver.openOutputStream(it)!!.use { o -> o.write(Csv.report(r, cows).toByteArray()) }
+        writeText(uri, Csv.report(r, cows))
     }
 
-    fun backup(uri: Uri, msg: (String) -> Unit) = io(uri, "Backup پاشەکەوت کرا ✓", msg) {
-        ctx.contentResolver.openOutputStream(it)!!.use { o -> Backup.export(ctx, db, o) }
+    fun exportFinanceCsv(uri: Uri, all: Boolean, msg: (String) -> Unit) = io("CSV پاشەکەوت کرا ✓", msg) {
+        val (f, t) = if (all) "0000-00-00" to "9999-99-99" else finRange()
+        writeText(uri, FinanceCsv.build(
+            if (all) "" else f, if (all) "" else t, db.sales(f, t), db.expenses(f, t),
+            db.health().filter { it.date in f..t }, cows, db.days(f, t).sumOf { it.total },
+        ))
     }
 
-    fun restore(uri: Uri, msg: (String) -> Unit) = io(uri, "داتاکان گەڕێندرانەوە ✓", msg) {
-        ctx.contentResolver.openInputStream(it)!!.use { i -> Backup.import(ctx, db, i) }
+    fun backup(uri: Uri, msg: (String) -> Unit) = io("Backup پاشەکەوت کرا ✓", msg) {
+        ctx.contentResolver.openOutputStream(uri)!!.use { o -> Backup.export(ctx, db, o) }
+    }
+
+    fun restore(uri: Uri, msg: (String) -> Unit) = io("داتاکان گەڕێندرانەوە ✓", msg) {
+        ctx.contentResolver.openInputStream(uri)!!.use { i -> Backup.import(ctx, db, i) }
     }
 }

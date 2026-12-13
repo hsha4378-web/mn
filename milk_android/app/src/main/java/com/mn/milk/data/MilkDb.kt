@@ -2,10 +2,16 @@ package com.mn.milk.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 1) {
+private fun Cursor.s(n: String): String = getString(getColumnIndexOrThrow(n)) ?: ""
+private fun Cursor.d(n: String) = getDouble(getColumnIndexOrThrow(n))
+private fun Cursor.l(n: String) = getLong(getColumnIndexOrThrow(n))
+private fun Cursor.b(n: String) = getInt(getColumnIndexOrThrow(n)) == 1
+
+class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE cows(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)")
@@ -13,62 +19,132 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 1) {
         db.execSQL("CREATE TABLE entries(date TEXT NOT NULL, cow_id INTEGER NOT NULL, session INTEGER NOT NULL, liters REAL NOT NULL, PRIMARY KEY(date, cow_id, session))")
         db.execSQL("CREATE TABLE media(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, type TEXT NOT NULL, file TEXT NOT NULL)")
         db.execSQL("CREATE INDEX media_date ON media(date)")
+        upgradeTo2(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
-
-    fun cows(): List<Cow> = readableDatabase.rawQuery("SELECT id, name, active FROM cows ORDER BY id", null).use { c ->
-        buildList { while (c.moveToNext()) add(Cow(c.getLong(0), c.getString(1), c.getInt(2) == 1)) }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) upgradeTo2(db)
     }
 
-    fun addCow(name: String, id: Long? = null, active: Boolean = true): Long =
-        writableDatabase.insert("cows", null, ContentValues().apply {
-            if (id != null) put("id", id)
-            put("name", name)
-            put("active", if (active) 1 else 0)
-        })
-
-    fun updateCow(c: Cow) {
-        writableDatabase.update("cows", ContentValues().apply {
-            put("name", c.name)
-            put("active", if (c.active) 1 else 0)
-        }, "id=?", arrayOf(c.id.toString()))
+    private fun upgradeTo2(db: SQLiteDatabase) {
+        for (col in listOf("tag", "birth", "mother", "photo", "note")) db.execSQL("ALTER TABLE cows ADD COLUMN $col TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE cows ADD COLUMN status TEXT NOT NULL DEFAULT 'MILKING'")
+        db.execSQL(
+            "CREATE TABLE health(id INTEGER PRIMARY KEY AUTOINCREMENT, cow_id INTEGER NOT NULL, date TEXT NOT NULL, type TEXT NOT NULL, " +
+                "title TEXT NOT NULL, medicine TEXT NOT NULL DEFAULT '', cost REAL NOT NULL DEFAULT 0, vet TEXT NOT NULL DEFAULT '', " +
+                "withdraw_until TEXT NOT NULL DEFAULT '', next_due TEXT NOT NULL DEFAULT '', healed INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')"
+        )
+        db.execSQL("CREATE TABLE breeding(id INTEGER PRIMARY KEY AUTOINCREMENT, cow_id INTEGER NOT NULL, date TEXT NOT NULL, type TEXT NOT NULL, note TEXT NOT NULL DEFAULT '')")
+        db.execSQL(
+            "CREATE TABLE expenses(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, cat TEXT NOT NULL, amount REAL NOT NULL, " +
+                "qty REAL NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '')"
+        )
+        db.execSQL(
+            "CREATE TABLE sales(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, buyer TEXT NOT NULL, liters REAL NOT NULL, " +
+                "price REAL NOT NULL, paid REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')"
+        )
     }
 
+    private fun <T> query(sql: String, args: Array<String>? = null, map: (Cursor) -> T): List<T> =
+        readableDatabase.rawQuery(sql, args).use { c -> buildList { while (c.moveToNext()) add(map(c)) } }
+
+    /** Inserts when [id] is 0 (or [forceId]), otherwise updates; returns the row id. */
+    private fun upsert(table: String, id: Long, cv: ContentValues, forceId: Boolean = false): Long {
+        val db = writableDatabase
+        return if (id == 0L || forceId) {
+            if (forceId) cv.put("id", id)
+            db.insertWithOnConflict(table, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        } else {
+            db.update(table, cv, "id=?", arrayOf(id.toString())); id
+        }
+    }
+
+    private fun remove(table: String, id: Long) = writableDatabase.delete(table, "id=?", arrayOf(id.toString()))
+
+    // ---- cows ----
+    fun cows(): List<Cow> = query("SELECT * FROM cows ORDER BY id") {
+        Cow(it.l("id"), it.s("name"), it.b("active"), it.s("tag"), it.s("birth"), it.s("mother"),
+            enumOr(it.s("status"), CowStatus.MILKING), it.s("photo"), it.s("note"))
+    }
+
+    fun saveCow(c: Cow, keepId: Boolean = false): Long = upsert("cows", c.id, ContentValues().apply {
+        put("name", c.name); put("active", if (c.active) 1 else 0); put("tag", c.tag); put("birth", c.birth)
+        put("mother", c.mother); put("status", c.status.name); put("photo", c.photo); put("note", c.note)
+    }, keepId)
+
+    // ---- health ----
+    fun health(): List<Health> = query("SELECT * FROM health ORDER BY date DESC, id DESC") {
+        Health(it.l("id"), it.l("cow_id"), it.s("date"), enumOr(it.s("type"), HealthType.SICK), it.s("title"), it.s("medicine"),
+            it.d("cost"), it.s("vet"), it.s("withdraw_until"), it.s("next_due"), it.b("healed"), it.s("note"))
+    }
+
+    fun saveHealth(h: Health): Long = upsert("health", h.id, ContentValues().apply {
+        put("cow_id", h.cowId); put("date", h.date); put("type", h.type.name); put("title", h.title); put("medicine", h.medicine)
+        put("cost", h.cost); put("vet", h.vet); put("withdraw_until", h.withdrawUntil); put("next_due", h.nextDue)
+        put("healed", if (h.healed) 1 else 0); put("note", h.note)
+    })
+
+    fun deleteHealth(id: Long) = remove("health", id)
+
+    // ---- breeding ----
+    fun breeding(): List<Breeding> = query("SELECT * FROM breeding ORDER BY date DESC, id DESC") {
+        Breeding(it.l("id"), it.l("cow_id"), it.s("date"), enumOr(it.s("type"), BreedType.INSEM), it.s("note"))
+    }
+
+    fun saveBreeding(b: Breeding): Long = upsert("breeding", b.id, ContentValues().apply {
+        put("cow_id", b.cowId); put("date", b.date); put("type", b.type.name); put("note", b.note)
+    })
+
+    fun deleteBreeding(id: Long) = remove("breeding", id)
+
+    // ---- money ----
+    fun expenses(from: String = "0000", to: String = "9999"): List<Expense> =
+        query("SELECT * FROM expenses WHERE date BETWEEN ? AND ? ORDER BY date DESC, id DESC", arrayOf(from, to)) {
+            Expense(it.l("id"), it.s("date"), enumOr(it.s("cat"), ExpenseCat.OTHER), it.d("amount"), it.d("qty"), it.s("unit"), it.s("note"), it.s("photo"))
+        }
+
+    fun saveExpense(e: Expense): Long = upsert("expenses", e.id, ContentValues().apply {
+        put("date", e.date); put("cat", e.cat.name); put("amount", e.amount); put("qty", e.qty)
+        put("unit", e.unit); put("note", e.note); put("photo", e.photo)
+    })
+
+    fun deleteExpense(id: Long) = remove("expenses", id)
+
+    fun sales(from: String = "0000", to: String = "9999"): List<Sale> =
+        query("SELECT * FROM sales WHERE date BETWEEN ? AND ? ORDER BY date DESC, id DESC", arrayOf(from, to)) {
+            Sale(it.l("id"), it.s("date"), it.s("buyer"), it.d("liters"), it.d("price"), it.d("paid"), it.s("note"))
+        }
+
+    fun saveSale(s: Sale): Long = upsert("sales", s.id, ContentValues().apply {
+        put("date", s.date); put("buyer", s.buyer); put("liters", s.liters); put("price", s.price); put("paid", s.paid); put("note", s.note)
+    })
+
+    fun deleteSale(id: Long) = remove("sales", id)
+
+    // ---- milk days ----
     fun day(date: String): DayRecord? = days(date, date).firstOrNull()
 
     /** Days between [from] and [to] (inclusive, yyyy-MM-dd), newest first. */
     fun days(from: String, to: String): List<DayRecord> {
-        val db = readableDatabase
         val args = arrayOf(from, to)
         val am = HashMap<String, MutableMap<Long, Double>>()
         val pm = HashMap<String, MutableMap<Long, Double>>()
-        db.rawQuery("SELECT date, cow_id, session, liters FROM entries WHERE date BETWEEN ? AND ?", args).use { c ->
-            while (c.moveToNext()) {
-                val m = if (c.getInt(2) == 0) am else pm
-                m.getOrPut(c.getString(0)) { HashMap() }[c.getLong(1)] = c.getDouble(3)
-            }
+        query("SELECT date, cow_id, session, liters FROM entries WHERE date BETWEEN ? AND ?", args) { c ->
+            val m = if (c.getInt(2) == 0) am else pm
+            m.getOrPut(c.getString(0)) { HashMap() }[c.getLong(1)] = c.getDouble(3)
         }
         val media = HashMap<String, MutableList<Media>>()
-        db.rawQuery("SELECT id, date, type, file FROM media WHERE date BETWEEN ? AND ? ORDER BY id", args).use { c ->
-            while (c.moveToNext()) {
-                media.getOrPut(c.getString(1)) { ArrayList() } += Media(c.getLong(0), c.getString(1), c.getString(2), c.getString(3))
-            }
+        query("SELECT id, date, type, file FROM media WHERE date BETWEEN ? AND ? ORDER BY id", args) { c ->
+            media.getOrPut(c.getString(1)) { ArrayList() } += Media(c.getLong(0), c.getString(1), c.getString(2), c.getString(3))
         }
-        return db.rawQuery("SELECT date, am_all, pm_all, note FROM days WHERE date BETWEEN ? AND ? ORDER BY date DESC", args).use { c ->
-            buildList {
-                while (c.moveToNext()) {
-                    val d = c.getString(0)
-                    add(DayRecord(d, am[d] ?: emptyMap(), pm[d] ?: emptyMap(), c.getDouble(1), c.getDouble(2), c.getString(3), media[d] ?: emptyList()))
-                }
-            }
+        return query("SELECT date, am_all, pm_all, note FROM days WHERE date BETWEEN ? AND ? ORDER BY date DESC", args) { c ->
+            val d = c.getString(0)
+            DayRecord(d, am[d] ?: emptyMap(), pm[d] ?: emptyMap(), c.getDouble(1), c.getDouble(2), c.getString(3), media[d] ?: emptyList())
         }
     }
 
     fun recent(limit: Int): List<DayRecord> {
-        val dates = readableDatabase.rawQuery("SELECT date FROM days ORDER BY date DESC LIMIT $limit", null).use { c ->
-            buildList { while (c.moveToNext()) add(c.getString(0)) }
-        }
+        val dates = query("SELECT date FROM days ORDER BY date DESC LIMIT $limit") { it.getString(0) }
         if (dates.isEmpty()) return emptyList()
         return days(dates.last(), dates.first())
     }
@@ -80,10 +156,7 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 1) {
         db.beginTransaction()
         try {
             db.insertWithOnConflict("days", null, ContentValues().apply {
-                put("date", r.date)
-                put("am_all", r.amAll)
-                put("pm_all", r.pmAll)
-                put("note", r.note)
+                put("date", r.date); put("am_all", r.amAll); put("pm_all", r.pmAll); put("note", r.note)
             }, SQLiteDatabase.CONFLICT_REPLACE)
             db.delete("entries", "date=?", arrayOf(r.date))
             for ((s, m) in listOf(0 to r.am, 1 to r.pm)) for ((cow, l) in m) if (l > 0) {
@@ -108,7 +181,7 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 1) {
 
     fun clearAll() {
         val db = writableDatabase
-        for (t in listOf("days", "entries", "media", "cows")) db.delete(t, null, null)
+        for (t in listOf("days", "entries", "media", "cows", "health", "breeding", "expenses", "sales")) db.delete(t, null, null)
         db.delete("sqlite_sequence", null, null)
     }
 }

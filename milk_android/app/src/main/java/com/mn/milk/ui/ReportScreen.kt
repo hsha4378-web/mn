@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mn.milk.MilkVm
 import com.mn.milk.data.CowRow
-import com.mn.milk.data.RangeType
+import com.mn.milk.data.*
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -44,7 +44,7 @@ fun ReportScreen(vm: MilkVm, pad: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("ڕاپۆرت و ئامار", fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 4.dp))
+            ScreenTitle("ڕاپۆرتی شیر")
         }
         item {
             Segmented(
@@ -59,7 +59,7 @@ fun ReportScreen(vm: MilkVm, pad: PaddingValues) {
         item { RangeBar(vm) }
         if (r != null) {
             item {
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(HeroBrush).padding(20.dp)) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(P.hero).padding(20.dp)) {
                     Column {
                         Text("کۆی گشتیی شیر", color = Color.White.copy(.85f))
                         Row(verticalAlignment = Alignment.Bottom) {
@@ -73,15 +73,26 @@ fun ReportScreen(vm: MilkVm, pad: PaddingValues) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(Icons.Rounded.WbSunny, "بەیانی", r.am, r.total, Sun, SunSoft, Modifier.weight(1f))
-                    StatTile(Icons.Rounded.DarkMode, "ئێوارە", r.pm, r.total, Moon, MoonSoft, Modifier.weight(1f))
+                    StatTile(Icons.Rounded.WbSunny, "بەیانی", r.am, r.total, P.sun, P.sunSoft, Modifier.weight(1f))
+                    StatTile(Icons.Rounded.DarkMode, "ئێوارە", r.pm, r.total, P.moon, P.moonSoft, Modifier.weight(1f))
                 }
             }
             item { SectionTitle("بەپێی مانگا") }
             if (r.rows.isEmpty()) item {
-                Text("لەم ماوەیەدا هیچ داتایەک نییە", color = Muted, modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center)
+                Text("لەم ماوەیەدا هیچ داتایەک نییە", color = P.muted, modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center)
             }
-            itemsIndexed(r.rows) { i, row -> CowStatCard(i + 1, row) }
+            itemsIndexed(r.rows) { i, row -> CowStatCard(vm, i + 1, row) }
+            item {
+                val months = monthlyTotals(vm.year, YearMonth.now())
+                AppCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("بەراوردی مانگەکان", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("${lit(months.last().second)} L ئەم مانگە", color = P.teal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    BarChart(months.map { it.second }, months.map { it.first.monthValue.toString() }, P.teal)
+                }
+            }
             item {
                 OutlinedButton(
                     {
@@ -115,7 +126,7 @@ private fun RangeBar(vm: MilkVm) {
             RangeType.WEEK -> {
                 val (f, t) = vm.reportRange()
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.DateRange, null, tint = Teal)
+                    Icon(Icons.Rounded.DateRange, null, tint = P.teal)
                     Spacer(Modifier.width(10.dp))
                     Text("٧ ڕۆژی کۆتایی: ${f.kuShort()} – ${t.kuShort()}", fontWeight = FontWeight.SemiBold)
                 }
@@ -139,53 +150,44 @@ private fun RangeBar(vm: MilkVm) {
 }
 
 @Composable
-private fun Stepper(label: String, prev: () -> Unit, next: (() -> Unit)?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(prev) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "پێشوو") }
-        Text(label, Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        FilledTonalIconButton({ next?.invoke() }, enabled = next != null) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "دواتر") }
-    }
-}
-
-@Composable
 private fun StatTile(icon: ImageVector, label: String, v: Double, total: Double, fg: Color, bg: Color, modifier: Modifier) {
     AppCard(modifier) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = fg)
         }
         Spacer(Modifier.height(10.dp))
-        Text(label, color = Muted, fontSize = 13.sp)
+        Text(label, color = P.muted, fontSize = 13.sp)
         Text("${lit(v)} L", fontWeight = FontWeight.Black, fontSize = 22.sp)
         Text(pct(if (total == 0.0) 0.0 else v / total * 100), color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
-private fun CowStatCard(rank: Int, x: CowRow) {
+private fun CowStatCard(vm: MilkVm, rank: Int, x: CowRow) {
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CowAvatar(x.cowId, x.name)
+            CowAvatar(x.cowId, x.name, photo = vm.cow(x.cowId ?: -1)?.photo ?: "")
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(x.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("ڕیزی $rank", color = Muted, fontSize = 12.sp)
+                Text("ڕیزی $rank", color = P.muted, fontSize = 12.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("${lit(x.total)} L", fontWeight = FontWeight.Black, fontSize = 20.sp, color = Teal)
-                Text(pct(x.percent), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("${lit(x.total)} L", fontWeight = FontWeight.Black, fontSize = 20.sp, color = P.teal)
+                Text(pct(x.percent), color = P.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(10.dp))
         LinearProgressIndicator(
             progress = { (x.percent / 100).toFloat().coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-            color = Teal, trackColor = TealSoft, strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {},
+            color = P.teal, trackColor = P.tealSoft, strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {},
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Pill(lit(x.am), Icons.Rounded.WbSunny, Color(0xFFB45309), SunSoft)
-            Pill(lit(x.pm), Icons.Rounded.DarkMode, Moon, MoonSoft)
-            Pill("${lit(x.avg)} /ڕۆژ", Icons.Rounded.Timeline, TealDark, TealSoft)
+            Pill(lit(x.am), Icons.Rounded.WbSunny, P.sunInk, P.sunSoft)
+            Pill(lit(x.pm), Icons.Rounded.DarkMode, P.moon, P.moonSoft)
+            Pill("${lit(x.avg)} /ڕۆژ", Icons.Rounded.Timeline, P.tealInk, P.tealSoft)
         }
     }
 }
