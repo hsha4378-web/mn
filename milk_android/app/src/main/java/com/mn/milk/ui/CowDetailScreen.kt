@@ -85,7 +85,7 @@ fun CowDetailScreen(vm: MilkVm, id: Long, close: () -> Unit) {
                             val bits = listOfNotNull(
                                 c.tag.takeIf { it.isNotBlank() }?.let { "#$it" },
                                 c.birth.toDateOrNull()?.let { ageText(it) },
-                                c.mother.takeIf { it.isNotBlank() }?.let { "دایک: $it" },
+                                c.mother.takeIf { it.isNotBlank() }?.let { "دایکی: $it" },
                             )
                             if (bits.isNotEmpty()) Text(bits.joinToString(" · "), color = P.muted, fontSize = 13.sp)
                             Spacer(Modifier.height(6.dp))

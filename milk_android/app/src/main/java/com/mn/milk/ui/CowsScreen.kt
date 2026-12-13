@@ -108,7 +108,7 @@ fun CowForm(vm: MilkVm, start: Cow, close: () -> Unit) {
         TextInput(c.tag, { c = c.copy(tag = it) }, "ژمارەی گوێچکە", icon = Icons.Rounded.Tag)
         DateField("بەرواری لەدایکبوون", c.birth, { c = c.copy(birth = it) }, optional = true)
         c.birth.toDateOrNull()?.let { Text("تەمەن: ${ageText(it)}", color = P.muted, fontSize = 13.sp) }
-        TextInput(c.mother, { c = c.copy(mother = it) }, "دایک", icon = Icons.Rounded.FamilyRestroom)
+        TextInput(c.mother, { c = c.copy(mother = it) }, "ناوی دایکی ئەم مانگایە (ئارەزوومەندانە)", icon = Icons.Rounded.FamilyRestroom)
         Text("دۆخ", fontWeight = FontWeight.Bold)
         ChipPicker(CowStatus.entries.map { it to it.label }, c.status) { c = c.copy(status = it) }
         TextInput(c.note, { c = c.copy(note = it) }, "تێبینی", lines = 3, icon = Icons.Rounded.EditNote)

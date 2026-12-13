@@ -274,7 +274,7 @@ fun FormScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var confirm by remember { mutableStateOf(false) }
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Scaffold(
                 containerColor = P.bg,
@@ -287,7 +287,7 @@ fun FormScreen(
                     )
                 },
                 bottomBar = {
-                    Box(Modifier.navigationBarsPadding().imePadding().padding(16.dp)) {
+                    Box(Modifier.imePadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)) {
                         Button(
                             onSave, Modifier.fillMaxWidth().height(56.dp), enabled = saveEnabled,
                             shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = P.teal),
