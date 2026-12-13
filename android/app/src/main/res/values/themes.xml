@@ -1,21 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="accent">#FF2F8CFF</color>
-    <color name="bg">#FF101114</color>
-    <color name="ic_bg">#FF16202E</color>
+    <!-- Brand palette -->
+    <color name="bg">#FF080C12</color>
+    <color name="surface">#FF0F1520</color>
+    <color name="surface2">#FF161E2E</color>
+    <color name="accent">#FF00C8F0</color>
+    <color name="accent_dim">#2200C8F0</color>
+    <color name="accent2">#FF0062FF</color>
+    <color name="on_surface">#FFDDE5F0</color>
+    <color name="on_surface_dim">#99B0C0D0</color>
+    <color name="border">#22FFFFFF</color>
+    <color name="ic_bg">#FF0F1520</color>
 
     <style name="Theme.IPCam" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnPrimary">#FF000000</item>
+        <item name="colorSecondary">@color/accent2</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/surface2</item>
+        <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
+        <item name="windowActionModeOverlay">true</item>
+        <!-- Tabs -->
+        <item name="tabStyle">@style/Tab.IPCam</item>
+        <!-- Toolbar -->
+        <item name="toolbarStyle">@style/Toolbar.IPCam</item>
+        <!-- Cards -->
+        <item name="materialCardViewStyle">@style/Card.IPCam</item>
+        <!-- FAB -->
+        <item name="extendedFloatingActionButtonStyle">@style/FAB.IPCam</item>
+        <item name="floatingActionButtonStyle">@style/FAB.IPCam</item>
+        <!-- Buttons -->
+        <item name="materialButtonStyle">@style/Button.IPCam</item>
     </style>
 
-    <!-- screens without their own toolbar -->
     <style name="Theme.IPCam.Bar" parent="Theme.Material3.Dark">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnPrimary">#FF000000</item>
+        <item name="colorSecondary">@color/accent2</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
@@ -23,20 +49,64 @@
 
     <style name="Theme.IPCam.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28" xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28"
+            xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
     </style>
 
+    <!-- ── Toolbar ──────────────────────────────────────────────────── -->
+    <style name="Toolbar.IPCam" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/bg</item>
+        <item name="titleTextColor">@color/on_surface</item>
+        <item name="navigationIconTint">@color/accent</item>
+    </style>
+
+    <!-- ── Tabs: pill style ─────────────────────────────────────────── -->
+    <style name="Tab.IPCam" parent="Widget.Material3.TabLayout">
+        <item name="android:background">@color/bg</item>
+        <item name="tabBackground">@color/bg</item>
+        <item name="tabSelectedTextColor">@color/accent</item>
+        <item name="tabTextColor">@color/on_surface_dim</item>
+        <item name="tabIndicatorColor">@color/accent</item>
+        <item name="tabIndicatorHeight">2dp</item>
+        <item name="tabIndicatorGravity">bottom</item>
+        <item name="tabRippleColor">@color/accent_dim</item>
+    </style>
+
+    <!-- ── Cards ────────────────────────────────────────────────────── -->
+    <style name="Card.IPCam" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">10dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- ── FAB ──────────────────────────────────────────────────────── -->
+    <style name="FAB.IPCam" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="backgroundTint">@color/accent</item>
+        <item name="tint">#FF000000</item>
+    </style>
+
+    <!-- ── Buttons ──────────────────────────────────────────────────── -->
+    <style name="Button.IPCam" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/accent</item>
+        <item name="android:textColor">#FF000000</item>
+        <item name="cornerRadius">8dp</item>
+    </style>
+
+    <!-- ── Player overlays ──────────────────────────────────────────── -->
     <style name="PtzButton">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:layout_margin">1dp</item>
-        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textColor">@color/accent</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:padding">0dp</item>
         <item name="android:textSize">18sp</item>
     </style>
+
     <style name="PlayerButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
@@ -45,5 +115,10 @@
         <item name="android:padding">12dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">@color/on_surface</item>
+    </style>
+
+    <style name="PlayerButtonActive" parent="PlayerButton">
+        <item name="android:tint">@color/accent</item>
     </style>
 </resources>

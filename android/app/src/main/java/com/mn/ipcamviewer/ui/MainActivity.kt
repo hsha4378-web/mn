@@ -62,7 +62,16 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             override fun onTabUnselected(tab: TabLayout.Tab) {}
             override fun onTabReselected(tab: TabLayout.Tab) {}
         })
-        setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
+        // new inline toolbar buttons (layout no longer uses a MaterialToolbar)
+        supportActionBar?.hide()
+        findViewById<android.widget.ImageButton>(R.id.btnDiscover).setOnClickListener { openAutoSetup() }
+        findViewById<android.widget.ImageButton>(R.id.btnLayout).setOnClickListener { chooseLayout() }
+        findViewById<android.widget.ImageButton>(R.id.btnMenu).setOnClickListener { v ->
+            val popup = androidx.appcompat.widget.PopupMenu(this, v)
+            popup.menuInflater.inflate(R.menu.main, popup.menu)
+            popup.setOnMenuItemClickListener { onOptionsItemSelected(it) }
+            popup.show()
+        }
         findViewById<FloatingActionButton>(R.id.fab).setOnClickListener {
             startActivity(Intent(this, EditCameraActivity::class.java))
         }

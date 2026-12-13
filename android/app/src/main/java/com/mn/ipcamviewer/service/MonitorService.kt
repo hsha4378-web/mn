@@ -53,7 +53,7 @@ class MonitorService : Service() {
             if (checkStatus) lastStatusCheck = now
             for (cam in cams) {
                 if (checkStatus) pool.execute { checkOnline(cam) }
-                if (cam.aiEnabled && !AiWatcher.isLive(cam.id) && online[cam.id] != false && busy.add(cam.id)) {
+                if (cam.aiEnabled && online[cam.id] != false && busy.add(cam.id)) {
                     pool.execute { try { analyse(cam) } finally { busy.remove(cam.id) } }
                 }
             }
@@ -94,7 +94,7 @@ class MonitorService : Service() {
             AiWatcher(applicationContext, { cam.id }, { cam.name },
                 { gw, gh -> frames[cam.id]?.let { b -> if (gw == b.width && gh == b.height) b else Bitmap.createScaledBitmap(b, gw, gh, true) } },
                 { frames[cam.id]?.let { it.width to it.height } ?: (0 to 0) },
-                { }, { CameraStore.get(applicationContext).get(cam.id)?.zones ?: "" }, foreground = false)
+                { })
         }
         main.post { w.tick() }
     }

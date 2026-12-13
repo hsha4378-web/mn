@@ -5,101 +5,62 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
-    <FrameLayout
-        android:id="@+id/videoHost"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+    <FrameLayout android:id="@+id/videoHost" android:layout_width="match_parent" android:layout_height="match_parent" />
 
-    <!-- PTZ mode: drag anywhere on the video -->
-    <com.mn.ipcamviewer.ui.PtzTouchView
-        android:id="@+id/ptzTouch"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
+    <com.mn.ipcamviewer.ui.PtzTouchView android:id="@+id/ptzTouch"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
 
-    <!-- always visible: resolution · fps · codec · data rate -->
-    <TextView
-        android:id="@+id/streamInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:background="#66000000"
-        android:paddingStart="6dp"
-        android:paddingTop="1dp"
-        android:paddingEnd="6dp"
-        android:paddingBottom="1dp"
-        android:textColor="#E6FFFFFF"
-        android:textDirection="ltr"
-        android:textSize="11sp" />
+    <TextView android:id="@+id/streamInfo"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal" android:layout_marginTop="56dp"
+        android:background="#CC0F1520" android:paddingStart="10dp" android:paddingTop="3dp"
+        android:paddingEnd="10dp" android:paddingBottom="3dp"
+        android:textColor="#B3DDE5F0" android:textDirection="ltr" android:textSize="10sp" />
 
-    <LinearLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:background="#99000000"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="4dp">
-        <ImageButton
-            android:id="@+id/back"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+    <LinearLayout android:id="@+id/topBar"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_gravity="top" android:background="#E6080C12"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="4dp" android:paddingEnd="4dp">
+        <ImageButton android:id="@+id/back" android:layout_width="44dp" android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_back" />
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:textColor="@android:color/white"
-            android:textSize="17sp" />
-        <ImageButton android:id="@+id/btnEvents" style="@style/PlayerButton" android:contentDescription="@string/detections" android:src="@drawable/ic_list" />
-        <ImageButton android:id="@+id/btnInfo" style="@style/PlayerButton" android:contentDescription="@string/stream_info" android:src="@drawable/ic_info" />
-        <ImageButton android:id="@+id/btnPlayback" style="@style/PlayerButton" android:contentDescription="@string/playback" android:src="@drawable/ic_history" />
-        <ImageButton android:id="@+id/btnPin" style="@style/PlayerButton" android:contentDescription="@string/open_on_start" android:src="@drawable/ic_pin" />
-        <ImageButton android:id="@+id/btnMore" style="@style/PlayerButton" android:contentDescription="@string/more" android:src="@drawable/ic_more" />
+            android:src="@drawable/ic_back" android:tint="@color/on_surface" />
+        <TextView android:id="@+id/title"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:textColor="@color/on_surface" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+        <ImageButton android:id="@+id/btnEvents"   style="@style/PlayerButton" android:contentDescription="@string/detections"   android:src="@drawable/ic_list" />
+        <ImageButton android:id="@+id/btnInfo"     style="@style/PlayerButton" android:contentDescription="@string/stream_info"  android:src="@drawable/ic_info" />
+        <ImageButton android:id="@+id/btnPlayback" style="@style/PlayerButton" android:contentDescription="@string/playback"     android:src="@drawable/ic_history" />
+        <ImageButton android:id="@+id/btnPin"      style="@style/PlayerButton" android:contentDescription="@string/open_on_start" android:src="@drawable/ic_pin" />
+        <ImageButton android:id="@+id/btnMore"     style="@style/PlayerButton" android:contentDescription="@string/more"         android:src="@drawable/ic_more" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="#99000000"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:padding="6dp">
-        <ImageButton android:id="@+id/btnSnapshot" style="@style/PlayerButton" android:contentDescription="@string/snapshot" android:src="@drawable/ic_snapshot" />
-        <ImageButton android:id="@+id/btnRecord" style="@style/PlayerButton" android:contentDescription="@string/record" android:src="@drawable/ic_record" />
-        <ImageButton android:id="@+id/btnSound" style="@style/PlayerButton" android:contentDescription="@string/sound" android:src="@drawable/ic_volume_off" />
-        <ImageButton android:id="@+id/btnTalk" style="@style/PlayerButton" android:contentDescription="@string/talk" android:src="@drawable/ic_mic" />
-        <ImageButton android:id="@+id/btnMotion" style="@style/PlayerButton" android:contentDescription="@string/motion" android:src="@drawable/ic_motion" />
-        <ImageButton android:id="@+id/btnAi" style="@style/PlayerButton" android:contentDescription="@string/ai" android:src="@drawable/ic_ai" />
-        <ImageButton android:id="@+id/btnPtz" style="@style/PlayerButton" android:contentDescription="@string/ptz" android:src="@drawable/ic_ptz" />
-        <ImageButton android:id="@+id/btnZoom" style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
+    <LinearLayout android:id="@+id/bottomBar"
+        android:layout_width="match_parent" android:layout_height="56dp"
+        android:layout_gravity="bottom" android:background="#E6080C12"
+        android:gravity="center" android:orientation="horizontal"
+        android:paddingStart="4dp" android:paddingEnd="4dp">
+        <ImageButton android:id="@+id/btnSnapshot" style="@style/PlayerButton" android:contentDescription="@string/snapshot"   android:src="@drawable/ic_snapshot" />
+        <ImageButton android:id="@+id/btnRecord"   style="@style/PlayerButton" android:contentDescription="@string/record"     android:src="@drawable/ic_record" />
+        <ImageButton android:id="@+id/btnSound"    style="@style/PlayerButton" android:contentDescription="@string/sound"      android:src="@drawable/ic_volume_off" />
+        <ImageButton android:id="@+id/btnTalk"     style="@style/PlayerButton" android:contentDescription="@string/talk"       android:src="@drawable/ic_mic" />
+        <ImageButton android:id="@+id/btnMotion"   style="@style/PlayerButton" android:contentDescription="@string/motion"     android:src="@drawable/ic_motion" />
+        <ImageButton android:id="@+id/btnAi"       style="@style/PlayerButton" android:contentDescription="@string/ai"         android:src="@drawable/ic_ai" />
+        <ImageButton android:id="@+id/btnPtz"      style="@style/PlayerButton" android:contentDescription="@string/ptz"        android:src="@drawable/ic_ptz" />
+        <ImageButton android:id="@+id/btnZoom"     style="@style/PlayerButton" android:contentDescription="@string/reset_zoom" android:src="@drawable/ic_zoom_reset" />
     </LinearLayout>
 
-    <!-- small PTZ tools, bottom corner -->
-    <LinearLayout
-        android:id="@+id/ptzPanel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="76dp"
-        android:background="#55000000"
-        android:layoutDirection="ltr"
-        android:orientation="horizontal"
-        android:padding="2dp"
-        android:visibility="gone">
+    <LinearLayout android:id="@+id/ptzPanel"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="64dp"
+        android:background="#CC0F1520" android:layoutDirection="ltr"
+        android:orientation="horizontal" android:padding="4dp" android:visibility="gone">
         <Button android:id="@+id/ptzZoomOut" style="@style/PtzButton" android:text="−" />
-        <Button android:id="@+id/ptzZoomIn" style="@style/PtzButton" android:text="+" />
-        <Button android:id="@+id/ptzHome" style="@style/PtzButton" android:contentDescription="@string/ptz_home" android:text="⌂" />
-        <Button android:id="@+id/invertX" style="@style/PtzButton" android:contentDescription="@string/invert_lr" android:text="⇄" />
-        <Button android:id="@+id/invertY" style="@style/PtzButton" android:contentDescription="@string/invert_ud" android:text="⇅" />
+        <Button android:id="@+id/ptzZoomIn"  style="@style/PtzButton" android:text="+" />
+        <Button android:id="@+id/ptzHome"    style="@style/PtzButton" android:contentDescription="@string/ptz_home"  android:text="⌂" />
+        <Button android:id="@+id/invertX"    style="@style/PtzButton" android:contentDescription="@string/invert_lr" android:text="⇄" />
+        <Button android:id="@+id/invertY"    style="@style/PtzButton" android:contentDescription="@string/invert_ud" android:text="⇅" />
     </LinearLayout>
 </FrameLayout>

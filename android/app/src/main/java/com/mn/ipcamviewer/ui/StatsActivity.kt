@@ -18,6 +18,8 @@ import com.mn.ipcamviewer.ai.AiEvent
 import com.mn.ipcamviewer.ai.AiEventStore
 import com.mn.ipcamviewer.ai.Kind
 import com.mn.ipcamviewer.ai.PlateLists
+import com.mn.ipcamviewer.ai.PlateList
+import com.mn.ipcamviewer.ai.PlateMatch
 import com.mn.ipcamviewer.net.Playback
 import java.util.Calendar
 import java.util.Locale
@@ -93,8 +95,8 @@ class StatsActivity : AppCompatActivity() {
         top.text = if (s.topPlates.isEmpty()) "" else buildString {
             append(getString(R.string.stats_top_plates)).append('\n')
             for ((p, n) in s.topPlates) {
-                val l = PlateLists.listOf(this@StatsActivity, p)?.list
-                val mark = when (l) { PlateLists.BLACK -> " ⛔"; PlateLists.WHITE -> " ✓"; else -> "" }
+                val pl = PlateLists.get(this@StatsActivity); val l = PlateMatch.find(p, pl.get(PlateList.BLACK), pl.get(PlateList.WHITE))
+                val mark = when (l) { PlateList.BLACK -> " ⛔"; PlateList.WHITE -> " ✓"; else -> "" }
                 append(EventsActivity.ltr(p)).append(" — ").append(getString(R.string.times_seen, n)).append(mark).append('\n')
             }
         }
@@ -122,9 +124,9 @@ class StatsActivity : AppCompatActivity() {
                 if (days == 1) String.format(Locale.US, "%02d", i)
                 else { cal.timeInMillis = from + i * 24 * 3600_000L + 12 * 3600_000L; String.format(Locale.US, "%d/%d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1) }
             }
-            val plates = events.filter { it.plate.isNotEmpty() }.groupingBy { PlateLists.k(it.plate) }.eachCount()
-            val names = events.filter { it.plate.isNotEmpty() }.associate { PlateLists.k(it.plate) to it.plate }
-            val topPlates = plates.entries.sortedByDescending { it.value }.take(10).map { (names[it.key] ?: it.key) to it.value }
+            val plates = events.filter { it.plate.isNotEmpty() }.groupingBy { PlateMatch.key(it.plate) }.eachCount()
+            val names = events.filter { it.plate.isNotEmpty() }.associate { PlateMatch.key(it.plate) to it.plate }
+            val topPlates: List<Pair<String,Int>> = plates.entries.sortedByDescending { (_, cnt) -> cnt }.take(10).map { (k2, cnt) -> (names[k2] ?: k2) to cnt }
             return Stats(pb.sum(), vb.sum(), plates.size, labels, pb, vb, topPlates)
         }
     }

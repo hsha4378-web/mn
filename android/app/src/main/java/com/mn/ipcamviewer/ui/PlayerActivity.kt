@@ -164,7 +164,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         val cam = view.camera
         android.widget.PopupMenu(this, anchor).apply {
             menu.add(0, 1, 0, R.string.ai_zones)
-            menu.add(0, 2, 0, R.string.alerts_for_camera).apply { isCheckable = true; isChecked = cam.monitor }
+            menu.add(0, 2, 0, R.string.alerts_for_camera).also { it.isCheckable = true; it.isChecked = cam.monitor }
             menu.add(0, 3, 0, R.string.diagnostics)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {

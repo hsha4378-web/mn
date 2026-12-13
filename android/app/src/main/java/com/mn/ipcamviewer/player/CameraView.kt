@@ -100,7 +100,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val infoLabel = label(Gravity.TOP or Gravity.END)
     private val recLabel = label(Gravity.BOTTOM or Gravity.START).apply { setTextColor(Color.rgb(255, 80, 80)); text = "● REC" }
     private val statusLabel = TextView(context).apply {
-        setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(12), dp(8))
+        setTextColor(0xFFDDE5F0.toInt()); gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(12), dp(8))
         setBackgroundColor(Color.argb(150, 0, 0, 0)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         maxLines = 7; ellipsize = android.text.TextUtils.TruncateAt.END
     }
@@ -111,7 +111,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val ai by lazy {
         com.mn.ipcamviewer.ai.AiWatcher(context, { camera.id }, { camera.name },
             { w, h -> if (status == Status.LIVE) grabFrame(w, h) else null }, { videoWidth to videoHeight },
-            { b -> aiBoxes = b; invalidate() }, { camera.zones })
+            { b -> aiBoxes = b; invalidate() })
     }
     private val aiTick = object : Runnable {
         override fun run() {
@@ -122,7 +122,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         }
     }
     private val aiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val aiText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val aiText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFDDE5F0.toInt() }
     private val aiTextBg = Paint().apply { color = Color.argb(160, 0, 0, 0) }
 
     private var player: MediaPlayer? = null
@@ -243,7 +243,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private fun label(g: Int) = TextView(context).apply {
-        setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+        setTextColor(0xFFDDE5F0.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
         setBackgroundColor(Color.argb(140, 0, 0, 0)); setPadding(dp(6), dp(2), dp(6), dp(2))
         gravity = g
     }

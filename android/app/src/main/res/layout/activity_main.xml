@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -10,21 +11,81 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <!-- ── Top bar ─────────────────────────────────── -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:title="@string/app_name" />
+            android:layout_height="56dp"
+            android:background="@color/bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="4dp">
 
-        <!-- one tab per group (by default one group per IP address) -->
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/app_name"
+                android:textColor="@color/on_surface"
+                android:textSize="20sp"
+                android:letterSpacing="0.02" />
+
+            <ImageButton
+                android:id="@+id/btnDiscover"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@android:drawable/ic_menu_search"
+                android:tint="@color/on_surface"
+                android:contentDescription="@string/discover" />
+
+            <ImageButton
+                android:id="@+id/btnLayout"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@android:drawable/ic_dialog_dialer"
+                android:tint="@color/on_surface"
+                android:contentDescription="@string/layout" />
+
+            <ImageButton
+                android:id="@+id/btnMenu"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@drawable/ic_more"
+                android:tint="@color/on_surface"
+                android:contentDescription="@string/more" />
+        </LinearLayout>
+
+        <!-- ── Group tabs ──────────────────────────────── -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/groupTabs"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
+            android:background="@color/bg"
             android:visibility="gone"
             app:tabGravity="start"
-            app:tabMode="scrollable" />
+            app:tabMode="scrollable"
+            app:tabPaddingStart="8dp"
+            app:tabPaddingEnd="8dp"
+            app:tabSelectedTextColor="@color/accent"
+            app:tabTextColor="@color/on_surface_dim"
+            app:tabIndicatorColor="@color/accent"
+            app:tabIndicatorHeight="2dp"
+            app:tabRippleColor="@color/accent_dim" />
 
+        <!-- thin separator -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border" />
+
+        <!-- ── Camera grid ─────────────────────────────── -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -42,29 +103,37 @@
                     android:padding="2dp" />
             </androidx.core.widget.NestedScrollView>
 
+            <!-- Empty state -->
             <LinearLayout
                 android:id="@+id/empty"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="32dp">
+                android:padding="40dp">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="@string/no_cameras"
-                    android:textSize="16sp" />
+                    android:textColor="@color/on_surface_dim"
+                    android:textSize="15sp" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/emptyScan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/auto_setup" />
+                    android:layout_marginTop="20dp"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:text="@string/auto_setup"
+                    app:cornerRadius="24dp" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
 
+    <!-- ── FAB ─────────────────────────────────────────── -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
@@ -72,5 +141,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="20dp"
         android:contentDescription="@string/add"
-        android:src="@android:drawable/ic_input_add" />
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="@color/accent"
+        app:tint="#FF000000" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
