@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<title>بەرهەمی شیر</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,"Noto Naskh Arabic","Segoe UI",sans-serif;background:#f1f5f4;color:#0f172a;padding-bottom:70px}
+header{background:#0f766e;color:#fff;padding:14px;text-align:center;font-size:20px;font-weight:bold;position:sticky;top:0;z-index:5}
+main{padding:12px;max-width:640px;margin:auto}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-family:inherit;background:#0f766e;color:#fff;font-weight:bold;cursor:pointer}
+.btn.big{padding:22px;font-size:22px}
+.btn.sec{background:#e2e8f0;color:#0f172a}
+.btn.red{background:#dc2626}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.row>*{flex:1}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0001}
+input,select,textarea{width:100%;font-family:inherit;font-size:18px;padding:12px;border:2px solid #cbd5e1;border-radius:12px;background:#fff}
+input:focus,textarea:focus{outline:0;border-color:#0f766e}
+.seg{display:flex;background:#e2e8f0;border-radius:12px;padding:3px;margin:8px 0}
+.seg button{flex:1;border:0;padding:12px;font-size:16px;font-family:inherit;border-radius:10px;background:transparent;cursor:pointer}
+.seg button.on{background:#0f766e;color:#fff;font-weight:bold}
+.cow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.cow b{flex:1;font-size:18px}
+.cow input{width:130px;text-align:center}
+.total{background:#0f766e;color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:22px;font-weight:bold;margin:10px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #cbd5e1;z-index:5}
+nav button{flex:1;border:0;background:none;padding:14px 4px;font-size:16px;font-family:inherit;cursor:pointer;color:#475569}
+nav button.on{color:#0f766e;font-weight:bold;border-top:3px solid #0f766e}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid #e2e8f0}
+th{background:#f1f5f9}
+.hide{display:none!important}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.thumbs div{position:relative}
+.thumbs img{width:80px;height:80px;object-fit:cover;border-radius:10px}
+.thumbs .x{position:absolute;top:2px;left:2px;background:#dc2626;color:#fff;border:0;border-radius:50%;width:24px;height:24px}
+audio{width:100%;margin:4px 0}
+.rec{background:#fee2e2}
+.muted{color:#64748b;font-size:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:20px;z-index:20;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header id="title">بەرهەمی شیر</header>
+<main>
+<!-- home -->
+<section id="v-home">
+  <button class="btn big" onclick="openForm()">+ تۆماری نوێ</button>
+  <h3>دوایین تۆمارەکان</h3>
+  <div id="list"></div>
+</section>
+
+<!-- form -->
+<section id="v-form" class="hide">
+  <div class="card">
+    <label class="muted">بەروار</label>
+    <input type="date" id="f-date" onchange="loadDate(this.value)">
+    <div class="seg" id="f-sess">
+      <button data-v="am" onclick="setSess('am')">بەیانی</button>
+      <button data-v="pm" onclick="setSess('pm')">ئێوارە</button>
+    </div>
+    <div class="seg" id="f-mode">
+      <button data-v="cow" onclick="setMode('cow')">مانگا بە مانگا</button>
+      <button data-v="all" onclick="setMode('all')">هەمووی پێکەوە</button>
+    </div>
+    <div id="f-cows"></div>
+    <div class="total">کۆ: <span id="f-total">0</span> لیتر</div>
+    <div class="muted" id="f-day"></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button class="btn" id="b-rec" onclick="toggleRec()">🎤 تۆمارکردنی دەنگ</button>
+      <button class="btn" onclick="document.getElementById('f-cam').click()">📷 وێنەگرتن</button>
+    </div>
+    <input type="file" id="f-cam" accept="image/*" capture="environment" class="hide" onchange="addPhoto(this)">
+    <div id="f-audios"></div>
+    <div class="thumbs" id="f-photos"></div>
+    <textarea id="f-note" rows="2" placeholder="تێبینی (ئارەزوومەندانە)" oninput="F.rec.note=this.value"></textarea>
+  </div>
+  <div class="row">
+    <button class="btn" onclick="saveForm()">پاشەکەوتکردن</button>
+    <button class="btn sec" onclick="show('home')">گەڕانەوە</button>
+  </div>
+</section>
+
+<!-- report -->
+<section id="v-report" class="hide">
+  <div class="seg" id="r-range">
+    <button data-v="day" onclick="setRange('day')">ڕۆژانە</button>
+    <button data-v="week" onclick="setRange('week')">هەفتانە</button>
+    <button data-v="month" onclick="setRange('month')">مانگانە</button>
+  </div>
+  <div class="card" id="r-pick">
+    <input type="date" id="r-date" onchange="renderReport()">
+    <input type="month" id="r-month" onchange="renderReport()">
+    <div class="muted" id="r-hint"></div>
+  </div>
+  <div id="r-out"></div>
+  <button class="btn" onclick="exportCSV()">⬇ دابەزاندنی CSV</button>
+</section>
+
+<!-- cows -->
+<section id="v-cows" class="hide">
+  <div class="card">
+    <div class="row">
+      <input id="c-new" placeholder="ناوی مانگای نوێ">
+      <button class="btn sm" style="flex:0 0 auto" onclick="addCow()">زیادکردن</button>
+    </div>
+  </div>
+  <div id="c-list"></div>
+  <div class="card">
+    <button class="btn" onclick="backup()">💾 Backup (هەموو داتا)</button>
+    <div style="height:8px"></div>
+    <button class="btn sec" onclick="document.getElementById('restore').click()">📂 Restore</button>
+    <input type="file" id="restore" accept=".json" class="hide" onchange="restore(this)">
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-t="home" onclick="show('home')">تۆمار</button>
+  <button data-t="report" onclick="show('report')">ڕاپۆرت</button>
+  <button data-t="cows" onclick="show('cows')">مانگاکان</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let db,cows=[],settings={mode:'cow',range:'day'};
+let F={rec:null,sess:'am'};
+const SESS={am:'بەیانی',pm:'ئێوارە'};
+
+/* ---------- IndexedDB ---------- */
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('milkdb',1);
+  r.onupgradeneeded=e=>{const d=e.target.result;
+    d.createObjectStore('cows',{keyPath:'id',autoIncrement:true});
+    d.createObjectStore('records',{keyPath:'date'});
+    d.createObjectStore('settings',{keyPath:'key'});};
+  r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error);});}
+const tx=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const getAll=s=>rq(tx(s).getAll());
+const put=(s,v)=>rq(tx(s,'readwrite').put(v));
+const del=(s,k)=>rq(tx(s,'readwrite').delete(k));
+const getOne=(s,k)=>rq(tx(s).get(k));
+async function setSetting(k,v){settings[k]=v;await put('settings',{key:k,value:v})}
+
+/* ---------- helpers ---------- */
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const num=v=>{v=parseFloat(String(v).replace(',','.'));return isNaN(v)?0:v};
+const fmt=n=>(Math.round(n*100)/100).toString();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cowName=id=>{const c=cows.find(c=>c.id==id);return c?c.name:'؟'};
+function sessTotal(rec,s){let t=num(rec[s+'All']);for(const k in (rec[s]||{}))t+=num(rec[s][k]);return t}
+function newRec(date){return{date,am:{},pm:{},amAll:0,pmAll:0,note:'',photos:[],audios:[]}}
+
+/* ---------- navigation ---------- */
+function show(v){
+  for(const s of ['home','form','report','cows'])$('v-'+s).classList.toggle('hide',s!==v);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(v==='form'?'home':v)));
+  $('title').textContent={home:'بەرهەمی شیر',form:'تۆماری نوێ',report:'ڕاپۆرت و ئامار',cows:'مانگاکان و Backup'}[v];
+  if(v==='home')renderList();
+  if(v==='report')renderReport();
+  if(v==='cows')renderCows();
+  window.scrollTo(0,0);
+}
+function seg(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===val))}
+
+/* ---------- home list ---------- */
+async function renderList(){
+  const all=(await getAll('records')).sort((a,b)=>b.date<a.date?-1:1).slice(0,30);
+  $('list').innerHTML=all.length?all.map(r=>`<div class="card item" onclick="openForm('${r.date}')">
+    <div><b>${r.date}</b><div class="muted">بەیانی: ${fmt(sessTotal(r,'am'))} · ئێوارە: ${fmt(sessTotal(r,'pm'))} ${r.photos.length?'📷':''}${r.audios.length?'🎤':''}</div></div>
+    <div style="display:flex;gap:6px;align-items:center"><b>${fmt(sessTotal(r,'am')+sessTotal(r,'pm'))} L</b>
+    <button class="btn sm red" onclick="event.stopPropagation();delRec('${r.date}')">✕</button></div></div>`).join(''):'<div class="muted">هیچ تۆمارێک نییە</div>';
+}
+async function delRec(d){if(confirm('ئەم تۆمارە بسڕدرێتەوە؟')){await del('records',d);renderList()}}
+
+/* ---------- form ---------- */
+async function openForm(date){
+  date=date||today();
+  $('f-date').value=date;
+  F.sess=new Date().getHours()<12?'am':'pm';
+  await loadDate(date);
+  show('form');
+}
+async function loadDate(date){
+  if(!date){date=today();$('f-date').value=date}
+  F.rec=(await getOne('records',date))||newRec(date);
+  $('f-note').value=F.rec.note||'';
+  renderForm();
+}
+function setSess(s){F.sess=s;renderForm()}
+function setMode(m){setSetting('mode',m);renderForm()}
+function renderForm(){
+  seg('f-sess',F.sess);seg('f-mode',settings.mode);
+  const s=F.sess,r=F.rec;
+  if(settings.mode==='all'){
+    $('f-cows').innerHTML=`<div class="cow"><b>کۆی شیر (لیتر)</b><input inputmode="decimal" value="${r[s+'All']||''}" placeholder="0" oninput="F.rec['${s}All']=num(this.value);calc()"></div>`;
+  }else{
+    const list=cows.filter(c=>c.active||num((r[s]||{})[c.id])>0);
+    $('f-cows').innerHTML=list.length?list.map(c=>`<div class="cow"><b>${esc(c.name)}</b><input inputmode="decimal" value="${(r[s]||{})[c.id]||''}" placeholder="0" oninput="F.rec['${s}'][${c.id}]=num(this.value);calc()"></div>`).join(''):'<div class="muted">سەرەتا مانگا زیاد بکە (بەشی مانگاکان)</div>';
+  }
+  calc();renderMedia();
+}
+function calc(){
+  const r=F.rec;$('f-total').textContent=fmt(sessTotal(r,F.sess));
+  $('f-day').textContent=`کۆی ڕۆژ: بەیانی ${fmt(sessTotal(r,'am'))} + ئێوارە ${fmt(sessTotal(r,'pm'))} = ${fmt(sessTotal(r,'am')+sessTotal(r,'pm'))} لیتر`;
+}
+async function saveForm(){
+  const r=F.rec;
+  if(recorder&&recorder.state==='recording'){toast('سەرەتا تۆمارکردنی دەنگ بوەستێنە');return}
+  for(const s of ['am','pm'])for(const k in r[s])if(!num(r[s][k]))delete r[s][k];
+  await put('records',r);toast('پاشەکەوت کرا ✓');show('home');
+}
+
+/* ---------- media ---------- */
+let urls=[];
+function renderMedia(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const U=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+  $('f-photos').innerHTML=F.rec.photos.map((b,i)=>`<div><img src="${U(b)}"><button class="x" onclick="rmPhoto(${i})">×</button></div>`).join('');
+  $('f-audios').innerHTML=F.rec.audios.map((b,i)=>`<div class="row"><audio controls src="${U(b)}"></audio><button class="btn sm red" style="flex:0 0 auto" onclick="rmAudio(${i})">✕</button></div>`).join('');
+}
+function rmPhoto(i){F.rec.photos.splice(i,1);renderMedia()}
+function rmAudio(i){F.rec.audios.splice(i,1);renderMedia()}
+function addPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{
+    const M=1024,k=Math.min(1,M/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{F.rec.photos.push(b);renderMedia();URL.revokeObjectURL(u)},'image/jpeg',0.6);
+  };
+  img.src=u;inp.value='';
+}
+let recorder=null,chunks=[];
+async function toggleRec(){
+  const b=$('b-rec');
+  if(recorder&&recorder.state==='recording'){recorder.stop();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    recorder=new MediaRecorder(st);chunks=[];
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{
+      st.getTracks().forEach(t=>t.stop());
+      F.rec.audios.push(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
+      b.textContent='🎤 تۆمارکردنی دەنگ';b.classList.remove('red');renderMedia();
+    };
+    recorder.start();b.textContent='⏹ وەستاندن';b.classList.add('red');
+  }catch(e){toast('مایکرۆفۆن بەردەست نییە')}
+}
+
+/* ---------- report ---------- */
+function setRange(r){setSetting('range',r);renderReport()}
+function getRange(){
+  const r=settings.range,t=new Date();
+  if(r==='day'){const d=$('r-date').value||today();return{from:d,to:d,label:d}}
+  if(r==='week'){const f=new Date();f.setDate(t.getDate()-6);return{from:dstr(f),to:today(),label:'٧ ڕۆژی کۆتایی'}}
+  const m=$('r-month').value;
+  if(m){const [y,mo]=m.split('-').map(Number);const last=new Date(y,mo,0).getDate();return{from:m+'-01',to:m+'-'+pad(last),label:m}}
+  const f=new Date();f.setDate(t.getDate()-29);return{from:dstr(f),to:today(),label:'٣٠ ڕۆژی کۆتایی'};
+}
+async function computeReport(){
+  const g=getRange();
+  const recs=(await getAll('records')).filter(r=>r.date>=g.from&&r.date<=g.to);
+  const per={};let am=0,pm=0,bulk=0;
+  for(const r of recs){
+    am+=sessTotal(r,'am');pm+=sessTotal(r,'pm');bulk+=num(r.amAll)+num(r.pmAll);
+    for(const s of ['am','pm'])for(const k in r[s]){per[k]=per[k]||{am:0,pm:0};per[k][s]+=num(r[s][k])}
+  }
+  return{g,days:recs.length,am,pm,bulk,per};
+}
+async function renderReport(){
+  if(!$('r-date').value)$('r-date').value=today();
+  const s=settings.range;seg('r-range',s);
+  $('r-date').classList.toggle('hide',s!=='day');
+  $('r-month').classList.toggle('hide',s!=='month');
+  $('r-hint').textContent=s==='month'&&!$('r-month').value?'مانگ دیاری نەکراوە: ٣٠ ڕۆژی کۆتایی':'';
+  const R=await computeReport(),tot=R.am+R.pm;
+  let rows=Object.keys(R.per).map(id=>{const p=R.per[id],l=p.am+p.pm;return{n:cowName(id),am:p.am,pm:p.pm,l,avg:R.days?l/R.days:0,pc:tot?l/tot*100:0}}).sort((a,b)=>b.l-a.l);
+  if(R.bulk>0)rows.push({n:'بێ جیاکردنەوە',am:0,pm:0,l:R.bulk,avg:R.days?R.bulk/R.days:0,pc:tot?R.bulk/tot*100:0});
+  R.rows=rows;window._R=R;
+  $('r-out').innerHTML=`<div class="card"><b>${R.g.label}</b> <span class="muted">(${R.days} ڕۆژ تۆمار)</span>
+    <div class="row"><div class="total">بەیانی<br>${fmt(R.am)} L</div><div class="total">ئێوارە<br>${fmt(R.pm)} L</div></div>
+    <div class="total" style="background:#115e59">کۆی گشتی: ${fmt(tot)} لیتر</div></div>
+    <div class="card" style="overflow-x:auto"><table><tr><th>مانگا</th><th>بەیانی</th><th>ئێوارە</th><th>لیتر</th><th>تێکڕای ڕۆژانە</th><th>%</th></tr>
+    ${rows.map(x=>`<tr><td>${esc(x.n)}</td><td>${fmt(x.am)}</td><td>${fmt(x.pm)}</td><td><b>${fmt(x.l)}</b></td><td>${fmt(x.avg)}</td><td>${fmt(x.pc)}%</td></tr>`).join('')||'<tr><td colspan="6">داتا نییە</td></tr>'}</table></div>`;
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function exportCSV(){
+  const R=await computeReport();await renderReport();
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  let out=['مانگا,بەیانی,ئێوارە,کۆ (لیتر),تێکڕای ڕۆژانە,سەدی'];
+  const tot=R.am+R.pm;
+  for(const x of window._R.rows)out.push([q(x.n),fmt(x.am),fmt(x.pm),fmt(x.l),fmt(x.avg),fmt(x.pc)].join(','));
+  out.push([q('کۆی گشتی'),fmt(R.am),fmt(R.pm),fmt(tot),'',''].join(','));
+  out.push('');out.push('بەروار,بەیانی,ئێوارە,کۆ,تێبینی');
+  const recs=(await getAll('records')).filter(r=>r.date>=R.g.from&&r.date<=R.g.to).sort((a,b)=>a.date<b.date?-1:1);
+  for(const r of recs)out.push([r.date,fmt(sessTotal(r,'am')),fmt(sessTotal(r,'pm')),fmt(sessTotal(r,'am')+sessTotal(r,'pm')),q(r.note||'')].join(','));
+  download('milk-report-'+R.g.from+'_'+R.g.to+'.csv',new Blob(['﻿'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+}
+
+/* ---------- cows ---------- */
+async function loadCows(){cows=(await getAll('cows')).sort((a,b)=>a.id-b.id)}
+async function addCow(){
+  const n=$('c-new').value.trim();if(!n)return;
+  await put('cows',{name:n,active:true});$('c-new').value='';await loadCows();renderCows();
+}
+function renderCows(){
+  $('c-list').innerHTML=cows.map(c=>`<div class="card item" style="${c.active?'':'opacity:.55'}"><b>${esc(c.name)}</b>
+    <div style="display:flex;gap:6px"><button class="btn sm sec" onclick="renameCow(${c.id})">ناو</button>
+    <button class="btn sm ${c.active?'red':''}" onclick="toggleCow(${c.id})">${c.active?'ناچالاک':'چالاک'}</button></div></div>`).join('')||'<div class="muted">هیچ مانگایەک نییە</div>';
+}
+async function renameCow(id){
+  const c=cows.find(c=>c.id===id),n=prompt('ناوی نوێ',c.name);
+  if(n&&n.trim()){c.name=n.trim();await put('cows',c);renderCows()}
+}
+async function toggleCow(id){const c=cows.find(c=>c.id===id);c.active=!c.active;await put('cows',c);renderCows()}
+
+/* ---------- backup ---------- */
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function backup(){
+  const recs=await getAll('records');
+  for(const r of recs){r.photos=await Promise.all(r.photos.map(b2d));r.audios=await Promise.all(r.audios.map(b2d))}
+  const data={v:1,cows:await getAll('cows'),records:recs,settings:await getAll('settings')};
+  download('milk-backup-'+today()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
+}
+async function restore(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(!confirm('هەموو داتای ئێستا دەگۆڕدرێت. بەردەوام بیت؟'))return;
+  try{
+    const d=JSON.parse(await f.text());
+    const d2b=async u=>(await fetch(u)).blob();
+    for(const r of d.records){r.photos=await Promise.all(r.photos.map(d2b));r.audios=await Promise.all(r.audios.map(d2b))}
+    for(const s of ['cows','records','settings'])await rq(tx(s,'readwrite').clear());
+    for(const c of d.cows)await put('cows',c);
+    for(const r of d.records)await put('records',r);
+    for(const s of d.settings||[])await put('settings',s);
+    await init();toast('گەڕایەوە ✓');
+  }catch(e){toast('فایلەکە دروست نییە')}
+}
+
+/* ---------- init ---------- */
+async function init(){
+  if(!db)await openDB();
+  for(const s of await getAll('settings'))settings[s.key]=s.value;
+  await loadCows();show('home');
+}
+init();
+</script>
+</body>
+</html>
