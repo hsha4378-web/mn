@@ -22,7 +22,7 @@ import com.mn.milk.data.*
 import java.time.LocalDate
 
 @Composable
-fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCow: (Long) -> Unit, openSettings: () -> Unit) {
+fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCow: (Long) -> Unit, openSettings: () -> Unit, openMilkStock: () -> Unit) {
     val today = LocalDate.now()
     val todayRec = vm.year.firstOrNull { it.date == today.toString() }
     LazyColumn(
@@ -36,6 +36,20 @@ fun HomeScreen(vm: MilkVm, pad: PaddingValues, open: (LocalDate) -> Unit, openCo
             }
         }
         item { TodayHero(today, todayRec) }
+        item { DayProfitCard(vm, today.toString(), todayRec?.total ?: 0.0, todayRec?.feed ?: emptyMap()) }
+        item {
+            AppCard(onClick = openMilkStock) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBox(Icons.Rounded.WaterDrop, P.teal, P.tealSoft, 40)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("شیری نەفرۆشراو", fontWeight = FontWeight.Bold)
+                        Text("لە کۆگای شیر", color = P.muted, fontSize = 12.sp)
+                    }
+                    Text("${lit(vm.milkBalance)} L", fontWeight = FontWeight.Black, fontSize = 22.sp, color = if (vm.milkBalance < 0) P.danger else P.teal)
+                }
+            }
+        }
         item {
             Button(
                 onClick = { open(today) },

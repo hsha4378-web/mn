@@ -109,7 +109,7 @@ object Backup {
     private fun JSONObject.str(k: String) = optString(k, "")
 
     fun export(ctx: Context, db: MilkDb, out: OutputStream) {
-        val json = JSONObject().put("version", 4)
+        val json = JSONObject().put("version", 5)
         json.put("cows", JSONArray().apply {
             db.cows().forEach {
                 put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.active).put("tag", it.tag)
@@ -142,6 +142,10 @@ object Backup {
                     .put("kind", it.kind.name).put("note", it.note))
             }
         })
+        json.put("buyers", JSONArray().apply { db.buyers().forEach { put(it) } })
+        json.put("milkAdj", JSONArray().apply {
+            db.milkAdjs().forEach { put(JSONObject().put("date", it.date).put("liters", it.liters).put("note", it.note)) }
+        })
         json.put("breeding", JSONArray().apply {
             db.breeding().forEach { put(JSONObject().put("cowId", it.cowId).put("date", it.date).put("type", it.type.name).put("note", it.note).put("result", it.result.name)) }
         })
@@ -169,7 +173,7 @@ object Backup {
         }
     }
 
-    /** Replaces all data with the backup's contents. Reads versions 1 to 4 backups. */
+    /** Replaces all data with the backup's contents. Reads versions 1 to 5 backups. */
     fun import(ctx: Context, db: MilkDb, input: InputStream) {
         val tmp = File(ctx.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         var text: String? = null
@@ -208,6 +212,8 @@ object Backup {
                 db.saveStockMove(StockMove(0, it.getLong("itemId"), it.getString("date"), it.optDouble("qty", 0.0), it.optDouble("cost", 0.0),
                     enumOr(it.str("kind"), MoveKind.BUY), it.str("note")))
             }
+            json.optJSONArray("buyers")?.let { a -> for (i in 0 until a.length()) db.addBuyer(a.getString(i)) }
+            each("milkAdj") { db.saveMilkAdj(MilkAdj(0, it.getString("date"), it.optDouble("liters", 0.0), it.str("note"))) }
             each("days") { d ->
                 val date = d.getString("date")
                 val media = d.optJSONArray("media") ?: JSONArray()

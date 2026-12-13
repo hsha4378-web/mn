@@ -11,7 +11,7 @@ private fun Cursor.d(n: String) = getDouble(getColumnIndexOrThrow(n))
 private fun Cursor.l(n: String) = getLong(getColumnIndexOrThrow(n))
 private fun Cursor.b(n: String) = getInt(getColumnIndexOrThrow(n)) == 1
 
-class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
+class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 5) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE cows(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)")
@@ -22,12 +22,14 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
         upgradeTo2(db)
         upgradeTo3(db)
         upgradeTo4(db)
+        upgradeTo5(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) upgradeTo2(db)
         if (oldVersion < 3) upgradeTo3(db)
         if (oldVersion < 4) upgradeTo4(db)
+        if (oldVersion < 5) upgradeTo5(db)
     }
 
     private fun upgradeTo2(db: SQLiteDatabase) {
@@ -47,6 +49,11 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
             "CREATE TABLE sales(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, buyer TEXT NOT NULL, liters REAL NOT NULL, " +
                 "price REAL NOT NULL, paid REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')"
         )
+    }
+
+    private fun upgradeTo5(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE buyers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE)")
+        db.execSQL("CREATE TABLE milk_adj(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, liters REAL NOT NULL, note TEXT NOT NULL DEFAULT '')")
     }
 
     private fun upgradeTo4(db: SQLiteDatabase) {
@@ -138,6 +145,26 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
     })
 
     fun deleteSale(id: Long) = remove("sales", id)
+
+    // ---- buyers & milk stock ----
+    fun buyers(): List<String> = query("SELECT name FROM buyers ORDER BY id") { it.getString(0) }
+
+    fun addBuyer(name: String) {
+        if (name.isBlank()) return
+        writableDatabase.insertWithOnConflict("buyers", null, ContentValues().apply { put("name", name.trim()) }, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun milkAdjs(): List<MilkAdj> = query("SELECT * FROM milk_adj ORDER BY date DESC, id DESC") {
+        MilkAdj(it.l("id"), it.s("date"), it.d("liters"), it.s("note"))
+    }
+
+    fun saveMilkAdj(a: MilkAdj): Long = upsert("milk_adj", a.id, ContentValues().apply { put("date", a.date); put("liters", a.liters); put("note", a.note) })
+    fun deleteMilkAdj(id: Long) = remove("milk_adj", id)
+
+    /** Every litre ever recorded, over all days. */
+    fun milkProducedTotal(): Double = readableDatabase.rawQuery(
+        "SELECT (SELECT IFNULL(SUM(liters),0) FROM entries) + (SELECT IFNULL(SUM(am_all + pm_all),0) FROM days)", null,
+    ).use { if (it.moveToFirst()) it.getDouble(0) else 0.0 }
 
     // ---- stock ----
     fun stockItems(): List<StockItem> = query("SELECT * FROM stock_items ORDER BY id") {
@@ -237,7 +264,7 @@ class MilkDb(ctx: Context) : SQLiteOpenHelper(ctx, "milk.db", null, 4) {
 
     fun clearAll() {
         val db = writableDatabase
-        for (t in listOf("days", "entries", "media", "cows", "health", "breeding", "expenses", "sales", "stock_items", "stock_moves", "feed")) db.delete(t, null, null)
+        for (t in listOf("days", "entries", "media", "cows", "health", "breeding", "expenses", "sales", "stock_items", "stock_moves", "feed", "buyers", "milk_adj")) db.delete(t, null, null)
         db.delete("sqlite_sequence", null, null)
     }
 }

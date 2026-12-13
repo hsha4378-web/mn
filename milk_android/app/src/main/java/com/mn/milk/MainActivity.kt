@@ -127,7 +127,7 @@ fun App(vm: MilkVm) {
             ) { pad ->
                 val openCow: (Long) -> Unit = { overlayKey = "c:$it" }
                 when (tab) {
-                    0 -> HomeScreen(vm, pad, { overlayKey = "d:$it" }, openCow) { overlayKey = "s" }
+                    0 -> HomeScreen(vm, pad, { overlayKey = "d:$it" }, openCow, { overlayKey = "s" }) { tab = 3 }
                     1 -> ReportScreen(vm, pad)
                     2 -> CowsScreen(vm, pad, openCow)
                     3 -> StockScreen(vm, pad) { overlayKey = "k:$it" }

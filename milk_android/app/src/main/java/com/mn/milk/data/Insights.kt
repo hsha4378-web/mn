@@ -194,3 +194,44 @@ fun monthlyTotals(days: List<DayRecord>, last: YearMonth, count: Int = 12): List
     days.forEach { val k = it.date.take(7); sums[k] = (sums[k] ?: 0.0) + it.total }
     return (count - 1 downTo 0).map { last.minusMonths(it.toLong()) }.map { it to (sums[it.toString()] ?: 0.0) }
 }
+
+data class FeedCostLine(val name: String, val unit: String, val qty: Double, val unitPrice: Double) {
+    val cost get() = qty * unitPrice
+}
+
+/** What one day cost and earned. Income values the day's milk at [price]; [soldAmount] is what was actually sold that day. */
+data class DayProfit(
+    val liters: Double,
+    val price: Double,
+    val feed: List<FeedCostLine>,
+    val medicine: Double,
+    val other: Double,
+    val soldLiters: Double,
+    val soldAmount: Double,
+) {
+    val income get() = liters * price
+    val feedCost get() = feed.sumOf { it.cost }
+    val cost get() = feedCost + medicine + other
+    val profit get() = income - cost
+    val missingFeedPrice get() = feed.any { it.qty > 0 && it.unitPrice <= 0 }
+}
+
+fun dayProfit(
+    date: String, liters: Double, feed: Map<Long, Double>, stock: List<StockInfo>,
+    expenses: List<Expense>, health: List<Health>, sales: List<Sale>, price: Double,
+): DayProfit {
+    val lines = feed.filterValues { it > 0 }.mapNotNull { (id, q) ->
+        stock.firstOrNull { it.item.id == id }?.let { FeedCostLine(it.item.name, it.item.unit, q, it.avgPrice) }
+    }
+    val sold = sales.filter { it.date == date }
+    return DayProfit(
+        liters, price, lines,
+        health.filter { it.date == date }.sumOf { it.cost },
+        expenses.filter { it.date == date && it.cat != ExpenseCat.COW }.sumOf { it.amount },
+        sold.sumOf { it.liters }, sold.sumOf { it.amount },
+    )
+}
+
+/** Price used to value milk: the one set in settings, otherwise the newest sale's price. */
+fun defaultMilkPrice(setting: Double, sales: List<Sale>): Double =
+    if (setting > 0) setting else sales.filter { it.price > 0 }.maxByOrNull { it.date }?.price ?: 0.0

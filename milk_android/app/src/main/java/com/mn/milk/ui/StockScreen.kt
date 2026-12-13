@@ -1,6 +1,7 @@
 package com.mn.milk.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,6 +29,8 @@ private fun daysText(st: StockInfo): String? = st.daysLeft?.let { "نزیکەی 
 fun StockScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
     var newItem by remember { mutableStateOf(false) }
     var buyFor by remember { mutableStateOf<StockItem?>(null) }
+    var sale by remember { mutableStateOf<Sale?>(null) }
+    var adj by remember { mutableStateOf<MilkAdj?>(null) }
     LazyColumn(
         Modifier.fillMaxSize().padding(pad),
         contentPadding = PaddingValues(16.dp),
@@ -42,6 +45,41 @@ fun StockScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
                 }
             }
         }
+        item {
+            val today = LocalDate.now().toString()
+            val bal = vm.milkBalance
+            AppCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBox(Icons.Rounded.WaterDrop, P.teal, P.tealSoft, 48)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("کۆگای شیر", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text("بەرهەمهاتوو ${lit(vm.milkProduced)} − فرۆشراو ${lit(vm.milkSold)}" + if (vm.milkAdjs.isNotEmpty()) " − تیاچوو ${lit(vm.milkAdjs.sumOf { it.liters })}" else "", color = P.muted, fontSize = 12.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(lit(bal), fontWeight = FontWeight.Black, fontSize = 26.sp, color = if (bal < 0) P.danger else P.teal)
+                        Text("لیتر", color = P.muted, fontSize = 12.sp)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("فرۆشتنی هەمووی", Icons.Rounded.Sell, P.teal, Modifier.weight(1f)) { sale = draftSale(vm, true) }
+                    OutlinedButton({ adj = MilkAdj(date = today, liters = 0.0) }, Modifier.height(56.dp), shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Rounded.RemoveCircleOutline, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("کەمکردنەوە")
+                    }
+                }
+                vm.milkAdjs.take(3).forEach { a ->
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.fillMaxWidth().clickable { adj = a }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${a.date.toDateOrNull()?.kuShort() ?: a.date} · ${a.note.ifBlank { "کەمکردنەوە" }}", Modifier.weight(1f), color = P.muted, fontSize = 13.sp)
+                        Text("−${lit(a.liters)} L", color = P.sunInk, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        item { SectionTitle("عەلەف و پێداویستی") }
         if (vm.stock.isNotEmpty()) item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(P.hero).padding(18.dp)) {
                 Column {
@@ -85,6 +123,8 @@ fun StockScreen(vm: MilkVm, pad: PaddingValues, open: (Long) -> Unit) {
             }
         }
     }
+    sale?.let { SaleForm(vm, it) { sale = null } }
+    adj?.let { MilkAdjForm(vm, it) { adj = null } }
     if (newItem) StockItemForm(vm, StockItem(name = "")) { newItem = false }
     buyFor?.let { StockMoveForm(vm, it, StockMove(itemId = it.id, date = LocalDate.now().toString(), qty = 0.0)) { buyFor = null } }
 }
@@ -296,5 +336,24 @@ fun StockMoveForm(vm: MilkVm, item: StockItem, start: StockMove, close: () -> Un
             Text("ڕاستکردنەوە: ${if (start.qty > 0) "+" else ""}${lit(start.qty)} ${item.unit}", fontWeight = FontWeight.Bold)
         }
         TextInput(m.note, { m = m.copy(note = it) }, if (buy) "تێبینی (لە کوێ کڕا، ...)" else "هۆکار (تیاچوو، ...)", lines = 2, icon = Icons.Rounded.EditNote)
+    }
+}
+
+@Composable
+fun MilkAdjForm(vm: MilkVm, start: MilkAdj, close: () -> Unit) {
+    var a by remember { mutableStateOf(start) }
+    var liters by remember { mutableStateOf(if (start.liters > 0) lit(start.liters) else "") }
+    FormScreen(
+        if (start.id == 0L) "کەمکردنەوەی شیر" else "دەستکاریی کەمکردنەوە",
+        onDismiss = close,
+        onSave = { vm.saveMilkAdj(a.copy(liters = parseLiters(liters), note = a.note.trim())); close() },
+        saveEnabled = parseLiters(liters) > 0,
+        onDelete = if (start.id != 0L) ({ vm.deleteMilkAdj(start.id); close() }) else null,
+    ) {
+        Text("بۆ ئەو شیرەی نەفرۆشراوە: بەکارهێنانی ماڵەوە، تیاچوون، یان بەخشین.", color = P.muted, fontSize = 13.sp)
+        DateField("بەروار", a.date, { if (it.isNotBlank()) a = a.copy(date = it) })
+        NumField(liters, { liters = it }, Modifier.fillMaxWidth(), "L", big = true, label = "چەند لیتر؟ *")
+        ChipPicker(listOf("بەکارهێنانی ماڵەوە", "تیاچوو", "بەخشین", "بۆ گوێرەکە").map { it to it }, a.note) { a = a.copy(note = it) }
+        TextInput(a.note, { a = a.copy(note = it) }, "تێبینی", icon = Icons.Rounded.EditNote)
     }
 }

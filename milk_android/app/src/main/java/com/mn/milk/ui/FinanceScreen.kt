@@ -52,10 +52,7 @@ fun FinanceScreen(vm: MilkVm, pad: PaddingValues) {
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u ->
         u?.let { vm.exportFinanceCsv(it, false) { m -> Toast.makeText(ctx, m, Toast.LENGTH_SHORT).show() } }
     }
-    val newSale = {
-        val todayMilk = vm.year.firstOrNull { it.date == today }?.total ?: 0.0
-        editSale = Sale(date = today, buyer = vm.buyers().firstOrNull() ?: "", liters = todayMilk, price = vm.milkPrice, paid = 0.0)
-    }
+    val newSale = { editSale = draftSale(vm, false) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(pad),
@@ -304,6 +301,53 @@ fun ExpenseForm(vm: MilkVm, start: Expense, close: () -> Unit) {
     if (viewer) PhotoViewer(File(mediaDir(ctx), e.photo)) { viewer = false }
 }
 
+/** A blank sale; with [all] the litres are everything still unsold in the milk stock. */
+fun draftSale(vm: MilkVm, all: Boolean) = Sale(
+    date = LocalDate.now().toString(), buyer = "",
+    liters = if (all) vm.milkBalance.coerceAtLeast(0.0) else 0.0, price = vm.milkPriceNow, paid = 0.0,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BuyerPicker(vm: MilkVm, value: String, onChange: (String) -> Unit, onPicked: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(value.isNotBlank() && vm.buyerNames.none { it.equals(value, true) }) }
+    ExposedDropdownMenuBox(open, { open = it }) {
+        OutlinedTextField(
+            if (adding) "+ کڕیاری نوێ" else value, {}, Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+            readOnly = true, singleLine = true, label = { Text("کڕیار *") },
+            leadingIcon = { Icon(Icons.Rounded.Person, null) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
+            shape = RoundedCornerShape(14.dp), colors = fieldColors(),
+        )
+        ExposedDropdownMenu(open, { open = false }) {
+            vm.buyerNames.forEach { b ->
+                val sales = vm.buyerSales(b)
+                val debt = vm.buyerDebt(b)
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(b, fontWeight = FontWeight.SemiBold)
+                            if (sales.isNotEmpty()) Text(
+                                "پێشتر ${lit(sales.sumOf { it.liters })} L فرۆشراوە" + if (debt > 0.5) " · قەرز ${money(debt)}" else "",
+                                color = if (debt > 0.5) P.sunInk else P.muted, fontSize = 12.sp,
+                            )
+                        }
+                    },
+                    onClick = { adding = false; open = false; onChange(b); onPicked(b) },
+                )
+            }
+            if (vm.buyerNames.isNotEmpty()) HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("+ کڕیاری نوێ", color = P.teal, fontWeight = FontWeight.Bold) },
+                leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, tint = P.teal) },
+                onClick = { adding = true; open = false; onChange("") },
+            )
+        }
+    }
+    if (adding) TextInput(value, onChange, "ناوی کڕیاری نوێ", icon = Icons.Rounded.PersonAdd)
+}
+
 @Composable
 fun SaleForm(vm: MilkVm, start: Sale, close: () -> Unit) {
     var s by remember { mutableStateOf(start) }
@@ -311,7 +355,7 @@ fun SaleForm(vm: MilkVm, start: Sale, close: () -> Unit) {
     var price by remember { mutableStateOf(if (start.price > 0) Math.round(start.price).toString() else "") }
     var paid by remember { mutableStateOf(if (start.paid > 0) Math.round(start.paid).toString() else "") }
     val amount = parseLiters(liters) * parseMoney(price)
-    val buyers = vm.buyers().take(6)
+    val available = (vm.milkBalance + if (start.id != 0L) start.liters else 0.0).coerceAtLeast(0.0)
     FormScreen(
         if (start.id == 0L) "فرۆشتنی شیر" else "دەستکاریی فرۆشتن",
         onDismiss = close,
@@ -321,16 +365,35 @@ fun SaleForm(vm: MilkVm, start: Sale, close: () -> Unit) {
             vm.saveSale(s.copy(buyer = s.buyer.trim(), liters = parseLiters(liters), price = p, paid = parseMoney(paid), note = s.note.trim()))
             close()
         },
-        saveEnabled = amount > 0,
+        saveEnabled = amount > 0 && s.buyer.isNotBlank(),
         onDelete = if (start.id != 0L) ({ vm.deleteSale(start.id); close() }) else null,
     ) {
         DateField("بەروار", s.date, { if (it.isNotBlank()) s = s.copy(date = it) })
-        TextInput(s.buyer, { s = s.copy(buyer = it) }, "کڕیار", icon = Icons.Rounded.Person)
-        if (buyers.isNotEmpty()) ChipPicker(buyers.map { it to it }, s.buyer.trim()) { s = s.copy(buyer = it) }
+        BuyerPicker(vm, s.buyer, { s = s.copy(buyer = it) }) { b ->
+            // reuse what this buyer paid last time
+            val last = vm.buyerLastPrice(b)
+            if (last > 0 && start.id == 0L) price = Math.round(last).toString()
+        }
+        AppCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("شیری نەفرۆشراو لە کۆگا", Modifier.weight(1f), color = P.muted)
+                Text("${lit(available)} L", fontWeight = FontWeight.Black, color = P.teal)
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                { liters = lit(available) }, Modifier.fillMaxWidth().height(52.dp), enabled = available > 0,
+                shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = P.teal),
+            ) {
+                Icon(Icons.Rounded.DoneAll, null)
+                Spacer(Modifier.width(8.dp))
+                Text("هەمووم فرۆشتووە (${lit(available)} L)", fontWeight = FontWeight.Bold)
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NumField(liters, { liters = it }, Modifier.weight(1f), "L", label = "لیتر *")
             NumField(price, { price = it }, Modifier.weight(1f), "د.ع", label = "نرخی لیترێک *", money = true)
         }
+        if (parseLiters(liters) > available + 0.0001) Text("لە کۆگا ${lit(available)} L ماوە؛ ئەمە زیاترە.", color = P.sunInk, fontSize = 13.sp)
         AppCard(color = P.tealSoft) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("کۆی پارە", Modifier.weight(1f), color = P.tealInk)

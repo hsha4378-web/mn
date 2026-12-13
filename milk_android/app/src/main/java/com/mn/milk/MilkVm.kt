@@ -36,6 +36,10 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
     var breeding by mutableStateOf<List<Breeding>>(emptyList()); private set
     var alerts by mutableStateOf<List<Alert>>(emptyList()); private set
     var allSales by mutableStateOf<List<Sale>>(emptyList()); private set
+    var savedBuyers by mutableStateOf<List<String>>(emptyList()); private set
+    var milkAdjs by mutableStateOf<List<MilkAdj>>(emptyList()); private set
+    var milkProduced by mutableStateOf(0.0); private set
+    var yearExpenses by mutableStateOf<List<Expense>>(emptyList()); private set
     var stock by mutableStateOf<List<StockInfo>>(emptyList()); private set
     var stockMoves by mutableStateOf<List<StockMove>>(emptyList()); private set
     var monthStockBuys by mutableStateOf<List<Pair<StockItem, StockMove>>>(emptyList()); private set
@@ -50,6 +54,24 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
     var expenses by mutableStateOf<List<Expense>>(emptyList()); private set
     var sales by mutableStateOf<List<Sale>>(emptyList()); private set
     var finance by mutableStateOf<FinanceSummary?>(null); private set
+
+    val milkSold get() = allSales.sumOf { it.liters }
+    /** Litres produced but not yet sold or written off. */
+    val milkBalance get() = milkProduced - milkSold - milkAdjs.sumOf { it.liters }
+    val milkPriceNow get() = defaultMilkPrice(milkPrice, allSales)
+
+    /** Buyer names, most recently sold-to first, then saved ones without sales. */
+    val buyerNames: List<String> get() {
+        val fromSales = allSales.sortedByDescending { it.date }.map { it.buyer.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+        return fromSales + savedBuyers.filter { b -> fromSales.none { it.equals(b, true) } }
+    }
+
+    fun buyerSales(name: String) = allSales.filter { it.buyer.trim().equals(name.trim(), true) }
+    fun buyerDebt(name: String) = buyerSales(name).sumOf { it.debt }
+    fun buyerLastPrice(name: String) = buyerSales(name).filter { it.price > 0 }.maxByOrNull { it.date }?.price ?: 0.0
+
+    fun saveMilkAdj(a: MilkAdj) = write({ db.saveMilkAdj(a) })
+    fun deleteMilkAdj(id: Long) = write({ db.deleteMilkAdj(id) })
 
     val week get() = LocalDate.now().minusDays(6).toString().let { f -> year.filter { it.date >= f } }
 
@@ -87,13 +109,15 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         val from = YearMonth.now().minusMonths(12).atDay(1).toString()
         withContext(Dispatchers.IO) {
             listOf(db.cows(), db.recent(40), db.days(from, today.toString()), db.health(), db.breeding(), db.sales(),
-                db.stockItems(), db.stockMoves(), db.feedTotals())
+                db.stockItems(), db.stockMoves(), db.feedTotals(), db.buyers(), db.milkAdjs(), db.milkProducedTotal(), db.expenses(from, today.toString()))
         }.let {
             @Suppress("UNCHECKED_CAST")
             run {
                 cows = it[0] as List<Cow>; recent = it[1] as List<DayRecord>; year = it[2] as List<DayRecord>
                 health = it[3] as List<Health>; breeding = it[4] as List<Breeding>; allSales = it[5] as List<Sale>
                 stockMoves = it[7] as List<StockMove>
+                savedBuyers = it[9] as List<String>; milkAdjs = it[10] as List<MilkAdj>; milkProduced = it[11] as Double
+                yearExpenses = it[12] as List<Expense>
                 stock = buildStock(it[6] as List<StockItem>, stockMoves, it[8] as Map<Long, Double>, year.take(20), today)
             }
         }
@@ -185,7 +209,7 @@ class MilkVm(app: Application) : AndroidViewModel(app) {
         db.allDays().mapNotNull { d -> d.feed[itemId]?.takeIf { it > 0 }?.let { d.date to it } }
     }
 
-    fun saveSale(s: Sale) = write({ db.saveSale(s) })
+    fun saveSale(s: Sale) = write({ db.addBuyer(s.buyer); db.saveSale(s) })
     fun deleteSale(id: Long) = write({ db.deleteSale(id) })
 
     fun buyers() = allSales.map { it.buyer.trim() }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount()

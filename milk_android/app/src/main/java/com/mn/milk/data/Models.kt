@@ -78,6 +78,9 @@ data class StockMove(
     val kind: MoveKind = MoveKind.BUY, val note: String = "",
 )
 
+/** Milk taken out of the milk stock without a sale: home use, spoiled, given away. */
+data class MilkAdj(val id: Long = 0, val date: String, val liters: Double, val note: String = "")
+
 data class Sale(
     val id: Long = 0,
     val date: String,

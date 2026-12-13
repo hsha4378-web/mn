@@ -326,6 +326,13 @@ fun EntryScreen(vm: MilkVm, start: LocalDate, close: () -> Unit) {
                 }
             }
             item {
+                DayProfitCard(
+                    vm, ed.date.toString(), ed.total(Session.AM) + ed.total(Session.PM),
+                    ed.feed.mapValues { parseLiters(it.value) },
+                    if (ed.date == LocalDate.now()) "حسابی ئەمڕۆ" else "حسابی ئەم ڕۆژە",
+                )
+            }
+            item {
                 AppCard {
                     Text("هاوپێچەکان", fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
