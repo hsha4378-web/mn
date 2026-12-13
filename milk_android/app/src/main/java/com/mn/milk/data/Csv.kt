@@ -1,0 +1,29 @@
+package com.mn.milk.data
+
+import java.util.Locale
+
+object Csv {
+    private fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
+    private fun n(v: Double) = if (v == 0.0) "0" else String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
+
+    /** Excel-friendly CSV: summary, per-cow table, then one line per day with a column per cow. */
+    fun report(r: Report, cows: List<Cow>): String {
+        val sb = StringBuilder("﻿")
+        fun line(vararg c: String) = sb.append(c.joinToString(",")).append("\r\n")
+        line(q("ماوە"), r.from.toString(), r.to.toString())
+        line(q("ژمارەی ڕۆژ"), r.dayCount.toString())
+        line(q("بەیانی"), n(r.am)); line(q("ئێوارە"), n(r.pm)); line(q("کۆی گشتی"), n(r.total))
+        line()
+        line(q("مانگا"), q("بەیانی"), q("ئێوارە"), q("کۆ (لیتر)"), q("تێکڕای ڕۆژانە"), q("سەدی"))
+        for (x in r.rows) line(q(x.name), n(x.am), n(x.pm), n(x.total), n(x.avg), n(x.percent))
+        line()
+        val ids = r.rows.mapNotNull { it.cowId }
+        val names = cows.associate { it.id to it.name }
+        line(q("بەروار"), q("بەیانی"), q("ئێوارە"), q("کۆ"), *ids.map { q(names[it] ?: "؟") }.toTypedArray(), q("تێبینی"))
+        for (d in r.days) line(
+            d.date, n(d.total(Session.AM)), n(d.total(Session.PM)), n(d.total),
+            *ids.map { n((d.am[it] ?: 0.0) + (d.pm[it] ?: 0.0)) }.toTypedArray(), q(d.note),
+        )
+        return sb.toString()
+    }
+}
