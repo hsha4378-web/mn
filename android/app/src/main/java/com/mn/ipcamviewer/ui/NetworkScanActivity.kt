@@ -192,7 +192,7 @@ class NetworkScanActivity : AppCompatActivity() {
             if (h.web.size > 1) root.addView(TextView(ctx).apply {
                 text = h.web.drop(1).joinToString("   ") { it.urlFor(h.ip) }
                 textSize = 12f
-                setTextColor(0xFF64B5F6.toInt())
+                setTextColor(0xFF00C8F0.toInt())
                 textDirection = View.TEXT_DIRECTION_LTR
                 setOnClickListener { openInChrome(h.web[1].urlFor(h.ip)) }
             })

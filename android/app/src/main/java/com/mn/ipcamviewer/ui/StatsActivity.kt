@@ -138,7 +138,7 @@ class StatsActivity : AppCompatActivity() {
         var b = IntArray(0)
         private val d = resources.displayMetrics.density
         private val pa = Paint().apply { color = Color.rgb(240, 180, 0) }
-        private val pb = Paint().apply { color = Color.rgb(0, 160, 230) }
+        private val pb = Paint().apply { color = Color.rgb(0, 200, 240) }
         private val axis = Paint().apply { color = Color.GRAY; strokeWidth = d }
         private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.GRAY; textSize = 9 * d; textAlign = Paint.Align.CENTER }
         private val num = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.GRAY; textSize = 10 * d }

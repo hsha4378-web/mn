@@ -31,8 +31,8 @@ class TimelineView @JvmOverloads constructor(context: Context, attrs: AttributeS
     private var dragging = false
     private var dragTime = 0L
     private val d = resources.displayMetrics.density
-    private val bg = Paint().apply { color = Color.rgb(40, 40, 40) }
-    private val rec = Paint().apply { color = Color.rgb(40, 180, 90) }
+    private val bg = Paint().apply { color = Color.rgb(22, 30, 46) }
+    private val rec = Paint().apply { color = Color.rgb(0, 200, 240) }
     private val cur = Paint().apply { color = Color.rgb(255, 60, 60); strokeWidth = 2 * d }
     private val tick = Paint().apply { color = Color.argb(160, 255, 255, 255); strokeWidth = 1 * d }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 10 * d; textAlign = Paint.Align.CENTER }

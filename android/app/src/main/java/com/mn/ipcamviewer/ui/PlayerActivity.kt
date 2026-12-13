@@ -276,7 +276,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
 
     private fun refreshButtons() {
         btnRecord.setImageResource(if (view.recording) R.drawable.ic_stop else R.drawable.ic_record)
-        btnRecord.setColorFilter(if (view.recording) 0xFFFF5050.toInt() else 0xFFFFFFFF.toInt())
+        btnRecord.setColorFilter(if (view.recording) 0xFFFF5050.toInt() else 0xFFDDE5F0.toInt())
         btnSound.setImageResource(if (view.muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on)
         btnMotion.alpha = if (view.camera.motionEnabled) 1f else 0.45f
         btnPtz.alpha = if (ptzTouch.visibility == View.VISIBLE) 1f else 0.6f
@@ -284,7 +284,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
         findViewById<View>(R.id.invertY).alpha = if (view.camera.ptzInvertY) 1f else 0.45f
         btnAi.alpha = if (view.camera.aiEnabled) 1f else 0.45f
         btnPin.alpha = if (CameraStore.get(this).startupCameraId == view.camera.id) 1f else 0.45f
-        if (::btnTalk.isInitialized) btnTalk.setColorFilter(if (talk != null) 0xFFFF5050.toInt() else 0xFFFFFFFF.toInt())
+        if (::btnTalk.isInitialized) btnTalk.setColorFilter(if (talk != null) 0xFFFF5050.toInt() else 0xFFDDE5F0.toInt())
     }
 
     private fun setControlsVisible(v: Boolean) {

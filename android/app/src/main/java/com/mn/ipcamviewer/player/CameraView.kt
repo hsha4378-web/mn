@@ -1072,7 +1072,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         drawAiBoxes(canvas)
         val color = when {
             motion && camera.motionEnabled -> Color.rgb(255, 50, 50)
-            selectedBorder -> Color.rgb(60, 150, 255)
+            selectedBorder -> Color.rgb(0, 200, 240)
             else -> return
         }
         borderPaint.color = color
