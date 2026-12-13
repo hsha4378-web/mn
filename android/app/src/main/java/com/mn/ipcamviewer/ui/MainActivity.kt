@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
@@ -17,7 +16,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
@@ -62,20 +60,21 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             override fun onTabUnselected(tab: TabLayout.Tab) {}
             override fun onTabReselected(tab: TabLayout.Tab) {}
         })
-        // new inline toolbar buttons (layout no longer uses a MaterialToolbar)
-        supportActionBar?.hide()
-        findViewById<android.widget.ImageButton>(R.id.btnDiscover).setOnClickListener { openAutoSetup() }
-        findViewById<android.widget.ImageButton>(R.id.btnLayout).setOnClickListener { chooseLayout() }
-        findViewById<android.widget.ImageButton>(R.id.btnMenu).setOnClickListener { v ->
-            val popup = androidx.appcompat.widget.PopupMenu(this, v)
-            popup.menuInflater.inflate(R.menu.main, popup.menu)
-            popup.setOnMenuItemClickListener { onOptionsItemSelected(it) }
-            popup.show()
+        findViewById<View>(R.id.btnDiscover).setOnClickListener { openAutoSetup() }
+        findViewById<View>(R.id.btnLayout).setOnClickListener { chooseLayout() }
+        findViewById<View>(R.id.btnMenu).setOnClickListener { v ->
+            PopupMenu(this, v).apply {
+                menuInflater.inflate(R.menu.main, menu)
+                menu.findItem(R.id.action_overlay).isChecked = store.showOverlay
+                setOnMenuItemClickListener { onOptionsItemSelected(it) }
+                show()
+            }
         }
         findViewById<FloatingActionButton>(R.id.fab).setOnClickListener {
             startActivity(Intent(this, EditCameraActivity::class.java))
         }
         findViewById<View>(R.id.emptyScan).setOnClickListener { openAutoSetup() }
+        onBackPressedDispatcher.addCallback(this, leaveWall)
         grid.columns = store.gridColumns
         // first start without cameras: go straight to the automatic network scan
         val prefs = getSharedPreferences("ipcam", MODE_PRIVATE)
@@ -89,6 +88,10 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             openPlayer(store.startupCameraId)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // TV / big screen: start as a camera wall
+        if (savedInstanceState == null && packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) && store.cameras.isNotEmpty()) {
+            grid.post { applyWall(true) }
+        }
     }
 
     private var started = false
@@ -125,7 +128,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         if (store.selectedGroup.isNotEmpty() && store.selectedGroup !in groups) store.selectedGroup = ""
         val wanted = listOf("") + groups
         val current = (0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag as? String ?: "" }
-        tabs.visibility = if (groups.size > 1) View.VISIBLE else View.GONE
+        tabs.visibility = if (groups.size > 1 && !wall) View.VISIBLE else View.GONE
         if (wanted == current && (0 until tabs.tabCount).all { i -> tabs.getTabAt(i)?.text == tabTitle(wanted[i]) }) {
             tabs.getTabAt(wanted.indexOf(store.selectedGroup).coerceAtLeast(0))?.let { if (!it.isSelected) { buildingTabs = true; it.select(); buildingTabs = false } }
             return
@@ -299,6 +302,62 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             .show()
     }
 
+    // ---------------------------------------------------------------- wall mode (TV / big screen)
+    private var wall = false
+    private val wallCycle = object : Runnable {
+        override fun run() {
+            if (!wall) return
+            val groups = store.groups()
+            if (groups.size > 1) {
+                val i = groups.indexOf(store.selectedGroup)
+                store.selectedGroup = groups[(i + 1) % groups.size]
+                syncViews()
+            }
+            grid.postDelayed(this, wallSeconds() * 1000L)
+        }
+    }
+
+    private fun wallSeconds() = getSharedPreferences("ipcam", MODE_PRIVATE).getInt("wall_seconds", 20)
+
+    /** full screen grid without bars; with several groups they take turns every few seconds */
+    private fun setWallMode() {
+        if (store.groups().size > 1) {
+            val opts = intArrayOf(0, 10, 20, 30, 60)
+            MaterialAlertDialogBuilder(this).setTitle(R.string.wall_cycle)
+                .setItems(opts.map { if (it == 0) getString(R.string.wall_no_cycle) else getString(R.string.every_seconds, it) }.toTypedArray()) { _, i ->
+                    getSharedPreferences("ipcam", MODE_PRIVATE).edit().putInt("wall_seconds", opts[i]).apply()
+                    applyWall(true)
+                }.show()
+            return
+        }
+        applyWall(true)
+    }
+
+    private fun applyWall(on: Boolean) {
+        wall = on
+        leaveWall.isEnabled = on
+        val vis = if (on) View.GONE else View.VISIBLE
+        for (id in intArrayOf(R.id.topBar, R.id.topLine, R.id.fab)) findViewById<View>(id).visibility = vis
+        if (on) tabs.visibility = View.GONE else buildTabs()
+        val ctl = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+        grid.removeCallbacks(wallCycle)
+        if (on) {
+            ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            toast(getString(R.string.wall_exit_hint))
+            if (wallSeconds() > 0 && store.groups().size > 1) {
+                if (store.selectedGroup.isEmpty()) { store.selectedGroup = store.groups().first(); syncViews() }
+                grid.postDelayed(wallCycle, wallSeconds() * 1000L)
+            }
+        } else {
+            ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private val leaveWall = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = applyWall(false)
+    }
+
     private fun confirmDelete(id: String) {
         val cam = store.get(id) ?: return
         MaterialAlertDialogBuilder(this)
@@ -308,23 +367,17 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             .show()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main, menu)
-        menu.findItem(R.id.action_overlay).isChecked = store.showOverlay
-        return true
-    }
-
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_discover -> openAutoSetup()
             R.id.action_network_scan -> startActivity(Intent(this, NetworkScanActivity::class.java))
             R.id.action_events -> startActivity(Intent(this, EventsActivity::class.java))
             R.id.action_ai_settings -> showAiSettings()
-            R.id.action_alerts -> AlertsDialog.show(this) { askNotificationPermission() }
+            R.id.action_alerts -> AlertsDialog.show(this, { askNotificationPermission() }) { com.mn.ipcamviewer.service.MonitorService.sync(this) }
             R.id.action_plate_lists -> PlateListsDialog.show(this)
+            R.id.action_stats -> startActivity(Intent(this, StatsActivity::class.java))
+            R.id.action_wall -> setWallMode()
             R.id.action_backup -> showBackup()
             R.id.action_pin -> PinDialog.show(this)
-            R.id.action_layout -> chooseLayout()
             R.id.action_group_by_ip -> {
                 store.cameras.forEach { it.group = "" }
                 store.save()
@@ -424,6 +477,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         invalidateOptionsMenu()
         syncViews()
         if (started) views.values.forEach { if (it.status == CameraView.Status.IDLE) it.start() }
+        com.mn.ipcamviewer.service.MonitorService.sync(this)
+        com.mn.ipcamviewer.widget.CameraWidget.updateAll(this)
         toast(getString(R.string.restored, p.cameras.size))
     }
 

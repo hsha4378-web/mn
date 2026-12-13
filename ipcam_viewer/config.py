@@ -53,12 +53,21 @@ _ANDROID_FIELDS = {
 }
 
 
-def cameras_from_android_backup(data: dict) -> list[Camera]:
-    """Cameras of a backup file made by the Android app (menu → Backup → Save)."""
-    if data.get("format") != "ipcam-viewer-backup":
+ANDROID_BACKUP_FORMATS = ("ipcamviewer-backup", "ipcam-viewer-backup")
+
+
+def cameras_from_android_backup(data) -> list[Camera]:
+    """Cameras of a backup file made by the Android app (menu → Backup → Save), or a plain list of cameras."""
+    if isinstance(data, list):
+        cams = data
+    elif isinstance(data, dict) and data.get("format") in ANDROID_BACKUP_FORMATS:
+        cams = data.get("cameras", [])
+    else:
         raise ValueError("not a backup of the Android app")
     out = []
-    for c in data.get("cameras", []):
+    for c in cams:
+        if not isinstance(c, dict):
+            continue
         d = {dst: c[src] for src, dst in _ANDROID_FIELDS.items() if src in c}
         if not d.get("url"):
             continue

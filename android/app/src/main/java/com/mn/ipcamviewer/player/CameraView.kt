@@ -111,7 +111,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val ai by lazy {
         com.mn.ipcamviewer.ai.AiWatcher(context, { camera.id }, { camera.name },
             { w, h -> if (status == Status.LIVE) grabFrame(w, h) else null }, { videoWidth to videoHeight },
-            { b -> aiBoxes = b; invalidate() })
+            { b -> aiBoxes = b; invalidate() }, { camera.zones })
     }
     private val aiTick = object : Runnable {
         override fun run() {

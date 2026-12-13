@@ -23,6 +23,14 @@ class App : Application() {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ckb"))
         }
         Alerts.createChannels(this)
+        // the phone moved to another network (Wi-Fi <-> mobile data): check again which camera address answers
+        runCatching {
+            getSystemService(android.net.ConnectivityManager::class.java).registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) = com.mn.ipcamviewer.net.Endpoint.clear()
+                override fun onLost(network: android.net.Network) = com.mn.ipcamviewer.net.Endpoint.clear()
+            })
+        }
+        com.mn.ipcamviewer.service.MonitorService.sync(this)
         // PIN lock: asked when the app opens and after it was in the background for a while
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) {

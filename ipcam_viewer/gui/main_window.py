@@ -284,7 +284,7 @@ class MainWindow(QMainWindow):
             return
         try:
             import json
-            cams = cameras_from_android_backup(json.loads(Path(path).read_text(encoding="utf-8")))
+            cams = cameras_from_android_backup(json.loads(Path(path).read_text(encoding="utf-8-sig")))
         except (OSError, ValueError) as e:
             QMessageBox.warning(self, tr("import_phone"), f"{tr('import_failed')}: {e}")
             return

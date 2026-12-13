@@ -16,7 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.mn.ipcamviewer.R
 import com.mn.ipcamviewer.ai.AiWatcher
-import com.mn.ipcamviewer.ai.Alerts
+import com.mn.ipcamviewer.alert.Alerts
 import com.mn.ipcamviewer.data.Camera
 import com.mn.ipcamviewer.data.CameraStore
 import com.mn.ipcamviewer.net.Endpoint
@@ -47,13 +47,13 @@ class MonitorService : Service() {
         override fun run() {
             if (!running) return
             val cams = watched(this@MonitorService)
-            if (cams.isEmpty() || !Alerts.enabled(this@MonitorService)) { stopSelf(); return }
+            if (cams.isEmpty() || !Alerts.anyOn(this@MonitorService)) { stopSelf(); return }
             val now = System.currentTimeMillis()
             val checkStatus = now - lastStatusCheck > STATUS_EVERY_MS
             if (checkStatus) lastStatusCheck = now
             for (cam in cams) {
                 if (checkStatus) pool.execute { checkOnline(cam) }
-                if (cam.aiEnabled && online[cam.id] != false && busy.add(cam.id)) {
+                if (cam.aiEnabled && !AiWatcher.isLive(cam.id) && online[cam.id] != false && busy.add(cam.id)) {
                     pool.execute { try { analyse(cam) } finally { busy.remove(cam.id) } }
                 }
             }
@@ -94,7 +94,7 @@ class MonitorService : Service() {
             AiWatcher(applicationContext, { cam.id }, { cam.name },
                 { gw, gh -> frames[cam.id]?.let { b -> if (gw == b.width && gh == b.height) b else Bitmap.createScaledBitmap(b, gw, gh, true) } },
                 { frames[cam.id]?.let { it.width to it.height } ?: (0 to 0) },
-                { })
+                { }, { CameraStore.get(applicationContext).get(cam.id)?.zones ?: "" }, foreground = false)
         }
         main.post { w.tick() }
     }
@@ -112,7 +112,8 @@ class MonitorService : Service() {
         val was = online[cam.id]
         val now = if (ok) true else if (n >= 2) false else was ?: true // two failed checks in a row = offline
         online[cam.id] = now
-        if (was != null && was != now) Alerts.onOffline(this, cam.id, cam.name, now)
+        // a camera open in the app reports its own state
+        if (was != now && !AiWatcher.isLive(cam.id)) main.post { Alerts.cameraState(this, cam.id, cam.name, live = now, down = !now, stopped = false) }
     }
 
     private fun buildNotification(count: Int) = NotificationCompat.Builder(this, Alerts.CH_MONITOR)
@@ -140,7 +141,7 @@ class MonitorService : Service() {
 
         /** starts or stops the service to match the settings */
         fun sync(c: Context) {
-            val want = Alerts.enabled(c) && watched(c).isNotEmpty()
+            val want = Alerts.anyOn(c) && watched(c).isNotEmpty()
             val i = Intent(c, MonitorService::class.java)
             if (want) {
                 try { ContextCompat.startForegroundService(c, i) } catch (e: Exception) { Log.w("MonitorService", "start", e) }

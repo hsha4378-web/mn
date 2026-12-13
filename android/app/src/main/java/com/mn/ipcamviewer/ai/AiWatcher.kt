@@ -26,6 +26,10 @@ class AiWatcher(
     private val videoSize: () -> Pair<Int, Int>,
     /** boxes to draw over the video, 0..1 coordinates */
     private val onBoxes: (List<Pair<Box, String>>) -> Unit,
+    /** AI areas of the camera ("" = whole picture) */
+    private val zones: () -> String = { "" },
+    /** true for the in-app player: the background monitor leaves this camera to it */
+    private val foreground: Boolean = true,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val tracker = Tracker()
@@ -37,6 +41,7 @@ class AiWatcher(
     /** call on the UI thread, about once a second */
     fun tick() {
         if (busy) return
+        if (foreground) live[cameraId()] = System.currentTimeMillis()
         val (vw, vh) = videoSize()
         val sw = 640
         val sh = if (vw > 0 && vh > 0) (sw * vh / vw) else 360
@@ -49,11 +54,12 @@ class AiWatcher(
 
     private fun analyse(small: Bitmap) {
         val vision = Vision.get(context)
+        val areas = Zones.parse(zones())
         val found = vision.detect(small).map { f ->
             f.kind to (f.label to Box(
                 f.box.left / small.width, f.box.top / small.height, f.box.right / small.width, f.box.bottom / small.height,
             ).clamp())
-        }
+        }.filter { (_, lb) -> Zones.inside(areas, lb.second) }
         val now = System.currentTimeMillis()
         val tracks = tracker.update(found, now)
         main.post {
@@ -177,6 +183,9 @@ class AiWatcher(
         /** one AI thread for all cameras: keeps the phone cool */
         private val EXEC = Executors.newSingleThreadExecutor()
         private const val MAX_PLATE_TRIES = 6
+        /** cameras analysed by an open player (id → last tick) */
+        private val live = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        fun isLive(id: String) = System.currentTimeMillis() - (live[id] ?: 0L) < 5000
     }
 }
 

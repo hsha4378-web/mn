@@ -27,6 +27,7 @@ import com.mn.ipcamviewer.ai.AiEvent
 import com.mn.ipcamviewer.ai.AiEventStore
 import com.mn.ipcamviewer.ai.Kind
 import com.mn.ipcamviewer.ai.Plates
+import com.mn.ipcamviewer.alert.AlertHours
 import java.util.Date
 import java.util.concurrent.Executors
 
@@ -65,22 +66,105 @@ class EventsActivity : AppCompatActivity() {
     override fun onStart() { super.onStart(); store.addListener(onChange); refresh() }
     override fun onStop() { store.removeListener(onChange); super.onStop() }
 
+    // ---------------------------------------------------------------- smart search
+    private var fCamera = ""
+    private var fColor = ""
+    private var fDay = 0L
+    private var fHourFrom = -1
+    private var fHourTo = -1
+
     private fun refresh() {
-        val q = Plates.key(Plates.normalize(search.text.toString()))
+        val raw = search.text.toString().trim()
+        val q = Plates.key(Plates.normalize(raw))
+        val words = raw.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val f = filter.checkedRadioButtonId
+        val cal = java.util.Calendar.getInstance()
         adapter.items = store.all().filter { e ->
             when (f) {
                 R.id.fVehicles -> e.kind == Kind.VEHICLE
                 R.id.fPlates -> e.plate.isNotEmpty()
                 R.id.fPeople -> e.kind == Kind.PERSON
                 else -> true
-            } && (q.isEmpty() || Plates.key(e.plate).contains(q) || e.make.uppercase().contains(q) || e.model.uppercase().contains(q))
+            } && (fCamera.isEmpty() || e.cameraId == fCamera) &&
+                (fColor.isEmpty() || e.color.equals(fColor, true)) &&
+                (fDay == 0L || com.mn.ipcamviewer.net.Playback.dayStart(e.time) == fDay) &&
+                (fHourFrom < 0 || run { cal.timeInMillis = e.time; AlertHours.inside(cal.get(java.util.Calendar.HOUR_OF_DAY), fHourFrom, fHourTo) }) &&
+                (raw.isEmpty() || matches(e, q, words))
         }
         adapter.notifyDataSetChanged()
-        count.text = getString(R.string.detections_count, adapter.items.size)
+        count.text = getString(R.string.detections_count, adapter.items.size) + filterSummary()
+    }
+
+    /** plate, make / model, camera name, colour or kind, in either language the app shows them in */
+    private fun matches(e: AiEvent, q: String, words: List<String>): Boolean {
+        if (q.isNotEmpty() && (Plates.key(e.plate).contains(q) || e.make.uppercase().contains(q) || e.model.uppercase().contains(q))) return true
+        val hay = listOf(e.cameraName, e.color, colorName(this, e.color), e.label, labelName(this, e.label), e.make, e.model)
+            .joinToString(" ").lowercase()
+        return words.isNotEmpty() && words.all { hay.contains(it) }
+    }
+
+    private fun hours(a: Int, b: Int) = String.format(java.util.Locale.US, "%02d:00–%02d:00", a, b)
+
+    private fun filterSummary(): String {
+        val parts = mutableListOf<String>()
+        if (fCamera.isNotEmpty()) parts += com.mn.ipcamviewer.data.CameraStore.get(this).get(fCamera)?.name ?: fCamera
+        if (fColor.isNotEmpty()) parts += colorName(this, fColor)
+        if (fDay != 0L) parts += DateFormat.getMediumDateFormat(this).format(Date(fDay))
+        if (fHourFrom >= 0) parts += hours(fHourFrom, fHourTo)
+        return if (parts.isEmpty()) "" else "  ·  " + parts.joinToString(" · ")
+    }
+
+    private fun showFilters() {
+        val camName = com.mn.ipcamviewer.data.CameraStore.get(this).get(fCamera)?.name
+        val items = arrayOf(
+            getString(R.string.filter_camera) + ": " + (camName ?: getString(R.string.all_cameras)),
+            getString(R.string.filter_color) + ": " + (if (fColor.isEmpty()) getString(R.string.any) else colorName(this, fColor)),
+            getString(R.string.filter_day) + ": " + (if (fDay == 0L) getString(R.string.any) else DateFormat.getMediumDateFormat(this).format(Date(fDay))),
+            getString(R.string.filter_hours) + ": " + (if (fHourFrom < 0) getString(R.string.any) else hours(fHourFrom, fHourTo)),
+            getString(R.string.clear_filters),
+        )
+        MaterialAlertDialogBuilder(this).setTitle(R.string.smart_search).setItems(items) { _, i ->
+            when (i) {
+                0 -> {
+                    val cams = com.mn.ipcamviewer.data.CameraStore.get(this).cameras.toList()
+                    MaterialAlertDialogBuilder(this).setItems((listOf(getString(R.string.all_cameras)) + cams.map { it.name }).toTypedArray()) { _, j ->
+                        fCamera = if (j == 0) "" else cams[j - 1].id; refresh(); showFilters()
+                    }.show()
+                }
+                1 -> {
+                    val colors = store.all().map { it.color.lowercase() }.filter { it.isNotEmpty() }.distinct().sorted()
+                    MaterialAlertDialogBuilder(this).setItems((listOf(getString(R.string.any)) + colors.map { colorName(this, it) }).toTypedArray()) { _, j ->
+                        fColor = if (j == 0) "" else colors[j - 1]; refresh(); showFilters()
+                    }.show()
+                }
+                2 -> {
+                    val c = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(this, { _, y, m, d ->
+                        fDay = java.util.Calendar.getInstance().apply { set(y, m, d, 0, 0, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+                        refresh(); showFilters()
+                    }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).apply {
+                        setButton(android.content.DialogInterface.BUTTON_NEUTRAL, getString(R.string.any)) { _, _ -> fDay = 0L; refresh(); showFilters() }
+                    }.show()
+                }
+                3 -> pickHours()
+                4 -> { fCamera = ""; fColor = ""; fDay = 0L; fHourFrom = -1; fHourTo = -1; refresh() }
+            }
+        }.setPositiveButton(android.R.string.ok, null).show()
+    }
+
+    private fun pickHours() {
+        val hs = (0..23).map { String.format(java.util.Locale.US, "%02d:00", it) }.toTypedArray()
+        MaterialAlertDialogBuilder(this).setTitle(R.string.hours_from).setItems(hs) { _, a ->
+            MaterialAlertDialogBuilder(this).setTitle(R.string.hours_to).setItems(hs) { _, b ->
+                fHourFrom = a; fHourTo = b; refresh(); showFilters()
+            }.show()
+        }.setNeutralButton(R.string.any) { _, _ -> fHourFrom = -1; fHourTo = -1; refresh(); showFilters() }.show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(0, 3, 0, R.string.smart_search).setIcon(R.drawable.ic_search)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, 4, 0, R.string.stats)
         menu.add(0, 2, 0, R.string.plate_lists)
         menu.add(0, 1, 0, R.string.delete_all)
         return true
@@ -89,6 +173,8 @@ class EventsActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             android.R.id.home -> finish()
+            3 -> showFilters()
+            4 -> startActivity(android.content.Intent(this, StatsActivity::class.java))
             2 -> PlateListsDialog.show(this)
             1 -> MaterialAlertDialogBuilder(this).setMessage(R.string.delete_all_confirm)
                 .setPositiveButton(R.string.delete) { _, _ -> store.clear() }

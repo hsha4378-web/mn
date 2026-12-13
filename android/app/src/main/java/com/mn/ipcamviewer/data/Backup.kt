@@ -39,7 +39,7 @@ object Backup {
 
     /** also takes a plain list of cameras; throws IllegalArgumentException when the file is not a backup */
     fun parse(text: String): Parsed {
-        val t = text.trim().removePrefix("﻿")
+        val t = text.trim().removePrefix("\uFEFF")
         if (t.startsWith("[")) return Parsed(cameras(JSONArray(t)), emptyList(), emptyList(), emptyMap())
         val o = runCatching { JSONObject(t) }.getOrNull() ?: throw IllegalArgumentException("not JSON")
         if (o.optString("format") != FORMAT) throw IllegalArgumentException("not a backup of this app")

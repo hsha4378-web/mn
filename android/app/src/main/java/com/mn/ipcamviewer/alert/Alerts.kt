@@ -31,6 +31,8 @@ object Alerts {
     private const val CH_DETECT = "detections"
     private const val CH_BLACK = "black_list"
     private const val CH_CAMERA = "camera_offline"
+    /** the quiet, always-there notification of the background monitor */
+    const val CH_MONITOR = "monitor"
     /** a camera has to stay offline this long before the alert: short drops are normal */
     private const val OFFLINE_AFTER_MS = 60_000L
     /** at most one person / vehicle alert per camera in this time */
@@ -73,6 +75,7 @@ object Alerts {
         nm.createNotificationChannel(NotificationChannel(CH_DETECT, c.getString(R.string.ch_detections), NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_BLACK, c.getString(R.string.ch_black_list), NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_CAMERA, c.getString(R.string.ch_camera_offline), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_MONITOR, c.getString(R.string.ch_monitor), NotificationManager.IMPORTANCE_MIN))
     }
 
     /** a new person, or a vehicle (after its plate was read or could not be read) */

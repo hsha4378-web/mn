@@ -28,7 +28,7 @@ internal fun toast(c: Context, text: String) = Toast.makeText(c, text, Toast.LEN
 
 /** Phone notifications: which ones, and in which hours. */
 object AlertsDialog {
-    fun show(a: Activity, askPermission: () -> Unit) {
+    fun show(a: Activity, askPermission: () -> Unit, onSaved: () -> Unit = {}) {
         val items = arrayOf(a.getString(R.string.alert_people_opt), a.getString(R.string.alert_vehicles_opt), a.getString(R.string.alert_offline_opt))
         val checked = booleanArrayOf(Alerts.people(a), Alerts.vehicles(a), Alerts.offline(a))
         var from = Alerts.fromHour(a)
@@ -40,9 +40,9 @@ object AlertsDialog {
             .setPositiveButton(R.string.save) { _, _ ->
                 Alerts.save(a, checked[0], checked[1], checked[2], from, to)
                 if (Alerts.anyOn(a)) {
-                    toast(a, a.getString(R.string.alerts_note))
                     if (!Alerts.canPost(a)) askPermission()
-                }
+                    chooseBackground(a, onSaved)
+                } else onSaved()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -53,6 +53,30 @@ object AlertsDialog {
                 (b as? android.widget.Button)?.text = hoursText(a, from, to)
             }
         }
+    }
+
+    /** cameras watched also when the app is closed (a picture every few seconds) */
+    private fun chooseBackground(a: Activity, onSaved: () -> Unit) {
+        val store = com.mn.ipcamviewer.data.CameraStore.get(a)
+        val cams = store.cameras.toList()
+        if (cams.isEmpty()) { onSaved(); return }
+        val checked = BooleanArray(cams.size) { cams[it].monitor }
+        MaterialAlertDialogBuilder(a)
+            .setTitle(R.string.alerts_background)
+            .setMultiChoiceItems(cams.map { it.name + if (it.aiEnabled) "" else "  (" + a.getString(R.string.alerts_status_only) + ")" }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setPositiveButton(R.string.save) { _, _ ->
+                cams.forEachIndexed { i, c -> c.monitor = checked[i] }
+                store.save()
+                toast(a, a.getString(if (checked.any { it }) R.string.alerts_background_note else R.string.alerts_note))
+                onSaved()
+            }
+            .setNegativeButton(R.string.alerts_foreground_only) { _, _ ->
+                cams.forEach { it.monitor = false }
+                store.save()
+                toast(a, a.getString(R.string.alerts_note))
+                onSaved()
+            }
+            .show()
     }
 
     private fun hour(h: Int) = "%02d:00".format(h)

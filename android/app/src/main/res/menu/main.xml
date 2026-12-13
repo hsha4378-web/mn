@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:id="@+id/action_discover" android:title="@string/discover"
-        android:icon="@android:drawable/ic_menu_search" app:showAsAction="ifRoom" />
-    <item android:id="@+id/action_layout" android:title="@string/layout"
-        android:icon="@android:drawable/ic_dialog_dialer" app:showAsAction="ifRoom" />
     <item android:id="@+id/action_network_scan" android:title="@string/network_scan" />
     <item android:id="@+id/action_group_by_ip" android:title="@string/group_by_ip" />
     <item android:id="@+id/action_events" android:title="@string/detections" />
     <item android:id="@+id/action_ai_settings" android:title="@string/ai_settings" />
     <item android:id="@+id/action_alerts" android:title="@string/alerts" />
     <item android:id="@+id/action_plate_lists" android:title="@string/plate_lists" />
+    <item android:id="@+id/action_stats" android:title="@string/stats" />
+    <item android:id="@+id/action_wall" android:title="@string/wall_mode" />
     <item android:id="@+id/action_backup" android:title="@string/backup" />
     <item android:id="@+id/action_pin" android:title="@string/pin_lock" />
     <item android:id="@+id/action_overlay" android:title="@string/overlay" android:checkable="true" />

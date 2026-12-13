@@ -173,7 +173,7 @@ class PlayerActivity : AppCompatActivity(), CameraView.Listener {
                         val on = !cam.monitor
                         cam.monitor = on
                         CameraStore.get(this@PlayerActivity).let { st -> st.get(cam.id)?.monitor = on; st.save() }
-                        if (on && !com.mn.ipcamviewer.ai.Alerts.enabled(this@PlayerActivity)) toast(getString(R.string.alerts_turn_on_hint))
+                        if (on && !com.mn.ipcamviewer.alert.Alerts.anyOn(this@PlayerActivity)) toast(getString(R.string.alerts_turn_on_hint))
                         else toast(getString(if (on) R.string.alerts_camera_on else R.string.alerts_camera_off))
                         com.mn.ipcamviewer.service.MonitorService.sync(this@PlayerActivity)
                     }
