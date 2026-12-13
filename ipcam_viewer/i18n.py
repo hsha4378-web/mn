@@ -28,6 +28,9 @@ STRINGS: dict[str, tuple[str, str]] = {
     "overlay": ("پیشاندانی زانیاری", "Show info overlay"),
     "snapshot_all": ("وێنەگرتن لە هەموو", "Snapshot all"),
     "about": ("دەربارە", "About"),
+    "import_phone": ("هێنانی کامیراکان لە پاشەکەوتی مۆبایل…", "Import cameras from phone backup…"),
+    "import_done": ("{n} کامیرا زیاد کران ({skipped} پێشتر هەبوون).", "{n} cameras added ({skipped} were already here)."),
+    "import_failed": ("فایلەکە نەخوێندرایەوە", "The file could not be read"),
     "about_text": (
         "بینەری کامیرای IP\nهەموو جۆرە کامیرایەکی IP دەخوێنێتەوە (RTSP، ONVIF، HTTP/MJPEG، HLS، RTMP)"
         " بە بەرزترین کوالیتی و ڕیسلەیشنی ڕەسەنی کامیرا.",

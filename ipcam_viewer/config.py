@@ -45,6 +45,27 @@ class Settings:
     show_overlay: bool = True
 
 
+_ANDROID_FIELDS = {
+    "id": "id", "name": "name", "url": "url", "username": "username", "password": "password", "brand": "brand",
+    "host": "host", "port": "port", "channel": "channel", "onvifPort": "onvif_port", "transport": "transport",
+    "hwDecoding": "hw_accel", "motionEnabled": "motion_enabled", "motionSensitivity": "motion_sensitivity",
+    "recordOnMotion": "record_on_motion", "ptzProfile": "ptz_profile", "onvifXaddr": "onvif_xaddr",
+}
+
+
+def cameras_from_android_backup(data: dict) -> list[Camera]:
+    """Cameras of a backup file made by the Android app (menu → Backup → Save)."""
+    if data.get("format") != "ipcam-viewer-backup":
+        raise ValueError("not a backup of the Android app")
+    out = []
+    for c in data.get("cameras", []):
+        d = {dst: c[src] for src, dst in _ANDROID_FIELDS.items() if src in c}
+        if not d.get("url"):
+            continue
+        out.append(Camera.from_dict(d))
+    return out
+
+
 class Store:
     def __init__(self, path: Path = CONFIG_FILE):
         self.path = Path(path)

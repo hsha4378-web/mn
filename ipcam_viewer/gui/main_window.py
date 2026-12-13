@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDockWidget, QFileDialog
                                QPushButton, QStyle, QToolBar, QVBoxLayout, QWidget)
 
 from .. import __version__
-from ..config import Camera, Store
+from ..config import Camera, Store, cameras_from_android_backup
 from ..i18n import is_rtl, set_language, tr
 from ..worker import CameraWorker
 from .dialogs import CameraDialog, DiscoverDialog, PtzDialog, camera_from_discovery
@@ -88,6 +88,7 @@ class MainWindow(QMainWindow):
         mb = self.menuBar()
         m_file = mb.addMenu(tr("app_title"))
         m_file.addAction(tr("snapshot_all"), self.snapshot_all)
+        m_file.addAction(tr("import_phone"), self.import_phone_backup)
         m_file.addAction(tr("choose_media_folder"), self.choose_media_folder)
         self.overlay_action = m_file.addAction(tr("overlay"))
         self.overlay_action.setCheckable(True)
@@ -276,6 +277,28 @@ class MainWindow(QMainWindow):
             self._update_list_status()
 
     # ================================================================== actions
+    def import_phone_backup(self):
+        """Cameras from the Android app's backup file (same cameras on the PC / big screen)."""
+        path, _ = QFileDialog.getOpenFileName(self, tr("import_phone"), str(Path.home()), "JSON (*.json);;*")
+        if not path:
+            return
+        try:
+            import json
+            cams = cameras_from_android_backup(json.loads(Path(path).read_text(encoding="utf-8")))
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, tr("import_phone"), f"{tr('import_failed')}: {e}")
+            return
+        have = {c.url.strip() for c in self.store.cameras} | {c.id for c in self.store.cameras}
+        added = [c for c in cams if c.url.strip() not in have and c.id not in have]
+        for c in added:
+            self.store.cameras.append(c)
+            self._start_camera(c)
+        self.store.save()
+        self._refresh_list()
+        self._relayout()
+        QMessageBox.information(self, tr("import_phone"),
+                                tr("import_done").format(n=len(added), skipped=len(cams) - len(added)))
+
     def add_camera(self, cam: Camera | None = None):
         dlg = CameraDialog(cam if isinstance(cam, Camera) else None, self)
         if dlg.exec():
