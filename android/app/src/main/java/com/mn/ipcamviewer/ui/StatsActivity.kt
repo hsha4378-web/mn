@@ -44,7 +44,7 @@ class StatsActivity : AppCompatActivity() {
         val row = LinearLayout(this)
         camBtn = com.google.android.material.button.MaterialButton(this).apply { setOnClickListener { chooseCamera() } }
         rangeBtn = com.google.android.material.button.MaterialButton(this).apply { setOnClickListener { chooseRange() } }
-        row.addView(camBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(camBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
         row.addView(rangeBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         box.addView(row)
         totals = TextView(this).apply { textSize = 16f; setPadding(0, dp(8), 0, dp(8)) }
