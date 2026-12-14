@@ -69,6 +69,7 @@ object AlertsDialog {
                 store.save()
                 toast(a, a.getString(if (checked.any { it }) R.string.alerts_background_note else R.string.alerts_note))
                 onSaved()
+                if (checked.any { it }) batteryHint(a)
             }
             .setNegativeButton(R.string.alerts_foreground_only) { _, _ ->
                 cams.forEach { it.monitor = false }
@@ -76,6 +77,21 @@ object AlertsDialog {
                 toast(a, a.getString(R.string.alerts_note))
                 onSaved()
             }
+            .show()
+    }
+
+    /** background alerts stop when Android puts the app to sleep: point to the battery setting */
+    fun batteryHint(a: Activity) {
+        val pm = a.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        if (pm.isIgnoringBatteryOptimizations(a.packageName)) return
+        MaterialAlertDialogBuilder(a)
+            .setTitle(R.string.battery_settings)
+            .setMessage(R.string.alerts_battery_note)
+            .setPositiveButton(R.string.battery_settings) { _, _ ->
+                runCatching { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                    .onFailure { runCatching { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS)) } }
+            }
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

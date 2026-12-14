@@ -82,7 +82,8 @@ object Alerts {
     fun detection(c: Context, e: AiEvent, picture: File?) {
         val on = if (e.kind == Kind.PERSON) people(c) else vehicles(c)
         if (!on || !inHours(c)) return
-        val key = e.cameraId + e.kind
+        // at most one alert per camera per minute (person and vehicle together)
+        val key = e.cameraId
         val now = System.currentTimeMillis()
         synchronized(lastSent) {
             if (now - (lastSent[key] ?: 0L) < QUIET_MS) return
