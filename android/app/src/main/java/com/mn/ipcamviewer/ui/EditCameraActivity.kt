@@ -101,6 +101,13 @@ class EditCameraActivity : AppCompatActivity() {
         channel.setText(cam.channel.toString())
         username.setText(cam.username)
         password.setText(cam.password)
+        // a new camera starts with the last saved login
+        if (store.get(cam.id) == null && cam.username.isEmpty() && cam.password.isEmpty()) {
+            com.mn.ipcamviewer.data.Logins.last(this)?.let { username.setText(it.user); password.setText(it.pass) }
+        }
+        findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.usernameLayout).setEndIconOnClickListener {
+            LoginPicker.show(this) { l -> username.setText(l.user); password.setText(l.pass) }
+        }
         onvifPort.setText(cam.onvifPort.toString())
         url.setText(cam.url)
         urlTouched = cam.url.isNotEmpty()
@@ -262,6 +269,8 @@ class EditCameraActivity : AppCompatActivity() {
             else -> ""
         })
         CameraStore.get(this).upsert(c)
+        if (findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.rememberLogin).isChecked)
+            com.mn.ipcamviewer.data.Logins.save(this, com.mn.ipcamviewer.data.Login(c.username, c.password))
         finish()
     }
 

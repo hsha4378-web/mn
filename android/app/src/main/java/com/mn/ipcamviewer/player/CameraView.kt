@@ -406,8 +406,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     // ------------------------------------------------------------------ libVLC
-    private fun vlcUrl(): String {
-        val url = streamUrl
+    private fun vlcUrl(url: String = streamUrl): String {
         val low = url.lowercase()
         if (camera.username.isEmpty() || low.startsWith("rtsp") || url.contains('@')) return url
         // HTTP: credentials in the URL (VLC handles Basic and Digest)
@@ -895,36 +894,67 @@ class CameraView(context: Context) : FrameLayout(context) {
         return pic
     }
 
+    private val snapping = java.util.concurrent.atomic.AtomicBoolean(false)
+
     /**
-     * Snapshot at the camera's real resolution. Hikvision cameras, NVRs and DVRs give their own full
-     * picture (5 MP for a 5 MP camera); for other cameras the frame on screen is saved, in its own shape.
+     * Snapshot at the camera's real resolution, taken from the video itself (not the screen):
+     * 1) one frame of the camera's main stream, decoded and saved as JPEG at full size;
+     * 2) Hikvision cameras / NVRs / DVRs: the device's own picture;
+     * 3) when both fail (e.g. a camera that allows one connection only): the frame on screen.
      */
     fun takeSnapshot() {
+        if (!snapping.compareAndSet(false, true)) return
         val screen = grabFrame()
         val name = camera.name
-        val id = com.mn.ipcamviewer.net.Hikvision.channelId(streamUrl)
-        val host = hostOf(streamUrl)
+        val mainUrl = camera.url.ifEmpty { streamUrl }
+        val grabUrl = vlcUrl(mainUrl)
+        val id = com.mn.ipcamviewer.net.Hikvision.channelId(mainUrl)
+        val host = hostOf(mainUrl)
         val ports = listOf(camera.onvifPort, 80, 8080).filter { it > 0 }.distinct()
         val user = camera.username
         val pass = camera.password
-        if (screen == null && id == null) { listener?.onMessage(this, context.getString(R.string.no_frame)); return }
-        io.execute {
-            var bmp: Bitmap? = null
-            if (id != null && host.isNotEmpty() && !snapshotMode) for (port in ports) {
-                val r = runCatching { Http.request(com.mn.ipcamviewer.net.Hikvision.pictureUrl(host, port, id), user, pass, timeoutMs = 6000) }.getOrNull() ?: continue
-                if (r.code == 401) break // wrong login: do not try more ports (lockout)
-                val b = r.body?.takeIf { r.code in 200..299 }?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: continue
-                // use the device's picture only when it is bigger than the one on screen
-                if (screen == null || b.width * b.height > screen.width * screen.height) bmp = b
-                break
-            }
-            val pic = bmp ?: screen
-            val msg = if (pic == null) context.getString(R.string.no_frame) else try {
-                context.getString(R.string.snapshot_saved, MediaSaver.saveSnapshot(context, pic, name)) +
-                    " (${pic.width}×${pic.height})"
-            } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
-            main.post { listener?.onMessage(this, msg) }
+        val tcp = if (transportInUse == "TCP" || transportInUse == "UDP") transportInUse == "TCP" else camera.transport == "tcp"
+        val fromStream = !snapshotMode && mainUrl.isNotEmpty()
+        if (screen == null && id == null && !fromStream) {
+            snapping.set(false)
+            listener?.onMessage(this, context.getString(R.string.no_frame)); return
         }
+        if (fromStream) listener?.onMessage(this, context.getString(R.string.snapshot_taking))
+        io.execute {
+            try {
+                // 1) straight from the camera's video
+                var jpeg: ByteArray? = if (fromStream) StreamSnapshot.grab(context, grabUrl, user, pass, tcp) else null
+                var size = jpeg?.let { jpegSize(it) }
+                // 2) Hikvision: the device's own full-size picture
+                if (jpeg == null && id != null && host.isNotEmpty() && !snapshotMode) for (port in ports) {
+                    val r = runCatching { Http.request(com.mn.ipcamviewer.net.Hikvision.pictureUrl(host, port, id), user, pass, timeoutMs = 6000) }.getOrNull() ?: continue
+                    if (r.code == 401) break // wrong login: do not try more ports (lockout)
+                    val body = r.body?.takeIf { r.code in 200..299 && it.size > 100 && it[0] == 0xFF.toByte() && it[1] == 0xD8.toByte() } ?: continue
+                    val s = jpegSize(body)
+                    if (s != null && (screen == null || s.first * s.second > screen.width * screen.height)) { jpeg = body; size = s }
+                    break
+                }
+                val msg = try {
+                    when {
+                        jpeg != null -> context.getString(R.string.snapshot_saved, MediaSaver.saveJpeg(context, jpeg, name)) +
+                            (size?.let { " (${it.first}×${it.second})" } ?: "")
+                        // 3) the picture on screen
+                        screen != null -> context.getString(R.string.snapshot_saved, MediaSaver.saveSnapshot(context, screen, name)) +
+                            " (${screen.width}×${screen.height}) · " + context.getString(R.string.snapshot_screen_only)
+                        else -> context.getString(R.string.no_frame)
+                    }
+                } catch (e: Exception) { context.getString(R.string.error) + ": " + e.message }
+                main.post { listener?.onMessage(this, msg) }
+            } finally {
+                snapping.set(false)
+            }
+        }
+    }
+
+    private fun jpegSize(b: ByteArray): Pair<Int, Int>? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(b, 0, b.size, o)
+        return if (o.outWidth > 0 && o.outHeight > 0) o.outWidth to o.outHeight else null
     }
 
     val canRecord get() = !snapshotMode && player != null && status == Status.LIVE

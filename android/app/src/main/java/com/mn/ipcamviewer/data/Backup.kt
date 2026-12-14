@@ -13,7 +13,7 @@ object Backup {
 
     /** settings copied to and from the file (all in the "ipcam" preferences) */
     val SETTING_KEYS = listOf(
-        "grid", "overlay", "startup",
+        "grid", "overlay", "startup", Logins.KEY,
         "alert_people", "alert_vehicles", "alert_offline", "alert_from", "alert_to",
     )
 

@@ -19,18 +19,24 @@ object MediaSaver {
     private fun safe(name: String) = name.replace(Regex("[\\\\/:*?\"<>|\\s]+"), "_").ifEmpty { "camera" }
 
     /** Lossless PNG at the camera's full resolution. Returns a user-visible location. */
-    fun saveSnapshot(ctx: Context, bmp: Bitmap, camName: String): String {
-        val name = "${safe(camName)}_${stamp()}.png"
+    fun saveSnapshot(ctx: Context, bmp: Bitmap, camName: String): String =
+        savePicture(ctx, "${safe(camName)}_${stamp()}.png", "image/png") { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+    /** The camera's own JPEG, saved byte for byte (not encoded again). Returns a user-visible location. */
+    fun saveJpeg(ctx: Context, jpeg: ByteArray, camName: String): String =
+        savePicture(ctx, "${safe(camName)}_${stamp()}.jpg", "image/jpeg") { it.write(jpeg) }
+
+    private fun savePicture(ctx: Context, name: String, mime: String, write: (java.io.OutputStream) -> Unit): String {
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.MIME_TYPE, mime)
                 put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$FOLDER")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                 ?: throw IllegalStateException("MediaStore insert failed")
-            ctx.contentResolver.openOutputStream(uri)!!.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            ctx.contentResolver.openOutputStream(uri)!!.use(write)
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
             ctx.contentResolver.update(uri, values, null, null)
@@ -38,7 +44,7 @@ object MediaSaver {
         }
         val dir = File(ctx.getExternalFilesDir(Environment.DIRECTORY_PICTURES), FOLDER).apply { mkdirs() }
         val f = File(dir, name)
-        f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        f.outputStream().use(write)
         return f.absolutePath
     }
 

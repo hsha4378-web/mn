@@ -86,7 +86,12 @@ class AutoSetupActivity : AppCompatActivity() {
         progress = findViewById(R.id.progress)
         status = findViewById(R.id.status)
         val prefs = getSharedPreferences("ipcam", MODE_PRIVATE)
-        username.setText(prefs.getString("last_user", "admin"))
+        val saved = com.mn.ipcamviewer.data.Logins.last(this)
+        if (saved != null) { username.setText(saved.user); password.setText(saved.pass) }
+        else username.setText(prefs.getString("last_user", "admin"))
+        findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.usernameLayout).setEndIconOnClickListener {
+            LoginPicker.show(this) { l -> username.setText(l.user); password.setText(l.pass) }
+        }
 
         adapter = RowAdapter()
         val list = findViewById<ListView>(R.id.list)
@@ -201,6 +206,7 @@ class AutoSetupActivity : AppCompatActivity() {
         val user = Creds.clean(txt(username))
         val pass = Creds.clean(txt(password))
         getSharedPreferences("ipcam", MODE_PRIVATE).edit().putString("last_user", user).apply()
+        com.mn.ipcamviewer.data.Logins.save(this, com.mn.ipcamviewer.data.Login(user, pass))
         adding = true
         addAll.isEnabled = false
         status.text = getString(R.string.adding)

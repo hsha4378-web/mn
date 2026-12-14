@@ -402,4 +402,9 @@
     <string name="alerts_background">Watch also when the app is closed</string>
     <string name="alerts_background_note">The chosen cameras are checked every few seconds, also when the app is closed. This uses more battery and data.</string>
     <string name="alerts_foreground_only">Only while the app is open</string>
+    <string name="snapshot_taking">Taking a full-resolution picture from the camera…</string>
+    <string name="snapshot_screen_only">screen size only: the camera did not give a full picture</string>
+    <string name="saved_logins">Saved logins</string>
+    <string name="no_saved_logins">No saved logins yet. Logins are saved when you save a camera.</string>
+    <string name="remember_login">Save this login for new cameras</string>
 </resources>

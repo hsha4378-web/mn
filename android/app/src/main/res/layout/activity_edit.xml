@@ -102,7 +102,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/username">
+                android:id="@+id/usernameLayout"
+                android:hint="@string/username"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_list"
+                app:endIconContentDescription="@string/saved_logins">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/username"
                     android:layout_width="match_parent"
@@ -125,6 +129,13 @@
                     android:inputType="textPassword"
                     android:textDirection="ltr" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/rememberLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/remember_login" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

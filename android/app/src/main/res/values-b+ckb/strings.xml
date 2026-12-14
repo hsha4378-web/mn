@@ -403,4 +403,9 @@
     <string name="alerts_background">کاتێک ئەپەکە داخراوە چاودێری بکرێت</string>
     <string name="alerts_background_note">کامیرا هەڵبژێردراوەکان هەر چەند چرکەیەک دەپشکنرێن، تەنانەت کاتێک ئەپەکە داخراوە. ئەمە باتری و ئینتەرنێتی زیاتر بەکاردەهێنێت.</string>
     <string name="alerts_foreground_only">تەنها کاتێک ئەپەکە کراوەیە</string>
+    <string name="snapshot_taking">وێنە بە تەواوی کوالیتی کامیراکە دەگیرێت…</string>
+    <string name="snapshot_screen_only">تەنها بە قەبارەی شاشە: کامیراکە وێنەی تەواوی نەدا</string>
+    <string name="saved_logins">چوونەژوورە پاشەکەوتکراوەکان</string>
+    <string name="no_saved_logins">هێشتا هیچ چوونەژوورێک پاشەکەوت نەکراوە. کاتێک کامیرایەک پاشەکەوت دەکەیت، پاشەکەوت دەکرێت.</string>
+    <string name="remember_login">ئەم ناو و وشەی نهێنییە بۆ کامیرا نوێکان پاشەکەوت بکە</string>
 </resources>
