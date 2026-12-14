@@ -97,7 +97,7 @@ class EventsActivity : AppCompatActivity() {
 
     /** plate, make / model, camera name, colour or kind, in either language the app shows them in */
     private fun matches(e: AiEvent, q: String, words: List<String>): Boolean {
-        if (q.isNotEmpty() && (Plates.key(e.plate).contains(q) || e.make.uppercase().contains(q) || e.model.uppercase().contains(q))) return true
+        if (q.isNotEmpty() && (com.mn.ipcamviewer.ai.PlateSearch.matches(e.plate, q) || e.make.uppercase().contains(q) || e.model.uppercase().contains(q))) return true
         val hay = listOf(e.cameraName, e.color, colorName(this, e.color), e.label, labelName(this, e.label), e.make, e.model)
             .joinToString(" ").lowercase()
         return words.isNotEmpty() && words.all { hay.contains(it) }
@@ -189,7 +189,8 @@ class EventsActivity : AppCompatActivity() {
             setImageBitmap(BitmapFactory.decodeFile(store.image(e).path))
         }
         val text = TextView(this).apply {
-            text = details(this@EventsActivity, e)
+            text = details(this@EventsActivity, e) +
+                (if (e.plate.isEmpty()) "" else "\n\n" + report(this@EventsActivity, e.plate, store.all()))
             setPadding(48, 24, 48, 0)
             textSize = 15f
         }
@@ -228,6 +229,13 @@ class EventsActivity : AppCompatActivity() {
             e.plate.isEmpty() -> labelName(c, e.label)
             e.listed == "black" -> "⛔ " + ltr(e.plate)
             else -> ltr(e.plate)
+        }
+
+        /** how often a plate was seen: times, days, first / last, cameras */
+        fun report(c: Context, plate: String, events: List<AiEvent>): String {
+            val r = com.mn.ipcamviewer.ai.PlateReport.of(plate, events) ?: return c.getString(R.string.plate_never_seen)
+            val cams = r.cameras.joinToString(", ") { "${it.first} (${it.second})" }
+            return ltr(plate) + "\n" + c.getString(R.string.plate_report, r.times, r.days, time(c, r.first), time(c, r.last), cams)
         }
 
         private fun time(c: Context, t: Long) =

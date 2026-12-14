@@ -132,7 +132,8 @@ object PlateListsDialog {
 
     private fun confirmRemove(a: Activity, list: PlateList, plate: String) {
         MaterialAlertDialogBuilder(a)
-            .setMessage(a.getString(R.string.remove_plate, EventsActivity.ltr(plate)))
+            .setMessage(EventsActivity.report(a, plate, com.mn.ipcamviewer.ai.AiEventStore.get(a).all()) + "\n\n" +
+                a.getString(R.string.remove_plate, EventsActivity.ltr(plate)))
             .setPositiveButton(R.string.remove) { _, _ -> PlateLists.get(a).remove(list, plate); showList(a, list) }
             .setNegativeButton(R.string.cancel) { _, _ -> showList(a, list) }
             .show()
