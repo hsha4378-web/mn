@@ -1,6 +1,6 @@
 # ناسینەوەی پێشمەرگە — Fawj3 Caller ID (Android)
 
-Shows a card (photo, name, rank, ز number, place, group, wife/children, note) over the call
+Shows a card (salary, subscription, photo, name, rank, سریە, شوێنکار, ز, group, unit, residence, wife/children, note) over the call
 screen when an incoming or outgoing call belongs to one of the bundled contacts. Offline, no libraries.
 
 - Package `krd.fawj3.callerid`, minSdk 26, targetSdk 34.
@@ -9,10 +9,17 @@ screen when an incoming or outgoing call belongs to one of the bundled contacts.
 - Card: `TYPE_APPLICATION_OVERLAY` from a short `specialUse` foreground service; closes on IDLE or after the chosen seconds.
 - Numbers compare on the last 10 digits (`+964…`, `00964…`, `0…`, Arabic digits).
 
+In-app: add / edit / delete people, Excel/CSV import of salary & subscription with a column-mapping
+screen, JSON/VCF update, and a full backup/restore file.
+
 ## Data (not in git — personal information)
 Copy these two files into `app/src/main/assets/` before building:
 `Fawj3_Contacts_v5.vcf` and `fawj3_callerid_data.json`. They are imported into the app's own
 storage on first start; the in-app "Import VCF / JSON" button updates or replaces them later.
+
+## Signing
+Keep `signing/debug.keystore` (not in git). Builds use it when present, so a new APK installs
+over the old one without losing the app's data.
 
 ## Build
 Open the folder in Android Studio, or run `./gradlew assembleDebug`

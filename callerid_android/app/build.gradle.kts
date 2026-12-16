@@ -11,9 +11,14 @@ android {
         applicationId = "krd.fawj3.callerid"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
     }
+
+    // Same key for every build so updates install over the old app without losing data.
+    // signing/debug.keystore is git-ignored: keep a copy of it safe.
+    val sharedKey = rootProject.file("signing/debug.keystore")
+    if (sharedKey.exists()) signingConfigs.getByName("debug") { storeFile = sharedKey }
 
     buildTypes {
         release {

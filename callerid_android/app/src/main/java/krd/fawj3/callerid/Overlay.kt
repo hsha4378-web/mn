@@ -70,16 +70,19 @@ object OverlayManager {
         hide(app, stopService = false)
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val prefs = Prefs(app)
-        val card = Ui.card(app, c, direction, others) { hide(app) }
+        val inner = Ui.card(app, c, direction, others) { hide(app) }
 
         val dm = app.resources.displayMetrics
         val width = minOf(dm.widthPixels - Ui.dp(app, 24), Ui.dp(app, 420))
-        card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
-        val h = card.measuredHeight
+        inner.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        val maxH = (dm.heightPixels * 0.85).toInt()
+        // a very long card scrolls instead of running off the screen
+        val card: View = if (inner.measuredHeight <= maxH) inner else android.widget.ScrollView(app).apply { addView(inner) }
+        val h = minOf(inner.measuredHeight, maxH)
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
         val lp = WindowManager.LayoutParams(
-            width, WindowManager.LayoutParams.WRAP_CONTENT, type,
+            width, if (card === inner) WindowManager.LayoutParams.WRAP_CONTENT else h, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,

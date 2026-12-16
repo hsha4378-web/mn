@@ -2,6 +2,7 @@ package krd.fawj3.callerid
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.widget.CompoundButton
 import android.widget.RadioButton
@@ -44,9 +45,21 @@ class SettingsActivity : Activity() {
         section("شوێنی کارتەکە لەسەر شاشە")
         root.addView(radios(listOf("سەرەوە", "ناوەڕاست", "خوارەوە"), p.position) { p.position = it })
 
+        section("باکئەپ")
+        root.addView(Ui.button(this, "📤 باکئەپ (هەموو زانیاری و وێنەکان)") {
+            val name = "fawj3_backup_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json"
+            runCatching {
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, name), 21)
+            }
+        }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "📥 گەڕاندنەوەی باکئەپ", false) {
+            runCatching { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22) }
+        }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+
         section("زانیاری")
-        root.addView(Ui.button(this, "♻️ گەڕاندنەوەی زانیارییە بنەڕەتییەکان (٤٣٤ کەس)", false) {
-            AlertDialog.Builder(this).setMessage("هەموو گۆڕانکارییە هێنراوەکان دەسڕێنەوە. دڵنیایت؟")
+        root.addView(Ui.button(this, "♻️ نوێکردنەوە لە زانیارییە بنەڕەتییەکانی ئەپ", false) {
+            AlertDialog.Builder(this).setMessage("زانیارییە بنەڕەتییەکان دووبارە دەهێنرێنەوە. ئەو کەسانەی خۆت زیادت کردوون یان دەستکاریت کردوون دەمێننەوە. دڵنیایت؟")
                 .setPositiveButton("بەڵێ") { _, _ ->
                     Thread {
                         ContactRepo.importBundled(this)
@@ -56,5 +69,34 @@ class SettingsActivity : Activity() {
         }, Ui.lp(-1, -2).apply { topMargin = d(6) })
 
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
+    }
+
+    @Deprecated("framework API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            21 -> work {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ContactRepo.exportBackup(this)) }
+                "✓ باکئەپ پاشەکەوت کرا (" + Ui.ku(ContactRepo.all().size) + " کەس)"
+            }
+            22 -> AlertDialog.Builder(this).setMessage("هەموو زانیارییەکانی ئێستا بە باکئەپەکە دەگۆڕدرێن. دڵنیایت؟")
+                .setPositiveButton("بەڵێ") { _, _ ->
+                    work {
+                        val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                        if (!ContactRepo.isBackup(bytes)) "✗ ئەمە فایلی باکئەپی ئەم ئەپە نییە"
+                        else "✓ " + Ui.ku(ContactRepo.restoreBackup(this, bytes)) + " کەس گەڕێنرایەوە"
+                    }
+                }.setNegativeButton("نەخێر", null).show()
+        }
+    }
+
+    private fun work(job: () -> String) {
+        val wait = AlertDialog.Builder(this).setMessage("…").setCancelable(false).show()
+        Thread {
+            val msg = try { job() } catch (e: Exception) { "✗ هەڵە: ${e.message}" }
+            runOnUiThread { wait.dismiss(); AlertDialog.Builder(this).setMessage(msg).setPositiveButton("باشە", null).show() }
+        }.start()
     }
 }

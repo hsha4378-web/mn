@@ -105,11 +105,23 @@ object Ui {
     const val DIR_IN = 1
     const val DIR_OUT = 2
 
-    /** The info card used by the call popup, the list and the test button. */
-    fun card(ctx: Context, c: Contact, direction: Int, others: List<Contact>, onClose: () -> Unit): LinearLayout {
+    private fun pill(ctx: Context, label: String, value: String, color: Int): TextView =
+        text(ctx, "$label: $value", 17f, color, bold = true, center = true).apply {
+            background = bg(ctx, (color and 0x00FFFFFF) or 0x22000000, 12, (color and 0x00FFFFFF) or 0x88000000.toInt())
+            setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8))
+        }
+
+    /**
+     * The info card used by the call popup, the list and the test button.
+     * onEdit / onDelete add the ✏️ / 🗑 buttons (inside the app only).
+     */
+    fun card(
+        ctx: Context, c: Contact, direction: Int, others: List<Contact>,
+        onEdit: (() -> Unit)? = null, onDelete: (() -> Unit)? = null, onClose: () -> Unit,
+    ): LinearLayout {
         val root = vbox(ctx).apply {
             background = bg(ctx, CARD, 22, ACCENT)
-            setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 16), dp(ctx, 16))
+            setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 14))
             elevation = dp(ctx, 12).toFloat()
         }
         val top = hbox(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -126,36 +138,60 @@ object Ui {
         }, LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40)))
         root.addView(top)
 
-        root.addView(avatar(ctx, c, 120, true), LinearLayout.LayoutParams(dp(ctx, 126), dp(ctx, 126)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(ctx, 4)
+        // 1. salary + subscription, big and clear
+        val salary = if (c.salary.isBlank()) "—" else ContactRepo.money(c.salary)
+        root.addView(pill(ctx, "مووچە", salary, if (c.salary.isBlank()) MUTED else TEXT), lp(-1, -2).apply { topMargin = dp(ctx, 6) })
+        val paid = c.subPaid()
+        val sub = if (!c.hasSub()) "—" else listOf(
+            ContactRepo.money(c.subAmount).removeSuffix(" د.ع"),
+            when (paid) { true -> "✓ دراوە"; false -> "✗ نەدراوە"; null -> c.subStatus },
+            if (c.subMonth.isNotBlank()) "مانگی " + ku(c.subMonth) else "",
+        ).filter { it.isNotBlank() }.joinToString(" · ")
+        root.addView(pill(ctx, "ئابوونە", sub, when (paid) { true -> OK; false -> BAD; null -> if (c.hasSub()) TEXT else MUTED }),
+            lp(-1, -2).apply { topMargin = dp(ctx, 6) })
+
+        // 2. photo, name, rank
+        root.addView(avatar(ctx, c, 112, true), LinearLayout.LayoutParams(dp(ctx, 118), dp(ctx, 118)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(ctx, 10)
         })
-        root.addView(text(ctx, c.name, 22f, TEXT, bold = true, center = true), lp(-1, -2).apply { topMargin = dp(ctx, 10) })
+        root.addView(text(ctx, c.name, 22f, TEXT, bold = true, center = true), lp(-1, -2).apply { topMargin = dp(ctx, 8) })
         if (c.rank.isNotBlank()) root.addView(text(ctx, c.rank, 18f, ACCENT, bold = true, center = true))
 
+        // 3. سریە and شوێنکار first, then the rest
         val info = vbox(ctx).apply {
             background = bg(ctx, CARD2, 14)
             setPadding(dp(ctx, 12), dp(ctx, 8), dp(ctx, 12), dp(ctx, 8))
         }
-        fun row(label: String, value: String) {
+        fun row(label: String, value: String, big: Boolean = false) {
             if (value.isBlank()) return
             val r = hbox(ctx)
-            r.addView(text(ctx, "$label:", 15f, MUTED), lp(-2, -2))
-            r.addView(text(ctx, value, 15f, TEXT, bold = true).apply { setPadding(dp(ctx, 6), 0, 0, 0) }, lp(0, -2, 1f))
+            r.addView(text(ctx, "$label:", if (big) 16f else 15f, MUTED), lp(-2, -2))
+            r.addView(text(ctx, value, if (big) 17f else 15f, if (big) ACCENT else TEXT, bold = true).apply { setPadding(dp(ctx, 6), 0, 0, 0) }, lp(0, -2, 1f))
             info.addView(r, lp(-1, -2).apply { topMargin = dp(ctx, 3); bottomMargin = dp(ctx, 3) })
         }
+        row("سریە", c.sariya, big = true)
+        row("شوێنکار", c.workplace.ifBlank { c.place }, big = true)
         row("ز", ku(c.z))
-        row("شوێن / یەکە", c.place)
         row("گرووپ", c.group)
-        row("ژمارە", c.phones.joinToString("  ·  "))
+        row("یەکە", c.unit.trim().trim('/').trim())
+        row("نیشتەجێ", c.residence)
+        if (direction == DIR_NONE) row("ژمارە", c.phones.joinToString("  ·  "))
         info.addView(text(ctx, "هاوسەر: ${ku(c.wife)}  ·  منداڵ: ${ku(c.children)}", 16f, TEXT, bold = true, center = true),
             lp(-1, -2).apply { topMargin = dp(ctx, 4) })
-        root.addView(info, lp(-1, -2).apply { topMargin = dp(ctx, 12) })
+        root.addView(info, lp(-1, -2).apply { topMargin = dp(ctx, 10) })
 
         if (c.note.isNotBlank()) root.addView(text(ctx, c.note, 13f, MUTED).apply {
             maxLines = 6; ellipsize = TextUtils.TruncateAt.END
-        }, lp(-1, -2).apply { topMargin = dp(ctx, 10) })
+        }, lp(-1, -2).apply { topMargin = dp(ctx, 8) })
         if (others.isNotEmpty()) root.addView(text(ctx, "⚠ هەمان ژمارە بۆ: " + others.joinToString("، ") { it.name }, 13f, 0xFFFBBF24.toInt()),
             lp(-1, -2).apply { topMargin = dp(ctx, 8) })
+
+        if (onEdit != null || onDelete != null) {
+            val actions = hbox(ctx).apply { setPadding(0, dp(ctx, 10), 0, 0) }
+            onEdit?.let { actions.addView(button(ctx, "✏️ دەستکاری") { it() }, lp(0, -2, 1f, dp(ctx, 3))) }
+            onDelete?.let { actions.addView(button(ctx, "🗑 سڕینەوە", false) { it() }.apply { setTextColor(BAD) }, lp(0, -2, 1f, dp(ctx, 3))) }
+            root.addView(actions)
+        }
         return root
     }
 }

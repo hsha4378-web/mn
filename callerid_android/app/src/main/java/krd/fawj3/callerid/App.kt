@@ -25,6 +25,10 @@ class Prefs(ctx: Context) {
         get() = p.getInt("position", 0); set(v) = p.edit().putInt("position", v).apply()
     var firstRunDone: Boolean
         get() = p.getBoolean("firstRun", false); set(v) = p.edit().putBoolean("firstRun", v).apply()
+    var dataVersion: Int
+        get() = p.getInt("dataVersion", 1); set(v) = p.edit().putInt("dataVersion", v).apply()
+    fun getStr(k: String) = p.getString(k, "") ?: ""
+    fun putStr(k: String, v: String) = p.edit().putString(k, v).apply()
     var lastCallState: String
         get() = p.getString("lastState", "IDLE")!!; set(v) = p.edit().putString("lastState", v).commit().let { }
 }

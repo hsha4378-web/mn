@@ -43,12 +43,13 @@ class MainActivity : Activity() {
         root.addView(header)
 
         val row1 = Ui.hbox(this).apply { setPadding(0, d(10), 0, 0) }
-        row1.addView(Ui.button(this, "🧪 تاقیکردنەوەی پۆپئەپ") { testPopup() }, Ui.lp(0, -2, 1f, d(3)))
-        row1.addView(Ui.button(this, "🔐 مۆڵەتەکان", false) { startActivity(Intent(this, PermissionsActivity::class.java)) }, Ui.lp(0, -2, 1f, d(3)))
+        row1.addView(Ui.button(this, "🧪 تاقیکردنەوە") { testPopup() }, Ui.lp(0, -2, 1f, d(3)))
+        row1.addView(Ui.button(this, "➕ کەسی نوێ") { startActivity(Intent(this, EditActivity::class.java)) }, Ui.lp(0, -2, 1f, d(3)))
         root.addView(row1)
         val row2 = Ui.hbox(this)
-        row2.addView(Ui.button(this, "⚙️ ڕێکخستن", false) { startActivity(Intent(this, SettingsActivity::class.java)) }, Ui.lp(0, -2, 1f, d(3)))
-        row2.addView(Ui.button(this, "📥 هێنانی VCF / JSON", false) { pickFile() }, Ui.lp(0, -2, 1f, d(3)))
+        row2.addView(Ui.button(this, "📥 نوێکردنەوە", false) { chooseImport() }, Ui.lp(0, -2, 1.2f, d(3)))
+        row2.addView(Ui.button(this, "🔐", false) { startActivity(Intent(this, PermissionsActivity::class.java)) }, Ui.lp(0, -2, 0.5f, d(3)))
+        row2.addView(Ui.button(this, "⚙️", false) { startActivity(Intent(this, SettingsActivity::class.java)) }, Ui.lp(0, -2, 0.5f, d(3)))
         root.addView(row2)
 
         search = EditText(this).apply {
@@ -86,6 +87,11 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::search.isInitialized && count.text != "…") refresh()
+    }
+
     private fun refresh() {
         shown = ContactRepo.search(search.text.toString())
         count.text = Ui.ku(shown.size) + " کەس"
@@ -95,8 +101,14 @@ class MainActivity : Activity() {
     private fun showCard(c: Contact) {
         val dlg = Dialog(this)
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val others = c.phones.flatMap { ContactRepo.lookup(this, it) }.distinct().filter { it !== c }
-        val card = Ui.card(this, c, Ui.DIR_NONE, others) { dlg.dismiss() }
+        val others = c.phones.flatMap { ContactRepo.owners(it, c.id) }.distinct()
+        val card = Ui.card(this, c, Ui.DIR_NONE, others,
+            onEdit = { dlg.dismiss(); startActivity(Intent(this, EditActivity::class.java).putExtra("id", c.id)) },
+            onDelete = {
+                AlertDialog.Builder(this).setMessage("«${c.name}» بسڕدرێتەوە؟")
+                    .setPositiveButton("🗑 سڕینەوە") { _, _ -> ContactRepo.delete(this, c.id); dlg.dismiss(); refresh() }
+                    .setNegativeButton("نەخێر", null).show()
+            }) { dlg.dismiss() }
         dlg.setContentView(ScrollView(this).apply { addView(card) })
         dlg.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dlg.show()
@@ -114,38 +126,46 @@ class MainActivity : Activity() {
         moveTaskToBack(true) // so the card is seen floating over other apps
     }
 
-    // ---------- import (Storage Access Framework) ----------
-    private fun pickFile() {
+    // ---------- update (Storage Access Framework) ----------
+    private fun chooseImport() {
+        AlertDialog.Builder(this).setTitle("📥 نوێکردنەوە")
+            .setItems(arrayOf("JSON یان VCF (زانیاریی کەسەکان / وێنە)", "Excel یان CSV (مووچە و ئابوونە)")) { _, w -> pickFile(if (w == 0) 7 else 8) }
+            .show()
+    }
+
+    private fun pickFile(code: Int) {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/vcard", "text/x-vcard", "text/directory", "application/json", "text/plain", "application/octet-stream"))
-        runCatching { startActivityForResult(i, 7) }
+        runCatching { startActivityForResult(i, code) }
     }
 
     @Deprecated("framework API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data ?: return
-        if (requestCode != 7 || resultCode != RESULT_OK) return
-        AlertDialog.Builder(this)
-            .setTitle("هێنانی زانیاری")
-            .setMessage("نوێکردنەوە: کەسە نوێکان زیاد دەکرێن و کۆنەکان نوێ دەکرێنەوە.\nگۆڕینی هەمووی: هەر کەسێک لە فایلەکەدا نەبێت لادەبرێت.")
-            .setPositiveButton("نوێکردنەوە") { _, _ -> runImport(uri, false) }
-            .setNegativeButton("گۆڕینی هەمووی") { _, _ -> runImport(uri, true) }
-            .setNeutralButton("پاشگەزبوونەوە", null)
-            .show()
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            8 -> startActivity(Intent(this, ExcelImportActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            7 -> AlertDialog.Builder(this)
+                .setTitle("هێنانی زانیاری")
+                .setMessage("نوێکردنەوە: کەسە نوێکان زیاد دەکرێن و کۆنەکان نوێ دەکرێنەوە.\nگۆڕینی هەمووی: هەر کەسێک لە فایلەکەدا نەبێت لادەبرێت.\nکەسانێک کە خۆت زیادت کردوون یان دەستکاریت کردوون هەرگیز ناسڕێنەوە.")
+                .setPositiveButton("نوێکردنەوە") { _, _ -> runImport(uri, false) }
+                .setNegativeButton("گۆڕینی هەمووی") { _, _ -> runImport(uri, true) }
+                .setNeutralButton("پاشگەزبوونەوە", null)
+                .show()
+        }
     }
 
     private fun runImport(uri: android.net.Uri, replace: Boolean) {
-        val wait = AlertDialog.Builder(this).setView(FrameLayout(this).apply {
-            setPadding(Ui.dp(this@MainActivity, 24), Ui.dp(this@MainActivity, 24), Ui.dp(this@MainActivity, 24), Ui.dp(this@MainActivity, 24))
-            addView(ProgressBar(this@MainActivity))
-        }).setCancelable(false).show()
+        val wait = waitDialog()
         Thread {
             val msg = try {
                 val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-                val parsed = ContactRepo.parseAny(bytes)
-                val (added, updated) = ContactRepo.apply(this, parsed, replace)
-                "✓ ${Ui.ku(parsed.size)} تۆمار خوێندرایەوە — ${Ui.ku(added)} نوێ، ${Ui.ku(updated)} نوێکرایەوە"
+                if (ContactRepo.isBackup(bytes)) "ئەمە فایلی باکئەپە — لە ⚙️ ڕێکخستن «گەڕاندنەوەی باکئەپ» بەکاربهێنە."
+                else {
+                    val parsed = ContactRepo.parseAny(bytes)
+                    val r = ContactRepo.apply(this, parsed, replace)
+                    "✓ ${Ui.ku(parsed.size)} تۆمار خوێندرایەوە\n\nزیادکراو: ${Ui.ku(r.added)}\nنوێکراوە: ${Ui.ku(r.updated)}\nپەڕێنراو (دەستکاریکراو/سڕاوە): ${Ui.ku(r.skipped)}"
+                }
             } catch (e: Exception) {
                 "✗ هەڵە: فایلەکە VCF یان JSON نییە (${e.message})"
             }
@@ -155,6 +175,11 @@ class MainActivity : Activity() {
             }
         }.start()
     }
+
+    private fun waitDialog() = AlertDialog.Builder(this).setView(FrameLayout(this).apply {
+        val p = Ui.dp(this@MainActivity, 24); setPadding(p, p, p, p)
+        addView(ProgressBar(this@MainActivity))
+    }).setCancelable(false).show()
 
     // ---------- list ----------
     inner class ContactAdapter : BaseAdapter() {
@@ -177,7 +202,7 @@ class MainActivity : Activity() {
             val img = row.getChildAt(0) as ImageView
             val col = row.getChildAt(1) as LinearLayout
             (col.getChildAt(0) as TextView).text = c.name
-            (col.getChildAt(1) as TextView).text = listOf(c.rank, if (c.z.isNotBlank()) "ز " + Ui.ku(c.z) else "", c.place)
+            (col.getChildAt(1) as TextView).text = listOf(c.rank, if (c.z.isNotBlank()) "ز " + Ui.ku(c.z) else "", c.sariya.ifBlank { c.workplace.ifBlank { c.place } })
                 .filter { it.isNotBlank() }.joinToString("  ·  ")
             val key = c.photo ?: ("#" + c.name)
             val bmp = cache.get(key) ?: run {

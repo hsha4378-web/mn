@@ -7,131 +7,195 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-data class Contact(
-    var name: String,
-    var phones: List<String>,
-    var rank: String = "",
-    var place: String = "",
-    var note: String = "",
-    var z: String = "",
-    var upn: String = "",
-    var group: String = "",
-    var wife: Int = 0,
-    var children: Int = 0,
-    var photo: String? = null, // file name inside filesDir/photos
-) {
-    fun toJson(): JSONObject = JSONObject()
-        .put("name", name).put("phones", JSONArray(phones)).put("rank", rank)
-        .put("place", place).put("note", note).put("z", z).put("upn", upn)
-        .put("group", group).put("wife", wife).put("children", children)
-        .put("photo", photo ?: "")
-
-    companion object {
-        fun fromJson(o: JSONObject): Contact {
-            val ph = o.optJSONArray("phones")
-            val phones = if (ph != null) (0 until ph.length()).map { ph.optString(it) }
-            else listOfNotNull(o.optString("phone").ifBlank { null })
-            return Contact(
-                name = o.optString("name").trim(),
-                phones = phones.map { it.trim() }.filter { it.isNotEmpty() },
-                rank = o.optString("rank"), place = o.optString("place"),
-                note = o.optString("note"), z = o.optString("z"),
-                upn = o.optString("upn"), group = o.optString("group"),
-                wife = o.optInt("wife", 0), children = o.optInt("children", 0),
-                photo = o.optString("photo").ifBlank { null },
-            )
-        }
-    }
-}
-
-/** Incoming record from an import file; photo bytes are only kept until saved. */
-class Parsed(val c: Contact, val photoBytes: ByteArray?, val fromVcf: Boolean)
-
 object ContactRepo {
     private const val DB = "contacts.json"
+    /** Bump when the bundled JSON in assets changes: installed apps then merge it in once. */
+    private const val BUNDLED_DATA_VERSION = 2
     private val lock = Any()
     @Volatile private var contacts: List<Contact> = emptyList()
+    @Volatile private var shown: List<Contact> = emptyList()
     @Volatile private var index: Map<String, List<Contact>> = emptyMap()
     @Volatile private var loaded = false
 
-    fun all(): List<Contact> = contacts
+    /** Everyone that may be shown: has a phone number and is not deleted. */
+    fun all(): List<Contact> = shown
+    fun byId(id: String?): Contact? = contacts.firstOrNull { it.id == id }
 
     fun photosDir(ctx: Context) = File(ctx.filesDir, "photos").apply { mkdirs() }
     fun photoFile(ctx: Context, c: Contact): File? =
         c.photo?.let { File(photosDir(ctx), it) }?.takeIf { it.exists() }
 
-    /** Loads the local DB; on the very first start builds it from the bundled assets. */
+    /** Loads the local DB; first start builds it from assets; after an app update merges the new bundled data. */
     fun ensureLoaded(ctx: Context) {
         if (loaded) return
         synchronized(lock) {
             if (loaded) return
             val f = File(ctx.filesDir, DB)
-            if (f.exists()) {
-                runCatching {
-                    val arr = JSONArray(f.readText())
-                    setData((0 until arr.length()).map { Contact.fromJson(arr.getJSONObject(it)) })
-                }
+            if (f.exists()) runCatching {
+                val arr = JSONArray(f.readText())
+                setData((0 until arr.length()).map { Contact.fromJson(arr.getJSONObject(it)) })
             }
-            if (!f.exists() || contacts.isEmpty()) importBundled(ctx)
+            val prefs = Prefs(ctx)
+            if (contacts.isEmpty()) importBundled(ctx)
+            else if (prefs.dataVersion < BUNDLED_DATA_VERSION) {
+                runCatching { ctx.assets.open("fawj3_callerid_data.json").use { apply(ctx, parseAny(it.readBytes()), replace = true) } }
+                prefs.dataVersion = BUNDLED_DATA_VERSION
+            }
             loaded = true
         }
     }
 
+    /** Bundled JSON (details) + VCF (photos). People the user added or edited are kept. */
     fun importBundled(ctx: Context) {
         synchronized(lock) {
             val json = runCatching { ctx.assets.open("fawj3_callerid_data.json").use { parseAny(it.readBytes()) } }.getOrNull()
             val vcf = runCatching { ctx.assets.open("Fawj3_Contacts_v5.vcf").use { parseAny(it.readBytes()) } }.getOrNull()
-            // JSON gives the full details, the VCF adds the photos
             if (json != null) apply(ctx, json, replace = true)
             if (vcf != null) apply(ctx, vcf, replace = json == null)
+            Prefs(ctx).dataVersion = BUNDLED_DATA_VERSION
         }
     }
 
-    /** Merges imported records. replace=true drops people who are not in the file. Returns (added, updated). */
-    fun apply(ctx: Context, incoming: List<Parsed>, replace: Boolean): Pair<Int, Int> {
+    private fun sharesPhone(a: Contact, b: Contact) =
+        a.phones.any { x -> norm(x).length >= 7 && b.phones.any { y -> norm(x) == norm(y) } }
+
+    /**
+     * Merges imported records: matched by UPN, else by phone (+name), else by name.
+     * replace=true drops people missing from the file, except ones the user added or edited.
+     * Edited people and deleted markers are never overwritten (counted as skipped).
+     */
+    fun apply(ctx: Context, incoming: List<Parsed>, replace: Boolean): ImportResult {
         synchronized(lock) {
             val list = ArrayList(contacts.map { it.copy() })
             val touched: MutableSet<Contact> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
-            var added = 0; var updated = 0
+            var added = 0; var updated = 0; var skipped = 0
             for (p in incoming) {
                 val n = p.c
                 val nn = normName(n.name)
-                val target = list.firstOrNull { c -> c !in touched && normName(c.name) == nn }
-                    ?: list.firstOrNull { c -> c !in touched && c.phones.any { a -> n.phones.any { b -> norm(a).length >= 7 && norm(a) == norm(b) } } }
-                val c = if (target == null) {
-                    added++; Contact(n.name, n.phones).also { list += it }
-                } else { if (target !in touched) updated++; target }
-                if (p.fromVcf) {
-                    c.name = n.name.ifBlank { c.name }
-                    c.phones = mergePhones(c.phones, n.phones)
-                    if (n.rank.isNotBlank()) c.rank = n.rank
-                    if (n.place.isNotBlank()) c.place = n.place
-                    if (n.note.isNotBlank()) c.note = n.note
-                    if (c.z.isBlank()) c.z = n.z
-                } else {
-                    c.name = n.name.ifBlank { c.name }
-                    c.phones = mergePhones(c.phones, n.phones)
-                    c.rank = n.rank.ifBlank { c.rank }; c.place = n.place.ifBlank { c.place }
-                    c.note = n.note.ifBlank { c.note }; c.z = n.z.ifBlank { c.z }
-                    c.upn = n.upn.ifBlank { c.upn }; c.group = n.group.ifBlank { c.group }
-                    c.wife = n.wife; c.children = n.children
+                val free = list.filter { it !in touched }
+                val differentUpn = { c: Contact -> c.upn.isNotBlank() && n.upn.isNotBlank() && c.upn != n.upn }
+                val target = (if (n.upn.isNotBlank()) free.firstOrNull { it.upn == n.upn } else null)
+                    ?: free.firstOrNull { !differentUpn(it) && sharesPhone(it, n) && normName(it.name) == nn }
+                    ?: free.firstOrNull { !differentUpn(it) && sharesPhone(it, n) }
+                    ?: free.firstOrNull { !differentUpn(it) && nn.isNotEmpty() && normName(it.name) == nn }
+                if (target == null) {
+                    added++
+                    val c = n.copy(id = UUID.randomUUID().toString(), photo = null, edited = false, userAdded = false, deleted = false,
+                        wife = n.wife.coerceAtLeast(0), children = n.children.coerceAtLeast(0))
+                    savePhoto(ctx, c, p.photoBytes)
+                    list += c; touched += c; continue
                 }
-                p.photoBytes?.let { bytes ->
-                    val name = UUID.randomUUID().toString() + ".jpg"
-                    File(photosDir(ctx), name).writeBytes(bytes)
-                    c.photo = name
+                touched += target
+                if (target.deleted || target.edited) {
+                    skipped++
+                    if (!target.deleted && target.photo == null) savePhoto(ctx, target, p.photoBytes)
+                    continue
                 }
-                touched += c
+                updated++
+                val c = target
+                c.name = n.name.ifBlank { c.name }
+                c.phones = mergePhones(c.phones, n.phones)
+                c.rank = n.rank.ifBlank { c.rank }; c.place = n.place.ifBlank { c.place }
+                c.note = n.note.ifBlank { c.note }
+                if (p.fromVcf) { if (c.z.isBlank()) c.z = n.z } else c.z = n.z.ifBlank { c.z }
+                c.upn = n.upn.ifBlank { c.upn }; c.group = n.group.ifBlank { c.group }
+                if (n.wife >= 0 && !p.fromVcf) c.wife = n.wife
+                if (n.children >= 0 && !p.fromVcf) c.children = n.children
+                c.sariya = n.sariya.ifBlank { c.sariya }; c.workplace = n.workplace.ifBlank { c.workplace }
+                c.unit = n.unit.ifBlank { c.unit }; c.residence = n.residence.ifBlank { c.residence }
+                c.salary = n.salary.ifBlank { c.salary }
+                c.subAmount = n.subAmount.ifBlank { c.subAmount }; c.subStatus = n.subStatus.ifBlank { c.subStatus }
+                c.subMonth = n.subMonth.ifBlank { c.subMonth }
+                savePhoto(ctx, c, p.photoBytes)
             }
-            val result = if (replace) list.filter { it in touched } else list
-            save(ctx, result)
-            // remove photo files nobody uses any more
-            val used = result.mapNotNull { it.photo }.toHashSet()
-            photosDir(ctx).listFiles()?.forEach { if (it.name !in used) it.delete() }
-            setData(result)
-            loaded = true
-            return added to updated
+            val result = if (replace) list.filter { it in touched || it.edited || it.userAdded } else list
+            commit(ctx, result)
+            return ImportResult(added, updated, skipped)
         }
+    }
+
+    private fun savePhoto(ctx: Context, c: Contact, bytes: ByteArray?) {
+        if (bytes == null || bytes.isEmpty()) return
+        val name = UUID.randomUUID().toString() + ".jpg"
+        File(photosDir(ctx), name).writeBytes(bytes)
+        c.photo = name
+    }
+
+    /** Add or replace one person (from the edit form). newPhoto = null keeps the old photo. */
+    fun upsert(ctx: Context, c: Contact, newPhoto: ByteArray?) {
+        synchronized(lock) {
+            ensureLoaded(ctx)
+            val list = ArrayList(contacts.map { it.copy() })
+            val copy = c.copy(edited = true)
+            savePhoto(ctx, copy, newPhoto)
+            val i = list.indexOfFirst { it.id == c.id }
+            if (i >= 0) list[i] = copy else list += copy.apply { userAdded = true }
+            commit(ctx, list)
+        }
+    }
+
+    fun delete(ctx: Context, id: String) {
+        synchronized(lock) {
+            val list = ArrayList(contacts.map { it.copy() })
+            val c = list.firstOrNull { it.id == id } ?: return
+            // people from the official data stay as hidden markers so an update does not bring them back
+            if (c.userAdded) list.remove(c) else { c.deleted = true; c.photo = null }
+            commit(ctx, list)
+        }
+    }
+
+    /** In-place changes on a copy of everyone (salary import), then saved. */
+    fun modify(ctx: Context, block: (List<Contact>) -> Unit) {
+        synchronized(lock) {
+            val list = ArrayList(contacts.map { it.copy() })
+            block(list)
+            commit(ctx, list)
+        }
+    }
+
+    // ---------- backup ----------
+    fun exportBackup(ctx: Context): ByteArray {
+        ensureLoaded(ctx)
+        val arr = JSONArray()
+        contacts.forEach { c ->
+            val o = c.toJson()
+            photoFile(ctx, c)?.let { o.put("photo_b64", Base64.encodeToString(it.readBytes(), Base64.NO_WRAP)) }
+            o.remove("photo")
+            arr.put(o)
+        }
+        return JSONObject().put("fawj3_backup", 1).put("app", "krd.fawj3.callerid")
+            .put("created", System.currentTimeMillis()).put("contacts", arr).toString().toByteArray()
+    }
+
+    fun isBackup(bytes: ByteArray): Boolean = runCatching {
+        val head = String(bytes, 0, minOf(bytes.size, 200), Charsets.UTF_8)
+        head.contains("\"fawj3_backup\"")
+    }.getOrDefault(false)
+
+    /** Replaces everything with the backup. Returns how many people were restored. */
+    fun restoreBackup(ctx: Context, bytes: ByteArray): Int {
+        synchronized(lock) {
+            val arr = JSONObject(String(bytes, Charsets.UTF_8)).getJSONArray("contacts")
+            val list = ArrayList<Contact>()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val c = Contact.fromJson(o).copy(photo = null)
+                val b64 = o.optString("photo_b64")
+                if (b64.isNotEmpty()) savePhoto(ctx, c, runCatching { Base64.decode(b64, Base64.DEFAULT) }.getOrNull())
+                list += c
+            }
+            commit(ctx, list)
+            Prefs(ctx).dataVersion = BUNDLED_DATA_VERSION
+            return list.count { it.visible }
+        }
+    }
+
+    private fun commit(ctx: Context, list: List<Contact>) {
+        save(ctx, list)
+        val used = list.mapNotNull { it.photo }.toHashSet()
+        photosDir(ctx).listFiles()?.forEach { if (it.name !in used) it.delete() }
+        setData(list)
+        loaded = true
     }
 
     private fun mergePhones(old: List<String>, new: List<String>): List<String> {
@@ -148,9 +212,10 @@ object ContactRepo {
     }
 
     private fun setData(list: List<Contact>) {
+        val vis = list.filter { it.visible }
         val m = HashMap<String, MutableList<Contact>>()
-        list.forEach { c -> c.phones.map { norm(it) }.filter { it.length >= 7 }.distinct().forEach { m.getOrPut(it) { ArrayList() } += c } }
-        contacts = list; index = m
+        vis.forEach { c -> c.phones.map { norm(it) }.filter { it.length >= 7 }.distinct().forEach { m.getOrPut(it) { ArrayList() } += c } }
+        contacts = list; shown = vis; index = m
     }
 
     fun lookup(ctx: Context, number: String?): List<Contact> {
@@ -161,15 +226,29 @@ object ContactRepo {
         return index[n] ?: emptyList()
     }
 
+    /** Other visible people that already use this number. */
+    fun owners(number: String, exceptId: String?): List<Contact> =
+        index[norm(number)].orEmpty().filter { it.id != exceptId }
+
     fun search(q: String): List<Contact> {
         val t = q.trim()
-        if (t.isEmpty()) return contacts
+        if (t.isEmpty()) return shown
         val nq = normName(t)
         val dq = digits(t)
-        return contacts.filter { c ->
-            normName(c.name).contains(nq) || normName(c.rank).contains(nq) || normName(c.place).contains(nq) ||
+        return shown.filter { c ->
+            normName(c.name).contains(nq) || normName(c.rank).contains(nq) || normName(c.sariya).contains(nq) ||
+                normName(c.workplace).contains(nq) || normName(c.place).contains(nq) ||
                 (dq.isNotEmpty() && (c.z == dq || c.phones.any { digits(it).contains(dq) || norm(it).contains(dq) }))
         }
+    }
+
+    /** Money formatted as 1,234,000 د.ع (raw text when it is not a plain number). */
+    fun money(s: String): String {
+        val t = s.replace(Regex("[\\s,٬،]|د\\.ع|دینار|دينار|IQD", RegexOption.IGNORE_CASE), "")
+            .map { if (it in '\u0660'..'\u0669') '0' + (it - '\u0660') else if (it in '\u06F0'..'\u06F9') '0' + (it - '\u06F0') else it }
+            .joinToString("").substringBefore('.').substringBefore('٫')
+        if (t.isEmpty() || !t.all { it.isDigit() } || t.length > 15) return s.trim()
+        return "%,d".format(java.util.Locale.US, t.toLong()) + " د.ع"
     }
 
     // ---------- number / text normalisation ----------
@@ -204,7 +283,7 @@ object ContactRepo {
         val arr = if (text.startsWith("{")) JSONObject(text).let { it.optJSONArray("contacts") ?: it.optJSONArray("data") ?: JSONArray() }
         else JSONArray(text)
         return (0 until arr.length()).mapNotNull { i ->
-            val c = Contact.fromJson(arr.getJSONObject(i)).copy(photo = null)
+            val c = Contact.fromJson(arr.getJSONObject(i), missingAsMinus1 = true).copy(photo = null, edited = false, userAdded = false, deleted = false)
             if (c.name.isBlank() && c.phones.isEmpty()) null else Parsed(c, null, false)
         }
     }
