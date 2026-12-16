@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+*.apk
+.idea/
+# personal data: copy the two data files here before building (see README)
+app/src/main/assets/*.vcf
+app/src/main/assets/*.json
