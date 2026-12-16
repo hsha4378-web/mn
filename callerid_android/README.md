@@ -9,8 +9,12 @@ screen when an incoming or outgoing call belongs to one of the bundled contacts.
 - Card: `TYPE_APPLICATION_OVERLAY` from a short `specialUse` foreground service; closes on IDLE or after the chosen seconds.
 - Numbers compare on the last 10 digits (`+964…`, `00964…`, `0…`, Arabic digits).
 
-In-app: add / edit / delete people, Excel/CSV import of salary & subscription with a column-mapping
-screen, JSON/VCF update, and a full backup/restore file.
+In-app: add / edit / delete people; «نوێکردنەوە لە ئێکسڵ» reads every sheet of an .xlsx / .csv, finds the
+header row and columns by name (Kurdish / Arabic / English), matches people by UPN → phone → زنجیرە → name,
+and shows a preview (old → new) before saving; manual column mapping is remembered. JSON/VCF update and a
+full backup/restore file.
+
+The card is an HTML template rendered in a WebView — see [DESIGN_GUIDE.md](DESIGN_GUIDE.md).
 
 ## Data (not in git — personal information)
 Copy these two files into `app/src/main/assets/` before building:

@@ -12,6 +12,21 @@ import android.widget.Switch
 import android.widget.Toast
 
 class SettingsActivity : Activity() {
+    private var designStateView: android.widget.TextView? = null
+
+    private fun preview() {
+        ContactRepo.ensureLoaded(this)
+        val all = ContactRepo.all()
+        val c = all.firstOrNull { ContactRepo.photoFile(this, it) != null && it.sariya.isNotBlank() } ?: all.firstOrNull()
+            ?: return Toast.makeText(this, "هیچ کەسێک نییە", Toast.LENGTH_SHORT).show()
+        // sample money values so the design can be checked
+        val sample = c.copy(
+            salary = c.salary.ifBlank { "1234000" }, subAmount = c.subAmount.ifBlank { "25000" },
+            subStatus = c.subStatus.ifBlank { "دراوە" }, subMonth = c.subMonth.ifBlank { "11" },
+        )
+        showCardDialog(this, sample, Ui.DIR_IN, emptyList())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val p = Prefs(this)
@@ -44,6 +59,33 @@ class SettingsActivity : Activity() {
 
         section("شوێنی کارتەکە لەسەر شاشە")
         root.addView(radios(listOf("سەرەوە", "ناوەڕاست", "خوارەوە"), p.position) { p.position = it })
+
+        section("🎨 دیزاین")
+        val designState = Ui.text(this, "", 14f, Ui.MUTED)
+        fun refreshDesign() { designState.text = if (CardTemplate.hasCustom(this)) "دیزاینی ئێستا: دیزاینی خۆت" else "دیزاینی ئێستا: بنەڕەت" }
+        refreshDesign(); root.addView(designState)
+        root.addView(Ui.button(this, "📂 دانانی دیزاینی نوێ (HTML)") {
+            runCatching { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 23) }
+        }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "👁 پێشبینین", false) { preview() }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "↩️ گەڕاندنەوەی دیزاینی بنەڕەت", false) {
+            CardTemplate.reset(this); refreshDesign(); Toast.makeText(this, "✓ دیزاینی بنەڕەت", Toast.LENGTH_SHORT).show()
+        }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "📋 لیستی خانەکان", false) {
+            val t = CardTemplate.guideText()
+            AlertDialog.Builder(this).setTitle("📋 لیستی خانەکان")
+                .setView(ScrollView(this).apply {
+                    addView(Ui.text(this@SettingsActivity, t, 14f, 0xFF222222.toInt()).apply {
+                        setTextIsSelectable(true); val p = d(16); setPadding(p, p, p, p); textDirection = android.view.View.TEXT_DIRECTION_RTL
+                    })
+                })
+                .setPositiveButton("📋 کۆپی") { _, _ ->
+                    (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("placeholders", t))
+                    Toast.makeText(this, "✓ کۆپی کرا", Toast.LENGTH_SHORT).show()
+                }.setNegativeButton("داخستن", null).show()
+        }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        designStateView = designState
 
         section("باکئەپ")
         root.addView(Ui.button(this, "📤 باکئەپ (هەموو زانیاری و وێنەکان)") {
@@ -80,6 +122,17 @@ class SettingsActivity : Activity() {
             21 -> work {
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ContactRepo.exportBackup(this)) }
                 "✓ باکئەپ پاشەکەوت کرا (" + Ui.ku(ContactRepo.all().size) + " کەس)"
+            }
+            23 -> {
+                val html = runCatching { contentResolver.openInputStream(uri)!!.use { String(it.readBytes(), Charsets.UTF_8) } }.getOrNull()
+                if (html == null || !html.contains("<", ignoreCase = true) || html.length < 20) {
+                    AlertDialog.Builder(this).setMessage("✗ ئەمە فایلی HTML نییە").setPositiveButton("باشە", null).show()
+                } else {
+                    CardTemplate.setCustom(this, html)
+                    designStateView?.text = "دیزاینی ئێستا: دیزاینی خۆت"
+                    Toast.makeText(this, "✓ دیزاینی نوێ دانرا", Toast.LENGTH_SHORT).show()
+                    preview()
+                }
             }
             22 -> AlertDialog.Builder(this).setMessage("هەموو زانیارییەکانی ئێستا بە باکئەپەکە دەگۆڕدرێن. دڵنیایت؟")
                 .setPositiveButton("بەڵێ") { _, _ ->

@@ -19,6 +19,7 @@ object ContactRepo {
 
     /** Everyone that may be shown: has a phone number and is not deleted. */
     fun all(): List<Contact> = shown
+    fun allIncludingHidden(): List<Contact> = contacts.filter { !it.deleted }
     fun byId(id: String?): Contact? = contacts.firstOrNull { it.id == id }
 
     fun photosDir(ctx: Context) = File(ctx.filesDir, "photos").apply { mkdirs() }
@@ -145,7 +146,7 @@ object ContactRepo {
     }
 
     /** In-place changes on a copy of everyone (salary import), then saved. */
-    fun modify(ctx: Context, block: (List<Contact>) -> Unit) {
+    fun modify(ctx: Context, block: (MutableList<Contact>) -> Unit) {
         synchronized(lock) {
             val list = ArrayList(contacts.map { it.copy() })
             block(list)

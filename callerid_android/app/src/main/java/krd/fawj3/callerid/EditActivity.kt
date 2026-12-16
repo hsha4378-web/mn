@@ -67,7 +67,7 @@ class EditActivity : Activity() {
             fields[key] = e
             root.addView(e, Ui.lp(-1, -2))
         }
-        field("name", "ناوی تەواو *", c.name)
+        field("name", "ناو *", c.name)
 
         root.addView(Ui.text(this, "ژمارەی مۆبایل * (07xxxxxxxxx یان ‎+964…)", 14f, Ui.MUTED), Ui.lp(-1, -2).apply { topMargin = d(10) })
         phonesBox = Ui.vbox(this)
@@ -77,19 +77,19 @@ class EditActivity : Activity() {
 
         val num = InputType.TYPE_CLASS_NUMBER
         field("rank", "پلە", c.rank)
-        field("z", "ز", c.z, num)
+        field("z", "زنجیرە", c.z, num)
         field("upn", "UPN", c.upn, num)
         field("sariya", "سریە", c.sariya)
         field("workplace", "شوێنکار", c.workplace.ifBlank { c.place })
         field("unit", "یەکە", c.unit)
-        field("group", "گرووپ", c.group)
+        field("group", "گروپ", c.group)
         field("residence", "شوێنی نیشتەجێبوون", c.residence)
-        field("wife", "هاوسەر (ژمارە)", c.wife.toString(), num)
-        field("children", "منداڵ (ژمارە)", c.children.toString(), num)
-        field("salary", "مووچە (دینار)", c.salary, num)
-        field("subAmount", "ئابوونە — بڕ", c.subAmount, num)
+        field("wife", "هاوسەر", c.wife.toString(), num)
+        field("children", "منداڵ", c.children.toString(), num)
+        field("salary", "مووچە", c.salary, num)
+        field("subAmount", "ئابوونە", c.subAmount, num)
 
-        root.addView(Ui.text(this, "ئابوونە — بار", 14f, Ui.MUTED), Ui.lp(-1, -2).apply { topMargin = d(10) })
+        root.addView(Ui.text(this, "باری ئابوونە", 14f, Ui.MUTED), Ui.lp(-1, -2).apply { topMargin = d(10) })
         statusGroup = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
             listOf("✓ دراوە", "✗ نەدراوە", "نازانرێت").forEachIndexed { i, t ->
@@ -99,7 +99,7 @@ class EditActivity : Activity() {
             setOnCheckedChangeListener { _, _ -> statusTouched = true }
         }
         root.addView(statusGroup)
-        field("subMonth", "ئابوونە — دوایین مانگی دراو", c.subMonth)
+        field("subMonth", "مانگی کۆتایی ئابوونە", c.subMonth)
         field("note", "تێبینی", c.note, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 3)
 
         val br = Ui.hbox(this).apply { setPadding(0, d(16), 0, 0) }

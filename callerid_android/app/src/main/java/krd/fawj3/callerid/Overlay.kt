@@ -15,10 +15,9 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import kotlin.math.abs
+import android.widget.FrameLayout
 
 /** Entry point for every call source (screening service, redirection service, PHONE_STATE receiver). */
 object CallEvents {
@@ -63,68 +62,60 @@ object OverlayManager {
         return showContact(ctx, matches.first(), direction, matches.drop(1), ContactRepo.norm(number))
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     fun showContact(ctx: Context, c: Contact, direction: Int, others: List<Contact>, key: String): Boolean {
         if (!canDraw(ctx)) return false
         val app = ctx.applicationContext
         hide(app, stopService = false)
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val prefs = Prefs(app)
-        val inner = Ui.card(app, c, direction, others) { hide(app) }
-
         val dm = app.resources.displayMetrics
         val width = minOf(dm.widthPixels - Ui.dp(app, 24), Ui.dp(app, 420))
-        inner.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
-        val maxH = (dm.heightPixels * 0.85).toInt()
-        // a very long card scrolls instead of running off the screen
-        val card: View = if (inner.measuredHeight <= maxH) inner else android.widget.ScrollView(app).apply { addView(inner) }
-        val h = minOf(inner.measuredHeight, maxH)
+        val maxH = (dm.heightPixels * 0.88).toInt()
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
         val lp = WindowManager.LayoutParams(
-            width, if (card === inner) WindowManager.LayoutParams.WRAP_CONTENT else h, type,
+            width, (dm.heightPixels * 0.6).toInt(), type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = (dm.widthPixels - width) / 2
-            y = when (prefs.position) {
-                1 -> (dm.heightPixels - h) / 2
-                2 -> dm.heightPixels - h - Ui.dp(app, 170)
-                else -> Ui.dp(app, 70)
-            }.coerceAtLeast(0)
-        }
+        ).apply { gravity = Gravity.TOP or Gravity.START; x = (dm.widthPixels - width) / 2 }
+        fun placeY(h: Int) = when (prefs.position) {
+            1 -> (dm.heightPixels - h) / 2
+            2 -> dm.heightPixels - h - Ui.dp(app, 170)
+            else -> Ui.dp(app, 60)
+        }.coerceAtLeast(0)
+        lp.y = placeY(lp.height)
 
-        // drag anywhere on the card to move it
-        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0
-        card.setOnTouchListener { v, e ->
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startX = lp.x; startY = lp.y; true }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = e.rawX - downX; val dy = e.rawY - downY
-                    if (abs(dx) > 4 || abs(dy) > 4) {
-                        lp.x = startX + dx.toInt(); lp.y = startY + dy.toInt()
-                        runCatching { wm.updateViewLayout(v, lp) }
-                    }
-                    true
-                }
-                else -> true
+        var moved = false
+        var startX = 0; var startY = 0
+        lateinit var frame: DragFrame
+        frame = DragFrame(app) { dx, dy, start ->
+            if (start) { startX = lp.x; startY = lp.y } else {
+                moved = true; lp.x = startX + dx; lp.y = startY + dy
+                runCatching { wm.updateViewLayout(frame, lp) }
             }
         }
+        val web = CardWebView(app, c, direction, others, onClose = { hide(app) }) { h ->
+            if (view !== frame) return@CardWebView
+            lp.height = minOf(h, maxH)
+            if (!moved) lp.y = placeY(lp.height)
+            runCatching { wm.updateViewLayout(frame, lp) }
+        }
+        frame.addView(web, FrameLayout.LayoutParams(-1, -1))
         return try {
-            wm.addView(card, lp)
-            view = card; shownKey = key
+            wm.addView(frame, lp)
+            view = frame; shownKey = key
             handler.removeCallbacks(autoClose)
             if (prefs.autoCloseSec > 0) handler.postDelayed(autoClose, prefs.autoCloseSec * 1000L)
             true
-        } catch (e: Exception) { false }
+        } catch (e: Exception) { web.destroy(); false }
     }
 
     fun hide(ctx: Context, stopService: Boolean = true) {
         handler.removeCallbacks(autoClose)
         view?.let { v ->
             runCatching { (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(v) }
+            ((v as? FrameLayout)?.getChildAt(0) as? android.webkit.WebView)?.destroy()
         }
         view = null; shownKey = null
         if (stopService) runCatching { ctx.stopService(Intent(ctx, OverlayService::class.java)) }

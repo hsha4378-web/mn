@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: sans-serif; color: #E6EDF3; }
+  .card { background: #111A26; border: 1.5px solid #22D3EE; border-radius: 22px; padding: 10px 14px 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .dir { color: #22D3EE; font-weight: bold; font-size: 14px; }
+  .x { width: 38px; height: 38px; border-radius: 50%; background: #0E1621; color: #E6EDF3; border: 0;
+       font-size: 20px; line-height: 38px; text-align: center; }
+  .money { margin-top: 8px; border-radius: 14px; padding: 8px 10px; text-align: center; font-weight: bold; }
+  .sub { font-size: 23px; }
+  .sub.paid { background: rgba(52,211,153,.15); border: 1.5px solid #34D399; color: #34D399; }
+  .sub.unpaid { background: rgba(248,113,113,.15); border: 1.5px solid #F87171; color: #F87171; }
+  .sub.none, .sal.none { background: #0E1621; border: 1.5px solid #2A3647; color: #8B9BB0; }
+  .month { font-size: 16px; margin-top: 3px; }
+  .sal { font-size: 22px; background: #0E1621; border: 1.5px solid #22D3EE; color: #E6EDF3; }
+  .photo { display: block; width: 116px; height: 116px; margin: 12px auto 0; border-radius: 50%;
+           border: 3px solid #22D3EE; object-fit: cover; object-position: center 20%; }
+  .letter { display: flex; align-items: center; justify-content: center; font-size: 48px; color: #22D3EE;
+            background: #0E1621; font-weight: bold; }
+  .name { text-align: center; font-size: 22px; font-weight: bold; margin-top: 8px; }
+  .rank { text-align: center; font-size: 18px; font-weight: bold; color: #22D3EE; }
+  .info { background: #0E1621; border-radius: 14px; padding: 8px 12px; margin-top: 10px; }
+  .row { font-size: 15px; padding: 3px 0; }
+  .row b { color: #8B9BB0; font-weight: normal; }
+  .row span { font-weight: bold; }
+  .row.big { font-size: 17px; }
+  .row.big span { color: #22D3EE; }
+  .note { color: #8B9BB0; font-size: 13px; margin-top: 8px; white-space: pre-line; }
+  .warn { color: #FBBF24; font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="dir">{{direction}}</div>
+    <button class="x" onclick="Android.close()">✕</button>
+  </div>
+
+  <!-- ئابوونە and مووچە: the main info, largest text -->
+  <div id="sub" class="money sub none">
+    <div id="subLine">ئابوونە: —</div>
+    <div class="month" id="subMonth" data-v="{{subscription_month}}">مانگی کۆتایی ئابوونە: {{subscription_month}}</div>
+  </div>
+  <div id="sal" class="money sal">مووچە: <span id="salV">{{salary}}</span></div>
+
+  <img id="photo" class="photo" src="{{photo}}" alt="">
+  <div class="name">{{name}}</div>
+  <div class="rank" data-v="{{rank}}">پلە: {{rank}}</div>
+
+  <div class="info">
+    <div class="row big" data-v="{{sariya}}"><b>سریە:</b> <span>{{sariya}}</span></div>
+    <div class="row big" data-v="{{workplace}}"><b>شوێنکار:</b> <span>{{workplace}}</span></div>
+    <div class="row" data-v="{{z}}"><b>زنجیرە:</b> <span>{{z}}</span></div>
+    <div class="row" data-v="{{unit}}"><b>یەکە:</b> <span>{{unit}}</span></div>
+    <div class="row" data-v="{{residence}}"><b>شوێنی نیشتەجێبوون:</b> <span>{{residence}}</span></div>
+    <div class="row" data-v="{{group}}"><b>گروپ:</b> <span>{{group}}</span></div>
+    <div class="row"><b>هاوسەر:</b> <span>{{wife}}</span> &nbsp;·&nbsp; <b>منداڵ:</b> <span>{{children}}</span></div>
+    <div class="row" data-v="{{phone}}"><b>ژمارەی مۆبایل:</b> <span dir="ltr">{{phone}}</span></div>
+  </div>
+  <div class="note" data-v="{{note}}"><b>تێبینی:</b> {{note}}</div>
+  <div class="warn" id="warn"></div>
+</div>
+
+<script>
+  // hide every row whose value is empty
+  document.querySelectorAll('[data-v]').forEach(function (e) {
+    if (!e.getAttribute('data-v').trim()) e.style.display = 'none';
+  });
+  if (!P.direction) document.querySelector('.dir').textContent = '🪪 زانیاریی پێشمەرگە';
+
+  // ئابوونە: amount — ✓ دراوە (green) / ✗ نەدراوە (red); «—» when empty
+  var sub = document.getElementById('sub'), parts = [];
+  if (P.subscription_amount) parts.push(P.subscription_amount);
+  if (P.subscription_paid === true) { parts.push('✓ دراوە'); sub.className = 'money sub paid'; }
+  else if (P.subscription_paid === false) { parts.push('✗ نەدراوە'); sub.className = 'money sub unpaid'; }
+  else if (P.subscription_status) parts.push(P.subscription_status);
+  document.getElementById('subLine').textContent = 'ئابوونە: ' + (parts.length ? parts.join(' — ') : '—');
+  if (!parts.length && !P.subscription_month) sub.className = 'money sub none';
+
+  if (!P.salary) { document.getElementById('salV').textContent = '—'; document.getElementById('sal').className = 'money sal none'; }
+
+  // photo, or the first letter of the name
+  if (!P.photo) {
+    var d = document.createElement('div');
+    d.className = 'photo letter'; d.textContent = (P.name || '?').trim().charAt(0);
+    var img = document.getElementById('photo'); img.parentNode.replaceChild(d, img);
+  }
+  if (P.others && P.others.length) document.getElementById('warn').textContent = '⚠ هەمان ژمارە بۆ: ' + P.others.join('، ');
+</script>
+</body>
+</html>

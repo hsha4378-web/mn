@@ -43,13 +43,14 @@ class MainActivity : Activity() {
         root.addView(header)
 
         val row1 = Ui.hbox(this).apply { setPadding(0, d(10), 0, 0) }
-        row1.addView(Ui.button(this, "🧪 تاقیکردنەوە") { testPopup() }, Ui.lp(0, -2, 1f, d(3)))
+        row1.addView(Ui.button(this, "📥 نوێکردنەوە لە ئێکسڵ") { pickFile(8) }, Ui.lp(0, -2, 1.4f, d(3)))
         row1.addView(Ui.button(this, "➕ کەسی نوێ") { startActivity(Intent(this, EditActivity::class.java)) }, Ui.lp(0, -2, 1f, d(3)))
         root.addView(row1)
         val row2 = Ui.hbox(this)
-        row2.addView(Ui.button(this, "📥 نوێکردنەوە", false) { chooseImport() }, Ui.lp(0, -2, 1.2f, d(3)))
-        row2.addView(Ui.button(this, "🔐", false) { startActivity(Intent(this, PermissionsActivity::class.java)) }, Ui.lp(0, -2, 0.5f, d(3)))
-        row2.addView(Ui.button(this, "⚙️", false) { startActivity(Intent(this, SettingsActivity::class.java)) }, Ui.lp(0, -2, 0.5f, d(3)))
+        row2.addView(Ui.button(this, "🧪 تاقیکردنەوە", false) { testPopup() }, Ui.lp(0, -2, 1f, d(3)))
+        row2.addView(Ui.button(this, "JSON / VCF", false) { pickFile(7) }, Ui.lp(0, -2, 1f, d(3)))
+        row2.addView(Ui.button(this, "🔐", false) { startActivity(Intent(this, PermissionsActivity::class.java)) }, Ui.lp(0, -2, 0.45f, d(3)))
+        row2.addView(Ui.button(this, "⚙️", false) { startActivity(Intent(this, SettingsActivity::class.java)) }, Ui.lp(0, -2, 0.45f, d(3)))
         root.addView(row2)
 
         search = EditText(this).apply {
@@ -99,19 +100,14 @@ class MainActivity : Activity() {
     }
 
     private fun showCard(c: Contact) {
-        val dlg = Dialog(this)
-        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val others = c.phones.flatMap { ContactRepo.owners(it, c.id) }.distinct()
-        val card = Ui.card(this, c, Ui.DIR_NONE, others,
-            onEdit = { dlg.dismiss(); startActivity(Intent(this, EditActivity::class.java).putExtra("id", c.id)) },
-            onDelete = {
+        showCardDialog(this, c, Ui.DIR_NONE, others,
+            onEdit = { startActivity(Intent(this, EditActivity::class.java).putExtra("id", c.id)) },
+            onDelete = { done ->
                 AlertDialog.Builder(this).setMessage("«${c.name}» بسڕدرێتەوە؟")
-                    .setPositiveButton("🗑 سڕینەوە") { _, _ -> ContactRepo.delete(this, c.id); dlg.dismiss(); refresh() }
+                    .setPositiveButton("🗑 سڕینەوە") { _, _ -> ContactRepo.delete(this, c.id); done(); refresh() }
                     .setNegativeButton("نەخێر", null).show()
-            }) { dlg.dismiss() }
-        dlg.setContentView(ScrollView(this).apply { addView(card) })
-        dlg.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dlg.show()
+            })
     }
 
     private fun testPopup() {
@@ -127,12 +123,6 @@ class MainActivity : Activity() {
     }
 
     // ---------- update (Storage Access Framework) ----------
-    private fun chooseImport() {
-        AlertDialog.Builder(this).setTitle("📥 نوێکردنەوە")
-            .setItems(arrayOf("JSON یان VCF (زانیاریی کەسەکان / وێنە)", "Excel یان CSV (مووچە و ئابوونە)")) { _, w -> pickFile(if (w == 0) 7 else 8) }
-            .show()
-    }
-
     private fun pickFile(code: Int) {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
         runCatching { startActivityForResult(i, code) }
@@ -202,7 +192,8 @@ class MainActivity : Activity() {
             val img = row.getChildAt(0) as ImageView
             val col = row.getChildAt(1) as LinearLayout
             (col.getChildAt(0) as TextView).text = c.name
-            (col.getChildAt(1) as TextView).text = listOf(c.rank, if (c.z.isNotBlank()) "ز " + Ui.ku(c.z) else "", c.sariya.ifBlank { c.workplace.ifBlank { c.place } })
+            (col.getChildAt(1) as TextView).text = listOf(c.rank.let { if (it.isBlank()) "" else "پلە: $it" }, if (c.z.isNotBlank()) "زنجیرە: " + Ui.ku(c.z) else "",
+                c.sariya.let { if (it.isBlank()) "" else "سریە: $it" })
                 .filter { it.isNotBlank() }.joinToString("  ·  ")
             val key = c.photo ?: ("#" + c.name)
             val bmp = cache.get(key) ?: run {
