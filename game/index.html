@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="hud">
   <div class="bar" id="hpb"><i></i></div>
   <div class="bar" id="xpb"><i></i></div>
-  <div id="stats"><span>ئاست <b id="lv">1</b></span><span>کات <b id="tm">0:00</b></span><span>کوشتن <b id="kl">0</b></span></div>
+  <div id="stats"><span>ئاست <b id="lv">1</b></span><span>کات <b id="tm">0:00</b></span><span>کوشتن <b id="kl">0</b></span><span>هێزی وەحشەکان <b id="ep">١</b></span></div>
 </div>
 <button id="pause" aria-label="وەستان">❚❚</button>
 
@@ -108,8 +108,11 @@ const TYPES={
 };
 let lastBoss=0;
 function spawn(type){
-  const T=TYPES[type],a=Math.random()*Math.PI*2,d=Math.hypot(W,H)/2+60,scale=1+t/200;
-  En.push({type,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*scale,max:T.hp*scale,spd:T.spd*(1+t/1500),dmg:T.dmg*.7,xp:T.xp,col:T.col,hit:0,ph:Math.random()*6});
+  const T=TYPES[type],a=Math.random()*Math.PI*2,d=Math.hypot(W,H)/2+60,L=P.lv-1;
+  // enemies grow with time AND with the hero's level
+  const el=type!=='boss'&&P.lv>=5&&Math.random()<Math.min(.25,(P.lv-4)*.03);
+  const hs=(1+t/200)*1.12**L*(el?2.5:1);
+  En.push({type,el,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r*(el?1.3:1),hp:T.hp*hs,max:T.hp*hs,spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1),dmg:T.dmg*.7*(1+L*.1)*(el?1.5:1),xp:T.xp*(el?4:1),col:T.col,hit:0,ph:Math.random()*6});
 }
 
 
@@ -178,8 +181,8 @@ function update(dt){
   // spawn
   spawnT-=dt;
   if(spawnT<=0){
-    spawnT=Math.max(.3,1.3-t/200);
-    const n=1+Math.floor(t/70);
+    spawnT=Math.max(.22,1.3-t/200-P.lv*.02);
+    const n=1+Math.floor(t/70)+Math.min(3,Math.floor(P.lv/6));
     for(let i=0;i<n;i++){const r=Math.random();spawn(t>90&&r<.1?'ogre':t>30&&r<.35?'bat':'slime')}
   }
   if(t-lastBoss>=150){lastBoss=t;spawn('boss');float(P.x,P.y-60,'سەرۆکی وەحشەکان هات!','#ff8a1f')}
@@ -234,7 +237,7 @@ function update(dt){
   if(Gem.length>400)Gem.splice(0,Gem.length-400);
   for(const f of Fx)f.life-=dt;Fx=Fx.filter(f=>f.life>0);
   for(const s of Txt){s.life-=dt;s.y-=30*dt}Txt=Txt.filter(s=>s.life>0);
-  if(P.xp>=P.next){P.xp-=P.next;P.lv++;P.next=Math.floor(3+P.lv*1.7);levelUp()}
+  if(P.xp>=P.next){P.xp-=P.next;P.lv++;P.next=Math.floor(4+P.lv*2.2+P.lv*P.lv*.15);levelUp();if(P.lv%5===0)float(P.x,P.y-70,'وەحشەکان بەهێزتر بوون!','#ff4d6d')}
   else if(P.chests>0){P.chests--;levelUp(true)}
   hud();
 }
@@ -247,7 +250,7 @@ function float(x0,y0,s,col){Txt.push({x:x0,y:y0,s,life:2.5,col})}
 function hud(){
   $('hpb').firstChild.style.width=Math.max(0,P.hp/P.max*100)+'%';
   $('xpb').firstChild.style.width=(P.xp/P.next*100)+'%';
-  $('lv').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);
+  $('lv').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('ep').textContent=fa(Math.round((1+t/200)*1.12**(P.lv-1)*10)/10);
 }
 
 /* ---------- draw ---------- */
@@ -297,6 +300,7 @@ function eyes(ex,ey,r,s,col='#fff'){
 }
 function drawEnemy(e){
   const fl=e.hit>0;
+  if(e.el){x.fillStyle='#ff2d2d40';x.beginPath();x.arc(e.x,e.y,e.r+8+Math.sin(e.ph)*2,0,7);x.fill()}
   x.fillStyle='#0005';x.beginPath();x.ellipse(e.x,e.y+e.r*.9,e.r*.9,e.r*.3,0,0,7);x.fill();
   x.fillStyle=fl?'#fff':e.col;
   if(e.type==='slime'){
