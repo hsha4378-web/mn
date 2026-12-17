@@ -92,6 +92,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #mis b{color:var(--gold)}
 #goal b{color:#d9b3ff}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
+.rank{margin:6px auto 4px;max-width:380px;font-weight:700;font-size:15px}
+.rank small{display:block;font-weight:400;color:#b9d0c4;font-size:13px}
+.rbar{height:8px;border-radius:4px;background:#0006;overflow:hidden;margin-top:4px}.rbar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf4a,#ffe58a)}
+.modes{display:grid;gap:8px;margin-top:14px}
+.mode{font:inherit;color:var(--ink);display:flex;align-items:center;gap:12px;text-align:start;padding:10px 14px;border-radius:16px;border:2px solid #ffffff22;background:#ffffff10;cursor:pointer;min-height:62px}
+.mode span{font-size:30px;flex:none}.mode b{display:block;font-size:18px}.mode small{display:block;color:#b9d0c4;font-size:13px}
+.mode.main{background:linear-gradient(#ffe27a,#ffbf1f);color:#3a2600;border:0;box-shadow:0 5px 0 #a87300}.mode.main small{color:#5a3d00}
+.stl{display:grid;gap:8px;text-align:start;margin-bottom:14px}
+.reg{margin:12px 0 0;font-weight:900;color:var(--gold);font-size:17px}.reg small{display:block;font-weight:400;color:#b9d0c4;font-size:13px}
+.st{font:inherit;color:var(--ink);display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:2px solid #ffffff1a;background:#ffffff0d;cursor:pointer;text-align:start;min-height:58px}
+.st .no{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#ffcf4a;color:#3a2600}
+.st div{flex:1}.st small{display:block;color:#b9d0c4;font-size:13px}.st .sr{color:var(--gold);font-size:18px;letter-spacing:1px;flex:none}
+.st.lock{opacity:.5;cursor:default}.st.lock .no{background:#555;color:#ddd}.st.cur{border-color:var(--gold);background:#ffcf4a18}
+.it.done{border-color:#ffcf4a88;background:#ffcf4a14}
+.crit{font-size:13px;color:#b9d0c4;margin:0 0 6px}
+#res .stars{font-size:34px;letter-spacing:4px;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -101,7 +117,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="top">
     <div id="lvl">١</div>
     <div class="hpw"><div class="hpb"><i id="hpi"></i></div><span id="hpt"></span></div>
-    <div id="score"><b id="sc">٠</b><small>خاڵ</small></div>
+    <div id="score"><b id="sc">٠</b><small id="rec">خاڵ</small></div>
     <button class="btn" id="mute" aria-label="دەنگ">🔊</button>
     <button class="btn" id="pause" aria-label="وەستان">❚❚</button>
   </div>
@@ -115,12 +131,38 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <div class="ov on" id="menu"><div class="box">
   <h1>ڕزگاربوون لە وەحشەکان</h1>
-  <div class="wallet"><span>🪙 <b id="gold">٠</b></span><span>🏆 <b id="bst">٠</b></span></div>
-  <p class="keys">🎯 ئامانج: ٨ خولەک بمێنەرەوە و <b>پاشای وەحشەکان</b> بکوژە بۆ بردنەوەی نەخشەکە</p>
+  <div class="wallet"><span>🪙 <b id="gold">٠</b></span><span>⭐ <b id="stars">٠</b></span><span>🏅 <b id="medn">٠</b></span></div>
+  <div class="rank" id="rank"></div>
   <h3>کارەکتەر</h3><div class="pick" id="chars"></div>
-  <h3>نەخشە</h3><div class="pick" id="maps"></div>
+  <div class="modes">
+    <button class="mode main" id="campb"><span>🗺</span><div><b>گەشتی پاڵەوان</b><small id="campi"></small></div></button>
+    <button class="mode" id="dailyb"><span>📅</span><div><b>ململانێی ئەمڕۆ</b><small id="dailyi"></small></div></button>
+    <button class="mode" id="freeb"><span>⚔</span><div><b>یاری ئازاد</b><small id="freei"></small></div></button>
+  </div>
+  <div class="row"><button class="mid" id="shopb">🛒 دووکان</button><button class="mid" id="medb">🏅 مێدالەکان</button><button class="mid" id="helpb">❔ یارمەتی</button><button class="mid" id="sndb"></button><button class="mid" id="vibb"></button></div>
+</div></div>
+
+<div class="ov" id="journey"><div class="box">
+  <h2>🗺 گەشتی پاڵەوان</h2>
+  <div class="rank" id="rank2"></div>
+  <p class="crit">لە هەر قۆناغێکدا: ⭐ پاشاکە بکوژە · ⭐ ٣ ئەرک تەواو بکە · ⭐ بە ٥٠٪ تەندروستی یان زیاتر ببەوە</p>
+  <div class="scr"><div class="stl" id="stages"></div></div>
+  <button class="big" data-close="journey">گەڕانەوە</button>
+</div></div>
+
+<div class="ov" id="free"><div class="box">
+  <h2>⚔ یاری ئازاد</h2>
+  <p>نەخشەیەک هەڵبژێرە. پاشا لە ٨:٠٠ دێت؛ دوای ئەوە بێ کۆتایی بەردەوام دەبێت.</p>
+  <div class="pick" id="maps"></div>
   <button class="big go" id="go">دەست پێ بکە</button>
-  <div class="row"><button class="mid" id="shopb">🛒 دووکان</button><button class="mid" id="helpb">❔ یارمەتی</button><button class="mid" id="sndb"></button><button class="mid" id="vibb"></button></div>
+  <div class="row"><button class="mid" data-close="free">گەڕانەوە</button></div>
+</div></div>
+
+<div class="ov" id="medals"><div class="box">
+  <h2>🏅 مێدالەکان</h2>
+  <p id="medh"></p>
+  <div class="list scr" id="medl"></div>
+  <button class="big" data-close="medals">گەڕانەوە</button>
 </div></div>
 
 <div class="ov" id="shop"><div class="box">
@@ -134,7 +176,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="ov" id="help"><div class="box">
   <h2>❔ چۆن یاری بکەم؟</h2>
   <div class="scr">
-  <p>ئامانج: ٨ خولەک بمێنەرەوە، دواتر پاشای وەحشەکان دێت؛ بیکوژە بۆ بردنەوە. لە کاتی یاریدا ئەرکی بچووک (🎯) دێن کە زێڕ و بەهێزکردن دەدەن. 💣 بۆمبی گەورە هەموو وەحشەکان پاک دەکاتەوە (هەر ١٠٠ کوشتن یەکێکی نوێ)، 🔥 تووڕەیی بۆ ٦ چرکە تەقەکردن سێ ئەوەندە خێرا دەکات. بجووڵێ و خۆت لە وەحشەکان بپارێزە. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. گەوهەری شین کۆبکەرەوە بۆ بەرزکردنەوەی ئاست؛ هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت. زێڕ 🪙 کۆبکەرەوە: لە خوارەوەی شاشە سێ شت هەیە کە لەناو یارییەکەدا دەیانکڕیت (یان دوگمەی ١، ٢، ٣). ئەو زێڕەی دەمێنێتەوە بۆ دووکانی هەمیشەیی پاشەکەوت دەکرێت.</p>
+  <p>ئامانجی گەورە: لە <b>گەشتی پاڵەوان</b>دا ١٠ قۆناغ تەواو بکە و پاشای تاریکی لە قەڵاکەیدا بکوژە. هەر قۆناغێک تا ٣ ئەستێرە دەدات؛ ئەستێرە ناوچەی نوێ دەکاتەوە و پلەکەت بەرز دەکاتەوە. هەموو ڕۆژێک ململانێیەکی نوێ هەیە: ئەنجامەکەت بۆ هاوڕێکانت بنێرە. لە هەر قۆناغێکدا دوای ماوەیەک پاشای وەحشەکان دێت؛ بیکوژە بۆ بردنەوە. لە کاتی یاریدا ئەرکی بچووک (🎯) دێن کە زێڕ و بەهێزکردن دەدەن. 💣 بۆمبی گەورە هەموو وەحشەکان پاک دەکاتەوە (هەر ١٠٠ کوشتن یەکێکی نوێ)، 🔥 تووڕەیی بۆ ٦ چرکە تەقەکردن سێ ئەوەندە خێرا دەکات. بجووڵێ و خۆت لە وەحشەکان بپارێزە. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. گەوهەری شین کۆبکەرەوە بۆ بەرزکردنەوەی ئاست؛ هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت. زێڕ 🪙 کۆبکەرەوە: لە خوارەوەی شاشە سێ شت هەیە کە لەناو یارییەکەدا دەیانکڕیت (یان دوگمەی ١، ٢، ٣). ئەو زێڕەی دەمێنێتەوە بۆ دووکانی هەمیشەیی پاشەکەوت دەکرێت.</p>
   <p class="keys">کۆمپیوتەر: تیرەکان یان W A S D، وەستان: Esc — مۆبایل: پەنجە لەسەر شاشە ڕابکێشە</p>
   <h3>شتەکانی سەر زەوی</h3><div class="list" id="helpi"></div>
   <h3>وەحشەکان</h3><div class="list" id="helpe"></div>
@@ -153,9 +195,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="ov" id="over"><div class="box">
   <h1 id="ovt">یارییەکە تەواو بوو</h1>
   <div id="res"></div>
+  <button class="big" id="next" hidden>قۆناغی داهاتوو ⬅</button>
   <button class="big" id="cont" hidden>بەردەوام بە (بێ کۆتایی)</button>
   <button class="big" id="again">دووبارە</button>
-  <div class="row"><button class="mid" id="home">🏠 مینیو</button><button class="mid" id="shopb2">🛒 دووکان</button></div>
+  <div class="row"><button class="mid" id="share">📤 هاوبەشی بکە</button><button class="mid" id="home">🏠 مینیو</button><button class="mid" id="shopb2">🛒 دووکان</button></div>
 </div></div>
 
 <script>
@@ -172,9 +215,10 @@ addEventListener('resize',fit);fit();
 const fa=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const fmt=s=>fa(Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'));
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const S={gold:0,best:0,shop:{},chars:{archer:1},maps:{meadow:1},char:'archer',map:'meadow',mute:0,vib:1,games:0,wins:{}};
+const S={gold:0,best:0,shop:{},chars:{archer:1},maps:{meadow:1},char:'archer',map:'meadow',mute:0,vib:1,games:0,wins:{},camp:{},cbest:{},med:{},tot:{kills:0,bosses:0,kings:0,maxlv:0,maxc:0,nohit:0,daily:0},daily:{d:0,best:0,plays:0}};
 try{const o=JSON.parse(localStorage.getItem('surv-save')||'null');
   if(o)Object.assign(S,o);else{S.best=+localStorage.getItem('surv-best-score')||0;S.mute=localStorage.getItem('surv-mute')==='1'?1:0}}catch(e){}
+let RUN={mode:'free',stage:-1,map:'meadow',char:'archer',kingT:480,kh:30,diff:1,espd:1,ehp:1,esize:1,coinx:1,php:1,pdmg:1,bombs:1,start:null,mod:null};
 function save(){try{localStorage.setItem('surv-save',JSON.stringify(S))}catch(e){}}
 const sh=k=>S.shop[k]||0;
 function vib(ms){if(!S.vib)return;try{if(window.Android&&Android.vibrate)Android.vibrate(ms);else navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
@@ -198,7 +242,8 @@ const CHARS={
 const MAPS={
   meadow:{n:'مێرگی شەو',ic:'🌙',cost:0,d:'ئاسایی',hp:1,spd:1,gold:1,bg:'#16302a',alt:'#183530'},
   desert:{n:'بیابانی سوور',ic:'🏜',cost:800,d:'وەحشی خێراتر، زێڕ +٣٠٪',hp:1,spd:1.12,gold:1.3,bg:'#4a2f1c',alt:'#523421'},
-  snow:{n:'دۆڵی بەفر',ic:'❄',cost:1600,d:'وەحشی بەهێزتر، زێڕ +٦٠٪',hp:1.25,spd:1,gold:1.6,bg:'#b4c4d3',alt:'#bccbd9'}
+  snow:{n:'دۆڵی بەفر',ic:'❄',cost:1600,d:'وەحشی بەهێزتر، زێڕ +٦٠٪',hp:1.25,spd:1,gold:1.6,bg:'#b4c4d3',alt:'#bccbd9'},
+  castle:{n:'قەڵای تاریکی',ic:'🏰',cost:0,d:'سەختترین شوێن، زێڕ ×٢',hp:1.3,spd:1.1,gold:2,bg:'#211a2b',alt:'#271f32',camp:1}
 };
 const SHOP=[
   {k:'hp',ic:'❤',n:'تەندروستی',d:'+١٠٪ تەندروستی لە سەرەتادا',max:5,cost:100},
@@ -219,8 +264,8 @@ function reset(){
   Rk=[];Mt=[];misN=0;ms={kills:0,gems:0,boss:0,mc:0};
   En=[];Bul=[];EB=[];Gem=[];It=[];Fx=[];Pt=[];Txt=[];Zaps=[];t=0;kills=0;score=0;combo=0;comboT=0;spawnT=0;shotT=0;lastBoss=0;shake=0;dead=false;coins=0;
   for(const k in taken)delete taken[k];seen.clear();
-  (CHARS[S.char]||CHARS.archer).mod();
-  P.max*=1+.1*sh('hp');P.hp=P.max;P.dmg*=1+.1*sh('dmg');P.spd*=1+.05*sh('spd');P.mag*=1+.2*sh('mag');
+  (CHARS[RUN.char]||CHARS.archer).mod();
+  P.max*=(1+.1*sh('hp'))*RUN.php;P.hp=P.max;P.dmg*=RUN.pdmg;P.bombs=RUN.bombs;if(RUN.start){P[RUN.start]=2;taken[RUN.start]=2}P.lh=0;P.nh=0;P.maxc=0;P.rb=0;P.dmg*=1+.1*sh('dmg');P.spd*=1+.05*sh('spd');P.mag*=1+.2*sh('mag');
   renderInv();bp=5;shopKey='';rollOffers();renderShop();newMission();abil();
 }
 
@@ -247,15 +292,15 @@ const E={
   boss:    {n:'سەرۆکی وەحشەکان',r:46,hp:900,spd:58,dmg:35,xp:30,pts:1000,col:'#ff8a1f',d:'هەر ٢:٣٠ دێت، گولـلە بە هەموو لایەکدا دەهاوێت',from:1e9,w:0}
 };
 // starts gentle, grows with time and level, and gets much harder after 4 minutes
-const power=()=>(.55+.45*Math.min(1,t/90))*(1+t/180)*1.12**(P.lv-1)*(t>150?1+(t-150)/120:1);
+const power=()=>(.55+.45*Math.min(1,t/90))*(1+t/180)*1.12**(P.lv-1)*(t>150?1+(t-150)/120:1)*RUN.diff;
 function spawn(type,px,py,mini){
   const T=E[type];let ex=px,ey=py;
   if(px===undefined){const a=Math.random()*Math.PI*2,d=Math.hypot(W,H)/2+60;ex=P.x+Math.cos(a)*d;ey=P.y+Math.sin(a)*d}
   const el=!mini&&type!=='boss'&&P.lv>=5&&Math.random()<Math.min(.25,(P.lv-4)*.03);
-  const M=MAPS[S.map],pw=power()*(el?2.5:1)*(mini?.4:1)*M.hp,L=P.lv-1;
-  return{type,el,mini,x:ex,y:ey,r:T.r*(el?1.3:mini?.65:1),hp:T.hp*pw,max:T.hp*pw,
-    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1)*M.spd,dmg:T.dmg*.7*(1+L*.12)*(.5+.5*Math.min(1,t/90))*(t>150?1+(t-150)/200:1)*(el?1.5:1),
-    xp:mini?1:T.xp*(el?4:1),pts:Math.max(1,Math.round(T.pts*pw/M.hp*(el?1.2:1)*(mini?.6:1)*(M.gold>1?1.2:1))),col:T.col,hit:0,fl:0,ph:Math.random()*6,cd:rnd(1,3),st:0,vis:true};
+  const M=MAPS[RUN.map],pw=power()*(el?2.5:1)*(mini?.4:1)*M.hp*RUN.ehp,L=P.lv-1;
+  return{type,el,mini,x:ex,y:ey,r:T.r*(el?1.3:mini?.65:1)*RUN.esize,hp:T.hp*pw,max:T.hp*pw,
+    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1)*M.spd*RUN.espd,dmg:T.dmg*.7*(1+L*.12)*(.5+.5*Math.min(1,t/90))*(t>150?1+(t-150)/200:1)*(el?1.5:1),
+    xp:mini?1:T.xp*(el?4:1),pts:Math.max(1,Math.round(T.pts*.2*Math.sqrt(pw/M.hp)*(el?1.5:1)*(mini?.5:1)*(M.gold>1?1.2:1))),col:T.col,hit:0,fl:0,ph:Math.random()*6,cd:rnd(1,3),st:0,vis:true};
 }
 function pickType(){
   const av=Object.entries(E).filter(([,v])=>t>=v.from);
@@ -368,6 +413,7 @@ function misVal(k){return k==='lv'?P.lv:k==='mc'?ms.mc:ms[k]}
 function newMission(){mis=MIS[misN%MIS.length](misN);mis.base=mis.k==='lv'?0:misVal(mis.k);if(mis.k==='mc'){ms.mc=0;mis.base=0}showMis()}
 function showMis(){const v=Math.min(mis.goal,misVal(mis.k)-mis.base);$('mis').innerHTML=`🎯 ${mis.t} ${fa(mis.goal)} ${mis.u} <b>${fa(Math.floor(v))}/${fa(mis.goal)}</b>`}
 function checkMis(){
+  if((t|0)!==P.mt){P.mt=t|0;medals();const tg=target();if(tg>0&&!P.rb&&score>tg){P.rb=1;toast('🏆','ڕیکۆردی نوێ!');chime()}}
   if(misVal(mis.k)-mis.base>=mis.goal){const c=15+misN*10;coins+=c;toast('🎯','ئەرک تەواو بوو! +'+fa(c)+' 🪙');grant();chime();misN++;newMission()}
 }
 
@@ -380,7 +426,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function hitPlayer(dm){
-  if(P.inv>0||dead)return;P.hp-=dm*P.armor;P.inv=P.ivt;shake=9;snd('hu',160,.18,'sawtooth',.06,-90);
+  if(P.inv>0||dead)return;P.nh=Math.max(P.nh,t-P.lh);P.lh=t;P.hp-=dm*P.armor;P.inv=P.ivt;shake=9;snd('hu',160,.18,'sawtooth',.06,-90);
   burst(P.x,P.y,'#ff4d6d',10);vib(40);
   if(P.hp<=0){if(sh('rev')&&!P.rev){P.rev=1;P.hp=P.max*.5;P.inv=2.5;ITEMS.bomb.f();toast('👼','ژیانی دووەم!');vib(300)}else dead=true}
 }
@@ -406,7 +452,7 @@ function update(dt){
     const n=1+Math.floor(t/80)+Math.min(3,Math.floor(P.lv/7));
     for(let i=0;i<n&&En.length<190;i++)En.push(spawn(pickType()));
   }
-  if(t>=480&&!P.king&&!P.won){P.king=1;const k=spawn('boss');k.king=1;k.r=70;k.hp=k.max=k.hp*30;k.col='#8b2be2';k.pts*=20;k.dmg*=1.5;En.push(k);toast('👑','پاشای وەحشەکان هات! بیکوژە بۆ بردنەوە','',true);vib(400);snd('bs',50,1,'sawtooth',.1,30)}
+  if(t>=RUN.kingT&&!P.king&&!P.won){P.king=1;const k=spawn('boss');k.king=1;k.r=70;k.hp=k.max=k.hp*RUN.kh;k.col='#8b2be2';k.pts*=5;k.dmg*=1.5;En.push(k);toast('👑',(RUN.map==='castle'?'پاشای تاریکی':'پاشای وەحشەکان')+' هات! بیکوژە بۆ بردنەوە','',true);vib(400);snd('bs',50,1,'sawtooth',.1,30)}
   if(t-lastBoss>=150){lastBoss=t;En.push(spawn('boss'));toast('👑','سەرۆکی وەحشەکان هات!','',true);snd('bs',70,.6,'sawtooth',.08,40)}
 
   // shoot: only at monsters inside the screen
@@ -521,7 +567,7 @@ function update(dt){
   for(const g of Gem){
     const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;
     if(g.pull||d<P.mag){const v=g.pull?700:420;g.x+=dx/d*v*dt;g.y+=dy/d*v*dt}
-    if(d<P.r+6){g.got=1;if(!g.coin)ms.gems++;if(g.coin){coins+=g.v;snd('cn',1800,.06,'square',.02)}else{P.xp+=g.v*(1+.1*sh('xp'));snd('gm',1200+Math.random()*300,.05,'sine',.025)}}
+    if(d<P.r+6){g.got=1;if(!g.coin)ms.gems++;if(g.coin){coins+=g.v*RUN.coinx;snd('cn',1800,.06,'square',.02)}else{P.xp+=g.v*(1+.1*sh('xp'));snd('gm',1200+Math.random()*300,.05,'sine',.025)}}
   }
   Gem=Gem.filter(g=>!g.got);if(Gem.length>400)Gem.splice(0,Gem.length-400);
   while(P.xp>=P.next){
@@ -535,7 +581,7 @@ function update(dt){
   checkMis();
 }
 function kill(e,born){
-  kills++;combo++;comboT=2;ms.kills++;ms.mc=Math.max(ms.mc,combo);
+  kills++;combo++;comboT=2;ms.kills++;P.maxc=Math.max(P.maxc,combo);ms.mc=Math.max(ms.mc,combo);
   if(++P.bk>=100){P.bk=0;if(P.bombs<9){P.bombs++;toast('💣','بۆمبێکی نوێ!');abil()}}
   const mult=1+Math.min(combo,50)*.02,pts=Math.round(e.pts*mult);score+=pts;
   if(Txt.length<110)float(e.x,e.y-e.r-10,'+'+fa(pts),'#ffcf4a',.9,e.type==='boss'||e.el?20:15);
@@ -557,22 +603,27 @@ function hud(){
   $('hpi').style.width=Math.max(0,P.hp/P.max*100)+'%';
   $('hpt').textContent=fa(Math.max(0,Math.ceil(P.hp)))+' / '+fa(Math.round(P.max));
   $('xpb').firstChild.style.width=(P.xp/P.next*100)+'%';
-  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);$('cn').textContent=fa(coins);renderShop();
+  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);if(!P.rk||(t*2|0)!==P.rk){P.rk=t*2|0;const tg=target();$('rec').textContent=tg>0?(score>tg?'ڕیکۆردی نوێ!':'ڕیکۆرد '+fa(tg)):'خاڵ'}$('cn').textContent=fa(coins);renderShop();
   $('ep').textContent='×'+fa(Math.round(power()*10)/10);
-  $('gl').textContent=P.won?'بردتەوە! 🏆':P.king?'پاشاکە بکوژە!':'پاشا لە '+fmt(Math.max(0,480-t));showMis();if((t*4|0)%2===0)abil();
+  $('gl').textContent=P.won?'بردتەوە! 🏆':P.king?'پاشاکە بکوژە!':'پاشا لە '+fmt(Math.max(0,RUN.kingT-t));showMis();if((t*4|0)%2===0)abil();
   $('combo').style.display=combo>=5?'inline':'none';$('cb').textContent='×'+fa(combo);
 }
 
 /* ---------- drawing ---------- */
 function ground(cx,cy){
-  const M=MAPS[S.map]||MAPS.meadow,m=S.map;
+  const M=MAPS[RUN.map]||MAPS.meadow,m=RUN.map;
   x.fillStyle=M.bg;x.fillRect(0,0,W,H);
   const g=72,ox=((cx%g)+g)%g,oy=((cy%g)+g)%g;
   for(let gx=ox-g;gx<W+g;gx+=g)for(let gy=oy-g;gy<H+g;gy+=g){
     const ix=Math.round((gx-cx)/g),iy=Math.round((gy-cy)/g),h=((ix*73856093)^(iy*19349663))>>>0;
     if((ix+iy)&1){x.fillStyle=M.alt;x.fillRect(gx,gy,g,g)}
     const k=h%17;
-    if(m==='desert'){
+    if(m==='castle'){
+      if(k<2){x.fillStyle='#4a3b2e';x.fillRect(gx+33,gy+24,5,26);const fl=Math.sin(t*12+h)*2;x.fillStyle='#ff9a3c33';x.beginPath();x.arc(gx+35,gy+20,16+fl,0,7);x.fill();x.fillStyle='#ff9a3c';x.beginPath();x.arc(gx+35,gy+20,5+fl*.5,0,7);x.fill();x.fillStyle='#ffe066';x.beginPath();x.arc(gx+35,gy+21,2.5,0,7);x.fill()}
+      else if(k===3||k===5||k===11){x.strokeStyle='#34283f';x.lineWidth=2;x.strokeRect(gx+8,gy+8,28,16);x.strokeRect(gx+36,gy+8,28,16);x.strokeRect(gx+22,gy+24,28,16)}
+      else if(k===7){x.fillStyle='#d8d0c0';x.beginPath();x.arc(gx+30,gy+40,7,0,7);x.fill();x.fillStyle='#211a2b';x.fillRect(gx+26,gy+38,3,3);x.fillRect(gx+31,gy+38,3,3)}
+      else if(k===9){x.fillStyle='#8b2be2';x.globalAlpha=.3+.3*Math.sin(t*2+h);x.beginPath();x.arc(gx+46,gy+30,3,0,7);x.fill();x.globalAlpha=1}
+    }else if(m==='desert'){
       if(k<2){x.fillStyle='#3f7a35';x.beginPath();x.roundRect(gx+30,gy+14,9,36,5);x.roundRect(gx+21,gy+24,7,16,4);x.roundRect(gx+41,gy+20,7,14,4);x.fill();x.fillStyle='#0003';x.beginPath();x.ellipse(gx+35,gy+51,12,3,0,0,7);x.fill()}
       else if(k===5){x.strokeStyle='#e8dcc4';x.lineWidth=3;x.beginPath();x.moveTo(gx+20,gy+30);x.lineTo(gx+34,gy+36);x.stroke()}
       else if(k===7||k===3){x.fillStyle='#6b4a33';x.beginPath();x.ellipse(gx+30,gy+44,12,7,0,0,7);x.fill();x.fillStyle='#7d5a40';x.beginPath();x.ellipse(gx+28,gy+42,7,4,0,0,7);x.fill()}
@@ -630,7 +681,7 @@ function draw(dt){
   x.globalAlpha=1;x.restore();
   x.fillStyle=vig;x.fillRect(0,0,W,H);
   if(flash>0){x.fillStyle=`rgba(255,240,200,${flash*1.6})`;x.fillRect(0,0,W,H)}
-  if(S.map==='snow'){while(Snow.length<70)Snow.push({x:Math.random()*W,y:Math.random()*H,s:rnd(1.5,3.5),v:rnd(30,70)});
+  if(RUN.map==='snow'){while(Snow.length<70)Snow.push({x:Math.random()*W,y:Math.random()*H,s:rnd(1.5,3.5),v:rnd(30,70)});
     x.fillStyle='#ffffffcc';for(const f of Snow){f.y+=f.v*(dt||.016);f.x+=Math.sin(f.y/30)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W}x.fillRect(f.x,f.y,f.s,f.s)}}
   for(const e of En)if(e.type==='boss'&&!onScreen(e)){
     const a=Math.atan2(e.y-P.y,e.x-P.x),r=Math.min(W,H)/2-40;x.save();x.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r);x.rotate(a);
@@ -687,7 +738,7 @@ function drawEnemy(e){
     x.fillStyle=e.type==='boss'?'#ff4d6d':'#ff8a8a';x.fillRect(e.x-w/2,yy,w*Math.max(0,e.hp/e.max),6)}
 }
 function drawHero(){
-  const hx=P.x,hy=P.y,f=P.face,bob=Math.sin(t*12)*1.5,c=S.char;
+  const hx=P.x,hy=P.y,f=P.face,bob=Math.sin(t*12)*1.5,c=RUN.char;
   if(P.boost>0){x.fillStyle='#ffcf4a33';x.beginPath();x.arc(hx,hy,30+Math.sin(t*15)*3,0,7);x.fill()}
   if(P.inv>0&&Math.floor(P.inv*20)%2)return;
   const body=c==='mage'?'#6b3fd0':c==='knight'?'#8d97a8':'#3b6fe0',cape=c==='mage'?'#2fbf9a':c==='knight'?'#ffcf4a':'#d6303f';
@@ -716,15 +767,103 @@ function drawHero(){
   }
 }
 
+/* ---------- the journey (campaign), ranks, medals, daily challenge ---------- */
+const STAGES=[
+  {n:'دەستپێک',map:'meadow',king:180,diff:.8},
+  {n:'شەوی درێژ',map:'meadow',king:240,diff:1},
+  {n:'گۆڕستانی کۆن',map:'meadow',king:300,diff:1.15},
+  {n:'لمی سوور',map:'desert',king:240,diff:1.1,need:5},
+  {n:'کاروانی ون',map:'desert',king:300,diff:1.25},
+  {n:'گەردەلوول',map:'desert',king:360,diff:1.4},
+  {n:'دۆڵی سەهۆڵ',map:'snow',king:300,diff:1.35,need:12},
+  {n:'چیای بەفر',map:'snow',king:360,diff:1.5},
+  {n:'زریان',map:'snow',king:420,diff:1.7},
+  {n:'قەڵای تاریکی',map:'castle',king:480,diff:2,need:22}
+];
+const STORY={meadow:'وەحشەکان لە تاریکییەوە هاتوون و گوندەکانیان داگیر کردووە. لە مێرگەوە دەست پێ بکە.',
+  desert:'شوێنپێی وەحشەکان بەرەو بیابان دەچێت. لێرە خێراتر و توندترن.',
+  snow:'سوپای وەحشەکان لە دۆڵی بەفردا کۆبوونەتەوە.',
+  castle:'پاشای تاریکی لە قەڵاکەیدا چاوەڕێتە. بیکوژە و شانشینەکە ڕزگار بکە!'};
+const RANKS=[[0,'🪖','سەرباز'],[3,'🏹','ڕاوکەر'],[8,'⚔','جەنگاوەر'],[14,'🛡','پاڵەوان'],[20,'🦁','قارەمان'],[26,'👑','پاشا'],[30,'🌟','ئەفسانە']];
+const totStars=()=>Object.values(S.camp).reduce((a,b)=>a+b,0);
+const stOpen=i=>i===0||(S.camp[i-1]>0&&totStars()>=(STAGES[i].need||0));
+function rankHtml(){
+  const st=totStars();let i=0;while(i+1<RANKS.length&&st>=RANKS[i+1][0])i++;const r=RANKS[i],nx=RANKS[i+1];
+  return `${r[1]} پلە: ${r[2]}<small>${nx?`${fa(nx[0]-st)} ئەستێرەی تر بۆ ${nx[1]} ${nx[2]}`:'گەورەترین پلەت هەیە!'}</small><div class="rbar"><i style="width:${nx?Math.round((st-r[0])/(nx[0]-r[0])*100):100}%"></i></div>`;
+}
+const live=()=>state==='play'||state==='pause'||state==='over';
+const MEDALS=[
+  {k:'k500',ic:'💀',n:'ڕاوچیی تازە',d:'٥٠٠ وەحش بکوژە',g:100,p:()=>[S.tot.kills+(live()?kills:0),500]},
+  {k:'k5000',ic:'☠',n:'تیرۆری وەحشەکان',d:'٥٠٠٠ وەحش بکوژە',g:500,p:()=>[S.tot.kills+(live()?kills:0),5000]},
+  {k:'boss1',ic:'👹',n:'سەرۆککوژ',d:'سەرۆکێک بکوژە',g:100,p:()=>[S.tot.bosses+(live()?ms.boss:0),1]},
+  {k:'boss10',ic:'🐲',n:'ڕاوچیی سەرۆکەکان',d:'١٠ سەرۆک بکوژە',g:400,p:()=>[S.tot.bosses+(live()?ms.boss:0),10]},
+  {k:'king1',ic:'👑',n:'پاشاکوژ',d:'پاشای وەحشەکان بکوژە',g:300,p:()=>[S.tot.kings,1]},
+  {k:'lv20',ic:'⬆',n:'بەهێز',d:'لە یەک یاریدا بگە بە ئاستی ٢٠',g:150,p:()=>[Math.max(S.tot.maxlv,live()?P.lv:0),20]},
+  {k:'lv40',ic:'🚀',n:'زۆر بەهێز',d:'لە یەک یاریدا بگە بە ئاستی ٤٠',g:400,p:()=>[Math.max(S.tot.maxlv,live()?P.lv:0),40]},
+  {k:'c100',ic:'🔥',n:'زنجیرەی ئاگر',d:'زنجیرەی ١٠٠ کوشتن',g:150,p:()=>[Math.max(S.tot.maxc,live()?P.maxc:0),100]},
+  {k:'c500',ic:'🌋',n:'گڕکان',d:'زنجیرەی ٥٠٠ کوشتن',g:400,p:()=>[Math.max(S.tot.maxc,live()?P.maxc:0),500]},
+  {k:'nohit',ic:'🍃',n:'وەک با',d:'٦٠ چرکە بێ ئەوەی لێت بدرێت',g:200,p:()=>[Math.floor(Math.max(S.tot.nohit,live()?Math.max(P.nh,t-P.lh):0)),60]},
+  {k:'st10',ic:'⭐',n:'ئەستێرەکۆکەرەوە',d:'١٠ ئەستێرە لە گەشتدا',g:200,p:()=>[totStars(),10]},
+  {k:'st30',ic:'🌟',n:'ئەفسانە',d:'هەموو ٣٠ ئەستێرەکە',g:1000,p:()=>[totStars(),30]},
+  {k:'chars',ic:'🎭',n:'کۆکەرەوە',d:'هەموو کارەکتەرەکان بکڕە',g:300,p:()=>[Object.keys(CHARS).filter(k=>S.chars[k]).length,3]},
+  {k:'daily',ic:'📅',n:'ڕۆژانە',d:'٥ جار ململانێی ڕۆژانە بکە',g:200,p:()=>[S.tot.daily,5]},
+  {k:'hero',ic:'🏰',n:'ڕزگارکەری شانشین',d:'گەشتەکە تەواو بکە',g:2000,p:()=>[S.camp[9]>0?1:0,1]}
+];
+function medals(){
+  for(const m of MEDALS){if(S.med[m.k])continue;const [c,g]=m.p();if(c>=g){S.med[m.k]=1;S.gold+=m.g;save();toast('🏅','مێدال: '+m.n+' +'+fa(m.g)+' 🪙');chime()}}
+}
+// daily challenge: the same hero, map and twist for everyone on the same day
+const DMODS=[
+  {ic:'💨',n:'وەحشی خێرا',f:r=>r.espd=1.3},
+  {ic:'🪙',n:'زێڕی دووقات',f:r=>r.coinx=2},
+  {ic:'🦣',n:'وەحشی زەبەلاح',f:r=>{r.ehp=1.6;r.esize=1.35}},
+  {ic:'🔮',n:'شووشەیی: نیوەی تەندروستی، دوو ئەوەندە زیان',f:r=>{r.php=.5;r.pdmg=2}},
+  {ic:'☄',n:'بە بارانی ئاگرەوە دەست پێ دەکەیت',f:r=>r.start='meteor'},
+  {ic:'💣',n:'٥ بۆمبی گەورە',f:r=>r.bombs=5},
+  {ic:'🚀',n:'بە ڕۆکێتەوە دەست پێ دەکەیت',f:r=>r.start='rocket'}
+];
+function today(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function daily(){
+  let a=today()*2654435761>>>0;const r=()=>{a=(a+0x6D2B79F5)>>>0;let z=a;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296};
+  const ch=Object.keys(CHARS),mp=['meadow','desert','snow'];
+  return{char:ch[Math.floor(r()*ch.length)],map:mp[Math.floor(r()*mp.length)],mod:DMODS[Math.floor(r()*DMODS.length)]};
+}
+function dailyFresh(){if(S.daily.d!==today())S.daily={d:today(),best:0,plays:0}}
+function setRun(c){
+  RUN={mode:c.mode,stage:c.stage??-1,map:S.map,char:S.char,kingT:480,kh:30,diff:1,espd:1,ehp:1,esize:1,coinx:1,php:1,pdmg:1,bombs:1,start:null,mod:null};
+  if(c.mode==='camp'){const st=STAGES[c.stage];RUN.map=st.map;RUN.kingT=st.king;RUN.diff=st.diff;RUN.kh=10+c.stage*2.2}
+  if(c.mode==='daily'){const d=daily();RUN.map=d.map;RUN.char=d.char;RUN.kingT=300;RUN.kh=20;RUN.mod=d.mod;d.mod.f(RUN)}
+}
+function target(){return RUN.mode==='daily'?S.daily.best:RUN.mode==='camp'?(S.cbest[RUN.stage]||0):S.best}
+function renderJourney(){
+  let h='',last='';
+  STAGES.forEach((st,i)=>{
+    if(st.map!==last){last=st.map;const M=MAPS[st.map];h+=`<div class="reg">${M.ic} ${M.n}${st.need?` <small>پێویستی بە ${fa(st.need)} ⭐ هەیە</small>`:''}<small>${STORY[st.map]}</small></div>`}
+    const op=stOpen(i),sr=S.camp[i]||0,cur=op&&!sr;
+    h+=`<button class="st${op?'':' lock'}${cur?' cur':''}" data-i="${i}"><span class="no">${op?fa(i+1):'🔒'}</span><div><b>${st.n}</b><small>${op?`پاشا لە ${fmt(st.king)}${S.cbest[i]?' · ڕیکۆرد '+fa(S.cbest[i]):''}`:(st.need&&totStars()<st.need?`${fa(st.need)} ⭐ پێویستە`:'قۆناغی پێشوو تەواو بکە')}</small></div><span class="sr">${'★'.repeat(sr)}${'☆'.repeat(3-sr)}</span></button>`;
+  });
+  $('stages').innerHTML=h;$('rank2').innerHTML=rankHtml();
+}
+$('stages').onclick=e=>{const b=e.target.closest('.st');if(!b)return;const i=+b.dataset.i;if(!stOpen(i)){toast('🔒','ئەم قۆناغە هێشتا داخراوە','',true);return}startGame({mode:'camp',stage:i})};
+function renderMedals(){
+  const n=MEDALS.filter(m=>S.med[m.k]).length;$('medh').textContent=`${fa(n)} لە ${fa(MEDALS.length)} مێدال`;
+  $('medl').innerHTML=MEDALS.map(m=>{const [c,g]=m.p(),ok=S.med[m.k];return `<div class="it${ok?' done':''}"><span class="ic">${ok?m.ic:'🔒'}</span><div><b>${m.n}</b><small>${m.d}</small><small>${ok?'✅ وەرگیرا':fa(Math.min(c,g))+' / '+fa(g)}</small></div><b style="color:var(--gold);flex:none">+${fa(m.g)} 🪙</b></div>`}).join('');
+}
+
 /* ---------- flow & menus ---------- */
-const OV=['menu','shop','help','paused','over'];
+const OV=['menu','shop','help','paused','over','journey','free','medals'];
 function show(id){for(const o of OV)$(o).classList.toggle('on',o===id)}
 let pending=null;
 function card(t,k,o,own,sel){return `<button class="pk${sel?' sel':''}${own?'':' lock'}" data-t="${t}" data-k="${k}"><span class="ic">${o.ic}</span><b>${o.n}</b><small>${own?(t==='maps'&&S.wins[k]?'🏆 بردتەوە':o.d):'🔒 '+fa(o.cost)+' 🪙'}</small></button>`}
 function renderMenu(){
-  $('gold').textContent=fa(S.gold);$('gold2').textContent=fa(S.gold);$('bst').textContent=fa(S.best);
+  $('gold').textContent=fa(S.gold);$('gold2').textContent=fa(S.gold);$('stars').textContent=fa(totStars());$('medn').textContent=fa(MEDALS.filter(m=>S.med[m.k]).length);
+  $('rank').innerHTML=rankHtml();dailyFresh();
+  const ni=STAGES.findIndex((_,i)=>stOpen(i)&&!S.camp[i]);
+  $('campi').textContent=S.camp[9]?'تەواوت کرد! ئەستێرەکان کۆبکەرەوە':ni<0?'قۆناغێکی نوێ بکەرەوە بە ئەستێرەی زیاتر':`قۆناغی ${fa(ni+1)}: ${STAGES[ni].n} · ⭐ ${fa(totStars())}/٣٠`;
+  const d=daily();$('dailyi').textContent=`${CHARS[d.char].ic} ${CHARS[d.char].n} · ${MAPS[d.map].ic} ${MAPS[d.map].n} · ${d.mod.ic} ${d.mod.n}${S.daily.best?' · ڕیکۆرد '+fa(S.daily.best):''}`;
+  $('freei').textContent=S.best?'ڕیکۆرد: '+fa(S.best):'نەخشەکەت هەڵبژێرە و هەتا دەتوانیت بمێنەرەوە';
   $('chars').innerHTML=Object.entries(CHARS).map(([k,o])=>card('chars',k,o,S.chars[k],S.char===k)).join('');
-  $('maps').innerHTML=Object.entries(MAPS).map(([k,o])=>card('maps',k,o,S.maps[k],S.map===k)).join('');
+  $('maps').innerHTML=Object.entries(MAPS).filter(([k,o])=>!o.camp||S.maps[k]).map(([k,o])=>card('maps',k,o,S.maps[k],S.map===k)).join('');
   $('sndb').textContent=S.mute?'🔇 دەنگ':'🔊 دەنگ';$('vibb').textContent=S.vib?'📳 لەرزین':'📴 لەرزین';
   $('shopl').innerHTML=SHOP.map(it=>{const lv=sh(it.k),mx=lv>=it.max,p=price(it);
     return `<div class="it"><span class="ic">${it.ic}</span><div><b>${it.n}</b><small>${it.d}</small><span class="dots">${'●'.repeat(lv)}${'○'.repeat(it.max-lv)}</span></div><button class="buy" data-k="${it.k}" ${mx||S.gold<p?'disabled':''}>${mx?'تەواو':fa(p)+' 🪙'}</button></div>`}).join('');
@@ -741,24 +880,54 @@ $('shopl').onclick=e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return
   if(S.gold<p||sh(it.k)>=it.max)return;S.gold-=p;S.shop[it.k]=sh(it.k)+1;save();chime();toast(it.ic,it.n,sh(it.k));renderMenu()};
 $('helpi').innerHTML=Object.values(ITEMS).map(i=>`<div class="it"><span class="ic">${i.ic}</span><div><b>${i.n}</b></div></div>`).join('')+'<div class="it"><span class="ic">🪙</span><div><b>زێڕ</b><small>بۆ کڕین لە دووکان</small></div></div>';
 $('helpe').innerHTML=Object.values(E).map(v=>`<div class="it"><span class="ic" style="background:${v.col}33;color:${v.col}">●</span><div><b>${v.n}</b><small>${v.d}</small></div></div>`).join('');
-function goMenu(){state='menu';reset();renderMenu();show('menu')}
-function startGame(){
+function goMenu(){state='menu';setRun({mode:'free'});reset();renderMenu();show('menu')}
+function startGame(c){
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  reset();state='play';last=performance.now();show(null);hud();
+  setRun(c||RUN);reset();
+  if(RUN.mode==='camp')toast('🗺','قۆناغی '+fa(RUN.stage+1)+': '+STAGES[RUN.stage].n);if(RUN.mode==='daily')toast(RUN.mod.ic,'ململانێی ئەمڕۆ: '+RUN.mod.n);state='play';last=performance.now();show(null);hud();
 }
 function gameOver(win){
-  if(state==='over')return;state='over';const nb=score>S.best;if(nb)S.best=score;
-  const earned=Math.round((coins+kills/25+t/6+(win?300:0))*(MAPS[S.map].gold)*(1+.2*sh('gold')));
-  if(win)S.wins[S.map]=1;
-  $('ovt').textContent=win?'🏆 سەرکەوتیت!':'یارییەکە تەواو بوو';$('cont').hidden=!win;
-  S.gold+=earned;S.games++;save();
+  if(state==='over')return;state='over';
+  const mode=RUN.mode,tg=target(),nb=score>tg;
+  if(mode==='free'&&nb)S.best=score;
+  if(mode==='camp'&&nb)S.cbest[RUN.stage]=score;
+  if(mode==='daily'){dailyFresh();if(nb)S.daily.best=score;S.daily.plays++;S.tot.daily++}
+  S.tot.kills+=kills;S.tot.bosses+=ms.boss;if(win)S.tot.kings++;
+  S.tot.maxlv=Math.max(S.tot.maxlv,P.lv);S.tot.maxc=Math.max(S.tot.maxc,P.maxc);S.tot.nohit=Math.max(S.tot.nohit,P.nh,t-P.lh);
+  const earned=Math.round((coins+kills/25+t/6+(win?300:0))*(MAPS[RUN.map].gold)*(1+.2*sh('gold')));
+  S.gold+=earned;S.games++;
+  let stars=0,title=win?'🏆 سەرکەوتیت!':'یارییەکە تەواو بوو',extra='';
+  if(win&&mode==='free')S.wins[RUN.map]=1;
+  if(mode==='camp'&&win){
+    stars=1+(misN>=3?1:0)+(P.hp>=P.max*.5?1:0);if(stars>(S.camp[RUN.stage]||0))S.camp[RUN.stage]=stars;
+    const nx=STAGES[RUN.stage+1];
+    if(!S.maps[RUN.map]){S.maps[RUN.map]=1;extra+=`<div class="wide">🗺 نەخشەی ${MAPS[RUN.map].n} بۆ یاری ئازاد کرایەوە</div>`}
+    if(RUN.stage===STAGES.length-1){title='👑 شانشینەکەت ڕزگار کرد!';extra+='<div class="wide">پاشای تاریکیت کوشت. تۆ ئێستا ڕزگارکەری شانشینیت! هەوڵ بدە هەموو ٣٠ ئەستێرەکە کۆبکەیتەوە.</div>'}
+    else title='🏆 قۆناغ تەواو بوو!';
+    if(nx&&!stOpen(RUN.stage+1))extra+=`<div class="wide">بۆ قۆناغی داهاتوو ${fa(nx.need)} ⭐ پێویستە، تۆ ${fa(totStars())} ⭐ت هەیە</div>`;
+  }
+  save();medals();save();
   snd('go',200,.6,'sawtooth',.06,-150);vib(250);
-  $('res').innerHTML=`<div class="wide">${nb?'🏆 ڕیکۆردی نوێ!':'خاڵەکانت'}<b>${fa(score)}</b></div>
-    <div>زێڕی بەدەستهاتوو<b>+${fa(earned)} 🪙</b></div><div>کۆی زێڕ<b>${fa(S.gold)} 🪙</b></div>
+  $('ovt').textContent=title;
+  $('cont').hidden=!(win&&mode!=='camp');
+  $('next').hidden=!(mode==='camp'&&win&&RUN.stage+1<STAGES.length&&stOpen(RUN.stage+1));
+  let near='';
+  if(!nb&&tg>0)near=`<div class="wide">تەنها ${fa(tg-score)} خاڵی مابوو بۆ ڕیکۆردەکەت (${fa(tg)})!</div>`;
+  if(!win&&t<RUN.kingT)near+=`<div class="wide">پاشا ${fmt(RUN.kingT-t)} ی تر دەهات. جارێکی تر!</div>`;
+  $('res').innerHTML=(mode==='camp'&&win?`<div class="wide stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`:'')+
+    `<div class="wide">${nb?'🏆 ڕیکۆردی نوێ!':'خاڵەکانت'}<b>${fa(score)}</b></div>`+near+extra+
+    `<div>زێڕی بەدەستهاتوو<b>+${fa(earned)} 🪙</b></div><div>کۆی زێڕ<b>${fa(S.gold)} 🪙</b></div>
     <div>ماوەی ژیان<b>${fmt(t)}</b></div><div>وەحشی کوژراو<b>${fa(kills)}</b></div>
-    <div>ئاست<b>${fa(P.lv)}</b></div><div>باشترین خاڵ<b>${fa(S.best)}</b></div>`;
-  renderMenu();show('over');$('again').focus();
+    <div>ئاست<b>${fa(P.lv)}</b></div><div>ڕیکۆرد<b>${fa(Math.max(tg,score))}</b></div>`;
+  renderMenu();show('over');($('next').hidden?$('again'):$('next')).focus();
 }
+function shareText(){
+  const m=RUN.mode==='camp'?`قۆناغی ${fa(RUN.stage+1)} (${STAGES[RUN.stage].n})`:RUN.mode==='daily'?`ململانێی ئەمڕۆ (${RUN.mod.n})`:`یاری ئازاد لە ${MAPS[RUN.map].n}`;
+  return `⚔ ڕزگاربوون لە وەحشەکان\n${m}\n🏆 ${fa(score)} خاڵ · ئاستی ${fa(P.lv)} · ${fa(kills)} وەحش · ${fmt(t)}\n⭐ ${fa(totStars())} ئەستێرە لە گەشتدا\nدەتوانیت لێم بدەیت؟`;
+}
+$('share').onclick=()=>{const tx=shareText();
+  if(window.Android&&Android.share){Android.share(tx);return}
+  try{navigator.clipboard.writeText(tx).then(()=>toast('📋','ئەنجامەکەت کۆپی کرا؛ بۆ هاوڕێکانتی بنێرە'),()=>toast('📋','کۆپی نەکرا','',true))}catch(e){toast('📋','کۆپی نەکرا','',true)}};
 function togglePause(){
   if(state==='play'){state='pause';show('paused')}
   else if(state==='pause'){state='play';show(null);last=performance.now()}
@@ -768,20 +937,24 @@ $('vibb').onclick=()=>{S.vib=S.vib?0:1;save();renderMenu();vib(80)};
 function setMute(){$('mute').textContent=S.mute?'🔇':'🔊'}
 $('mute').onclick=()=>{S.mute=S.mute?0:1;setMute();save();renderMenu()};
 $('cont').onclick=()=>{state='play';show(null);last=performance.now()};
-$('go').onclick=startGame;$('again').onclick=startGame;$('resume').onclick=togglePause;$('pause').onclick=togglePause;
+$('go').onclick=()=>startGame({mode:'free'});$('again').onclick=()=>startGame(RUN);
+$('next').onclick=()=>startGame({mode:'camp',stage:RUN.stage+1});
+$('campb').onclick=()=>{renderJourney();show('journey')};$('freeb').onclick=()=>show('free');$('dailyb').onclick=()=>startGame({mode:'daily'});
+$('medb').onclick=()=>{renderMedals();show('medals')};$('resume').onclick=togglePause;$('pause').onclick=togglePause;
 $('quit').onclick=goMenu;$('home').onclick=goMenu;
 $('shopb').onclick=()=>{renderMenu();show('shop')};$('shopb2').onclick=()=>{renderMenu();show('shop')};$('helpb').onclick=()=>show('help');
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(state==='over'?'over':'menu'));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{renderMenu();show(state==='over'&&b.dataset.close==='shop'?'over':'menu')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 // Android app hooks: back button and app going to background
 window.onAndroidBack=()=>{
-  if($('shop').classList.contains('on')||$('help').classList.contains('on')){show(state==='over'?'over':'menu');return true}
+  for(const o of ['shop','help','journey','free','medals'])if($(o).classList.contains('on')){renderMenu();show(state==='over'&&o==='shop'?'over':'menu');return true}
   if(state==='play'){togglePause();return true}
   if(state==='pause'||state==='over'){goMenu();return true}
   return false;
 };
 window.onAndroidPause=()=>{if(state==='play')togglePause()};
-setMute();reset();renderMenu();
+setMute();setRun({mode:'free'});reset();renderMenu();
+window.__t={STAGES,get En(){return En},get S(){return S},get RUN(){return RUN},gameOver};
 window.claude?.hot?.snapshot?.(()=>S);
 requestAnimationFrame(loop);
 }

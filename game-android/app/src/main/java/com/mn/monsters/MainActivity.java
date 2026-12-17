@@ -3,6 +3,7 @@ package com.mn.monsters;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -153,6 +154,19 @@ public class MainActivity extends Activity {
 
     /** Called from the page as window.Android.vibrate(ms). */
     class Bridge {
+        @JavascriptInterface
+        public void share(String text) {
+            final String t = text == null ? "" : text.length() > 2000 ? text.substring(0, 2000) : text;
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, t);
+                    startActivity(Intent.createChooser(i, null));
+                } catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         @SuppressWarnings("deprecation")
         public void vibrate(int ms) {
