@@ -32,12 +32,12 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 .sub{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
 .sub b{color:var(--gold)}
 #combo{color:#ff9a3c;display:none}
-#toasts{position:fixed;z-index:10;bottom:58px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none}
+#toasts{position:fixed;z-index:4;bottom:130px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none}
 .toast{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;background:linear-gradient(#1c3b33ee,#10241fee);border:2px solid #ffcf4a88;box-shadow:0 4px 14px #0008;font-size:15px;animation:pop 2.6s forwards}
 .toast span{font-size:20px}.toast i{font-style:normal;color:var(--gold);font-weight:900}
 .toast.warn{border-color:#ff4d6d;background:linear-gradient(#4a1622ee,#2a0d14ee)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}10%{transform:scale(1.08);opacity:1}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-#inv{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 10px;pointer-events:none}
+#inv{position:fixed;bottom:84px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 10px;pointer-events:none}
 #inv span{position:relative;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:var(--panel);border:1px solid #ffffff25}
 #inv i{position:absolute;bottom:-4px;left:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--gold);color:#3a2600;font:900 13px/17px Vazirmatn,sans-serif;font-style:normal;text-align:center}
 .ov{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#1d3d35e6,#060d0cf2);backdrop-filter:blur(3px);z-index:5;overflow:auto}
@@ -77,6 +77,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .buy{font:inherit;font-weight:900;font-size:15px;min-width:86px;min-height:44px;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#ffbf1f);color:#3a2600;cursor:pointer}
 .buy:disabled{background:#ffffff1a;color:#9fbcae;cursor:default}
 .scr{max-height:62vh;overflow:auto;padding:2px}
+#bshop{position:fixed;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 8px;pointer-events:none}
+.sb{pointer-events:auto;flex:0 1 104px;min-height:66px;padding:4px 6px;border-radius:14px;border:2px solid #ffcf4acc;background:linear-gradient(#24463cf0,#132a24f0);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px #0008;touch-action:none}
+.sb span{font-size:20px;line-height:1.15}.sb small{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.sb b{font-size:13px;color:var(--gold);line-height:1.2}
+.sb:disabled{opacity:.45;border-color:#ffffff30;cursor:default}
+.sb.buy-ok{animation:glow 1.2s infinite alternate}@keyframes glow{to{box-shadow:0 0 16px #ffcf4a}}
+@media(prefers-reduced-motion:reduce){.sb.buy-ok{animation:none}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 </head>
@@ -95,6 +101,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </div>
 <div id="toasts"></div>
 <div id="inv"></div>
+<div id="bshop"></div>
 
 <div class="ov on" id="menu"><div class="box">
   <h1>ڕزگاربوون لە وەحشەکان</h1>
@@ -116,7 +123,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="ov" id="help"><div class="box">
   <h2>❔ چۆن یاری بکەم؟</h2>
   <div class="scr">
-  <p>بجووڵێ و خۆت لە وەحشەکان بپارێزە. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. گەوهەری شین کۆبکەرەوە بۆ بەرزکردنەوەی ئاست؛ هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت. زێڕ 🪙 کۆبکەرەوە و لە دووکان شتی هەمیشەیی بکڕە.</p>
+  <p>بجووڵێ و خۆت لە وەحشەکان بپارێزە. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. گەوهەری شین کۆبکەرەوە بۆ بەرزکردنەوەی ئاست؛ هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت. زێڕ 🪙 کۆبکەرەوە: لە خوارەوەی شاشە سێ شت هەیە کە لەناو یارییەکەدا دەیانکڕیت (یان دوگمەی ١، ٢، ٣). ئەو زێڕەی دەمێنێتەوە بۆ دووکانی هەمیشەیی پاشەکەوت دەکرێت.</p>
   <p class="keys">کۆمپیوتەر: تیرەکان یان W A S D، وەستان: Esc — مۆبایل: پەنجە لەسەر شاشە ڕابکێشە</p>
   <h3>شتەکانی سەر زەوی</h3><div class="list" id="helpi"></div>
   <h3>وەحشەکان</h3><div class="list" id="helpe"></div>
@@ -199,12 +206,12 @@ function reset(){
   for(const k in taken)delete taken[k];seen.clear();
   (CHARS[S.char]||CHARS.archer).mod();
   P.max*=1+.1*sh('hp');P.hp=P.max;P.dmg*=1+.1*sh('dmg');P.spd*=1+.05*sh('spd');P.mag*=1+.2*sh('mag');
-  renderInv();
+  renderInv();bp=5;shopKey='';rollOffers();renderShop();
 }
 
 /* ---------- input ---------- */
 const K={};
-addEventListener('keydown',e=>{K[e.key.toLowerCase()]=1;if(e.key==='Escape'||e.key==='p')togglePause()});
+addEventListener('keydown',e=>{K[e.key.toLowerCase()]=1;if(e.key>='1'&&e.key<='3')buyShop(+e.key-1);if(e.key==='Escape'||e.key==='p')togglePause()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
 let touch=null;
 cv.addEventListener('pointerdown',e=>{touch={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
@@ -224,14 +231,15 @@ const E={
   bomber:  {n:'مێرووی بۆمب',r:13,hp:25,spd:150,dmg:30,xp:3,pts:50,col:'#ffd23f',d:'دێتە لات و دەتەقێتەوە، لێی دوور بکەوە',from:130,w:2},
   boss:    {n:'سەرۆکی وەحشەکان',r:46,hp:900,spd:58,dmg:35,xp:30,pts:1000,col:'#ff8a1f',d:'هەر ٢:٣٠ دێت، گولـلە بە هەموو لایەکدا دەهاوێت',from:1e9,w:0}
 };
-const power=()=>(1+t/200)*1.12**(P.lv-1);
+// starts gentle, grows with time and level, and gets much harder after 4 minutes
+const power=()=>(.55+.45*Math.min(1,t/90))*(1+t/180)*1.14**(P.lv-1)*(t>150?1+(t-150)/70:1);
 function spawn(type,px,py,mini){
   const T=E[type];let ex=px,ey=py;
   if(px===undefined){const a=Math.random()*Math.PI*2,d=Math.hypot(W,H)/2+60;ex=P.x+Math.cos(a)*d;ey=P.y+Math.sin(a)*d}
   const el=!mini&&type!=='boss'&&P.lv>=5&&Math.random()<Math.min(.25,(P.lv-4)*.03);
   const M=MAPS[S.map],pw=power()*(el?2.5:1)*(mini?.4:1)*M.hp,L=P.lv-1;
   return{type,el,mini,x:ex,y:ey,r:T.r*(el?1.3:mini?.65:1),hp:T.hp*pw,max:T.hp*pw,
-    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1)*M.spd,dmg:T.dmg*.7*(1+L*.1)*(el?1.5:1),
+    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1)*M.spd,dmg:T.dmg*.7*(1+L*.12)*(.5+.5*Math.min(1,t/90))*(t>150?1+(t-150)/150:1)*(el?1.5:1),
     xp:mini?1:T.xp*(el?4:1),pts:Math.max(1,Math.round(T.pts*pw/M.hp*(el?1.2:1)*(mini?.6:1)*(M.gold>1?1.2:1))),col:T.col,hit:0,fl:0,ph:Math.random()*6,cd:rnd(1,3),st:0,vis:true};
 }
 function pickType(){
@@ -245,13 +253,13 @@ const onScreen=(e,m=0)=>Math.abs(e.x-P.x)<W/2-m&&Math.abs(e.y-P.y)<H/2-m;
 
 /* ---------- upgrades (automatic) ---------- */
 const UPS=[
-  {k:'dmg',ic:'⚔',n:'زیانی بەهێزتر',f:()=>P.dmg*=1.4},
-  {k:'rate',ic:'🏹',n:'تەقەی خێراتر',f:()=>P.rate*=.8},
-  {k:'shots',ic:'✦',n:'تیری زیاتر',f:()=>P.shots++,max:8},
-  {k:'pierce',ic:'➶',n:'تیری بڕەر',f:()=>P.pierce++,max:5},
+  {k:'dmg',ic:'⚔',n:'زیانی بەهێزتر',f:()=>P.dmg*=1.25,max:10,w:3},
+  {k:'rate',ic:'🏹',n:'تەقەی خێراتر',f:()=>P.rate=Math.max(.08,P.rate*.82),max:10,w:3},
+  {k:'shots',ic:'✦',n:'تیری زیاتر',f:()=>P.shots++,max:10,w:3},
+  {k:'pierce',ic:'➶',n:'تیری بڕەر',f:()=>P.pierce++,max:5,w:2},
   {k:'spd',ic:'👟',n:'ڕۆیشتنی خێراتر',f:()=>P.spd*=1.2,max:6},
-  {k:'hp',ic:'❤',n:'دڵی بەهێز',f:()=>{P.max+=40;P.hp=P.max}},
-  {k:'regen',ic:'✚',n:'چاکبوونەوە',f:()=>P.regen+=2,max:5},
+  {k:'hp',ic:'❤',n:'دڵی بەهێز',f:()=>{P.max+=40;P.hp=P.max},max:10},
+  {k:'regen',ic:'✚',n:'چاکبوونەوە',f:()=>P.regen+=1.5,max:5},
   {k:'mag',ic:'🧲',n:'موگناتیس',f:()=>P.mag*=1.5,max:4},
   {k:'blade',ic:'🗡',n:'شمشێری سووڕاوە',f:()=>P.blades++,max:8},
   {k:'armor',ic:'🛡',n:'زرێ',f:()=>P.armor*=.85,max:5},
@@ -259,10 +267,30 @@ const UPS=[
   {k:'zap',ic:'⚡',n:'بروسکە',f:()=>P.zap++,max:6},
   {k:'aura',ic:'🔥',n:'ئاگری دەوروبەر',f:()=>P.aura++,max:6}
 ];
+const HEAL={k:'heal',ic:'❤️',n:'چاکبوونەوەی تەواو',f:()=>P.hp=P.max,w:1};
+function pickUp(skip=[],heal){
+  const pool=UPS.filter(u=>(!u.max||(taken[u.k]||0)<u.max)&&!skip.includes(u.k));if(heal&&!skip.includes('heal'))pool.push(HEAL);
+  let r=Math.random()*pool.reduce((a,u)=>a+(u.w||1),0);for(const u of pool)if((r-=u.w||1)<0)return u;return pool[0]||HEAL;
+}
 function grant(){
-  const pool=UPS.filter(u=>!u.max||(taken[u.k]||0)<u.max),u=pool[Math.floor(Math.random()*pool.length)];
+  const u=pickUp();
+  if(!u){coins+=10;toast('🪙','+١٠ زێڕ');return}
   u.f();taken[u.k]=(taken[u.k]||0)+1;toast(u.ic,u.n,taken[u.k]);renderInv();
 }
+// shop at the bottom of the screen: 3 offers bought with the coins picked up in this run
+let OFF=[],bp=5,shopKey='';
+function rollOffers(){OFF=[];for(let i=0;i<3;i++)OFF.push(pickUp(OFF.map(u=>u.k),true))}
+function renderShop(){
+  const key=OFF.map(u=>u.k).join()+bp+'|'+(coins>=bp);if(key===shopKey)return;shopKey=key;
+  $('bshop').innerHTML=OFF.map((u,i)=>`<button class="sb${coins>=bp?' buy-ok':''}" data-i="${i}" ${coins<bp?'disabled':''}><span>${u.ic}</span><small>${u.n}</small><b>${fa(bp)} 🪙</b></button>`).join('');
+}
+function buyShop(i){
+  if(state!=='play'||coins<bp||!OFF[i])return;const u=OFF[i];
+  coins-=bp;bp+=5;u.f();if(u.k!=='heal'){taken[u.k]=(taken[u.k]||0)+1;renderInv()}
+  toast(u.ic,u.n+' کڕدرا!',u.k!=='heal'?taken[u.k]:'');chime();
+  OFF[i]=pickUp(OFF.filter((_,j)=>j!==i).map(o=>o.k),true);renderShop();
+}
+$('bshop').addEventListener('pointerdown',e=>{const b=e.target.closest('.sb');if(b){e.preventDefault();buyShop(+b.dataset.i)}});
 function renderInv(){$('inv').innerHTML=UPS.filter(u=>taken[u.k]).map(u=>`<span title="${u.n}">${u.ic}<i>${fa(taken[u.k])}</i></span>`).join('')}
 function toast(ic,txt,lv,warn){
   const d=document.createElement('div');d.className='toast'+(warn?' warn':'');
@@ -280,10 +308,10 @@ const ITEMS={
   chest:{ic:'🎁',n:'سندووقی گەنجینە: دوو بەهێزکردن!',c:'#ffd84d',f:()=>{grant();grant();chime()}}
 };
 function drop(e){
-  const nc=e.type==='boss'?15:e.el?4:Math.random()<.18?1:0;
+  const nc=e.type==='boss'?15:e.el?4:Math.random()<.3?1:0;
   for(let i=0;i<nc;i++)Gem.push({x:e.x+rnd(-14,14),y:e.y+rnd(-14,14),v:1,coin:1});
   const r=Math.random();
-  if(e.type==='boss'||(e.el&&r<.5)||(e.type==='ogre'&&r<.3))return It.push({x:e.x,y:e.y,k:'chest',life:30});
+  if(e.type==='boss'||((e.el||e.type==='ogre')&&r<.07))return It.push({x:e.x,y:e.y,k:'chest',life:30});
   const k=r<.035?'heal':r<.055?'boost':r<.065?'bomb':r<.072?'magnet':null;
   if(k)It.push({x:e.x,y:e.y,k,life:15});
 }
@@ -319,8 +347,8 @@ function update(dt){
   // spawn
   spawnT-=dt;
   if(spawnT<=0){
-    spawnT=Math.max(.22,1.3-t/200-P.lv*.02);
-    const n=1+Math.floor(t/70)+Math.min(3,Math.floor(P.lv/6));
+    spawnT=Math.max(.25,1.6-t/220-P.lv*.015);
+    const n=1+Math.floor(t/80)+Math.min(3,Math.floor(P.lv/7));
     for(let i=0;i<n;i++)En.push(spawn(pickType()));
   }
   if(t-lastBoss>=150){lastBoss=t;En.push(spawn('boss'));toast('👑','سەرۆکی وەحشەکان هات!','',true);snd('bs',70,.6,'sawtooth',.08,40)}
@@ -412,8 +440,10 @@ function update(dt){
   }
   Gem=Gem.filter(g=>!g.got);if(Gem.length>400)Gem.splice(0,Gem.length-400);
   while(P.xp>=P.next){
-    P.xp-=P.next;P.lv++;P.next=Math.floor(4+P.lv*2.2+P.lv*P.lv*.15);
-    P.hp=Math.min(P.max,P.hp+P.max*.2);grant();chime();
+    P.xp-=P.next;P.lv++;P.next=Math.floor(4+P.lv*2.5+P.lv*P.lv*.25);
+    P.hp=Math.min(P.max,P.hp+P.max*.2);P.dmg*=1.06;P.rate=Math.max(.08,P.rate*.97);
+    if(P.lv%4===0&&P.shots<12){P.shots++;toast('✦','تیرێکی زیاتر بە خۆڕایی!')}
+    grant();chime();
     Fx.push({x:P.x,y:P.y,r:20,life:.6,max:.6,col:'#ffcf4a',grow:120});
     if(P.lv%5===0)toast('⚠','وەحشەکان بەهێزتر بوون!','',true);
   }
@@ -440,7 +470,7 @@ function hud(){
   $('hpi').style.width=Math.max(0,P.hp/P.max*100)+'%';
   $('hpt').textContent=fa(Math.max(0,Math.ceil(P.hp)))+' / '+fa(Math.round(P.max));
   $('xpb').firstChild.style.width=(P.xp/P.next*100)+'%';
-  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);$('cn').textContent=fa(coins);
+  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);$('cn').textContent=fa(coins);renderShop();
   $('ep').textContent='×'+fa(Math.round(power()*10)/10);
   $('combo').style.display=combo>=5?'inline':'none';$('cb').textContent='×'+fa(combo);
 }

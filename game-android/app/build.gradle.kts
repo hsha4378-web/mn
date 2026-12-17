@@ -10,8 +10,8 @@ android {
         applicationId = "com.mn.monsters"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     // The game itself is the web page in ../../game (the same file as the web version),
