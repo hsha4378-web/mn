@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ڕزگاربوون لە وەحشەکان</title>
-<meta name="claude:search" content="A top-down survival action game in Kurdish (Sorani) set in a moonlit meadow. Hordes of different monsters — slimes, bats, ghosts, spitters, charging bulls, bomb beetles and bosses — swarm the hero, who fires automatically at monsters on screen and gains a random upgrade at every level-up without pausing. Points depend on each monster's strength, with combos and a best score. Similar to bullet-heaven or horde-survival games.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A top-down survival action game in Kurdish (Sorani) set in a moonlit meadow. Hordes of different monsters — slimes, bats, ghosts, spitters, charging bulls, bomb beetles and bosses — swarm the hero, who fires automatically at monsters on screen and gains a random upgrade at every level-up without pausing. Points depend on each monster's strength, with combos and a best score. Gold buys permanent upgrades in a shop, unlocks heroes (archer, mage, knight) and maps (meadow, desert, snow). Similar to bullet-heaven or horde-survival games.">
 <style>
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/vazirmatn-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/vazirmatn-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/vazirmatn-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/vazirmatn-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Vazirmatn;font-weight:900;font-display:swap;src:url(fonts/vazirmatn-arabic-900-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:900;font-display:swap;src:url(fonts/vazirmatn-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 :root{color-scheme:dark;--bg:#0f1f1d;--ink:#f3f7ee;--gold:#ffcf4a;--hp:#ff4d6d;--xp:#59e3ff;--panel:#0b1614cc}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Vazirmatn,Tahoma,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -28,7 +32,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 .sub{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
 .sub b{color:var(--gold)}
 #combo{color:#ff9a3c;display:none}
-#toasts{position:fixed;top:118px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#toasts{position:fixed;z-index:10;bottom:58px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none}
 .toast{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;background:linear-gradient(#1c3b33ee,#10241fee);border:2px solid #ffcf4a88;box-shadow:0 4px 14px #0008;font-size:15px;animation:pop 2.6s forwards}
 .toast span{font-size:20px}.toast i{font-style:normal;color:var(--gold);font-weight:900}
 .toast.warn{border-color:#ff4d6d;background:linear-gradient(#4a1622ee,#2a0d14ee)}
@@ -36,9 +40,10 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 #inv{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 10px;pointer-events:none}
 #inv span{position:relative;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:var(--panel);border:1px solid #ffffff25}
 #inv i{position:absolute;bottom:-4px;left:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--gold);color:#3a2600;font:900 13px/17px Vazirmatn,sans-serif;font-style:normal;text-align:center}
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#1d3d35e6,#060d0cf2);backdrop-filter:blur(3px);z-index:5;overflow:auto}
+.ov{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#1d3d35e6,#060d0cf2);backdrop-filter:blur(3px);z-index:5;overflow:auto}
 .ov.on{display:flex}
-.box{width:min(460px,100%);text-align:center}
+.box{width:min(460px,100%);text-align:center;margin:auto}
+@media(max-height:520px){h1{font-size:30px;margin-bottom:4px}h3{margin:6px 0 4px}.pk{min-height:0;padding:6px}.pk .ic{font-size:22px}.go{margin-top:10px}.row{margin-top:8px}.box{width:min(620px,100%)}}
 h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0 0 10px;font-weight:900;color:var(--gold);text-shadow:0 4px 0 #8a5a00,0 10px 24px #000}
 h2{font-size:30px;margin:0 0 14px;color:var(--gold)}
 p{margin:0 0 14px;color:#d6e6dc}
@@ -54,6 +59,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #res b{display:block;font-size:24px;color:var(--gold)}
 #res .wide{grid-column:1/-1}#res .wide b{font-size:36px}
 .best{font-size:15px;color:#9fbcae;margin-top:-6px}
+'h3{margin:16px 0 8px;font-size:17px;color:#cfe3d6}
+.wallet{display:flex;justify-content:center;gap:18px;font-size:18px;font-weight:900;margin:0 0 4px}.wallet b{color:var(--gold)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pk{font:inherit;color:var(--ink);padding:10px 6px;border-radius:14px;border:2px solid #ffffff18;background:#ffffff0d;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px}
+.pk .ic{font-size:28px;line-height:1.2}.pk b{font-size:15px}.pk small{font-size:13px;color:#b9d0c4;line-height:1.3}
+.pk.sel{border-color:var(--gold);background:#ffcf4a1f;box-shadow:0 0 0 2px #ffcf4a40}
+.pk.lock{opacity:.75}.pk.lock .ic{filter:grayscale(1)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.mid{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid #ffffff25;background:#ffffff12;color:var(--ink);cursor:pointer}
+.go{margin-top:18px}
+.list{display:grid;gap:8px;text-align:start;margin-bottom:16px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff18}
+.it .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#0004}
+.it div{flex:1}.it b{display:block;font-size:16px}.it small{display:block;color:#b9d0c4;font-size:13px}
+.dots{color:var(--gold);letter-spacing:2px;font-size:13px}
+.buy{font:inherit;font-weight:900;font-size:15px;min-width:86px;min-height:44px;border:0;border-radius:12px;background:linear-gradient(#ffe27a,#ffbf1f);color:#3a2600;cursor:pointer}
+.buy:disabled{background:#ffffff1a;color:#9fbcae;cursor:default}
+.scr{max-height:62vh;overflow:auto;padding:2px}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 </head>
@@ -68,33 +91,50 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button class="btn" id="mute" aria-label="دەنگ">🔊</button>
     <button class="btn" id="pause" aria-label="وەستان">❚❚</button>
   </div>
-  <div class="sub"><span>⏱ <b id="tm">٠:٠٠</b></span><span>💀 <b id="kl">٠</b></span><span>⚠ هێزی وەحشەکان <b id="ep">×١</b></span><span id="combo">🔥 زنجیرە <b id="cb"></b></span></div>
+  <div class="sub"><span>⏱ <b id="tm">٠:٠٠</b></span><span>💀 <b id="kl">٠</b></span><span>🪙 <b id="cn">٠</b></span><span>⚠ هێزی وەحشەکان <b id="ep">×١</b></span><span id="combo">🔥 زنجیرە <b id="cb"></b></span></div>
 </div>
 <div id="toasts"></div>
 <div id="inv"></div>
 
-<div class="ov on" id="start"><div class="box">
+<div class="ov on" id="menu"><div class="box">
   <h1>ڕزگاربوون لە وەحشەکان</h1>
-  <p>شەوە و وەحشەکان لە هەموو لایەکەوە دێن. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. تۆ بجووڵێ، گەوهەر کۆبکەرەوە و بەهێزتر ببە.</p>
-  <div class="tips">
-    <div><b>✨</b>هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت</div>
-    <div><b>🏆</b>وەحشی بەهێزتر = خاڵی زیاتر</div>
-    <div><b>🔥</b>خێرا بکوژە بۆ زنجیرە و خاڵی زیاتر</div>
+  <div class="wallet"><span>🪙 <b id="gold">٠</b></span><span>🏆 <b id="bst">٠</b></span></div>
+  <h3>کارەکتەر</h3><div class="pick" id="chars"></div>
+  <h3>نەخشە</h3><div class="pick" id="maps"></div>
+  <button class="big go" id="go">دەست پێ بکە</button>
+  <div class="row"><button class="mid" id="shopb">🛒 دووکان</button><button class="mid" id="helpb">❔ یارمەتی</button><button class="mid" id="sndb"></button><button class="mid" id="vibb"></button></div>
+</div></div>
+
+<div class="ov" id="shop"><div class="box">
+  <h2>🛒 دووکان</h2>
+  <div class="wallet"><span>🪙 <b id="gold2">٠</b></span></div>
+  <p>ئەم بەهێزکردنانە هەمیشەیین و لە هەموو یارییەکدا کار دەکەن.</p>
+  <div class="list scr" id="shopl"></div>
+  <button class="big" data-close="shop">گەڕانەوە</button>
+</div></div>
+
+<div class="ov" id="help"><div class="box">
+  <h2>❔ چۆن یاری بکەم؟</h2>
+  <div class="scr">
+  <p>بجووڵێ و خۆت لە وەحشەکان بپارێزە. پاڵەوانەکەت خۆی تەقە لەو وەحشانە دەکات کە لەناو شاشەدان. گەوهەری شین کۆبکەرەوە بۆ بەرزکردنەوەی ئاست؛ هەر ئاستێک بەهێزکردنێکی نوێ خۆی دێت. زێڕ 🪙 کۆبکەرەوە و لە دووکان شتی هەمیشەیی بکڕە.</p>
+  <p class="keys">کۆمپیوتەر: تیرەکان یان W A S D، وەستان: Esc — مۆبایل: پەنجە لەسەر شاشە ڕابکێشە</p>
+  <h3>شتەکانی سەر زەوی</h3><div class="list" id="helpi"></div>
+  <h3>وەحشەکان</h3><div class="list" id="helpe"></div>
   </div>
-  <p class="best" id="bst"></p>
-  <p class="keys">کۆمپیوتەر: تیرەکان یان W A S D — مۆبایل: پەنجە لەسەر شاشە ڕابکێشە</p>
-  <button class="big" id="go">دەست پێ بکە</button>
+  <button class="big" data-close="help">تێگەیشتم</button>
 </div></div>
 
 <div class="ov" id="paused"><div class="box">
   <h2>وەستاوە</h2>
   <button class="big" id="resume">بەردەوام بە</button>
+  <div class="row"><button class="mid" id="quit">🏠 گەڕانەوە بۆ مینیو</button></div>
 </div></div>
 
 <div class="ov" id="over"><div class="box">
   <h1>یارییەکە تەواو بوو</h1>
   <div id="res"></div>
   <button class="big" id="again">دووبارە</button>
+  <div class="row"><button class="mid" id="home">🏠 مینیو</button><button class="mid" id="shopb2">🛒 دووکان</button></div>
 </div></div>
 
 <script>
@@ -111,26 +151,55 @@ addEventListener('resize',fit);fit();
 const fa=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const fmt=s=>fa(Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'));
 const rnd=(a,b)=>a+Math.random()*(b-a);
-let best=0,muted=false;
-try{best=+localStorage.getItem('surv-best-score')||0;muted=localStorage.getItem('surv-mute')==='1'}catch(e){}
+const S={gold:0,best:0,shop:{},chars:{archer:1},maps:{meadow:1},char:'archer',map:'meadow',mute:0,vib:1,games:0};
+try{const o=JSON.parse(localStorage.getItem('surv-save')||'null');
+  if(o)Object.assign(S,o);else{S.best=+localStorage.getItem('surv-best-score')||0;S.mute=localStorage.getItem('surv-mute')==='1'?1:0}}catch(e){}
+function save(){try{localStorage.setItem('surv-save',JSON.stringify(S))}catch(e){}}
+const sh=k=>S.shop[k]||0;
+function vib(ms){if(!S.vib)return;try{if(window.Android&&Android.vibrate)Android.vibrate(ms);else navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
 /* ---------- sound ---------- */
 let AC=null;const sT={};
 function snd(k,f,d=.08,type='square',v=.04,slide=0){
-  if(muted||!AC)return;const n=performance.now();if(sT[k]&&n-sT[k]<55)return;sT[k]=n;
+  if(S.mute||!AC)return;const n=performance.now();if(sT[k]&&n-sT[k]<55)return;sT[k]=n;
   try{const o=AC.createOscillator(),g=AC.createGain(),c=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,c);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),c+d);
   g.gain.setValueAtTime(v,c);g.gain.exponentialRampToValueAtTime(.0001,c+d);o.connect(g).connect(AC.destination);o.start();o.stop(c+d)}catch(e){}
 }
 function chime(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd('ch'+i,f,.15,'triangle',.05),i*70))}
 
+/* ---------- heroes, maps, shop ---------- */
+const CHARS={
+  archer:{n:'ڕاوچی',ic:'🏹',cost:0,d:'هاوسەنگ و خێرا',mod:()=>{}},
+  mage:{n:'جادووگەر',ic:'🔮',cost:600,d:'بروسکەی هەیە، لاوازترە',mod:()=>{P.max=110;P.dmg=13;P.zap=1;P.zapT=1;taken.zap=1}},
+  knight:{n:'سوارچاک',ic:'🛡',cost:1200,d:'زۆر بەهێز، هێواشترە',mod:()=>{P.max=230;P.armor=.8;P.blades=2;taken.blade=2;P.spd=195;P.rate=.6}}
+};
+const MAPS={
+  meadow:{n:'مێرگی شەو',ic:'🌙',cost:0,d:'ئاسایی',hp:1,spd:1,gold:1,bg:'#16302a',alt:'#183530'},
+  desert:{n:'بیابانی سوور',ic:'🏜',cost:800,d:'وەحشی خێراتر، زێڕ +٣٠٪',hp:1,spd:1.12,gold:1.3,bg:'#4a2f1c',alt:'#523421'},
+  snow:{n:'دۆڵی بەفر',ic:'❄',cost:1600,d:'وەحشی بەهێزتر، زێڕ +٦٠٪',hp:1.25,spd:1,gold:1.6,bg:'#b4c4d3',alt:'#bccbd9'}
+};
+const SHOP=[
+  {k:'hp',ic:'❤',n:'تەندروستی',d:'+١٠٪ تەندروستی لە سەرەتادا',max:5,cost:100},
+  {k:'dmg',ic:'⚔',n:'هێز',d:'+١٠٪ زیانی هەموو چەکەکان',max:5,cost:120},
+  {k:'spd',ic:'👟',n:'خێرایی',d:'+٥٪ خێرایی ڕۆیشتن',max:5,cost:80},
+  {k:'mag',ic:'🧲',n:'موگناتیس',d:'+٢٠٪ مەودای ڕاکێشانی گەوهەر',max:3,cost:80},
+  {k:'xp',ic:'✨',n:'زیرەکی',d:'+١٠٪ گەوهەر، ئاستی خێراتر',max:5,cost:150},
+  {k:'gold',ic:'🪙',n:'دەوڵەمەندی',d:'+٢٠٪ زێڕ لە هەر یارییەکدا',max:5,cost:150},
+  {k:'rev',ic:'👼',n:'ژیانی دووەم',d:'جارێک دوای مردن زیندوو دەبیتەوە',max:1,cost:1500}
+];
+const price=it=>it.cost*(sh(it.k)+1);
+
 /* ---------- state ---------- */
-let P,En,Bul,EB,Gem,It,Fx,Pt,Txt,Zaps,t,kills,score,combo,comboT,spawnT,shotT,lastBoss,shake,state='menu',dead;
+let P,En,Bul,EB,Gem,It,Fx,Pt,Txt,Zaps,Snow=[],coins=0,t,kills,score,combo,comboT,spawnT,shotT,lastBoss,shake,state='menu',dead;
 const taken={},seen=new Set();
 function reset(){
   P={x:0,y:0,r:16,hp:150,max:150,spd:220,lv:1,xp:0,next:4,dmg:14,rate:.45,shots:1,pierce:0,mag:110,blades:0,bang:0,regen:.5,inv:0,face:1,boost:0,armor:1,ivt:.8,zap:0,zapT:2,aura:0,auraT:0};
-  En=[];Bul=[];EB=[];Gem=[];It=[];Fx=[];Pt=[];Txt=[];Zaps=[];t=0;kills=0;score=0;combo=0;comboT=0;spawnT=0;shotT=0;lastBoss=0;shake=0;dead=false;
-  for(const k in taken)delete taken[k];seen.clear();renderInv();
+  En=[];Bul=[];EB=[];Gem=[];It=[];Fx=[];Pt=[];Txt=[];Zaps=[];t=0;kills=0;score=0;combo=0;comboT=0;spawnT=0;shotT=0;lastBoss=0;shake=0;dead=false;coins=0;
+  for(const k in taken)delete taken[k];seen.clear();
+  (CHARS[S.char]||CHARS.archer).mod();
+  P.max*=1+.1*sh('hp');P.hp=P.max;P.dmg*=1+.1*sh('dmg');P.spd*=1+.05*sh('spd');P.mag*=1+.2*sh('mag');
+  renderInv();
 }
 
 /* ---------- input ---------- */
@@ -145,25 +214,25 @@ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 
 /* ---------- enemies ---------- */
 const E={
-  slime:   {n:'لینج',r:14,hp:20,spd:70,dmg:10,xp:1,pts:10,col:'#7be36b',from:0,w:10},
-  bat:     {n:'شەمشەمەکوێرە',r:11,hp:12,spd:135,dmg:6,xp:1,pts:15,col:'#ff5a7a',from:25,w:6},
-  ghost:   {n:'تارمایی',r:15,hp:30,spd:95,dmg:12,xp:2,pts:25,col:'#cdeeff',from:45,w:4},
-  splitter:{n:'لینجی دابەشبوو',r:24,hp:70,spd:55,dmg:14,xp:3,pts:40,col:'#2fbf9a',from:60,w:3},
-  spitter: {n:'تفکەر',r:16,hp:40,spd:80,dmg:9,xp:3,pts:45,col:'#f0a83a',from:75,w:3},
-  ogre:    {n:'دێو',r:26,hp:120,spd:50,dmg:22,xp:5,pts:80,col:'#a77bff',from:90,w:2},
-  charger: {n:'گای هێرشبەر',r:20,hp:80,spd:60,dmg:25,xp:4,pts:70,col:'#d94f4f',from:110,w:2},
-  bomber:  {n:'مێرووی بۆمب',r:13,hp:25,spd:150,dmg:30,xp:3,pts:50,col:'#ffd23f',from:130,w:2},
-  boss:    {n:'سەرۆکی وەحشەکان',r:46,hp:900,spd:58,dmg:35,xp:30,pts:1000,col:'#ff8a1f',from:1e9,w:0}
+  slime:   {n:'لینج',r:14,hp:20,spd:70,dmg:10,xp:1,pts:10,col:'#7be36b',d:'ئاسایی و هێواش',from:0,w:10},
+  bat:     {n:'شەمشەمەکوێرە',r:11,hp:12,spd:135,dmg:6,xp:1,pts:15,col:'#ff5a7a',d:'خێرا بەڵام لاواز',from:25,w:6},
+  ghost:   {n:'تارمایی',r:15,hp:30,spd:95,dmg:12,xp:2,pts:25,col:'#cdeeff',d:'جاروبار ون دەبێت، ئەو کاتە تیر لێی نادات',from:45,w:4},
+  splitter:{n:'لینجی دابەشبوو',r:24,hp:70,spd:55,dmg:14,xp:3,pts:40,col:'#2fbf9a',d:'کە بمرێت دەبێتە دوو',from:60,w:3},
+  spitter: {n:'تفکەر',r:16,hp:40,spd:80,dmg:9,xp:3,pts:45,col:'#f0a83a',d:'لە دوورەوە گولـلە تف دەکات',from:75,w:3},
+  ogre:    {n:'دێو',r:26,hp:120,spd:50,dmg:22,xp:5,pts:80,col:'#a77bff',d:'گەورە و بەهێز',from:90,w:2},
+  charger: {n:'گای هێرشبەر',r:20,hp:80,spd:60,dmg:25,xp:4,pts:70,col:'#d94f4f',d:'سوور دەبێت و بە خێرایی هێرش دەکات',from:110,w:2},
+  bomber:  {n:'مێرووی بۆمب',r:13,hp:25,spd:150,dmg:30,xp:3,pts:50,col:'#ffd23f',d:'دێتە لات و دەتەقێتەوە، لێی دوور بکەوە',from:130,w:2},
+  boss:    {n:'سەرۆکی وەحشەکان',r:46,hp:900,spd:58,dmg:35,xp:30,pts:1000,col:'#ff8a1f',d:'هەر ٢:٣٠ دێت، گولـلە بە هەموو لایەکدا دەهاوێت',from:1e9,w:0}
 };
 const power=()=>(1+t/200)*1.12**(P.lv-1);
 function spawn(type,px,py,mini){
   const T=E[type];let ex=px,ey=py;
   if(px===undefined){const a=Math.random()*Math.PI*2,d=Math.hypot(W,H)/2+60;ex=P.x+Math.cos(a)*d;ey=P.y+Math.sin(a)*d}
   const el=!mini&&type!=='boss'&&P.lv>=5&&Math.random()<Math.min(.25,(P.lv-4)*.03);
-  const pw=power()*(el?2.5:1)*(mini?.4:1),L=P.lv-1;
+  const M=MAPS[S.map],pw=power()*(el?2.5:1)*(mini?.4:1)*M.hp,L=P.lv-1;
   return{type,el,mini,x:ex,y:ey,r:T.r*(el?1.3:mini?.65:1),hp:T.hp*pw,max:T.hp*pw,
-    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1),dmg:T.dmg*.7*(1+L*.1)*(el?1.5:1),
-    xp:mini?1:T.xp*(el?4:1),pts:Math.max(1,Math.round(T.pts*pw*(el?1.2:1)*(mini?.6:1))),col:T.col,hit:0,fl:0,ph:Math.random()*6,cd:rnd(1,3),st:0,vis:true};
+    spd:T.spd*Math.min(1.6,1+t/1500+L*.015)*(el?1.1:1)*(mini?1.3:1)*M.spd,dmg:T.dmg*.7*(1+L*.1)*(el?1.5:1),
+    xp:mini?1:T.xp*(el?4:1),pts:Math.max(1,Math.round(T.pts*pw/M.hp*(el?1.2:1)*(mini?.6:1)*(M.gold>1?1.2:1))),col:T.col,hit:0,fl:0,ph:Math.random()*6,cd:rnd(1,3),st:0,vis:true};
 }
 function pickType(){
   const av=Object.entries(E).filter(([,v])=>t>=v.from);
@@ -211,6 +280,8 @@ const ITEMS={
   chest:{ic:'🎁',n:'سندووقی گەنجینە: دوو بەهێزکردن!',c:'#ffd84d',f:()=>{grant();grant();chime()}}
 };
 function drop(e){
+  const nc=e.type==='boss'?15:e.el?4:Math.random()<.18?1:0;
+  for(let i=0;i<nc;i++)Gem.push({x:e.x+rnd(-14,14),y:e.y+rnd(-14,14),v:1,coin:1});
   const r=Math.random();
   if(e.type==='boss'||(e.el&&r<.5)||(e.type==='ogre'&&r<.3))return It.push({x:e.x,y:e.y,k:'chest',life:30});
   const k=r<.035?'heal':r<.055?'boost':r<.065?'bomb':r<.072?'magnet':null;
@@ -228,7 +299,8 @@ function loop(now){
 }
 function hitPlayer(dm){
   if(P.inv>0||dead)return;P.hp-=dm*P.armor;P.inv=P.ivt;shake=9;snd('hu',160,.18,'sawtooth',.06,-90);
-  burst(P.x,P.y,'#ff4d6d',10);if(P.hp<=0)dead=true;
+  burst(P.x,P.y,'#ff4d6d',10);vib(40);
+  if(P.hp<=0){if(sh('rev')&&!P.rev){P.rev=1;P.hp=P.max*.5;P.inv=2.5;ITEMS.bomb.f();toast('👼','ژیانی دووەم!');vib(300)}else dead=true}
 }
 function boom(bx,by,R,dm){
   Fx.push({x:bx,y:by,r:10,life:.45,max:.45,col:'#ffb347',grow:R*1.3});burst(bx,by,'#ffd23f',22);shake=Math.max(shake,10);snd('bm',110,.3,'sawtooth',.07,-70);
@@ -336,7 +408,7 @@ function update(dt){
   for(const g of Gem){
     const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;
     if(g.pull||d<P.mag){const v=g.pull?700:420;g.x+=dx/d*v*dt;g.y+=dy/d*v*dt}
-    if(d<P.r+6){g.got=1;P.xp+=g.v;snd('gm',1200+Math.random()*300,.05,'sine',.025)}
+    if(d<P.r+6){g.got=1;if(g.coin){coins+=g.v;snd('cn',1800,.06,'square',.02)}else{P.xp+=g.v*(1+.1*sh('xp'));snd('gm',1200+Math.random()*300,.05,'sine',.025)}}
   }
   Gem=Gem.filter(g=>!g.got);if(Gem.length>400)Gem.splice(0,Gem.length-400);
   while(P.xp>=P.next){
@@ -353,7 +425,7 @@ function kill(e,born){
   Gem.push({x:e.x,y:e.y,v:e.xp,big:e.xp>=5});drop(e);burst(e.x,e.y,e.col,e.type==='boss'?40:8);
   snd('kl',220,.07,'square',.03,-120);
   if(e.type==='splitter'&&!e.mini)for(let i=0;i<2;i++)born.push(spawn('splitter',e.x+rnd(-12,12),e.y+rnd(-12,12),true));
-  if(e.type==='boss'){shake=16;toast('👑','سەرۆکت کوشت!')}
+  if(e.type==='boss'){shake=16;vib(200);toast('👑','سەرۆکت کوشت!')}
 }
 function hurt(e,dm,vx,vy,cd=0,quiet){
   e.hp-=dm;e.hit=Math.max(e.hit,cd||.08);e.fl=.07;
@@ -368,23 +440,37 @@ function hud(){
   $('hpi').style.width=Math.max(0,P.hp/P.max*100)+'%';
   $('hpt').textContent=fa(Math.max(0,Math.ceil(P.hp)))+' / '+fa(Math.round(P.max));
   $('xpb').firstChild.style.width=(P.xp/P.next*100)+'%';
-  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);
+  $('lvl').textContent=fa(P.lv);$('tm').textContent=fmt(t);$('kl').textContent=fa(kills);$('sc').textContent=fa(score);$('cn').textContent=fa(coins);
   $('ep').textContent='×'+fa(Math.round(power()*10)/10);
   $('combo').style.display=combo>=5?'inline':'none';$('cb').textContent='×'+fa(combo);
 }
 
 /* ---------- drawing ---------- */
 function ground(cx,cy){
-  x.fillStyle='#16302a';x.fillRect(0,0,W,H);
+  const M=MAPS[S.map]||MAPS.meadow,m=S.map;
+  x.fillStyle=M.bg;x.fillRect(0,0,W,H);
   const g=72,ox=((cx%g)+g)%g,oy=((cy%g)+g)%g;
   for(let gx=ox-g;gx<W+g;gx+=g)for(let gy=oy-g;gy<H+g;gy+=g){
     const ix=Math.round((gx-cx)/g),iy=Math.round((gy-cy)/g),h=((ix*73856093)^(iy*19349663))>>>0;
-    if((ix+iy)&1){x.fillStyle='#183530';x.fillRect(gx,gy,g,g)}
+    if((ix+iy)&1){x.fillStyle=M.alt;x.fillRect(gx,gy,g,g)}
     const k=h%17;
-    if(k<4){x.fillStyle='#2c5e45';for(let j=0;j<3;j++){x.beginPath();x.moveTo(gx+18+j*6,gy+50);x.lineTo(gx+20+j*6,gy+38-j%2*4);x.lineTo(gx+23+j*6,gy+50);x.fill()}}
-    else if(k===5){x.fillStyle='#e9c8ff';x.beginPath();x.arc(gx+40,gy+22,3,0,7);x.fill();x.fillStyle='#ffe58a';x.beginPath();x.arc(gx+40,gy+22,1.3,0,7);x.fill()}
-    else if(k===7){x.fillStyle='#2b3f3c';x.beginPath();x.ellipse(gx+30,gy+44,11,7,0,0,7);x.fill();x.fillStyle='#3d5652';x.beginPath();x.ellipse(gx+28,gy+42,7,4,0,0,7);x.fill()}
-    else if(k===9){x.fillStyle='#ffef9a';x.globalAlpha=.4+.4*Math.sin(t*3+h);x.beginPath();x.arc(gx+50,gy+30,1.8,0,7);x.fill();x.globalAlpha=1}
+    if(m==='desert'){
+      if(k<2){x.fillStyle='#3f7a35';x.beginPath();x.roundRect(gx+30,gy+14,9,36,5);x.roundRect(gx+21,gy+24,7,16,4);x.roundRect(gx+41,gy+20,7,14,4);x.fill();x.fillStyle='#0003';x.beginPath();x.ellipse(gx+35,gy+51,12,3,0,0,7);x.fill()}
+      else if(k===5){x.strokeStyle='#e8dcc4';x.lineWidth=3;x.beginPath();x.moveTo(gx+20,gy+30);x.lineTo(gx+34,gy+36);x.stroke()}
+      else if(k===7||k===3){x.fillStyle='#6b4a33';x.beginPath();x.ellipse(gx+30,gy+44,12,7,0,0,7);x.fill();x.fillStyle='#7d5a40';x.beginPath();x.ellipse(gx+28,gy+42,7,4,0,0,7);x.fill()}
+      else if(k===9||k===11){x.strokeStyle='#5f3d26';x.lineWidth=2;x.beginPath();x.arc(gx+36,gy+50,22,Math.PI*1.15,Math.PI*1.85);x.stroke()}
+    }else if(m==='snow'){
+      if(k<2){x.fillStyle='#0002';x.beginPath();x.ellipse(gx+35,gy+52,14,4,0,0,7);x.fill();x.fillStyle='#2e5a4a';x.beginPath();x.moveTo(gx+35,gy+8);x.lineTo(gx+50,gy+34);x.lineTo(gx+20,gy+34);x.fill();x.beginPath();x.moveTo(gx+35,gy+20);x.lineTo(gx+53,gy+50);x.lineTo(gx+17,gy+50);x.fill();
+        x.fillStyle='#fff';x.beginPath();x.moveTo(gx+35,gy+8);x.lineTo(gx+40,gy+17);x.lineTo(gx+30,gy+17);x.fill()}
+      else if(k===5||k===3){x.fillStyle='#e8f0f7';x.beginPath();x.ellipse(gx+30,gy+40,16,6,0,0,7);x.fill()}
+      else if(k===7){x.fillStyle='#7f8d9c';x.beginPath();x.ellipse(gx+30,gy+44,11,7,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(gx+30,gy+39,8,3,0,0,7);x.fill()}
+      else if(k===9){x.fillStyle='#fff';x.globalAlpha=.5+.5*Math.sin(t*3+h);x.fillRect(gx+48,gy+28,2,2);x.globalAlpha=1}
+    }else{
+      if(k<4){x.fillStyle='#2c5e45';for(let j=0;j<3;j++){x.beginPath();x.moveTo(gx+18+j*6,gy+50);x.lineTo(gx+20+j*6,gy+38-j%2*4);x.lineTo(gx+23+j*6,gy+50);x.fill()}}
+      else if(k===5){x.fillStyle='#e9c8ff';x.beginPath();x.arc(gx+40,gy+22,3,0,7);x.fill();x.fillStyle='#ffe58a';x.beginPath();x.arc(gx+40,gy+22,1.3,0,7);x.fill()}
+      else if(k===7){x.fillStyle='#2b3f3c';x.beginPath();x.ellipse(gx+30,gy+44,11,7,0,0,7);x.fill();x.fillStyle='#3d5652';x.beginPath();x.ellipse(gx+28,gy+42,7,4,0,0,7);x.fill()}
+      else if(k===9){x.fillStyle='#ffef9a';x.globalAlpha=.4+.4*Math.sin(t*3+h);x.beginPath();x.arc(gx+50,gy+30,1.8,0,7);x.fill();x.globalAlpha=1}
+    }
   }
 }
 function draw(dt){
@@ -395,7 +481,7 @@ function draw(dt){
   x.save();x.translate(cx,cy);
   if(P.aura){const R=60+P.aura*18;x.fillStyle='#ff7a2a1c';x.beginPath();x.arc(P.x,P.y,R,0,7);x.fill();
     x.strokeStyle='#ff9a3c88';x.lineWidth=3;x.setLineDash([10,8]);x.lineDashOffset=-t*40;x.beginPath();x.arc(P.x,P.y,R,0,7);x.stroke();x.setLineDash([])}
-  for(const q of Gem){const s=q.big?8:5;x.fillStyle=q.big?'#ffd84d':'#59e3ff';x.beginPath();x.moveTo(q.x,q.y-s);x.lineTo(q.x+s*.7,q.y);x.lineTo(q.x,q.y+s);x.lineTo(q.x-s*.7,q.y);x.fill();
+  for(const q of Gem){if(q.coin){x.fillStyle='#b8860b';x.beginPath();x.arc(q.x,q.y+1,6,0,7);x.fill();x.fillStyle='#ffd84d';x.beginPath();x.arc(q.x,q.y,6,0,7);x.fill();x.fillStyle='#fff3';x.fillRect(q.x-1,q.y-4,2,8);continue}const s=q.big?8:5;x.fillStyle=q.big?'#ffd84d':'#59e3ff';x.beginPath();x.moveTo(q.x,q.y-s);x.lineTo(q.x+s*.7,q.y);x.lineTo(q.x,q.y+s);x.lineTo(q.x-s*.7,q.y);x.fill();
     x.fillStyle='#ffffffaa';x.fillRect(q.x-1,q.y-s*.5,2,2)}
   x.textAlign='center';x.textBaseline='middle';x.font='24px sans-serif';
   for(const q of It){x.globalAlpha=q.life<3?(Math.sin(t*20)>0?1:.3):1;const yy=q.y+Math.sin(t*4)*3;
@@ -422,6 +508,8 @@ function draw(dt){
   Txt=Txt.filter(s=>s.life>0);
   x.globalAlpha=1;x.restore();
   x.fillStyle=vig;x.fillRect(0,0,W,H);
+  if(S.map==='snow'){while(Snow.length<70)Snow.push({x:Math.random()*W,y:Math.random()*H,s:rnd(1.5,3.5),v:rnd(30,70)});
+    x.fillStyle='#ffffffcc';for(const f of Snow){f.y+=f.v*(dt||.016);f.x+=Math.sin(f.y/30)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W}x.fillRect(f.x,f.y,f.s,f.s)}}
   for(const e of En)if(e.type==='boss'&&!onScreen(e)){
     const a=Math.atan2(e.y-P.y,e.x-P.x),r=Math.min(W,H)/2-40;x.save();x.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r);x.rotate(a);
     x.fillStyle='#ff8a1f';x.beginPath();x.moveTo(14,0);x.lineTo(-8,-10);x.lineTo(-8,10);x.fill();x.restore();
@@ -476,45 +564,99 @@ function drawEnemy(e){
     x.fillStyle=e.type==='boss'?'#ff4d6d':'#ff8a8a';x.fillRect(e.x-w/2,yy,w*Math.max(0,e.hp/e.max),6)}
 }
 function drawHero(){
-  const hx=P.x,hy=P.y,f=P.face,bob=Math.sin(t*12)*1.5;
+  const hx=P.x,hy=P.y,f=P.face,bob=Math.sin(t*12)*1.5,c=S.char;
   if(P.boost>0){x.fillStyle='#ffcf4a33';x.beginPath();x.arc(hx,hy,30+Math.sin(t*15)*3,0,7);x.fill()}
   if(P.inv>0&&Math.floor(P.inv*20)%2)return;
+  const body=c==='mage'?'#6b3fd0':c==='knight'?'#8d97a8':'#3b6fe0',cape=c==='mage'?'#2fbf9a':c==='knight'?'#ffcf4a':'#d6303f';
   x.fillStyle='#0007';x.beginPath();x.ellipse(hx,hy+17,15,5,0,0,7);x.fill();
-  x.fillStyle='#d6303f';x.beginPath();x.moveTo(hx-f*4,hy-8+bob);x.quadraticCurveTo(hx-f*24,hy+2+Math.sin(t*10)*2,hx-f*15,hy+16);x.lineTo(hx,hy+10);x.fill();
-  x.fillStyle='#3b6fe0';x.beginPath();x.roundRect(hx-10,hy-4+bob,20,18,6);x.fill();
-  x.fillStyle='#ffcf4a';x.fillRect(hx-10,hy+5+bob,20,3);
+  x.fillStyle=cape;x.beginPath();x.moveTo(hx-f*4,hy-8+bob);x.quadraticCurveTo(hx-f*24,hy+2+Math.sin(t*10)*2,hx-f*15,hy+16);x.lineTo(hx,hy+10);x.fill();
+  x.fillStyle=body;x.beginPath();x.roundRect(hx-10,hy-4+bob,20,18,6);x.fill();
+  x.fillStyle=c==='knight'?'#5d6675':'#ffcf4a';x.fillRect(hx-10,hy+5+bob,20,3);
   x.fillStyle='#ffd7b0';x.beginPath();x.arc(hx,hy-10+bob,10,0,7);x.fill();
-  x.fillStyle='#c9d2e3';x.beginPath();x.arc(hx,hy-13+bob,11,Math.PI,0);x.fill();x.fillRect(hx-11,hy-14+bob,22,4);
-  x.fillStyle='#ff4d6d';x.beginPath();x.moveTo(hx-2,hy-24+bob);x.quadraticCurveTo(hx-f*10,hy-34+bob,hx-f*14,hy-26+bob);x.lineTo(hx+2,hy-22+bob);x.fill();
-  x.fillStyle='#222';x.beginPath();x.arc(hx+f*4,hy-8+bob,1.8,0,7);x.fill();
-  x.strokeStyle='#8a5a2b';x.lineWidth=2.5;x.beginPath();x.arc(hx+f*12,hy+3+bob,9,-Math.PI/2,Math.PI/2,f<0);x.stroke();
+  if(c==='mage'){
+    x.fillStyle='#4a2a9e';x.beginPath();x.moveTo(hx-14,hy-12+bob);x.lineTo(hx+14,hy-12+bob);x.lineTo(hx-f*6,hy-38+bob);x.fill();
+    x.fillStyle='#ffcf4a';x.beginPath();x.arc(hx-f*2,hy-22+bob,2.5,0,7);x.fill();
+    x.fillStyle='#222';x.beginPath();x.arc(hx+f*4,hy-8+bob,1.8,0,7);x.fill();
+    x.strokeStyle='#8a5a2b';x.lineWidth=3;x.beginPath();x.moveTo(hx+f*14,hy+16+bob);x.lineTo(hx+f*14,hy-16+bob);x.stroke();
+    x.fillStyle='#59e3ff';x.beginPath();x.arc(hx+f*14,hy-18+bob,4+Math.sin(t*8),0,7);x.fill();
+  }else if(c==='knight'){
+    x.fillStyle='#c9d2e3';x.beginPath();x.arc(hx,hy-11+bob,12,0,7);x.fill();
+    x.fillStyle='#222';x.fillRect(hx-(f>0?2:9),hy-12+bob,11,2.5);
+    x.fillStyle='#ffcf4a';x.fillRect(hx-1.5,hy-28+bob,3,7);
+    x.fillStyle='#2f5fb8';x.beginPath();x.moveTo(hx+f*8,hy-2+bob);x.lineTo(hx+f*20,hy-2+bob);x.lineTo(hx+f*20,hy+8+bob);x.lineTo(hx+f*14,hy+16+bob);x.lineTo(hx+f*8,hy+8+bob);x.fill();
+    x.fillStyle='#ffcf4a';x.fillRect(hx+f*14-1,hy+bob,2,12);
+  }else{
+    x.fillStyle='#c9d2e3';x.beginPath();x.arc(hx,hy-13+bob,11,Math.PI,0);x.fill();x.fillRect(hx-11,hy-14+bob,22,4);
+    x.fillStyle='#ff4d6d';x.beginPath();x.moveTo(hx-2,hy-24+bob);x.quadraticCurveTo(hx-f*10,hy-34+bob,hx-f*14,hy-26+bob);x.lineTo(hx+2,hy-22+bob);x.fill();
+    x.fillStyle='#222';x.beginPath();x.arc(hx+f*4,hy-8+bob,1.8,0,7);x.fill();
+    x.strokeStyle='#8a5a2b';x.lineWidth=2.5;x.beginPath();x.arc(hx+f*12,hy+3+bob,9,-Math.PI/2,Math.PI/2,f<0);x.stroke();
+  }
 }
 
-/* ---------- flow ---------- */
-function showBest(){$('bst').textContent=best?'باشترین خاڵ: '+fa(best):''}
+/* ---------- flow & menus ---------- */
+const OV=['menu','shop','help','paused','over'];
+function show(id){for(const o of OV)$(o).classList.toggle('on',o===id)}
+let pending=null;
+function card(t,k,o,own,sel){return `<button class="pk${sel?' sel':''}${own?'':' lock'}" data-t="${t}" data-k="${k}"><span class="ic">${o.ic}</span><b>${o.n}</b><small>${own?o.d:'🔒 '+fa(o.cost)+' 🪙'}</small></button>`}
+function renderMenu(){
+  $('gold').textContent=fa(S.gold);$('gold2').textContent=fa(S.gold);$('bst').textContent=fa(S.best);
+  $('chars').innerHTML=Object.entries(CHARS).map(([k,o])=>card('chars',k,o,S.chars[k],S.char===k)).join('');
+  $('maps').innerHTML=Object.entries(MAPS).map(([k,o])=>card('maps',k,o,S.maps[k],S.map===k)).join('');
+  $('sndb').textContent=S.mute?'🔇 دەنگ':'🔊 دەنگ';$('vibb').textContent=S.vib?'📳 لەرزین':'📴 لەرزین';
+  $('shopl').innerHTML=SHOP.map(it=>{const lv=sh(it.k),mx=lv>=it.max,p=price(it);
+    return `<div class="it"><span class="ic">${it.ic}</span><div><b>${it.n}</b><small>${it.d}</small><span class="dots">${'●'.repeat(lv)}${'○'.repeat(it.max-lv)}</span></div><button class="buy" data-k="${it.k}" ${mx||S.gold<p?'disabled':''}>${mx?'تەواو':fa(p)+' 🪙'}</button></div>`}).join('');
+}
+function onPick(e){
+  const b=e.target.closest('.pk');if(!b)return;const t=b.dataset.t,k=b.dataset.k,o=(t==='chars'?CHARS:MAPS)[k],key=t+k;
+  if(S[t][k]){if(t==='chars')S.char=k;else S.map=k;save();renderMenu();return}
+  if(S.gold<o.cost){toast('🪙','زێڕت بەس نییە: '+fa(o.cost)+' پێویستە','',true);return}
+  if(pending!==key){pending=key;toast('🛒','دووبارە دابگرە بۆ کڕینی '+o.n);return}
+  S.gold-=o.cost;S[t][k]=1;if(t==='chars')S.char=k;else S.map=k;pending=null;save();chime();toast(o.ic,o.n+' کڕدرا!');renderMenu();
+}
+$('chars').onclick=onPick;$('maps').onclick=onPick;
+$('shopl').onclick=e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const it=SHOP.find(i=>i.k===b.dataset.k),p=price(it);
+  if(S.gold<p||sh(it.k)>=it.max)return;S.gold-=p;S.shop[it.k]=sh(it.k)+1;save();chime();toast(it.ic,it.n,sh(it.k));renderMenu()};
+$('helpi').innerHTML=Object.values(ITEMS).map(i=>`<div class="it"><span class="ic">${i.ic}</span><div><b>${i.n}</b></div></div>`).join('')+'<div class="it"><span class="ic">🪙</span><div><b>زێڕ</b><small>بۆ کڕین لە دووکان</small></div></div>';
+$('helpe').innerHTML=Object.values(E).map(v=>`<div class="it"><span class="ic" style="background:${v.col}33;color:${v.col}">●</span><div><b>${v.n}</b><small>${v.d}</small></div></div>`).join('');
+function goMenu(){state='menu';reset();renderMenu();show('menu')}
 function startGame(){
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  reset();state='play';last=performance.now();
-  for(const id of['start','over','paused'])$(id).classList.remove('on');hud();
+  reset();state='play';last=performance.now();show(null);hud();
 }
 function gameOver(){
-  state='over';const nb=score>best;if(nb){best=score;try{localStorage.setItem('surv-best-score',best)}catch(e){}}
-  snd('go',200,.6,'sawtooth',.06,-150);
+  state='over';const nb=score>S.best;if(nb)S.best=score;
+  const earned=Math.round((coins+Math.floor(score/25))*(MAPS[S.map].gold)*(1+.2*sh('gold')));
+  S.gold+=earned;S.games++;save();
+  snd('go',200,.6,'sawtooth',.06,-150);vib(250);
   $('res').innerHTML=`<div class="wide">${nb?'🏆 ڕیکۆردی نوێ!':'خاڵەکانت'}<b>${fa(score)}</b></div>
+    <div>زێڕی بەدەستهاتوو<b>+${fa(earned)} 🪙</b></div><div>کۆی زێڕ<b>${fa(S.gold)} 🪙</b></div>
     <div>ماوەی ژیان<b>${fmt(t)}</b></div><div>وەحشی کوژراو<b>${fa(kills)}</b></div>
-    <div>ئاست<b>${fa(P.lv)}</b></div><div>باشترین خاڵ<b>${fa(best)}</b></div>`;
-  $('over').classList.add('on');$('again').focus();
+    <div>ئاست<b>${fa(P.lv)}</b></div><div>باشترین خاڵ<b>${fa(S.best)}</b></div>`;
+  renderMenu();show('over');$('again').focus();
 }
 function togglePause(){
-  if(state==='play'){state='pause';$('paused').classList.add('on')}
-  else if(state==='pause'){state='play';$('paused').classList.remove('on');last=performance.now()}
+  if(state==='play'){state='pause';show('paused')}
+  else if(state==='pause'){state='play';show(null);last=performance.now()}
 }
-function setMute(){$('mute').textContent=muted?'🔇':'🔊'}
-$('mute').onclick=()=>{muted=!muted;setMute();try{localStorage.setItem('surv-mute',muted?'1':'0')}catch(e){}};
+$('sndb').onclick=()=>{S.mute=S.mute?0:1;save();renderMenu();setMute()};
+$('vibb').onclick=()=>{S.vib=S.vib?0:1;save();renderMenu();vib(80)};
+function setMute(){$('mute').textContent=S.mute?'🔇':'🔊'}
+$('mute').onclick=()=>{S.mute=S.mute?0:1;setMute();save();renderMenu()};
 $('go').onclick=startGame;$('again').onclick=startGame;$('resume').onclick=togglePause;$('pause').onclick=togglePause;
+$('quit').onclick=goMenu;$('home').onclick=goMenu;
+$('shopb').onclick=()=>{renderMenu();show('shop')};$('shopb2').onclick=()=>{renderMenu();show('shop')};$('helpb').onclick=()=>show('help');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(state==='over'?'over':'menu'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
-setMute();showBest();reset();
-window.claude?.hot?.snapshot?.(()=>({best}));
+// Android app hooks: back button and app going to background
+window.onAndroidBack=()=>{
+  if($('shop').classList.contains('on')||$('help').classList.contains('on')){show(state==='over'?'over':'menu');return true}
+  if(state==='play'){togglePause();return true}
+  if(state==='pause'||state==='over'){goMenu();return true}
+  return false;
+};
+window.onAndroidPause=()=>{if(state==='play')togglePause()};
+setMute();reset();renderMenu();
+window.claude?.hot?.snapshot?.(()=>S);
 requestAnimationFrame(loop);
 }
 </script>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- shadow -->
+    <path android:fillColor="#33000000" android:pathData="M54,76m-24,0a24,5 0,1 1,48 0a24,5 0,1 1,-48 0" />
+    <!-- slime body -->
+    <path android:fillColor="#7BE36B" android:pathData="M30,74 C30,52 40,38 54,38 C68,38 78,52 78,74 Q54,80 30,74 Z" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M40,50m-5,0a5,3 0,1 1,10 0a5,3 0,1 1,-10 0" />
+    <!-- eyes -->
+    <path android:fillColor="#FFFFFF" android:pathData="M46,58m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M62,58m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:fillColor="#111111" android:pathData="M47,59m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path android:fillColor="#111111" android:pathData="M63,59m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <!-- sword -->
+    <path android:fillColor="#DFE9FF" android:pathData="M74,26 L78,30 L60,48 L56,44 Z" />
+    <path android:fillColor="#FFCF4A" android:pathData="M52,44 L60,52 L58,54 L50,46 Z" />
+    <path android:fillColor="#8A5A2B" android:pathData="M52,50 L54,52 L48,58 L46,56 Z" />
+</vector>
