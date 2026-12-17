@@ -23,6 +23,9 @@ class Prefs(ctx: Context) {
     /** 0 top, 1 centre, 2 bottom */
     var position: Int
         get() = p.getInt("position", 0); set(v) = p.edit().putInt("position", v).apply()
+    /** «بمێنێتەوە لە کاتی قسەکردن»: keep the banner after an incoming call is answered */
+    var stayWhileTalking: Boolean
+        get() = p.getBoolean("stayTalking", false); set(v) = p.edit().putBoolean("stayTalking", v).apply()
     var firstRunDone: Boolean
         get() = p.getBoolean("firstRun", false); set(v) = p.edit().putBoolean("firstRun", v).apply()
     var dataVersion: Int

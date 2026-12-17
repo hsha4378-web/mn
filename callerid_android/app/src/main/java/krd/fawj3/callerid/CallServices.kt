@@ -55,6 +55,8 @@ class PhoneStateReceiver : BroadcastReceiver() {
                         prefs.lastCallState = "OFFHOOK"
                         // IDLE -> OFFHOOK without ringing = we are dialing
                         if (last == "IDLE" && !number.isNullOrBlank()) CallEvents.onCall(ctx, number, Ui.DIR_OUT)
+                        // RINGING -> OFFHOOK = the incoming call was answered: slide the banner away
+                        if (last == "RINGING" && !prefs.stayWhileTalking) CallEvents.onCallAnswered(ctx)
                     }
                     TelephonyManager.EXTRA_STATE_IDLE -> {
                         prefs.lastCallState = "IDLE"

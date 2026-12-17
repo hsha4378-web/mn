@@ -6,91 +6,134 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: transparent; font-family: sans-serif; color: #E6EDF3; }
-  .card { background: #111A26; border: 1.5px solid #22D3EE; border-radius: 22px; padding: 10px 14px 14px; }
+  /* room for the soft shadow inside the banner window */
+  body { padding: 3px 3px 14px; }
+  .card { position: relative; overflow: hidden; border-radius: 24px; padding: 10px 14px 8px 12px;
+          background: rgba(14, 22, 33, .94); border: 1px solid rgba(34, 211, 238, .35);
+          box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
+  /* subscription status edge strip: green = دراوە, red = نەدراوە */
+  .strip { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 6px; background: #475569; }
+  .paid .strip { background: #34D399; }
+  .unpaid .strip { background: #F87171; }
+
   .top { display: flex; align-items: center; justify-content: space-between; }
-  .dir { color: #22D3EE; font-weight: bold; font-size: 14px; }
-  .x { width: 38px; height: 38px; border-radius: 50%; background: #0E1621; color: #E6EDF3; border: 0;
-       font-size: 20px; line-height: 38px; text-align: center; }
-  .money { margin-top: 8px; border-radius: 14px; padding: 8px 10px; text-align: center; font-weight: bold; }
-  .sub { font-size: 23px; }
-  .sub.paid { background: rgba(52,211,153,.15); border: 1.5px solid #34D399; color: #34D399; }
-  .sub.unpaid { background: rgba(248,113,113,.15); border: 1.5px solid #F87171; color: #F87171; }
-  .sub.none, .sal.none { background: #0E1621; border: 1.5px solid #2A3647; color: #8B9BB0; }
-  .month { font-size: 16px; margin-top: 3px; }
-  .sal { font-size: 22px; background: #0E1621; border: 1.5px solid #22D3EE; color: #E6EDF3; }
-  .photo { display: block; width: 116px; height: 116px; margin: 12px auto 0; border-radius: 50%;
-           border: 3px solid #22D3EE; object-fit: cover; object-position: center 20%; }
-  .letter { display: flex; align-items: center; justify-content: center; font-size: 48px; color: #22D3EE;
-            background: #0E1621; font-weight: bold; }
-  .name { text-align: center; font-size: 22px; font-weight: bold; margin-top: 8px; }
-  .rank { text-align: center; font-size: 18px; font-weight: bold; color: #22D3EE; }
-  .info { background: #0E1621; border-radius: 14px; padding: 8px 12px; margin-top: 10px; }
-  .row { font-size: 15px; padding: 3px 0; }
+  .dir { color: #22D3EE; font-size: 12px; font-weight: bold; }
+  .x { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08);
+       color: #E6EDF3; font-size: 16px; line-height: 28px; text-align: center; }
+
+  .head { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .photo { width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover; object-position: center 20%;
+           border: 2px solid #22D3EE; }
+  .letter { display: flex; align-items: center; justify-content: center; background: #0E1621; color: #22D3EE;
+            font-size: 22px; font-weight: bold; }
+  .who { min-width: 0; }
+  .name { font-size: 18px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank { font-size: 14px; color: #22D3EE; font-weight: bold; }
+
+  /* ئابوونە and مووچە: the main info, biggest text */
+  .sub { font-size: 21px; font-weight: bold; margin-top: 8px; color: #8B9BB0; }
+  .paid .sub { color: #34D399; }
+  .unpaid .sub { color: #F87171; }
+  .sal { font-size: 19px; font-weight: bold; margin-top: 2px; }
+  .fx { opacity: 0; transform: translateY(5px); transition: opacity .35s ease, transform .35s ease; }
+  body.in .fx { opacity: 1; transform: none; }
+  body.in .fx1 { transition-delay: .08s; }
+  body.in .fx2 { transition-delay: .16s; }
+
+  /* expanded part */
+  .more { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .26s ease, opacity .26s ease; }
+  .expanded .more { opacity: 1; }
+  .info { border-top: 1px solid rgba(255,255,255,.08); margin-top: 8px; padding-top: 6px; }
+  .row { font-size: 14.5px; padding: 2px 0; }
   .row b { color: #8B9BB0; font-weight: normal; }
   .row span { font-weight: bold; }
-  .row.big { font-size: 17px; }
+  .row.big { font-size: 16px; }
   .row.big span { color: #22D3EE; }
-  .note { color: #8B9BB0; font-size: 13px; margin-top: 8px; white-space: pre-line; }
-  .warn { color: #FBBF24; font-size: 13px; margin-top: 8px; }
+  .note { color: #8B9BB0; font-size: 13px; margin-top: 4px; white-space: pre-line; }
+  .warn { color: #FBBF24; font-size: 13px; margin-top: 4px; }
+  .hint { text-align: center; color: #64748B; font-size: 11px; margin-top: 4px; }
 </style>
 </head>
 <body>
-<div class="card">
+<div class="card" id="card">
+  <div class="strip"></div>
   <div class="top">
     <div class="dir">{{direction}}</div>
     <button class="x" onclick="Android.close()">✕</button>
   </div>
 
-  <!-- ئابوونە and مووچە: the main info, largest text -->
-  <div id="sub" class="money sub none">
-    <div id="subLine">ئابوونە: —</div>
-    <div class="month" id="subMonth" data-v="{{subscription_month}}">مانگی کۆتایی ئابوونە: {{subscription_month}}</div>
+  <!-- collapsed: photo, name + پلە, ئابوونە, مووچە -->
+  <div class="head">
+    <img id="photo" class="photo" src="{{photo}}" alt="">
+    <div class="who">
+      <div class="name">{{name}}</div>
+      <div class="rank" data-v="{{rank}}">پلە: {{rank}}</div>
+    </div>
   </div>
-  <div id="sal" class="money sal">مووچە: <span id="salV">{{salary}}</span></div>
+  <div class="sub fx fx1" id="sub">ئابوونە: —</div>
+  <div class="sal fx fx2">مووچە: <span id="salV">{{salary}}</span></div>
 
-  <img id="photo" class="photo" src="{{photo}}" alt="">
-  <div class="name">{{name}}</div>
-  <div class="rank" data-v="{{rank}}">پلە: {{rank}}</div>
-
-  <div class="info">
-    <div class="row big" data-v="{{sariya}}"><b>سریە:</b> <span>{{sariya}}</span></div>
-    <div class="row big" data-v="{{workplace}}"><b>شوێنکار:</b> <span>{{workplace}}</span></div>
-    <div class="row" data-v="{{z}}"><b>زنجیرە:</b> <span>{{z}}</span></div>
-    <div class="row" data-v="{{unit}}"><b>یەکە:</b> <span>{{unit}}</span></div>
-    <div class="row" data-v="{{residence}}"><b>شوێنی نیشتەجێبوون:</b> <span>{{residence}}</span></div>
-    <div class="row" data-v="{{group}}"><b>گروپ:</b> <span>{{group}}</span></div>
-    <div class="row"><b>هاوسەر:</b> <span>{{wife}}</span> &nbsp;·&nbsp; <b>منداڵ:</b> <span>{{children}}</span></div>
-    <div class="row" data-v="{{phone}}"><b>ژمارەی مۆبایل:</b> <span dir="ltr">{{phone}}</span></div>
+  <!-- expanded: everything else, full labels, empty rows hidden -->
+  <div class="more" id="more">
+    <div class="info">
+      <div class="row" data-v="{{subscription_month}}"><b>مانگی کۆتایی ئابوونە:</b> <span>{{subscription_month}}</span></div>
+      <div class="row big" data-v="{{sariya}}"><b>سریە:</b> <span>{{sariya}}</span></div>
+      <div class="row big" data-v="{{workplace}}"><b>شوێنکار:</b> <span>{{workplace}}</span></div>
+      <div class="row" data-v="{{z}}"><b>زنجیرە:</b> <span>{{z}}</span></div>
+      <div class="row" data-v="{{unit}}"><b>یەکە:</b> <span>{{unit}}</span></div>
+      <div class="row" data-v="{{group}}"><b>گروپ:</b> <span>{{group}}</span></div>
+      <div class="row" data-v="{{residence}}"><b>شوێنی نیشتەجێبوون:</b> <span>{{residence}}</span></div>
+      <div class="row"><b>هاوسەر:</b> <span>{{wife}}</span> &nbsp;·&nbsp; <b>منداڵ:</b> <span>{{children}}</span></div>
+      <div class="row" data-v="{{phone}}"><b>ژمارەی مۆبایل:</b> <span dir="ltr">{{phone}}</span></div>
+      <div class="note" data-v="{{note}}"><b>تێبینی:</b> {{note}}</div>
+      <div class="warn" id="warn"></div>
+    </div>
   </div>
-  <div class="note" data-v="{{note}}"><b>تێبینی:</b> {{note}}</div>
-  <div class="warn" id="warn"></div>
+  <div class="hint" id="hint">▾ دەست لێبدە بۆ زانیاریی زیاتر</div>
 </div>
 
 <script>
+  var card = document.getElementById('card'), more = document.getElementById('more'), hint = document.getElementById('hint');
+
   // hide every row whose value is empty
   document.querySelectorAll('[data-v]').forEach(function (e) {
     if (!e.getAttribute('data-v').trim()) e.style.display = 'none';
   });
   if (!P.direction) document.querySelector('.dir').textContent = '🪪 زانیاریی پێشمەرگە';
 
-  // ئابوونە: amount — ✓ دراوە (green) / ✗ نەدراوە (red); «—» when empty
-  var sub = document.getElementById('sub'), parts = [];
+  // ئابوونە: amount ✓ دراوە (green) / ✗ نەدراوە (red); «—» when empty
+  var parts = [];
   if (P.subscription_amount) parts.push(P.subscription_amount);
-  if (P.subscription_paid === true) { parts.push('✓ دراوە'); sub.className = 'money sub paid'; }
-  else if (P.subscription_paid === false) { parts.push('✗ نەدراوە'); sub.className = 'money sub unpaid'; }
+  if (P.subscription_paid === true) { parts.push('✓ دراوە'); card.classList.add('paid'); }
+  else if (P.subscription_paid === false) { parts.push('✗ نەدراوە'); card.classList.add('unpaid'); }
   else if (P.subscription_status) parts.push(P.subscription_status);
-  document.getElementById('subLine').textContent = 'ئابوونە: ' + (parts.length ? parts.join(' — ') : '—');
-  if (!parts.length && !P.subscription_month) sub.className = 'money sub none';
+  document.getElementById('sub').textContent = 'ئابوونە: ' + (parts.length ? parts.join(' ') : '—');
+  if (!P.salary) document.getElementById('salV').textContent = '—';
 
-  if (!P.salary) { document.getElementById('salV').textContent = '—'; document.getElementById('sal').className = 'money sal none'; }
-
-  // photo, or the first letter of the name
   if (!P.photo) {
     var d = document.createElement('div');
     d.className = 'photo letter'; d.textContent = (P.name || '?').trim().charAt(0);
     var img = document.getElementById('photo'); img.parentNode.replaceChild(d, img);
   }
   if (P.others && P.others.length) document.getElementById('warn').textContent = '⚠ هەمان ژمارە بۆ: ' + P.others.join('، ');
+
+  // ---- hooks called by the app ----
+  // expand / collapse with an animated height; the window follows the size automatically
+  window.cardExpand = function (open) {
+    card.classList.toggle('expanded', open);
+    more.style.maxHeight = open ? more.scrollHeight + 'px' : '0px';
+    hint.textContent = open ? '▴ کەمتر' : '▾ دەست لێبدە بۆ زانیاریی زیاتر';
+  };
+  window.cardToggle = function () { cardExpand(!card.classList.contains('expanded')); };
+  // the banner starts sliding in: fade the numbers in one after the other
+  window.cardEnter = function () { document.body.classList.add('in'); };
+  window.cardExit = function () {};
+
+  if (P.mode === 'app') {             // inside the app: open, no animation wait
+    more.style.transition = 'none'; cardExpand(true); hint.style.display = 'none';
+    document.body.classList.add('in');
+  }
+  setTimeout(function () { document.body.classList.add('in'); }, 1600); // safety
 </script>
 </body>
 </html>

@@ -53,7 +53,7 @@ object CardTemplate {
         append("بەهاکانی {{…}} پێشتر HTML-escape کراون. بەرزی کارتەکە خۆکار دەگیرێت.")
     }
 
-    fun data(ctx: Context, c: Contact, direction: Int, others: List<Contact>): JSONObject {
+    fun data(ctx: Context, c: Contact, direction: Int, others: List<Contact>, mode: String = "app"): JSONObject {
         val photo = ContactRepo.photoFile(ctx, c)?.let { "data:image/jpeg;base64," + Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }.orEmpty()
         val paid = c.subPaid()
         return JSONObject()
@@ -70,6 +70,7 @@ object CardTemplate {
             .put("direction", when (direction) { Ui.DIR_IN -> "📞 پەیوەندیی هاتوو"; Ui.DIR_OUT -> "📤 پەیوەندیی دەرچوو"; else -> "" })
             .put("direction_code", when (direction) { Ui.DIR_IN -> "in"; Ui.DIR_OUT -> "out"; else -> "" })
             .put("others", JSONArray(others.map { it.name }))
+            .put("mode", mode)
     }
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
@@ -89,8 +90,11 @@ object CardTemplate {
         val headTag = Regex("<head[^>]*>", RegexOption.IGNORE_CASE).find(html)
         html = if (headTag != null) html.substring(0, headTag.range.last + 1) + head + html.substring(headTag.range.last + 1)
         else head + html
-        val tail = """<script>(function(){function r(){var b=document.body;if(!b)return;var h=Math.max(b.scrollHeight,b.getBoundingClientRect().height);Android.resize(Math.ceil(h));}
-            window.addEventListener('load',function(){r();setTimeout(r,250);setTimeout(r,1000);});
+        val tail = """<script>(function(){var last=-1;function r(){var b=document.body;if(!b)return;var rc=b.getBoundingClientRect();
+            var h=Math.max(b.scrollHeight,rc.bottom+(parseFloat(getComputedStyle(b).marginBottom)||0));h=Math.ceil(h);if(h!==last){last=h;Android.resize(h);}}
+            window.__cardMeasure=r;
+            window.addEventListener('load',function(){r();setTimeout(r,250);setTimeout(r,1000);
+              Array.prototype.forEach.call(document.images,function(i){i.addEventListener('load',r);});});
             if(window.ResizeObserver&&document.body)new ResizeObserver(r).observe(document.body);})();</script>"""
         val end = html.lastIndexOf("</body>", ignoreCase = true)
         return if (end >= 0) html.substring(0, end) + tail + html.substring(end) else html + tail
@@ -104,8 +108,11 @@ object CardTemplate {
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class CardWebView(
     ctx: Context, private val c: Contact, private val direction: Int, private val others: List<Contact>,
-    private val onClose: () -> Unit, private val onHeight: (Int) -> Unit,
+    private val onClose: () -> Unit, private val mode: String = "app", private val onHeight: (Int) -> Unit,
 ) : WebView(ctx) {
+    /** Calls an optional hook of the design, e.g. cardEnter / cardExit / cardToggle. */
+    fun hook(name: String) = evaluateJavascript("window.$name&&window.$name();", null)
+
     private val main = Handler(Looper.getMainLooper())
     private var usingDefault = !CardTemplate.hasCustom(ctx)
     private var gotHeight = false
@@ -127,8 +134,8 @@ class CardWebView(
     private fun load() {
         gotHeight = false
         val tpl = if (usingDefault) CardTemplate.defaultHtml(context) else CardTemplate.current(context)
-        val html = runCatching { CardTemplate.render(tpl, CardTemplate.data(context, c, direction, others)) }
-            .getOrElse { usingDefault = true; CardTemplate.render(CardTemplate.defaultHtml(context), CardTemplate.data(context, c, direction, others)) }
+        val html = runCatching { CardTemplate.render(tpl, CardTemplate.data(context, c, direction, others, mode)) }
+            .getOrElse { usingDefault = true; CardTemplate.render(CardTemplate.defaultHtml(context), CardTemplate.data(context, c, direction, others, mode)) }
         loadDataWithBaseURL("https://card.local/", html, "text/html", "UTF-8", null)
         if (!usingDefault) main.postDelayed({ if (!gotHeight) fallback() }, 2500)
     }
@@ -149,22 +156,52 @@ class CardWebView(
     override fun destroy() { main.removeCallbacksAndMessages(null); super.destroy() }
 }
 
-/** Lets the whole popup be dragged; taps still reach the HTML (✕, links). */
-class DragFrame(ctx: Context, private val onDrag: (dx: Int, dy: Int, start: Boolean) -> Unit) : FrameLayout(ctx) {
+/**
+ * Banner gestures: swipe up follows the finger and dismisses (distance or speed); a tap is reported
+ * as onTap (expand / collapse). Taps still reach the HTML (✕ button).
+ */
+class SwipeFrame(
+    ctx: Context,
+    private val canScrollDown: () -> Boolean,
+    private val onDrag: (dy: Float) -> Unit,
+    private val onRelease: (dy: Float, velocityY: Float) -> Unit,
+    private val onTap: () -> Unit,
+) : FrameLayout(ctx) {
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
-    private var downX = 0f; private var downY = 0f; private var dragging = false
+    private var downX = 0f; private var downY = 0f; private var downT = 0L
+    private var dragging = false; private var moved = false
+    private var vt: android.view.VelocityTracker? = null
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; dragging = false; onDrag(0, 0, true) }
-            MotionEvent.ACTION_MOVE -> if (!dragging && (abs(e.rawX - downX) > slop || abs(e.rawY - downY) > slop)) dragging = true
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.rawX; downY = e.rawY; downT = e.eventTime; dragging = false; moved = false
+                vt?.recycle(); vt = android.view.VelocityTracker.obtain().also { it.addMovement(e) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                vt?.addMovement(e)
+                val dx = e.rawX - downX; val dy = e.rawY - downY
+                if (abs(dx) > slop || abs(dy) > slop) moved = true
+                // upward swipe dismisses, unless the expanded content still has more to scroll
+                if (dy < -slop && abs(dy) > abs(dx) && !canScrollDown()) dragging = true
+            }
+            MotionEvent.ACTION_UP -> if (!moved && e.eventTime - downT < 350) onTap()
         }
         return dragging
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_MOVE) onDrag((e.rawX - downX).toInt(), (e.rawY - downY).toInt(), false)
+        vt?.addMovement(e)
+        val dy = e.rawY - downY
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> onDrag(if (dy < 0) dy else dy / 4f)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                vt?.computeCurrentVelocity(1000)
+                onRelease(dy, vt?.yVelocity ?: 0f)
+                vt?.recycle(); vt = null; dragging = false
+            }
+        }
         return true
     }
 }
@@ -178,7 +215,7 @@ fun showCardDialog(
     dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val box = Ui.vbox(act)
     lateinit var web: CardWebView
-    web = CardWebView(act, c, direction, others, onClose = { dlg.dismiss() }) { h ->
+    web = CardWebView(act, c, direction, others, onClose = { dlg.dismiss() }, mode = "app") { h ->
         web.layoutParams = web.layoutParams.apply { height = h }
     }
     box.addView(web, android.widget.LinearLayout.LayoutParams(-1, Ui.dp(act, 520)))

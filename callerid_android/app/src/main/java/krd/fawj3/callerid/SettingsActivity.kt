@@ -14,6 +14,26 @@ import android.widget.Toast
 class SettingsActivity : Activity() {
     private var designStateView: android.widget.TextView? = null
 
+    /** sample person with money values filled in, so the design can be checked */
+    private fun sample(): Contact? {
+        ContactRepo.ensureLoaded(this)
+        val all = ContactRepo.all()
+        val c = all.firstOrNull { ContactRepo.photoFile(this, it) != null && it.sariya.isNotBlank() } ?: all.firstOrNull() ?: return null
+        return c.copy(
+            salary = c.salary.ifBlank { "1234000" }, subAmount = c.subAmount.ifBlank { "25000" },
+            subStatus = c.subStatus.ifBlank { "دراوە" }, subMonth = c.subMonth.ifBlank { "11" },
+        )
+    }
+
+    private fun previewBanner() {
+        if (!OverlayManager.canDraw(this)) {
+            Toast.makeText(this, "سەرەتا مۆڵەتی «نیشاندان لەسەر ئەپەکانی تر» بدە", Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, PermissionsActivity::class.java)); return
+        }
+        val c = sample() ?: return Toast.makeText(this, "هیچ کەسێک نییە", Toast.LENGTH_SHORT).show()
+        OverlayManager.showContact(this, c, Ui.DIR_IN, emptyList(), "preview")
+    }
+
     private fun preview() {
         ContactRepo.ensureLoaded(this)
         val all = ContactRepo.all()
@@ -57,8 +77,8 @@ class SettingsActivity : Activity() {
         root.addView(radios(secs.map { if (it == 0) "تەنها کاتێک پەیوەندی کۆتایی هات" else "دوای ${Ui.ku(it)} چرکە" },
             secs.indexOf(p.autoCloseSec).coerceAtLeast(0)) { p.autoCloseSec = secs[it] })
 
-        section("شوێنی کارتەکە لەسەر شاشە")
-        root.addView(radios(listOf("سەرەوە", "ناوەڕاست", "خوارەوە"), p.position) { p.position = it })
+        root.addView(switch("💬 بمێنێتەوە لە کاتی قسەکردن", p.stayWhileTalking) { p.stayWhileTalking = it },
+            Ui.lp(-1, -2).apply { topMargin = d(10) })
 
         section("🎨 دیزاین")
         val designState = Ui.text(this, "", 14f, Ui.MUTED)
@@ -67,7 +87,8 @@ class SettingsActivity : Activity() {
         root.addView(Ui.button(this, "📂 دانانی دیزاینی نوێ (HTML)") {
             runCatching { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 23) }
         }, Ui.lp(-1, -2).apply { topMargin = d(6) })
-        root.addView(Ui.button(this, "👁 پێشبینین", false) { preview() }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "🎬 پێشبینینی بانەر لەسەر شاشە", false) { previewBanner() }, Ui.lp(-1, -2).apply { topMargin = d(6) })
+        root.addView(Ui.button(this, "👁 پێشبینینی کارت لەناو ئەپ", false) { preview() }, Ui.lp(-1, -2).apply { topMargin = d(6) })
         root.addView(Ui.button(this, "↩️ گەڕاندنەوەی دیزاینی بنەڕەت", false) {
             CardTemplate.reset(this); refreshDesign(); Toast.makeText(this, "✓ دیزاینی بنەڕەت", Toast.LENGTH_SHORT).show()
         }, Ui.lp(-1, -2).apply { topMargin = d(6) })
