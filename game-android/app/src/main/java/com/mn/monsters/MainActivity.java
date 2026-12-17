@@ -14,6 +14,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,6 +24,7 @@ import android.window.OnBackInvokedDispatcher;
 /** Full-screen WebView that runs the game page packed in the APK's assets (works offline). */
 public class MainActivity extends Activity {
     private WebView web;
+    private FrameLayout root;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -30,7 +32,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#0F1F1D"));
         // keep the game out of the camera notch
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -42,6 +44,21 @@ public class MainActivity extends Activity {
             return insets;
         });
 
+        makeWeb();
+        setContentView(root);
+
+        if (state == null || web.restoreState(state) == null) web.loadUrl("file:///android_asset/index.html");
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+        hideSystemBars();
+    }
+
+    /** Builds the WebView that shows the game. Called again if its renderer ever dies. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void makeWeb() {
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0F1F1D"));
         WebSettings s = web.getSettings();
@@ -58,19 +75,21 @@ public class MainActivity extends Activity {
         web.setHapticFeedbackEnabled(false);
         web.setLongClickable(false);
         web.setOnLongClickListener(v -> true);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            // If the page's renderer crashes or is killed for memory, Android would close the
+            // whole app. Instead, throw the dead WebView away and start a fresh one.
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != web) return true;
+                root.removeView(web);
+                web.destroy();
+                makeWeb();
+                web.loadUrl("file:///android_asset/index.html");
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(root);
-
-        if (state != null) web.restoreState(state);
-        else web.loadUrl("file:///android_asset/index.html");
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
-        }
-        hideSystemBars();
     }
 
     /** Back: the game pauses / closes a window; only on the main menu does it leave the app. */
