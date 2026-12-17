@@ -2,6 +2,10 @@
 
 ![render](render.png)
 
+![animation](preview.gif)
+
+[preview.mp4](preview.mp4): 4-second clip, CPU render, 640×360
+
 <div dir="rtl">
 
 ## بە کوردی
