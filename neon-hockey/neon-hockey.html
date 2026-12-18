@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>هۆکی نیۆن ⚡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #05060f; color: #e8ecff; overflow: hidden;
+    font-family: Tahoma, "Noto Sans Arabic", "Segoe UI", sans-serif; overscroll-behavior: none; }
+  body { background: radial-gradient(ellipse at center, #11143a 0%, #05060f 70%); }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  canvas { display: block; border-radius: 22px; touch-action: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 6, 15, .8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5;
+    overflow-y: auto; padding: 16px 0; }
+  .hidden { display: none !important; }
+  .card { background: linear-gradient(160deg, #12164a, #0a0c26); border: 1px solid #2d3480; margin: auto;
+    border-radius: 20px; padding: 24px 20px; width: min(92vw, 390px); text-align: center;
+    box-shadow: 0 0 60px #5a3bff33, inset 0 0 30px #00e5ff0d; }
+  h1 { font-size: 32px; margin-bottom: 6px;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 20px; margin-bottom: 10px; color: #7ff3ff; }
+  .sub { opacity: .8; font-size: 14px; margin-bottom: 14px; line-height: 1.8; }
+  .step { text-align: right; font-size: 14px; margin: 14px 0 6px; line-height: 1.7; }
+  .step b { color: #ff7be5; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #3a42a0;
+    background: #070920; color: #fff; font-size: 16px; outline: none; font-family: inherit; }
+  input { text-align: center; font-size: 17px; }
+  textarea { direction: ltr; font-family: monospace; font-size: 12px; height: 84px; resize: none; word-break: break-all; }
+  input:focus, textarea:focus { border-color: #00e5ff; box-shadow: 0 0 14px #00e5ff55; }
+  button { margin-top: 10px; width: 100%; padding: 13px; font-size: 17px; font-weight: bold; border: 0;
+    border-radius: 12px; color: #05060f; cursor: pointer; font-family: inherit;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6); box-shadow: 0 0 20px #ff2bd644; }
+  button.alt { background: #1b2160; color: #e8ecff; box-shadow: none; border: 1px solid #3a42a0; }
+  button.small { padding: 10px; font-size: 15px; }
+  .row { display: flex; gap: 8px; } .row button { flex: 1; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; }
+  .rules { text-align: right; font-size: 13px; opacity: .8; margin-top: 16px; line-height: 1.9; }
+  .note { font-size: 12px; opacity: .65; margin-top: 12px; line-height: 1.7; }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 3px solid #ffffff33; border-top-color: #00e5ff;
+    border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: middle; margin-left: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #00e5ff; color: #05060f;
+    padding: 8px 16px; border-radius: 20px; font-weight: bold; z-index: 20; font-size: 14px; transition: opacity .3s; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="toast" class="hidden"></div>
+
+<!-- ======= مێنووی سەرەکی ======= -->
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1>هۆکی نیۆن ⚡</h1>
+    <div class="sub">یاری هۆکی هەوایی دوونەفەری</div>
+    <input id="name" maxlength="14" placeholder="ناوەکەت بنووسە..." autocomplete="off">
+    <button id="btnHost">🎮 دروستکردنی یاری</button>
+    <button id="btnJoin" class="alt">🔗 چوونە ناو یاری (کۆدم هەیە)</button>
+    <button id="btnLocal" class="alt">📱 دوو کەس لەسەر یەک مۆبایل</button>
+    <div class="rules">
+      🖐️ بە پەنجە دەستەکەکەت بجووڵێنە<br>
+      🥅 تۆپەکە بخەرە ناو گۆڵی بەرامبەرەکەت<br>
+      🏆 یەکەم کەس بگاتە <b>٧ گۆڵ</b> دەیباتەوە<br>
+      💥 بە خێرایی لە تۆپەکە بدە بۆ لێدانی بەهێزتر!
+    </div>
+  </div>
+</div>
+
+<!-- ======= میوانداری (هۆست) ======= -->
+<div class="overlay hidden" id="hostScr">
+  <div class="card">
+    <h2>🎮 دروستکردنی یاری</h2>
+    <div class="step"><b>هەنگاوی ١:</b> ئەم کۆدە بنێرە بۆ هاوڕێکەت (واتساپ، تێلیگرام...)</div>
+    <textarea id="hostCode" readonly placeholder="کۆد دروست دەکرێت..."></textarea>
+    <div class="row">
+      <button class="small" id="hostShare">📤 ناردن</button>
+      <button class="small alt" id="hostCopy">📋 کۆپی</button>
+    </div>
+    <div class="step"><b>هەنگاوی ٢:</b> هاوڕێکەت کۆدێکی وەڵامت بۆ دەنێرێتەوە، لێرە دایبنێ:</div>
+    <textarea id="hostAnswer" placeholder="کۆدی وەڵام لێرە پەیست بکە..."></textarea>
+    <div class="row">
+      <button class="small alt" id="hostPaste">📥 پەیست</button>
+      <button class="small" id="hostConnect">⚡ پەیوەندی بکە</button>
+    </div>
+    <div class="sub" id="hostStatus" style="margin:12px 0 0"></div>
+    <button class="alt small" data-back>↩ گەڕانەوە</button>
+  </div>
+</div>
+
+<!-- ======= چوونە ناو یاری (میوان) ======= -->
+<div class="overlay hidden" id="joinScr">
+  <div class="card">
+    <h2>🔗 چوونە ناو یاری</h2>
+    <div class="step"><b>هەنگاوی ١:</b> ئەو کۆدەی هاوڕێکەت ناردوویەتی لێرە دابنێ:</div>
+    <textarea id="joinOffer" placeholder="کۆدەکە لێرە پەیست بکە..."></textarea>
+    <div class="row">
+      <button class="small alt" id="joinPaste">📥 پەیست</button>
+      <button class="small" id="joinMake">✅ دروستکردنی وەڵام</button>
+    </div>
+    <div id="joinStep2" class="hidden">
+      <div class="step"><b>هەنگاوی ٢:</b> ئەم کۆدی وەڵامە بنێرەوە بۆ هاوڕێکەت:</div>
+      <textarea id="joinAnswer" readonly></textarea>
+      <div class="row">
+        <button class="small" id="joinShare">📤 ناردن</button>
+        <button class="small alt" id="joinCopy">📋 کۆپی</button>
+      </div>
+    </div>
+    <div class="sub" id="joinStatus" style="margin:12px 0 0"></div>
+    <button class="alt small" data-back>↩ گەڕانەوە</button>
+  </div>
+</div>
+
+<!-- ======= کۆتایی یاری ======= -->
+<div class="overlay hidden" id="overScr">
+  <div class="card">
+    <h1 id="overTitle"></h1>
+    <div class="sub" id="overSub" style="font-size:18px"></div>
+    <button id="rematchBtn">یارییەکی تر 🔁</button>
+    <div class="sub" id="rematchInfo" style="margin:12px 0 0"></div>
+    <button class="alt small" id="overMenu">🏠 مێنووی سەرەکی</button>
+  </div>
+</div>
+
+<!-- ======= پەیام ======= -->
+<div class="overlay hidden" id="msgScr">
+  <div class="card">
+    <h2 id="msgText"></h2>
+    <button data-back>🏠 مێنووی سەرەکی</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ================= ئەندازە و یاساکان =================
+  const W = 400, H = 700, PR = 30, BR = 18, GOAL = 150, WIN = 7;
+  const MAXV = 24, MAXPAD = 45, FRICTION = 0.996, SUB = 4, STEP = 1000 / 60;
+  const COL = ['#00e5ff', '#ff2bd6'];
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), ctx = cv.getContext('2d');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // mode: 'menu' | 'host' | 'guest' | 'local'
+  let mode = 'menu', slot = 0;
+  let names = ['', ''];
+  let pc = null, chU = null, chR = null, connected = false;
+
+  // دۆخی پیشاندان (هەموو جۆرەکان)
+  let k = null, score = [0, 0], phase = 'wait', tm = 0, rematch = [false, false];
+  let trail = [], parts = [], shake = 0, flash = null, goalText = null, lastCount = 0;
+  let myIn = null, dirty = false;
+  const view = () => (mode === 'guest' ? 1 : 0);
+
+  // ================= سیمولەیشن (لای هۆست و یەک مۆبایل) =================
+  const sim = {
+    puck: { x: W / 2, y: H / 2, vx: 0, vy: 0 },
+    pads: [{ x: W / 2, y: H - 90, tx: W / 2, ty: H - 90, vx: 0, vy: 0 },
+           { x: W / 2, y: 90, tx: W / 2, ty: 90, vx: 0, vy: 0 }],
+    score: [0, 0], phase: 'wait', timer: 0, ev: [], rematch: [false, false],
+  };
+
+  function resetPuck(conceder) {
+    const p = sim.puck; p.x = W / 2; p.vx = 0; p.vy = 0;
+    p.y = conceder === 0 ? H * 0.72 : conceder === 1 ? H * 0.28 : H / 2;
+  }
+  function newMatch() {
+    sim.score = [0, 0]; sim.rematch = [false, false]; resetPuck(-1);
+    sim.pads.forEach((p, i) => { p.x = p.tx = W / 2; p.y = p.ty = i === 0 ? H - 90 : 90; p.vx = p.vy = 0; });
+    sim.phase = 'countdown'; sim.timer = 180;
+    sendLobby();
+  }
+  function goal(s) {
+    sim.score[s]++; sim.phase = 'goal'; sim.timer = 100; resetPuck(1 - s);
+  }
+  function capSpeed() {
+    const p = sim.puck, s = Math.hypot(p.vx, p.vy);
+    if (s > MAXV) { p.vx *= MAXV / s; p.vy *= MAXV / s; }
+  }
+  function walls() {
+    const p = sim.puck, inMouth = Math.abs(p.x - W / 2) < GOAL / 2;
+    if (p.x < BR) { p.x = BR; p.vx = Math.abs(p.vx) * 0.92; sim.ev.push(['w']); }
+    if (p.x > W - BR) { p.x = W - BR; p.vx = -Math.abs(p.vx) * 0.92; sim.ev.push(['w']); }
+    if (p.y < BR) {
+      if (inMouth) { if (p.y < -BR) return goal(0); }
+      else { p.y = BR; p.vy = Math.abs(p.vy) * 0.92; sim.ev.push(['w']); }
+    }
+    if (p.y > H - BR) {
+      if (inMouth) { if (p.y > H + BR) return goal(1); }
+      else { p.y = H - BR; p.vy = -Math.abs(p.vy) * 0.92; sim.ev.push(['w']); }
+    }
+  }
+  function collide(pd) {
+    const p = sim.puck, dx = p.x - pd.x, dy = p.y - pd.y, d = Math.hypot(dx, dy), min = PR + BR;
+    if (d >= min) return;
+    let nx, ny;
+    if (d < 0.001) { nx = 0; ny = pd.y > H / 2 ? -1 : 1; } else { nx = dx / d; ny = dy / d; }
+    p.x = pd.x + nx * min; p.y = pd.y + ny * min;
+    const rvx = p.vx - pd.vx * SUB, rvy = p.vy - pd.vy * SUB, vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      p.vx -= 1.85 * vn * nx; p.vy -= 1.85 * vn * ny; capSpeed();
+      if (vn < -1.5) sim.ev.push(['h', Math.round(p.x), Math.round(p.y), Math.min(1, -vn / MAXV)]);
+    }
+  }
+  function tick() {
+    if (sim.phase === 'countdown') { if (--sim.timer <= 0) sim.phase = 'play'; }
+    else if (sim.phase === 'goal' && --sim.timer <= 0) {
+      if (sim.score[0] >= WIN || sim.score[1] >= WIN) { sim.phase = 'over'; sendLobby(); }
+      else sim.phase = 'play';
+    }
+    const pads = sim.pads, prev = pads.map(p => ({ x: p.x, y: p.y }));
+    for (let i = 0; i < 2; i++) {
+      const p = pads[i];
+      let tx = clamp(p.tx, PR, W - PR);
+      let ty = i === 0 ? clamp(p.ty, H / 2, H - PR) : clamp(p.ty, PR, H / 2);
+      const dx = tx - p.x, dy = ty - p.y, dist = Math.hypot(dx, dy);
+      if (dist > MAXPAD) { tx = p.x + dx * MAXPAD / dist; ty = p.y + dy * MAXPAD / dist; }
+      p.nx = tx; p.ny = ty;
+    }
+    for (let s = 1; s <= SUB; s++) {
+      for (let i = 0; i < 2; i++) {
+        const p = pads[i];
+        const x = prev[i].x + (p.nx - prev[i].x) * s / SUB, y = prev[i].y + (p.ny - prev[i].y) * s / SUB;
+        p.vx = x - p.x; p.vy = y - p.y; p.x = x; p.y = y;
+      }
+      if (sim.phase === 'play') {
+        sim.puck.x += sim.puck.vx / SUB; sim.puck.y += sim.puck.vy / SUB;
+        walls();
+        if (sim.phase !== 'play') break;
+        collide(pads[0]); collide(pads[1]);
+      }
+    }
+    if (sim.phase === 'play') { sim.puck.vx *= FRICTION; sim.puck.vy *= FRICTION; }
+  }
+  function snapshot() {
+    const r = v => Math.round(v * 10) / 10, p = sim.pads;
+    const m = { t: 's', k: [r(sim.puck.x), r(sim.puck.y), r(p[0].x), r(p[0].y), r(p[1].x), r(p[1].y)],
+      sc: sim.score.slice(), ph: sim.phase, tm: sim.timer, ev: sim.ev };
+    sim.ev = [];
+    return m;
+  }
+
+  // ================= دەنگ =================
+  let ac = null;
+  function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+  function beep(freq, dur, type = 'sine', vol = .15, slide = 0) {
+    if (!ac) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  // ================= وەرگرتنی دۆخ و ئەفێکتەکان =================
+  function applyState(m) {
+    const prevPhase = phase, prevScore = score;
+    k = m.k; tm = m.tm; phase = m.ph; score = m.sc;
+    if (phase === 'countdown') {
+      const n = Math.ceil(tm / 60);
+      if (n !== lastCount) { lastCount = n; beep(440, .15, 'square', .08); }
+    } else lastCount = 0;
+    if (prevPhase === 'countdown' && phase === 'play') beep(880, .3, 'square', .1);
+    for (const ev of m.ev || []) {
+      if (ev[0] === 'h') {
+        const pw = ev[3];
+        beep(180 + pw * 500, .09, 'triangle', .12 + pw * .15, -100);
+        burst(ev[1], ev[2], 8 + pw * 18, '#ffffff', 2 + pw * 6);
+        shake = Math.max(shake, pw * 7);
+        if (pw > .5) vib(15);
+      } else if (ev[0] === 'w') beep(120, .05, 'sine', .06);
+    }
+    for (let s = 0; s < 2; s++) if (score[s] > prevScore[s]) onGoal(s);
+    if (prevPhase !== phase) updateOver();
+    if (k) { trail.push([k[0], k[1]]); if (trail.length > 14) trail.shift(); }
+  }
+  function onGoal(s) {
+    const good = mode === 'local' || s === slot;
+    flash = { c: COL[s], t: 1 }; goalText = { s, t: 1.6 }; shake = 14;
+    burst(W / 2, s === 0 ? 0 : H, 60, COL[s], 9);
+    if (good) { beep(523, .15, 'square', .1); setTimeout(() => beep(659, .15, 'square', .1), 120); setTimeout(() => beep(784, .35, 'square', .1), 240); }
+    else beep(300, .5, 'sawtooth', .08, -200);
+    vib(good ? [40, 40, 40] : 200);
+  }
+  function burst(x, y, n, c, sp) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * sp;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c, r: 1.5 + Math.random() * 2.5 });
+    }
+  }
+
+  // ================= شاشەکان =================
+  const screens = ['menu', 'hostScr', 'joinScr', 'overScr', 'msgScr'];
+  function show(id) { for (const s of screens) $(s).classList.toggle('hidden', s !== id); }
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), 1800); }
+  function message(t) { $('msgText').textContent = t; show('msgScr'); }
+
+  function updateOver() {
+    if (phase !== 'over' || mode === 'menu') { if (!$('overScr').classList.contains('hidden')) show(null); return; }
+    const w = score[0] > score[1] ? 0 : 1;
+    if (mode === 'local') $('overTitle').textContent = '🏆 ' + (w === 0 ? 'خوارەوە' : 'سەرەوە') + ' بردییەوە!';
+    else $('overTitle').textContent = w === slot ? '🏆 بردتەوە!' : '😵 دۆڕایت!';
+    $('overSub').textContent = (names[0] || '?') + '  ' + score[0] + ' — ' + score[1] + '  ' + (names[1] || '?');
+    const mine = mode === 'local' ? false : rematch[slot], other = mode === 'local' ? false : rematch[1 - slot];
+    $('rematchBtn').disabled = mine;
+    $('rematchInfo').textContent = mine ? 'چاوەڕێی بەرامبەرەکەت...' : other ? 'بەرامبەرەکەت دەیەوێت دووبارە یاری بکات! 🔥' : '';
+    show('overScr');
+  }
+
+  function resetView() {
+    k = null; score = [0, 0]; phase = 'wait'; tm = 0; rematch = [false, false];
+    trail = []; parts = []; goalText = null; flash = null; myIn = null;
+  }
+
+  function toMenu() {
+    if (pc) { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} try { pc.close(); } catch (e) {} }
+    pc = chU = chR = null; connected = false;
+    mode = 'menu'; sim.phase = 'wait'; resetView();
+    show('menu');
+  }
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = toMenu);
+  $('overMenu').onclick = toMenu;
+
+  function myName() { const n = $('name').value.trim().slice(0, 14); localStorage.setItem('nh_name', n); return n || 'یاریزان'; }
+  const saved = localStorage.getItem('nh_name'); if (saved) $('name').value = saved;
+
+  // ================= پەیوەندی (WebRTC بێ سێرڤەر) =================
+  const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+
+  function b64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  async function encode(desc) {
+    const txt = JSON.stringify({ t: desc.type, s: desc.sdp });
+    const raw = new TextEncoder().encode(txt);
+    if (window.CompressionStream) {
+      try {
+        const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        return 'NH1' + b64(new Uint8Array(await new Response(st).arrayBuffer()));
+      } catch (e) {}
+    }
+    return 'NH0' + b64(raw);
+  }
+  async function decode(code) {
+    const m = String(code).replace(/\s+/g, '').match(/NH([01])([A-Za-z0-9_-]+)/);
+    if (!m) throw new Error('bad');
+    let bytes = unb64(m[2]);
+    if (m[1] === '1') {
+      const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(st).arrayBuffer());
+    }
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    return { type: o.t, sdp: o.s };
+  }
+  function waitIce(p) {
+    if (p.iceGatheringState === 'complete') return Promise.resolve();
+    return new Promise(r => {
+      const t = setTimeout(r, 5000);
+      p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); r(); } });
+    });
+  }
+
+  function makePC(statusEl) {
+    if (!window.RTCPeerConnection) { message('ئەم وێبگەڕە پشتگیری پەیوەندی ڕاستەوخۆ ناکات. Chrome یان Safari بەکاربهێنە.'); return null; }
+    const p = new RTCPeerConnection(RTC_CFG);
+    chU = p.createDataChannel('u', { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 });
+    chR = p.createDataChannel('r', { negotiated: true, id: 1 });
+    chU.onmessage = e => onNet(JSON.parse(e.data));
+    chR.onmessage = e => onNet(JSON.parse(e.data));
+    chR.onopen = () => {
+      connected = true;
+      chR.send(JSON.stringify({ t: 'hi', name: names[slot] }));
+      show(null);
+      toast('✅ پەیوەندی کرا!');
+      vib(60);
+    };
+    p.onconnectionstatechange = () => {
+      if (p !== pc) return;
+      if (p.connectionState === 'connecting') statusEl.innerHTML = 'پەیوەندی دەکرێت <span class="spin"></span>';
+      if (p.connectionState === 'failed') {
+        if (connected) message('⚠️ پەیوەندی پچڕا'); else statusEl.textContent = '❌ پەیوەندی سەرکەوتوو نەبوو. دڵنیابە هەمان وای‌فایتان هەیە و دووبارە هەوڵ بدەوە.';
+      }
+      if (p.connectionState === 'disconnected' && connected) {
+        setTimeout(() => { if (p === pc && p.connectionState !== 'connected') message('⚠️ پەیوەندی لەگەڵ هاوڕێکەت پچڕا'); }, 4000);
+      }
+    };
+    return p;
+  }
+
+  function sendR(o) { if (chR && chR.readyState === 'open') chR.send(JSON.stringify(o)); }
+  function sendU(o) { if (chU && chU.readyState === 'open') { try { chU.send(JSON.stringify(o)); } catch (e) {} } }
+  function sendLobby() {
+    if (mode === 'host') sendR({ t: 'lobby', names, rematch: sim.rematch, phase: sim.phase });
+    rematch = sim.rematch.slice();
+  }
+
+  function onNet(m) {
+    if (m.t === 'bye') { message('👋 هاوڕێکەت یارییەکەی جێهێشت'); return; }
+    if (mode === 'host') {
+      if (m.t === 'hi') { names[1] = String(m.name || 'هاوڕێ').slice(0, 14); newMatch(); }
+      else if (m.t === 'm' && Number.isFinite(m.x) && Number.isFinite(m.y)) { sim.pads[1].tx = m.x; sim.pads[1].ty = m.y; }
+      else if (m.t === 'rematch' && sim.phase === 'over') { sim.rematch[1] = true; if (sim.rematch[0]) newMatch(); else { sendLobby(); updateOver(); } }
+    } else if (mode === 'guest') {
+      if (m.t === 's') applyState(m);
+      else if (m.t === 'lobby') { names = m.names; rematch = m.rematch; updateOver(); }
+    }
+  }
+
+  // ---- هۆست ----
+  $('btnHost').onclick = async () => {
+    initAudio(); resetView();
+    mode = 'host'; slot = 0; names = [myName(), ''];
+    $('hostCode').value = ''; $('hostAnswer').value = '';
+    $('hostStatus').innerHTML = 'کۆد دروست دەکرێت <span class="spin"></span>';
+    show('hostScr');
+    pc = makePC($('hostStatus')); if (!pc) return;
+    const my = pc;
+    await pc.setLocalDescription(await pc.createOffer());
+    await waitIce(pc);
+    if (my !== pc) return;
+    $('hostCode').value = await encode(pc.localDescription);
+    $('hostStatus').textContent = '';
+  };
+  $('hostConnect').onclick = async () => {
+    try {
+      const d = await decode($('hostAnswer').value);
+      if (d.type !== 'answer') throw 0;
+      await pc.setRemoteDescription(d);
+      $('hostStatus').innerHTML = 'پەیوەندی دەکرێت <span class="spin"></span>';
+    } catch (e) { $('hostStatus').textContent = '❌ کۆدی وەڵام هەڵەیە. دڵنیابە کۆدە تەواوەکەت کۆپی کردووە.'; }
+  };
+
+  // ---- میوان ----
+  $('btnJoin').onclick = () => {
+    initAudio(); resetView();
+    mode = 'guest'; slot = 1; names = ['', myName()];
+    $('joinOffer').value = ''; $('joinAnswer').value = ''; $('joinStatus').textContent = '';
+    $('joinStep2').classList.add('hidden'); $('joinMake').disabled = false;
+    if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    show('joinScr');
+  };
+  $('joinMake').onclick = async () => {
+    let d;
+    try { d = await decode($('joinOffer').value); if (d.type !== 'offer') throw 0; }
+    catch (e) { $('joinStatus').textContent = '❌ کۆدەکە هەڵەیە. دڵنیابە کۆدە تەواوەکەت کۆپی کردووە.'; return; }
+    $('joinMake').disabled = true;
+    $('joinStatus').innerHTML = 'کۆدی وەڵام دروست دەکرێت <span class="spin"></span>';
+    if (pc) { try { pc.close(); } catch (e) {} }
+    pc = makePC($('joinStatus')); if (!pc) return;
+    const my = pc;
+    try {
+      await pc.setRemoteDescription(d);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await waitIce(pc);
+      if (my !== pc) return;
+      $('joinAnswer').value = await encode(pc.localDescription);
+      $('joinStep2').classList.remove('hidden');
+      $('joinStatus').innerHTML = 'چاوەڕێ بکە هەتا هاوڕێکەت کۆدەکە دادەنێت <span class="spin"></span>';
+    } catch (e) { $('joinStatus').textContent = '❌ هەڵەیەک ڕوویدا: ' + e.message; $('joinMake').disabled = false; }
+  };
+
+  // ---- یەک مۆبایل ----
+  $('btnLocal').onclick = () => {
+    initAudio(); resetView();
+    mode = 'local'; slot = -1; names = ['خوارەوە', 'سەرەوە'];
+    show(null); newMatch();
+  };
+
+  // ---- کۆپی / ناردن / پەیست ----
+  async function copy(id) {
+    const t = $(id); const v = t.value; if (!v) return;
+    try { await navigator.clipboard.writeText(v); toast('📋 کۆپی کرا'); return; } catch (e) {}
+    t.focus(); t.select(); t.setSelectionRange(0, v.length);
+    try { document.execCommand('copy'); toast('📋 کۆپی کرا'); } catch (e) { toast('دەستی پێدابگرە و کۆپی بکە'); }
+  }
+  async function share(id) {
+    const v = $(id).value; if (!v) return;
+    if (navigator.share) { try { await navigator.share({ text: v }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    copy(id);
+  }
+  async function paste(id) {
+    try { const t = await navigator.clipboard.readText(); if (t) { $(id).value = t; return; } } catch (e) {}
+    $(id).focus(); toast('دەستی پێدابگرە و Paste هەڵبژێرە');
+  }
+  $('hostShare').onclick = () => share('hostCode');
+  $('hostCopy').onclick = () => copy('hostCode');
+  $('hostPaste').onclick = () => paste('hostAnswer');
+  $('joinShare').onclick = () => share('joinAnswer');
+  $('joinCopy').onclick = () => copy('joinAnswer');
+  $('joinPaste').onclick = () => paste('joinOffer');
+
+  $('rematchBtn').onclick = () => {
+    initAudio();
+    if (mode === 'local') newMatch();
+    else if (mode === 'host') { sim.rematch[0] = true; if (sim.rematch[1]) newMatch(); else { sendLobby(); updateOver(); } }
+    else if (mode === 'guest') { rematch[1] = true; sendR({ t: 'rematch' }); updateOver(); }
+  };
+
+  // ================= قەبارە =================
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const s = Math.min(innerWidth / W, innerHeight / H) * 0.98;
+    cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+    cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+  }
+  addEventListener('resize', resize); resize();
+
+  // ================= دەستکاری =================
+  function toGame(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  function onPtr(e) {
+    if (mode === 'menu') return;
+    let { x, y } = toGame(e);
+    const touch = e.pointerType === 'touch';
+    if (mode === 'local') {
+      const top = y < H / 2;
+      if (touch) y += top ? 28 : -28;
+      const p = sim.pads[top ? 1 : 0]; p.tx = x; p.ty = y;
+      return;
+    }
+    if (touch) y -= 28;                   // دەستەکەکە کەمێک لە سەرووی پەنجەوە بێت
+    if (view() === 1) { x = W - x; y = H - y; }
+    myIn = { x, y }; dirty = true;
+  }
+  cv.addEventListener('pointermove', onPtr);
+  cv.addEventListener('pointerdown', e => { initAudio(); onPtr(e); });
+  document.addEventListener('touchmove', e => { if (mode !== 'menu' && e.target === cv) e.preventDefault(); }, { passive: false });
+
+  function clampMine(p) {
+    return { x: clamp(p.x, PR, W - PR), y: slot === 0 ? clamp(p.y, H / 2, H - PR) : clamp(p.y, PR, H / 2) };
+  }
+
+  // ================= وێنەکێشان =================
+  function glowCircle(x, y, r, c, blur) {
+    ctx.shadowColor = c; ctx.shadowBlur = blur;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  function drawPaddle(x, y, c) {
+    const g = ctx.createRadialGradient(x - 8, y - 8, 4, x, y, PR);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, c); g.addColorStop(1, c + '55');
+    ctx.fillStyle = g; glowCircle(x, y, PR, c, 28);
+    ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, PR * .55, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#05060f'; ctx.beginPath(); ctx.arc(x, y, PR * .25, 0, Math.PI * 2); ctx.fill();
+  }
+  function flipAll() { ctx.translate(W, H); ctx.rotate(Math.PI); }
+
+  function drawRink() {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1a0b2e'); bg.addColorStop(.5, '#0a0d24'); bg.addColorStop(1, '#061a2a');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
+    for (let x = 25; x < W; x += 25) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 25; y < H; y += 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.shadowBlur = 12; ctx.lineWidth = 3; ctx.shadowColor = '#a46bff'; ctx.strokeStyle = '#a46bffaa';
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, 60, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = COL[1] + '88'; ctx.shadowColor = COL[1];
+    ctx.beginPath(); ctx.arc(W / 2, 0, GOAL / 2 + 20, 0, Math.PI); ctx.stroke();
+    ctx.strokeStyle = COL[0] + '88'; ctx.shadowColor = COL[0];
+    ctx.beginPath(); ctx.arc(W / 2, H, GOAL / 2 + 20, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // ژمارە گەورەکان
+    ctx.font = 'bold 120px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let s = 0; s < 2; s++) {
+      ctx.save(); ctx.translate(W / 2, s === 0 ? H * .75 : H * .25);
+      if (mode === 'local' ? s === 1 : view() === 1) ctx.rotate(Math.PI);
+      ctx.fillStyle = COL[s] + '18'; ctx.fillText(score[s], 0, 0); ctx.restore();
+    }
+    // دیوار و گۆڵ
+    ctx.lineWidth = 6; ctx.shadowBlur = 18; ctx.strokeStyle = '#7f8cff'; ctx.shadowColor = '#7f8cff';
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - GOAL / 2, 3); ctx.lineTo(3, 3); ctx.lineTo(3, H - 3); ctx.lineTo(W / 2 - GOAL / 2, H - 3);
+    ctx.moveTo(W / 2 + GOAL / 2, 3); ctx.lineTo(W - 3, 3); ctx.lineTo(W - 3, H - 3); ctx.lineTo(W / 2 + GOAL / 2, H - 3);
+    ctx.stroke();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = COL[1]; ctx.shadowColor = COL[1];
+    ctx.beginPath(); ctx.moveTo(W / 2 - GOAL / 2, 2); ctx.lineTo(W / 2 + GOAL / 2, 2); ctx.stroke();
+    ctx.strokeStyle = COL[0]; ctx.shadowColor = COL[0];
+    ctx.beginPath(); ctx.moveTo(W / 2 - GOAL / 2, H - 2); ctx.lineTo(W / 2 + GOAL / 2, H - 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dtMs = Math.min(100, now - last); last = now;
+    const dt = dtMs / 1000;
+
+    // سیمولەیشن
+    if ((mode === 'host' && connected) || mode === 'local') {
+      if (mode === 'host' && myIn) { sim.pads[0].tx = myIn.x; sim.pads[0].ty = myIn.y; }
+      acc += dtMs; let n = 0;
+      while (acc >= STEP && n < 6) { tick(); acc -= STEP; n++; }
+      if (n === 6) acc = 0;
+      if (n) { const snap = snapshot(); applyState(snap); if (mode === 'host') sendU(snap); }
+    } else acc = 0;
+    if (mode === 'guest' && dirty && myIn) { sendU({ t: 'm', x: Math.round(myIn.x), y: Math.round(myIn.y) }); dirty = false; }
+
+    const t = cv.width / W;
+    ctx.setTransform(t, 0, 0, t, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > .2) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .88; }
+    if (view() === 1) flipAll();
+    drawRink();
+
+    if (k && mode !== 'menu') {
+      for (let i = 0; i < trail.length; i++) {
+        const a = i / trail.length;
+        ctx.fillStyle = 'rgba(255,240,120,' + (a * .35) + ')';
+        ctx.beginPath(); ctx.arc(trail[i][0], trail[i][1], BR * a, 0, Math.PI * 2); ctx.fill();
+      }
+      const pg = ctx.createRadialGradient(k[0] - 5, k[1] - 5, 2, k[0], k[1], BR);
+      pg.addColorStop(0, '#ffffff'); pg.addColorStop(.5, '#ffe873'); pg.addColorStop(1, '#ff9d00');
+      ctx.fillStyle = pg; glowCircle(k[0], k[1], BR, '#ffd000', 25);
+      for (let s = 0; s < 2; s++) {
+        let px = k[2 + s * 2], py = k[3 + s * 2];
+        if (mode === 'guest' && s === slot && myIn && (phase === 'play' || phase === 'countdown')) {
+          const c = clampMine(myIn); px += (c.x - px) * .5; py += (c.y - py) * .5;
+        }
+        drawPaddle(px, py, COL[s]);
+      }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= .94; p.vy *= .94; p.l -= dt * 1.6;
+      if (p.l <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.l; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    if (mode !== 'menu' && k) drawTexts(dt);
+    requestAnimationFrame(loop);
+  }
+
+  function drawTexts(dt) {
+    if (flash) {
+      ctx.fillStyle = flash.c; ctx.globalAlpha = flash.t * .25; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      flash.t -= dt * 2; if (flash.t <= 0) flash = null;
+    }
+    ctx.textBaseline = 'middle';
+    const me = view();
+    for (let s = 0; s < 2; s++) {
+      if (!names[s]) continue;
+      const flip = mode === 'local' && s === 1;
+      const dy = flip || s === me ? 16 : -16;
+      ctx.save(); if (flip) flipAll();
+      ctx.fillStyle = COL[s]; ctx.shadowColor = COL[s]; ctx.shadowBlur = 8;
+      ctx.font = 'bold 14px Tahoma, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(names[s], W - 16, H / 2 + dy);
+      ctx.font = 'bold 22px Tahoma, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(String(score[s]), 16, H / 2 + dy);
+      ctx.restore();
+    }
+    ctx.textAlign = 'center';
+    if (phase === 'countdown' && tm > 0) {
+      const n = Math.ceil(tm / 60), f = (tm % 60) / 60;
+      ctx.font = 'bold ' + (70 + f * 50) + 'px Tahoma, sans-serif';
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .4 + f * .6; ctx.shadowColor = '#a46bff'; ctx.shadowBlur = 30;
+      ctx.fillText(n, W / 2, H / 2); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    }
+    if (goalText) {
+      const g = goalText;
+      ctx.font = 'bold ' + (56 + (1.6 - g.t) * 20) + 'px Tahoma, sans-serif';
+      ctx.fillStyle = COL[g.s]; ctx.shadowColor = COL[g.s]; ctx.shadowBlur = 30; ctx.globalAlpha = Math.min(1, g.t);
+      if (mode === 'local') {
+        ctx.fillText('گۆڵ! 🔥', W / 2, H / 2 + 100);
+        ctx.save(); flipAll(); ctx.fillText('گۆڵ! 🔥', W / 2, H / 2 + 100); ctx.restore();
+      } else ctx.fillText(g.s === slot ? 'گۆڵ! 🔥' : 'ئاخ! 😱', W / 2, H / 2 - 90);
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      g.t -= dt; if (g.t <= 0) goalText = null;
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
