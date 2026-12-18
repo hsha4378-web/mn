@@ -54,7 +54,7 @@ fun FamilyScreen(nc: NavController, jobId: Long, key: String) {
     fun editF(ch: (FamilyEdit) -> FamilyEdit) = scope.launch { repo.editFamily(jobId, key, ch) }
 
     Scaffold(snackbarHost = { SnackbarHost(snack) }, topBar = {
-        TopAppBar(title = { Text(Names.full(fam?.peshmerga).ifEmpty { stringResource(R.string.family) }, maxLines = 1) },
+        TopAppBar(title = { Text(fam?.title?.ifEmpty { null } ?: stringResource(R.string.family), maxLines = 1) },
             navigationIcon = { IconButton(onClick = { nc.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = C.bg))
     }) { pad ->
@@ -103,7 +103,7 @@ fun FamilyScreen(nc: NavController, jobId: Long, key: String) {
                 keys.forEach { k ->
                     val f = all.first { it.key == k }
                     TextButton(onClick = { edit(p.nid) { it.copy(fam = k) }; moveFor = null }) {
-                        Text("${ltr(if (k.startsWith("?")) "—" else k)} · ${Names.full(f.peshmerga).ifEmpty { f.members.first().firstName }}", fontSize = 13.sp)
+                        Text("${ltr(if (k.startsWith("?")) "—" else k.substringBefore('#'))} · ${f.title.ifEmpty { f.members.first().firstName }}", fontSize = 13.sp)
                     }
                 }
             }
@@ -117,7 +117,8 @@ private fun FamilyHeader(f: Family, repo: Repo, edit: (( FamilyEdit) -> FamilyEd
     val upn = remember(f.key) { repo.upnList() }
     Card(colors = CardDefaults.cardColors(containerColor = C.surface)) {
         Column(Modifier.padding(12.dp)) {
-            Text(ltr(if (f.key.startsWith("?")) stringResource(R.string.unknown_family) else f.key), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+            Text(ltr(if (f.key.startsWith("?")) stringResource(R.string.unknown_family) else f.key.substringBefore('#')), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+            f.info?.let { i -> Text("✔ " + stringResource(R.string.in_list) + ": " + listOf(i.name, i.rank, i.group, i.unit).filter { it.isNotBlank() }.joinToString(" · "), color = C.accent, fontSize = 13.sp) }
             f.flags.forEach { FlagLine(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 EditField(stringResource(R.string.upn), f.upn, Modifier.weight(1f)) { v -> edit { it.copy(upn = v) } }

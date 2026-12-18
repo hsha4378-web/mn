@@ -8,6 +8,8 @@ package com.fawj3.cardreader.core
 class Assembler(
     private val dictionary: NameDictionary? = null,
     private val preferAi: Boolean = true,
+    /** Imported peshmerga list. Its NIDs decide who is a peshmerga and split shared family numbers. */
+    private val roster: UpnList? = null,
 ) {
     data class IssueResult(val issue: String, val flag: String)
 
@@ -135,6 +137,7 @@ class Assembler(
             groups.getOrPut(k) { mutableListOf() } += p
         }
         attachLoneWives(groups, pagesOf, personEdits)
+        if (roster != null) splitByRoster(groups, personEdits)
 
         val fams = groups.map { (k, mem) ->
             val fe = familyEdits[k]
@@ -142,6 +145,13 @@ class Assembler(
         }
         for (f in fams) {
             assignRoles(f, personEdits)
+            if (roster != null) {
+                val pesh = f.peshmerga
+                f.info = pesh?.let { roster.byNid(it.nid) ?: roster.match(it) }
+                f.info?.let { i -> if (f.upn.isEmpty()) f.upn = i.upn; if (f.mobile.isEmpty()) f.mobile = i.mobile }
+                if (pesh != null && f.info == null && !f.key.startsWith("?"))
+                    f.flags += Flag("not_in_list", "پێشمەرگە لە لیستی پێشمەرگەکاندا نییە", Severity.INFO)
+            }
             Validator.validate(f)
             f.members.sortWith(compareBy<Person> { it.role.ordinal }.thenBy { it.birth })
         }
@@ -239,12 +249,59 @@ class Assembler(
         }
     }
 
+    private fun first(s: String) = s.trim().split(' ').firstOrNull().orEmpty()
+
+    /**
+     * Several listed peshmerga can share one family number (e.g. a father and his married son
+     * on the same household card). Give each listed peshmerga his own family: children go to
+     * the one whose name is their father's name, a wife to the one whose children name her as
+     * mother (else the closest age). Anything unclear stays with the oldest, flagged.
+     */
+    private fun splitByRoster(groups: MutableMap<String, MutableList<Person>>, edits: Map<String, PersonEdit>) {
+        for ((k, mem) in groups.entries.toList()) {
+            val heads = mem.filter { roster!!.byNid(it.nid) != null && edits[it.nid]?.role.let { r -> r == null || r == "s" } }
+                .sortedBy { it.birth.ifEmpty { "9999" } }
+            if (heads.size < 2) continue
+            val sub = LinkedHashMap<Person, MutableList<Person>>()
+            heads.forEach { sub[it] = mutableListOf(it) }
+            val rest = mem.filter { it !in heads }.toMutableList()
+            // children: father's name = peshmerga's first name
+            for (c in rest.toList()) {
+                val f = first(c.father); if (f.isEmpty()) continue
+                val h = heads.filter { Fuzzy.close(f, it.firstName) }
+                if (h.size == 1) { sub[h[0]]!! += c; rest -= c }
+            }
+            // wives: named as mother by that peshmerga's children, else age closest
+            for (w in rest.filter { it.sex == "F" && (it.age ?: 0) >= 16 }) {
+                val byMother = heads.filter { h -> sub[h]!!.any { it !== h && first(it.mother).isNotEmpty() && Fuzzy.close(first(it.mother), w.firstName) } }
+                val h = byMother.singleOrNull() ?: heads.filter { h ->
+                    sub[h]!!.none { it.sex == "F" && (it.age ?: 0) >= 16 } && !(first(w.father).isNotEmpty() && Fuzzy.close(first(w.father), h.firstName))
+                }.minByOrNull { h -> kotlin.math.abs((h.birth.take(4).toIntOrNull() ?: 0) - (w.birth.take(4).toIntOrNull() ?: 0)) }
+                if (h != null) { sub[h]!! += w; rest -= w }
+            }
+            for (p in rest) {
+                p.flags += Flag("split_unsure", "دڵنیا نییە سەر بە کام پێشمەرگەیە (ژمارەی خێزانی هاوبەش)", Severity.WARN, "role")
+                sub[heads[0]]!! += p
+            }
+            groups.remove(k)
+            for ((h, list) in sub) {
+                list.filter { it !== h }.forEach { it.flags += Flag("split", "جیاکرایەوە بۆ خێزانی ${h.firstName.ifEmpty { h.nid }}", Severity.INFO) }
+                groups.getOrPut("$k#${h.nid}") { mutableListOf() } += list
+            }
+        }
+    }
+
     private fun assignRoles(f: Family, edits: Map<String, PersonEdit>) {
         val mem = f.members
         val fixed = mem.filter { edits[it.nid]?.role != null }
         fixed.forEach { it.role = Role.of(edits[it.nid]!!.role) ?: Role.CHILD }
         val free = mem.filter { it !in fixed }
         var pesh = fixed.firstOrNull { it.role == Role.PESHMERGA }
+        // a person on the imported peshmerga list is the peshmerga of his family
+        if (pesh == null && roster != null) {
+            pesh = free.filter { roster.byNid(it.nid) != null }.minByOrNull { it.birth.ifEmpty { "9999" } }
+            pesh?.role = Role.PESHMERGA
+        }
         if (pesh == null) {
             val adultsM = free.filter { it.sex == "M" && (it.age ?: 0) >= 17 }
             // the peshmerga's first name is the father's name of his children

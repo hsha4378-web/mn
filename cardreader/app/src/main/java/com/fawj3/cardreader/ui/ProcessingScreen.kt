@@ -149,11 +149,14 @@ fun FamilyCard(f: Family, highlight: Boolean, onClick: () -> Unit) {
         border = if (highlight) BorderStroke(2.dp, C.ok) else null, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Names.full(f.peshmerga).ifEmpty { f.members.firstOrNull()?.let { Names.full(it).ifEmpty { it.nid } } ?: "" },
+                Text(f.title.ifEmpty { f.members.firstOrNull()?.let { Names.full(it).ifEmpty { it.nid } } ?: "" },
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
+                if (f.info != null) { Pill("✔ " + stringResource(R.string.in_list), C.accent); Spacer(Modifier.width(4.dp)) }
                 if (problems > 0) Pill(stringResource(R.string.flag_count, problems), C.warn) else Pill(stringResource(R.string.all_good), C.ok)
             }
-            Text(ltr(if (f.key.startsWith("?")) stringResource(R.string.unknown_family) else f.key) + " · " + stringResource(R.string.people_n, f.members.size),
+            Text(listOfNotNull(f.upn.takeIf { it.isNotEmpty() }?.let { "UPN " + ltr(it) }, f.info?.group?.takeIf { it.isNotEmpty() },
+                    ltr(if (f.key.startsWith("?")) stringResource(R.string.unknown_family) else f.key.substringBefore('#')),
+                    stringResource(R.string.people_n, f.members.size)).joinToString(" · "),
                 color = C.dim, fontSize = 12.sp)
             Text(f.members.joinToString("، ") { (it.firstName.ifEmpty { "؟" }) + " (" + roleShort(it.role) + ")" }, fontSize = 13.sp, maxLines = 2)
         }

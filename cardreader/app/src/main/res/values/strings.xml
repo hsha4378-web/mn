@@ -122,8 +122,13 @@
     <string name="name_dict">فەرهەنگی ناوەکان</string>
     <string name="name_dict_import">هێنانی لیستی ناو (Excel/CSV)</string>
     <string name="name_dict_n">%1$d ناو</string>
-    <string name="upn_list">لیستی UPN (مووچە)</string>
-    <string name="upn_import">هێنانی لیستی UPN (Excel/CSV)</string>
+    <string name="upn_list">لیستی پێشمەرگەکان (ناو، UPN، ژمارەی نیشتمانی)</string>
+    <string name="upn_import">هێنانی ئێکسڵی پێشمەرگەکان</string>
+    <string name="upn_help">ئێکسڵێک کە ناوی پێشمەرگە، UPN و ژمارەی کارتی نیشتمانیی تێدایە. هەر کارتێک ژمارەکەی لە لیستەکەدا بێت دەبێتە پێشمەرگە و خێزانێکی جیای بە ناوی خۆیەوە بۆ دروست دەکرێت — تەنانەت ئەگەر چەند پێشمەرگەیەک یەک ژمارەی خێزانییان هەبێت. ستوونی «گروپ»، «پلە»، «ز» و «مۆبایل»یش ئارەزوومەندانەن.</string>
+    <string name="in_list">لە لیستدایە</string>
+    <string name="all_groups">هەموو گروپەکان</string>
+    <string name="missing_title">لە لیستدان بەڵام کارتیان نەدۆزرایەوە (%1$d)</string>
+    <string name="credit">ئەم سیستەمە لەلایەن هاوکار باقی و بەڵێن غەریب دروست کراوە</string>
     <string name="upn_n">%1$d کەس</string>
     <string name="clear_lists">سڕینەوەی لیستەکان</string>
     <string name="app_pin">قفڵی PIN</string>

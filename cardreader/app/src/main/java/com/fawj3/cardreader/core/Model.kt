@@ -111,7 +111,12 @@ data class Family(
     var mobile: String = "",
     var newlyMarried: Boolean = false,
     val flags: MutableList<Flag> = mutableListOf(),
+    /** The peshmerga's row in the imported list (name, UPN, NID, group …), when matched. */
+    var info: com.fawj3.cardreader.export.UpnInfo? = null,
 ) {
+    /** Shown name of the family: the peshmerga's name from the list, else the name read from the card. */
+    val title: String get() = info?.name?.takeIf { it.isNotBlank() }
+        ?: peshmerga?.let { listOf(it.name, it.father, it.grand).filter { s -> s.isNotBlank() }.joinToString(" ") }.orEmpty()
     val peshmerga get() = members.firstOrNull { it.role == Role.PESHMERGA }
     val wife get() = members.firstOrNull { it.role == Role.WIFE }
     val children get() = members.filter { it.role == Role.CHILD }

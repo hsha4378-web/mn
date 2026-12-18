@@ -113,3 +113,44 @@ class DatesAndAssembleTest {
         assertEquals("", contractDigits("—"))
     }
 }
+
+class RosterTest {
+    private fun back(nid: String, birth: String, sex: String, fam: String) =
+        BackRead(Mrz(nid, "A1", birth, sex, "2031-01-01", "", true, true, true), emptyList(), fam, Box(0, 0, 10, 10), Box(0, 0, 10, 10), "")
+    private fun front(nid: String, name: String, father: String, grand: String, mother: String = "") =
+        FrontRead(nid, Box(0, 0, 10, 10), Box(0, 0, 10, 10), Box(0, 0, 10, 10), FrontNames(name, father, grand, mother, "", null, "gemini"))
+
+    @Test fun splitsSharedFamilyNumberPerListedPeshmerga() {
+        val fam = "1315L0M73740011901"
+        // father (listed) and his married son (also listed) still on one household card number
+        val pages = listOf(PageResult(0, listOf(
+            back("196001010001", "1960-01-01", "M", fam), back("196301010002", "1963-01-01", "F", fam),
+            back("198801010003", "1988-01-01", "M", fam), back("199201010004", "1992-01-01", "F", fam),
+            back("201501010005", "2015-01-01", "M", fam), back("200501010006", "2005-01-01", "F", fam),
+        ), listOf(
+            front("196001010001", "جبار", "حسن", "علی"), front("196301010002", "فاطمە", "عمر", "علی"),
+            front("198801010003", "ئاکار", "جبار", "حسن", "فاطمە"), front("199201010004", "دنیا", "کریم", "رشید"),
+            front("201501010005", "ئادەم", "ئاکار", "جبار", "دنیا"), front("200501010006", "سارا", "جبار", "حسن", "فاطمە"),
+        ), 10))
+        val roster = UpnList.fromRows(listOf(
+            listOf("UPN", "ناوی پێشمەرگە", "ژمارەی کارتی نیشتمانی", "گروپ"),
+            listOf("U1", "جبار حسن علی", "196001010001", "G1"),
+            listOf("U2", "ئاکار جبار حسن", "198801010003", "G2"),
+        ))
+        val fams = Assembler(roster = roster).build(pages)
+        assertEquals(2, fams.size)
+        val f1 = fams.first { it.upn == "U1" }; val f2 = fams.first { it.upn == "U2" }
+        assertEquals("جبار حسن علی", f1.title); assertEquals("ئاکار جبار حسن", f2.title)
+        assertEquals("196001010001", f1.peshmerga?.nid); assertEquals("196301010002", f1.wife?.nid)
+        assertEquals(listOf("200501010006"), f1.children.map { it.nid })
+        assertEquals("198801010003", f2.peshmerga?.nid); assertEquals("199201010004", f2.wife?.nid)
+        assertEquals(listOf("201501010005"), f2.children.map { it.nid })
+        assertTrue(roster.missing(fams).isEmpty())
+    }
+
+    @Test fun listWithoutHeaderAndScientificNids() {
+        val l = UpnList.fromRows(listOf(listOf("U7", "کارزان علی محمد", "1.98501010007E11")))
+        assertEquals("198501010007", l.entries.single().nid); assertEquals("U7", l.entries.single().upn)
+        assertEquals("کارزان علی محمد", l.entries.single().name)
+    }
+}

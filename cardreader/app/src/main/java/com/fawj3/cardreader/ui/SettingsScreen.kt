@@ -102,6 +102,7 @@ fun SettingsScreen(nc: NavController) {
             OutlinedButton(onClick = { dictPick.launch(types) }) { Text(stringResource(R.string.name_dict_import)) }
 
             SectionTitle(stringResource(R.string.upn_list))
+            Text(stringResource(R.string.upn_help), color = C.dim, fontSize = 13.sp)
             Text(stringResource(R.string.upn_n, upnN), color = C.dim)
             OutlinedButton(onClick = { upnPick.launch(types) }) { Text(stringResource(R.string.upn_import)) }
             if (dictN > 0 || upnN > 0) TextButton(onClick = { repo.clearLists(); dictN = 0; upnN = 0 }) { Text(stringResource(R.string.clear_lists), color = C.err) }
@@ -121,6 +122,7 @@ fun SettingsScreen(nc: NavController) {
                     if (++taps >= 7) { s.devMode = true; scope.launch { snack.showSnackbar(devMsg) } }
                 }, onLongClick = { s.devMode = true; nc.navigate("accuracy") }))
             if (s.devMode) TextButton(onClick = { nc.navigate("accuracy") }) { Text(stringResource(R.string.accuracy)) }
+            CreditFooter()
         }
     }
 

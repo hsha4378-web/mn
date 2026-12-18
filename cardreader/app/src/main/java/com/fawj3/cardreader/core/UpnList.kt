@@ -7,11 +7,22 @@ import com.fawj3.cardreader.export.UpnInfo
  * rank, unit … for exports. Columns are detected from the header row by keywords.
  */
 class UpnList(val entries: List<UpnInfo>) {
-    private val byNid = entries.filter { it.nid.isNotEmpty() }.associateBy { it.nid }
+    private val nidMap = entries.filter { it.nid.isNotEmpty() }.associateBy { it.nid }
+
+    fun byNid(nid: String): UpnInfo? = nidMap[nid]
+
+    /** Listed peshmerga with no card found in this job. */
+    fun missing(families: List<Family>): List<UpnInfo> {
+        val nids = families.flatMap { f -> f.members.map { it.nid } }.toSet()
+        val matched = families.mapNotNull { it.info }.toSet()
+        return entries.filter { e -> e !in matched && (e.nid.isEmpty() || e.nid !in nids) }
+    }
+
+    val groups: List<String> get() = entries.map { it.group }.filter { it.isNotBlank() }.distinct().sorted()
 
     fun match(pesh: Person?): UpnInfo? {
         pesh ?: return null
-        byNid[pesh.nid]?.let { return it }
+        nidMap[pesh.nid]?.let { return it }
         if (pesh.name.isEmpty()) return null
         val full = CardText.fold(listOf(pesh.name, pesh.father, pesh.grand).joinToString(" "))
         val words = full.split(' ').filter { it.isNotEmpty() }
@@ -30,7 +41,7 @@ class UpnList(val entries: List<UpnInfo>) {
             "upn" to listOf("upn"),
             "nid" to listOf("نیشتمانی", "national", "nid", "البطاقة", "الوطنية", "ناسنامە"),
             "z" to listOf("ژ.ز", "ز.", "رقم الزمني", "zno", "ژمارەی ز"),
-            "name" to listOf("ناو", "name", "الاسم", "اسم"),
+            "name" to listOf("ناو", "پێشمەرگە", "name", "الاسم", "اسم"),
             "rank" to listOf("پلە", "rank", "الرتبة", "رتبة"),
             "group" to listOf("گروپ", "group", "مجموعة", "فەوج", "فوج"),
             "unit" to listOf("یەکە", "unit", "الوحدة", "وحدة", "شوێن"),
@@ -47,9 +58,23 @@ class UpnList(val entries: List<UpnInfo>) {
                 if (i >= 0) col[k] = i
             }
             if (!col.containsKey("z")) header.indexOfFirst { it.trim() == "ز" }.takeIf { it >= 0 }?.let { col["z"] = it }
+            var start = hi + 1
+            if (!col.containsKey("nid") || !col.containsKey("name")) {
+                // no recognisable header: guess the columns from the data itself
+                val sample = rows.take(30)
+                val ncol = sample.maxOf { it.size }
+                fun share(c: Int, rx: Regex) = sample.count { r -> rx.matches(com.fawj3.cardreader.export.XlsxReader.plainNumber(CardText.asciiDigits(r.getOrElse(c) { "" }).trim())) }
+                val nidC = (0 until ncol).maxBy { share(it, Regex("[12]\\d{11}")) }
+                if (!col.containsKey("nid") && share(nidC, Regex("[12]\\d{11}")) > 0) col["nid"] = nidC
+                val nameC = (0 until ncol).filter { it != col["nid"] }.maxBy { c -> sample.count { r -> r.getOrElse(c) { "" }.count { ch -> ch in '\u0600'..'\u06FF' } >= 3 } }
+                if (!col.containsKey("name")) col["name"] = nameC
+                if (!col.containsKey("upn")) (0 until ncol).filter { it != col["nid"] && it != col["name"] }
+                    .maxByOrNull { share(it, Regex("[A-Za-z0-9-]{2,20}")) }?.let { if (share(it, Regex("[A-Za-z0-9-]{2,20}")) > 0) col["upn"] = it }
+                if (header.none { h -> KEYS.values.flatten().any { h.lowercase().contains(it.lowercase()) } }) start = 0
+            }
             fun get(r: List<String>, k: String) = col[k]?.let { r.getOrNull(it) }?.trim().orEmpty()
-            val list = rows.drop(hi + 1).mapNotNull { r ->
-                val nid = CardText.asciiDigits(get(r, "nid")).filter { it.isDigit() }
+            val list = rows.drop(start).mapNotNull { r ->
+                val nid = com.fawj3.cardreader.export.XlsxReader.plainNumber(CardText.asciiDigits(get(r, "nid"))).filter { it.isDigit() }
                 val e = UpnInfo(get(r, "upn"), get(r, "name"), nid, get(r, "z"), get(r, "rank"), get(r, "group"), get(r, "unit"), get(r, "mobile"))
                 if (e.upn.isEmpty() && e.nid.isEmpty() && e.name.isEmpty()) null else e
             }

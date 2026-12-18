@@ -67,7 +67,7 @@ class Exporter(private val ctx: Context) {
 
     fun scanCheck(fams: List<Family>): Saved {
         val upn = Repo.get(ctx).upnList()
-        val txt = ScanCheckExport.build(fams, { f -> upn?.match(f.peshmerga) })
+        val txt = ScanCheckExport.build(fams, { f -> f.info ?: upn?.match(f.peshmerga) })
         return save("scan_check_patch", "txt", "text/plain", txt.toByteArray())
     }
 
@@ -87,7 +87,7 @@ class Exporter(private val ctx: Context) {
         ZipOutputStream(out).use { zip ->
             for (f in fams) {
                 val pesh = f.peshmerga ?: continue
-                val info = upn?.match(pesh)
+                val info = f.info ?: upn?.match(pesh)
                 val pages = f.members.flatMap { listOf(it.backPage, it.frontPage) }.filter { it >= 0 }.distinct().sorted()
                 if (pages.isEmpty()) continue
                 val imgs = pages.mapNotNull { pg ->
@@ -98,7 +98,7 @@ class Exporter(private val ctx: Context) {
                     PdfWriter.Image(file.readBytes(), o.outWidth, o.outHeight)
                 }
                 if (imgs.isEmpty()) continue
-                var folder = ("ز" + (info?.zNo?.ifEmpty { null } ?: "؟") + " - " + Names.full(pesh)).replace(Regex("[/\\\\:*?\"<>|]"), " ").trim()
+                var folder = ("ز" + (info?.zNo?.ifEmpty { null } ?: "؟") + " - " + f.title.ifEmpty { Names.full(pesh) }).replace(Regex("[/\\\\:*?\"<>|]"), " ").trim()
                 var k = 2; val base = folder
                 while (!usedNames.add(folder)) folder = "$base ($k)".also { k++ }
                 val file = "فۆڕمی دەرماڵە.pdf"

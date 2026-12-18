@@ -120,12 +120,7 @@ class Repo(private val ctx: Context) {
     ) { pages, pe, fe, _ ->
         val pEdits = pe.associate { it.nid to Json.personEdit(it.json) }
         val fEdits = fe.associate { it.key to Json.familyEdit(it.json) }
-        val fams = Assembler(dictionary(), settings.preferAi).build(pages, pEdits, fEdits)
-        val upn = upnList()
-        if (upn != null) for (f in fams) if (f.upn.isEmpty()) upn.match(f.peshmerga)?.let { info ->
-            f.upn = info.upn; if (f.mobile.isEmpty()) f.mobile = info.mobile
-        }
-        fams
+        Assembler(dictionary(), settings.preferAi, upnList()).build(pages, pEdits, fEdits)
     }.flowOn(Dispatchers.Default)
 
     suspend fun editPerson(job: Long, nid: String, change: (PersonEdit) -> PersonEdit) {

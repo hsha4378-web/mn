@@ -112,3 +112,10 @@ fun BigButton(text: String, icon: @Composable (() -> Unit)? = null, modifier: Mo
 
 /** Western digits for numbers, but keeps the text RTL-friendly. */
 fun ltr(s: String) = "\u2066$s\u2069"
+
+/** Small credit line shown at the bottom of the main screens. */
+@Composable
+fun CreditFooter(modifier: Modifier = Modifier) {
+    Text(androidx.compose.ui.res.stringResource(com.fawj3.cardreader.R.string.credit), color = C.dim.copy(alpha = 0.7f), fontSize = 11.sp,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = modifier.fillMaxWidth().padding(vertical = 8.dp))
+}

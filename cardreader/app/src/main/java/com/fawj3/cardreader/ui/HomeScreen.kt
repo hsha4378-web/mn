@@ -45,7 +45,7 @@ fun HomeScreen(nc: NavController) {
         if (uris.isNotEmpty()) scope.launch { busy = true; val id = runCatching { repo.newImagesJob(uris) }.getOrNull(); busy = false; if (id != null) nc.navigate("job/$id") }
     }
 
-    Scaffold(topBar = {
+    Scaffold(bottomBar = { CreditFooter(Modifier.navigationBarsPadding()) }, topBar = {
         TopAppBar(title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
             actions = {
                 Pill(if (repo.settings.geminiReady) stringResource(R.string.online_badge) else stringResource(R.string.offline_badge),
