@@ -17,6 +17,8 @@ data class FamilyEdit(
     val upn: String = "",
     val mobile: String = "",
     val newlyMarried: Boolean = false,
+    /** Roster entry picked by the user when no card NID of the family is on the roster. */
+    val rosterNid: String = "",
 )
 
 /** Digits only from a contract number such as `351/م.ن/2008` → `351`. */

@@ -1,5 +1,7 @@
 package com.fawj3.cardreader.core
 
+import kotlin.math.abs
+
 /**
  * Builds people and families from the page results:
  * fronts ↔ backs by NID, families by family number, roles, issue dates, then all
@@ -20,23 +22,65 @@ class Assembler(
         const val F_MISSING = "نییە"
         const val F_OK = "ok"
 
-        /** Issue date from the dates read on the back + the expiry/birth rules (10y adults, 6y children, age-12 cap). */
+        private val SWAPS = mapOf('1' to "7", '7' to "1", '3' to "8", '8' to "30", '5' to "6", '6' to "5", '0' to "8")
+
+        /** The date itself, then every single-digit OCR swap (1↔7, 3↔8, 5↔6, 0↔8) that is still a valid date. */
+        fun swapVariants(d: String): List<String> {
+            val out = mutableListOf(d)
+            for (i in d.indices) for (a in SWAPS[d[i]] ?: continue) {
+                val t = d.substring(0, i) + a + d.substring(i + 1)
+                if (Dates.parse(t) != null) out += t
+            }
+            return out
+        }
+
+        /**
+         * Issue date from the issue-date readings + the expiry/birth rules: adults 10 years, children
+         * 6 years (expiry = issue + 6y − 1 day) or capped at age 12 (expiry = birth + 12y − 1 day).
+         * A reading that breaks the rule is retried with digit swaps; if still wrong it is kept and
+         * marked; if nothing was read it is computed (6y/10y) or left for a scan (age-12 cap).
+         */
         fun issueFor(dates: List<String>, expiry: String?, birth: String?): IssueResult {
-            val ocr = dates.filter { it != expiry && it != birth }
+            val ocr = dates.filter { it.isNotEmpty() && it != expiry && it != birth }.distinct()
             if (expiry.isNullOrEmpty()) return IssueResult(ocr.firstOrNull() ?: "", if (ocr.isNotEmpty()) F_OK else F_MISSING)
             val a10 = Dates.issueFrom(expiry, 10); val a6 = Dates.issueFrom(expiry, 6)
-            ocr.firstOrNull { it == a10 || it == a6 }?.let { return IssueResult(it, F_OK) }
             val cap = !birth.isNullOrEmpty() && Dates.age12Cap(birth) == expiry
-            if (cap) {
-                val c = ocr.firstOrNull { it < expiry && it > birth }
-                return if (c != null) IssueResult(c, F_OK) else IssueResult("", F_NEEDS_SCAN)
-            }
-            ocr.firstOrNull { it < expiry && it > "2015" }?.let { return IssueResult(it, F_MISMATCH) }
+            fun fits(d: String) = d == a10 || d == a6 || (cap && d < expiry && d > birth!! && d >= Dates.addYears(expiry, -6))
+            ocr.firstOrNull { fits(it) }?.let { return IssueResult(it, F_OK) }
+            for (d in ocr) swapVariants(d).drop(1).firstOrNull { fits(it) }?.let { return IssueResult(it, F_OK) }
+            if (cap && ocr.isEmpty()) return IssueResult("", F_NEEDS_SCAN)
+            ocr.firstOrNull { it < expiry && it > "2010" }?.let { return IssueResult(it, F_MISMATCH) }
+            if (cap) return IssueResult("", F_NEEDS_SCAN)
             // minors (under 18 when the card was issued) get 6-year cards
             val ageAtA10 = if (birth.isNullOrEmpty()) null else Dates.parse(a10)?.let { Dates.ageOn(birth, it) }
             val d = if (ageAtA10 != null && ageAtA10 < 18) a6 else a10
             return IssueResult(d, F_COMPUTED)
         }
+
+        /** Rough Latin → Arabic-script spelling for a name known only from the MRZ. */
+        fun fromLatin(mrz: String): String {
+            var t = mrz.uppercase().replace("KH", "K").replace("X", "")
+            val sb = StringBuilder()
+            var i = 0
+            while (i < t.length) {
+                val two = t.substring(i, minOf(t.length, i + 2))
+                val m = when (two) { "SH" -> "ش"; "CH" -> "چ"; "ZH" -> "ژ"; "GH" -> "غ"; else -> null }
+                if (m != null) { sb.append(m); i += 2; continue }
+                val c = t[i]
+                sb.append(when (c) {
+                    'A' -> if (i == 0) "ئا" else "ا"; 'B' -> "ب"; 'C' -> "ک"; 'D' -> "د"; 'E' -> if (i == 0) "ئە" else "ە"; 'F' -> "ف"; 'G' -> "گ"
+                    'H' -> if (i == t.length - 1) "ە" else "ه"; 'I' -> if (i == 0) "ئی" else "ی"; 'J' -> "ج"; 'K' -> "ک"; 'L' -> "ل"; 'M' -> "م"
+                    'N' -> "ن"; 'O' -> if (i == 0) "ئۆ" else "ۆ"; 'P' -> "پ"; 'Q' -> "ق"; 'R' -> "ر"; 'S' -> "س"; 'T' -> "ت"
+                    'U' -> "و"; 'V' -> "ڤ"; 'W' -> "و"; 'Y' -> "ی"; 'Z' -> "ز"; else -> ""
+                })
+                i++
+            }
+            return sb.toString()
+        }
+
+        /** Boys born before this date are not counted for the allowance. */
+        const val BOYS_FROM = "2009-01-01"
+        const val MAX_CHILDREN = 4
     }
 
     fun build(
@@ -54,41 +98,80 @@ class Assembler(
             backs.getOrPut(n) { mutableListOf() } += p.page to b
         }
         for ((nid, list) in backs) {
-            val (page, b) = list.maxBy { (_, r) -> (if (r.mrz.okBirth) 1 else 0) + (if (r.mrz.okExpiry) 1 else 0) + (if (r.fam != null) 1 else 0) + r.dates.size * 0.1 }
-            val allDates = (b.dates + list.flatMap { it.second.dates }).distinct()
-            val iss = issueFor(allDates, b.mrz.expiry, b.mrz.birth)
+            val (page, b) = list.maxBy { (_, r) -> (if (r.mrz.okBirth) 1 else 0) + (if (r.mrz.okExpiry) 1 else 0) + (if (r.fam != null) 1 else 0) + r.dates.size * 0.1 + (if (r.via == "card") 0.5 else 0.0) }
+            val reads = listOf(b) + list.map { it.second }.filter { it !== b }
+            val birthTxt = reads.firstNotNullOfOrNull { it.birthTxt }.orEmpty()
+            val expTxt = reads.firstNotNullOfOrNull { it.expiryTxt }.orEmpty()
+            // MRZ (checksum) first; the printed date only when the checksum failed
+            var birth = b.mrz.birth.orEmpty(); var expiry = b.mrz.expiry.orEmpty()
+            val bFromTxt = !b.mrz.okBirth && birthTxt.isNotEmpty() && birthTxt != birth
+            val eFromTxt = !b.mrz.okExpiry && expTxt.isNotEmpty() && expTxt != expiry
+            if (bFromTxt) birth = birthTxt
+            if (eFromTxt) expiry = expTxt
+            val issueC = reads.flatMap { CardReader.issueCandidates(it) }.filter { it != expiry && it != birth }
+            val iss = issueFor(issueC, expiry.ifEmpty { null }, birth.ifEmpty { null })
             val fam = b.fam ?: list.firstNotNullOfOrNull { it.second.fam } ?: ""
-            val p = Person(nid, birth = b.mrz.birth ?: "", sex = b.mrz.sex ?: "", expiry = b.mrz.expiry ?: "",
+            val p = Person(nid, birth = birth, sex = b.mrz.sex ?: "", expiry = expiry,
                 issue = iss.issue, issueFlag = iss.flag, fam = fam, famRead = fam, mrzName = b.mrz.name ?: "",
                 hasBack = true, backPage = page, backBox = b.cardBox, mrzBox = b.mrzBox,
-                mrzOk = b.mrz.okBirth && b.mrz.okExpiry)
-            if (!b.mrz.okBirth) p.flags += Flag("mrz_birth", "checksumی لەدایکبوون سەرکەوتوو نەبوو", Severity.ERROR, "birth")
-            if (!b.mrz.okExpiry) p.flags += Flag("mrz_exp", "checksumی بەسەرچوون سەرکەوتوو نەبوو", Severity.ERROR, "expiry")
+                mrzOk = b.mrz.okBirth && b.mrz.okExpiry, docNo = b.mrz.docNo.orEmpty(), birthTxt = birthTxt, expiryTxt = expTxt)
+            if (!b.mrz.okBirth) p.flags += Flag("mrz_birth", if (bFromTxt) "checksumی لەدایکبوون سەرکەوتوو نەبوو — لە دەقی پشتەوە وەرگیرا" else "checksumی لەدایکبوون سەرکەوتوو نەبوو",
+                if (bFromTxt) Severity.WARN else Severity.ERROR, "birth")
+            if (!b.mrz.okExpiry) p.flags += Flag("mrz_exp", if (eFromTxt) "checksumی بەسەرچوون سەرکەوتوو نەبوو — لە دەقی پشتەوە وەرگیرا" else "checksumی بەسەرچوون سەرکەوتوو نەبوو",
+                if (eFromTxt) Severity.WARN else Severity.ERROR, "expiry")
+            if (b.mrz.okBirth && birthTxt.isNotEmpty() && birthTxt != birth)
+                p.flags += Flag("birth_txt", "لەدایکبوون: MRZ ($birth) ≠ دەقی پشتەوە ($birthTxt)", Severity.WARN, "birth", birthTxt)
+            if (b.mrz.okExpiry && expTxt.isNotEmpty() && expTxt != expiry)
+                p.flags += Flag("exp_txt", "بەسەرچوون: MRZ ($expiry) ≠ دەقی پشتەوە ($expTxt)", Severity.WARN, "expiry", expTxt)
             if (b.mrz.repaired) p.flags += Flag("mrz_fix", "پیتێکی MRZ بە checksum ڕاستکرایەوە", Severity.INFO)
             if (fam.isEmpty()) p.flags += Flag("no_fam", "ژمارەی خێزانی نەخوێندرایەوە", Severity.ERROR, "fam")
             people[nid] = p
             pagesOf.getOrPut(nid) { mutableSetOf() } += list.map { it.first }
         }
 
-        // 2. fronts → exact NID, else unique Hamming ≤ 2
+        // 2. pair fronts with backs: doc number → NID (exact, Hamming ≤ 2) → position → names
+        val byDoc = people.values.filter { it.docNo.length == 9 }.groupBy { it.docNo }
+        val frontOnly = ArrayList<Person>()
         for (pg in pages) for (f in pg.fronts) {
-            var key: String? = if (people.containsKey(f.nid)) f.nid else null
+            var key: String? = null
+            var how = ""
+            f.docNo?.let { d -> byDoc[d]?.singleOrNull { !it.hasFront }?.let { key = it.nid; how = "doc" } }
+            if (key == null && people.containsKey(f.nid) && people[f.nid]!!.hasBack) key = f.nid
             if (key == null) {
-                val c = people.keys.filter { it.length == f.nid.length && Fuzzy.hamming(it, f.nid) <= 2 && !people[it]!!.hasFront }
-                if (c.size == 1) key = c[0]
+                val c = people.values.filter { it.hasBack && !it.hasFront && it.nid.length == f.nid.length && Fuzzy.hamming(it.nid, f.nid) <= 2 }
+                if (c.size == 1) { key = c[0].nid; how = "ham" }
             }
+            if (key == null && people[f.nid]?.hasFront == true) { pagesOf.getOrPut(f.nid) { mutableSetOf() } += pg.page; continue }
             if (key == null) {
                 key = f.nid
-                people[key] = Person(f.nid).also {
-                    it.flags += Flag("no_back", "پشتی کارتەکە نەدۆزرایەوە (بەروار و MRZ نییە)", Severity.ERROR)
-                }
+                people[f.nid] = Person(f.nid).also { frontOnly += it }
             }
             val p = people[key]!!
-            pagesOf.getOrPut(key) { mutableSetOf() } += pg.page
+            pagesOf.getOrPut(key!!) { mutableSetOf() } += pg.page
             if (p.hasFront) continue
-            p.hasFront = true; p.frontNid = f.nid; p.frontPage = pg.page; p.frontBox = f.cardBox; p.nameBox = f.nameBox
-            applyNames(p, f)
-            if (key != f.nid) p.flags += Flag("nid_diff", "ژمارەی ڕووی کارت (${f.nid}) لەگەڵ MRZ جیاوازە", Severity.WARN, "nid")
+            attachFront(p, f, pg.page)
+            if (key != f.nid) p.flags += Flag("nid_diff", "ژمارەی ڕووی کارت (${f.nid}) ≠ MRZ (${p.nid})" + if (how == "doc") " — بە ژمارەی بەڵگەنامە جووت کرا" else "",
+                Severity.ERROR, "nid", null)
+        }
+        // 2b. same row on the same page: a back on one side, its front on the other
+        val lonelyBacks = { people.values.filter { it.hasBack && !it.hasFront } }
+        for (f in frontOnly.toList()) {
+            val fb = f.frontBox ?: continue
+            val c = lonelyBacks().filter { b ->
+                val bb = b.backBox ?: return@filter false
+                b.backPage == f.frontPage && abs(bb.cy - fb.cy) < 0.35 * (bb.h + fb.h) / 2 &&
+                    bb.h.toDouble() / maxOf(1, fb.h) in 0.75..1.33 && (bb.x1 <= fb.x0 + fb.w * 0.2 || fb.x1 <= bb.x0 + bb.w * 0.2)
+            }.minByOrNull { b -> abs(b.backBox!!.cy - fb.cy) + 0.1 * abs(b.backBox!!.cx - fb.cx) } ?: continue
+            pairFrontOnly(f, c, people, pagesOf, "pair_pos", "بە شوێن جووت کرا (هەمان ڕیز لە لاپەڕە ${f.frontPage + 1})")
+            frontOnly -= f
+        }
+        // 2c. names: the front's first name agrees with the back's MRZ name (and sex)
+        for (f in frontOnly.toList()) {
+            if (f.name.isEmpty()) continue
+            val c = lonelyBacks().filter { b -> b.mrzName.isNotEmpty() && Translit.mrzAgrees(f.name, b.mrzName) && (f.sex.isEmpty() || b.sex.isEmpty() || f.sex == b.sex) }
+            if (c.size != 1) continue
+            pairFrontOnly(f, c[0], people, pagesOf, "pair_name", "بە ناو جووت کرا (MRZ ${c[0].mrzName})")
+            frontOnly -= f
         }
 
         // 3. merges and deletions chosen by the user
@@ -106,7 +189,8 @@ class Assembler(
         for (p in people.values) personEdits[p.nid]?.let { applyEdit(p, it) }
 
         for (p in people.values) {
-            if (!p.hasFront) p.flags += Flag("no_front", "ڕووی کارت نەدۆزرایەوە (ناو نییە)", Severity.ERROR, "name")
+            if (!p.hasFront) p.flags += Flag("no_front", "ڕووی کارت نەدۆزرایەوە", Severity.ERROR, "name")
+            if (!p.hasBack) p.flags += Flag("no_back", "پشتی کارتەکە نەدۆزرایەوە (بەروار و MRZ نییە)", Severity.ERROR)
             if (!Regex("^\\d{12}$").matches(p.nid)) p.flags += Flag("nid_len", "ژمارەی نیشتمانی ١٢ ژمارە نییە", Severity.ERROR, "nid")
             val y = p.nid.take(4).toIntOrNull()
             if (y != null && y in 1900..2035 && p.birth.length >= 4 && p.birth.take(4).toInt() != y)
@@ -145,13 +229,10 @@ class Assembler(
         }
         for (f in fams) {
             assignRoles(f, personEdits)
-            if (roster != null) {
-                val pesh = f.peshmerga
-                f.info = pesh?.let { roster.byNid(it.nid) ?: roster.match(it) }
-                f.info?.let { i -> if (f.upn.isEmpty()) f.upn = i.upn; if (f.mobile.isEmpty()) f.mobile = i.mobile }
-                if (pesh != null && f.info == null && !f.key.startsWith("?"))
-                    f.flags += Flag("not_in_list", "پێشمەرگە لە لیستی پێشمەرگەکاندا نییە", Severity.INFO)
-            }
+            if (roster != null) applyRoster(f, familyEdits[f.key])
+            FamilyRules.fillNames(f, dictionary)
+            FamilyRules.checkNames(f, dictionary)
+            FamilyRules.children(f)
             Validator.validate(f)
             f.members.sortWith(compareBy<Person> { it.role.ordinal }.thenBy { it.birth })
         }
@@ -160,33 +241,83 @@ class Assembler(
 
     private fun applyNames(p: Person, f: FrontRead) {
         val off = f.names; val ai = f.namesAi
-        val chosen: FrontNames? = when {
-            ai != null && off != null && p.mrzName.isNotEmpty() && ai.name.isNotEmpty() && off.name.isNotEmpty() ->
-                if (!preferAi && Translit.mismatch(off.name, p.mrzName) < Translit.mismatch(ai.name, p.mrzName)) off
-                else if (Translit.mismatch(off.name, p.mrzName) + 0.25 < Translit.mismatch(ai.name, p.mrzName)) off else ai
-            ai != null && (ai.name.isNotEmpty() || off == null) -> ai
-            else -> off
-        }
-        if (chosen == null) {
+        if (off == null && ai == null) {
             p.flags += Flag("names_wait", "ناوەکان هێشتا نەخوێندراونەتەوە", Severity.WARN, "name"); return
         }
-        p.name = Translit.fixLeadingHamza(CardText.stripLabel(chosen.name), p.mrzName)
-        p.father = CardText.stripLabel(chosen.father)
-        p.grand = CardText.stripLabel(chosen.grand)
-        p.mother = CardText.stripLabel(chosen.mother)
-        p.motherFather = CardText.stripLabel(chosen.motherFather)
-        p.nameEngine = chosen.engine
-        if (p.sex.isEmpty() && chosen.sex != null) p.sex = chosen.sex
-        else if (chosen.sex != null && p.sex.isNotEmpty() && chosen.sex != p.sex)
-            p.flags += Flag("sex_diff", "ڕەگەز لە ڕوو و پشتی کارت جیاوازە", Severity.WARN, "sex")
-        if (chosen.engine == "tesseract")
-            p.flags += Flag("names_offline", "ناو بە خوێندنەوەی ئۆفلاین — پێویستی بە پشکنین", Severity.WARN, "name")
-        dictionary?.let { d ->
-            listOf("name" to p.name, "father" to p.father, "grand" to p.grand, "mother" to p.mother).forEach { (field, v) ->
-                val best = d.correct(v)
-                if (best != null && best != v) p.flags += Flag("dict_$field", "لە فەرهەنگی ناوەکان: $best", Severity.INFO, field, best)
-            }
+        // first name: the reading that agrees with the MRZ wins; then the preferred engine
+        fun ok(n: FrontNames?) = n != null && n.name.isNotBlank() && p.mrzName.isNotEmpty() && Translit.mrzAgrees(CardText.normalizeName(n.name), p.mrzName)
+        val main: FrontNames = when {
+            ok(ai) && !ok(off) -> ai!!
+            ok(off) && !ok(ai) -> off!!
+            ai != null && ai.name.isNotBlank() && (preferAi || off == null || off.name.isBlank()) -> ai
+            off != null -> off
+            else -> ai!!
         }
+        val other = if (main === ai) off else ai
+        fun pick(sel: (FrontNames) -> String) = CardText.normalizeName(sel(main)).ifEmpty { other?.let { CardText.normalizeName(sel(it)) }.orEmpty() }
+        p.name = Translit.fixLeadingHamza(pick { it.name }, p.mrzName)
+        p.father = pick { it.father }
+        p.grand = pick { it.grand }
+        p.mother = pick { it.mother }
+        p.motherFather = pick { it.motherFather }
+        p.ocrName = listOf(p.name, p.father, p.grand).filter { it.isNotEmpty() }.joinToString(" ")
+        p.nameEngine = main.engine
+        val sex = main.sex ?: other?.sex
+        if (p.sex.isEmpty() && sex != null) p.sex = sex
+        else if (sex != null && p.sex.isNotEmpty() && sex != p.sex)
+            p.flags += Flag("sex_diff", "ڕەگەز لە ڕوو و پشتی کارت جیاوازە", Severity.WARN, "sex")
+        if (main.engine == "tesseract")
+            p.flags += Flag("names_offline", "ناو بە خوێندنەوەی ئۆفلاین", Severity.INFO, "name")
+        if (f.aiStatus.values.any { it == "fail" })
+            p.flags += Flag("ai_fail", "Gemini دوای دووبارەکردنەوەش ناوێکی نەخوێندەوە: " + f.aiStatus.filterValues { it == "fail" }.keys.joinToString("، "), Severity.WARN, "name")
+    }
+
+    /**
+     * Roster (§4): the person whose NID is on the roster is the peshmerga; his name is the roster
+     * name (first/father/grandfather = first three words), OCR kept as information only.
+     * When no NID matches, a roster entry picked by the user is used.
+     */
+    private fun applyRoster(f: Family, fe: FamilyEdit?) {
+        val r = roster ?: return
+        val pesh = f.peshmerga
+        var info = pesh?.let { r.byNid(it.nid) } ?: f.members.firstNotNullOfOrNull { r.byNid(it.nid) }
+        if (info == null && !fe?.rosterNid.isNullOrEmpty()) { info = r.byNid(fe!!.rosterNid); f.infoPicked = info != null }
+        if (info == null) {
+            f.info = pesh?.let { r.match(it) }
+            if (f.info == null && pesh != null)
+                f.flags += Flag("not_in_list", "پێشمەرگە لە لیستدا نییە", Severity.WARN, "roster")
+            else if (f.info != null) f.flags += Flag("list_by_name", "لە لیست بە ناو دۆزرایەوە (ژمارەی نیشتمانی جیاوازە)", Severity.WARN, "roster")
+        } else f.info = info
+        val i = f.info ?: return
+        if (f.upn.isEmpty()) f.upn = i.upn
+        if (f.mobile.isEmpty()) f.mobile = i.mobile
+        if (pesh == null || (r.byNid(pesh.nid) == null && !f.infoPicked)) return
+        val w = CardText.normalizeName(i.name).split(' ').filter { it.isNotEmpty() }
+        if (w.isEmpty()) return
+        val ocr = listOf(pesh.name, pesh.father, pesh.grand).filter { it.isNotEmpty() }.joinToString(" ")
+        if ("name" !in pesh.edited) pesh.name = w[0]
+        if ("father" !in pesh.edited && w.size > 1) pesh.father = w[1]
+        if ("grand" !in pesh.edited && w.size > 2) pesh.grand = w[2]
+        pesh.nameEngine = "roster"
+        pesh.nameStatus["roster"] = '✔'
+        pesh.flags.removeAll { it.code == "names_wait" }
+        if (ocr.isNotEmpty() && !Fuzzy.same(ocr, w.take(3).joinToString(" ")))
+            pesh.flags += Flag("roster_name", "ناو لە لیستەوە؛ OCR خوێندبوویەوە: «$ocr»", Severity.INFO, "name")
+    }
+
+    private fun attachFront(p: Person, f: FrontRead, page: Int) {
+        p.hasFront = true; p.frontNid = f.nid; p.frontPage = page; p.frontBox = f.cardBox; p.nameBox = f.nameBox
+        p.frontDocNo = f.docNo.orEmpty()
+        applyNames(p, f)
+    }
+
+    private fun pairFrontOnly(f: Person, back: Person, people: MutableMap<String, Person>, pagesOf: MutableMap<String, MutableSet<Int>>, code: String, msg: String) {
+        mergeInto(f, back)
+        back.flags.removeAll { it.code == "merged" }
+        back.flags += Flag(code, msg, Severity.WARN, "nid")
+        if (f.nid != back.nid) back.flags += Flag("nid_diff", "ژمارەی ڕووی کارت (${f.nid}) ≠ MRZ (${back.nid})", Severity.ERROR, "nid")
+        people.remove(f.nid)
+        pagesOf.getOrPut(back.nid) { mutableSetOf() } += pagesOf[f.nid].orEmpty()
     }
 
     private fun mergeInto(src: Person, dst: Person) {
@@ -194,6 +325,8 @@ class Assembler(
             dst.hasFront = true; dst.name = src.name; dst.father = src.father; dst.grand = src.grand
             dst.mother = src.mother; dst.motherFather = src.motherFather; dst.nameEngine = src.nameEngine
             dst.frontPage = src.frontPage; dst.frontBox = src.frontBox; dst.nameBox = src.nameBox; dst.frontNid = src.frontNid
+            dst.frontDocNo = src.frontDocNo; dst.ocrName = src.ocrName
+            if (dst.sex.isEmpty()) dst.sex = src.sex
             dst.flags.removeAll { it.code == "no_front" || it.code == "names_wait" }
             dst.flags += src.flags.filter { it.field == "name" || it.code.startsWith("dict_") || it.code == "names_offline" }
         }
@@ -201,9 +334,9 @@ class Assembler(
             dst.hasBack = true; dst.birth = src.birth; dst.sex = src.sex.ifEmpty { dst.sex }; dst.expiry = src.expiry
             dst.issue = src.issue; dst.issueFlag = src.issueFlag; dst.fam = src.fam; dst.famRead = src.famRead
             dst.mrzName = src.mrzName; dst.backPage = src.backPage; dst.backBox = src.backBox; dst.mrzBox = src.mrzBox
-            dst.mrzOk = src.mrzOk
+            dst.mrzOk = src.mrzOk; dst.docNo = src.docNo; dst.birthTxt = src.birthTxt; dst.expiryTxt = src.expiryTxt
             dst.flags.removeAll { it.code == "no_back" }
-            dst.flags += src.flags.filter { it.code.startsWith("mrz") || it.code == "no_fam" }
+            dst.flags += src.flags.filter { it.code.startsWith("mrz") || it.code == "no_fam" || it.code == "birth_txt" || it.code == "exp_txt" }
         }
         dst.flags += Flag("merged", "تێکەڵ کرا لەگەڵ ${src.nid}", Severity.INFO)
     }

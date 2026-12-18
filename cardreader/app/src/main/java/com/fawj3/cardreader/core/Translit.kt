@@ -27,14 +27,24 @@ object Translit {
         return sb.toString().trim()
     }
 
-    private fun norm(s: String) = s.uppercase()
-        .replace(Regex("^XI(?=[AEOWY])"), "")   // ئا sometimes written XIA
-        .replace("XH", "H").replace('X', 'H')
-        .replace('O', 'W').replace('I', 'Y').replace('E', 'A').replace('Q', 'K')
+    /**
+     * MRZ spelling on Iraqi cards adds marker letters: X before a long vowel or ح (MXHMD, DXYADAR,
+     * MXYARVAN, XSHADXOVST), KH for ک (KHXYAWAN), OV for ۆ. They are dropped here so both sides
+     * compare letter by letter.
+     */
+    fun norm(s: String) = s.uppercase()
         .replace(Regex("[^A-Z]"), "")
+        .replace("KH", "K")
+        .replace("X", "")
+        .replace(Regex("OV(?![AEIOUY])"), "O")
+        .replace('O', 'W').replace('I', 'Y').replace('E', 'A').replace('Q', 'K')
+
+    /** Consonant skeleton: vowels and vowel-like letters (A H W Y) removed. */
+    fun skeleton(latin: String) = norm(latin).filter { it !in "AHWY" }
 
     private val SOFT = setOf('A', 'H', 'W', 'Y')
-    private val NEAR = setOf("AH", "HA", "WY", "YW", "AY", "YA", "AW", "WA", "KG", "GK", "SZ", "ZS", "TD", "DT")
+    private val NEAR = setOf("AH", "HA", "WY", "YW", "AY", "YA", "AW", "WA", "KG", "GK", "SZ", "ZS", "TD", "DT",
+        "RZ", "ZR", "WV", "VW", "FV", "VF", "BT", "TB", "BN", "NB", "TN", "NT", "JH", "HJ", "DZ", "ZD")
 
     /** Weighted edit distance: soft letters (vowel-like) cost 0.5 to insert/delete, near pairs 0.4. */
     fun distance(a0: String, b0: String): Double {
@@ -62,7 +72,20 @@ object Translit {
         return (distance(lat, mrzName) / n).coerceAtMost(1.0)
     }
 
-    fun matches(arabicName: String, mrzName: String) = mismatch(arabicName, mrzName) <= 0.34
+    fun matches(arabicName: String, mrzName: String) = mrzAgrees(arabicName, mrzName)
+
+    /**
+     * MRZ check of an Arabic first name: consonant skeletons within one edit (one OCR-confusable
+     * letter, e.g. بازین/بارین ↔ BARXYAN) and a small weighted distance overall.
+     */
+    fun mrzAgrees(arabicName: String, mrzName: String): Boolean {
+        if (mrzName.isBlank()) return false
+        val lat = toLatin(arabicName.trim().split(' ').firstOrNull().orEmpty())
+        if (lat.isEmpty()) return false
+        val a = skeleton(lat); val b = skeleton(mrzName)
+        val sk = Fuzzy.lev(a, b)
+        return sk == 0 || (sk <= 1 && maxOf(a.length, b.length) >= 3 && mismatch(arabicName, mrzName) <= 0.45) || mismatch(arabicName, mrzName) <= 0.2
+    }
 
     /** Choose the candidate spelling closest to the MRZ Latin first name. */
     fun bestByMrz(candidates: List<String>, mrzName: String): String? =

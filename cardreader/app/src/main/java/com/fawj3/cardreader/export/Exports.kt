@@ -50,7 +50,7 @@ object MinistryExport {
                 val (md, mm, my) = Dates.dmy(f.marriageDate)
                 sp += listOf(f.upn, pn, Names.full(w), "", "", "", "", md, mm, my, contractDigits(f.contractNo), w.nid, w.fam)
             }
-            for (c in f.children) {
+            for (c in f.children.filter { it.counted }) {   // boys born before 2009 and children beyond the 4th are not claimed
                 val (bd, bm, by) = Dates.dmy(c.birth); val (cid, cim, ciy) = Dates.dmy(c.issue); val (ced, cem, cey) = Dates.dmy(c.expiry)
                 ch += listOf(f.upn, pn, Names.child(c, pesh), Names.sexKu(c.sex), bd, bm, by, "", c.nid, c.fam, cid, cim, ciy, ced, cem, cey)
             }

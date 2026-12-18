@@ -45,11 +45,6 @@ object Validator {
         }
 
         for (p in f.members) {
-            // MRZ transliteration check
-            if (p.name.isNotEmpty() && p.mrzName.isNotEmpty() && "name" !in p.edited) {
-                val mm = Translit.mismatch(p.name, p.mrzName)
-                if (mm > 0.34) p.flags += Flag("mrz_name", "ناو لەگەڵ MRZ (${p.mrzName}) ناگونجێت", Severity.WARN, "name")
-            }
             // dates
             if (p.hasBack && p.birth.isEmpty()) p.flags += Flag("no_birth", "بەرواری لەدایکبوون نییە", Severity.ERROR, "birth")
             if (p.hasBack && p.expiry.isEmpty()) p.flags += Flag("no_exp", "بەرواری بەسەرچوون نییە", Severity.ERROR, "expiry")

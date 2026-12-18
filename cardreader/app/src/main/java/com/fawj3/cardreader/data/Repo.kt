@@ -24,13 +24,38 @@ class Repo(private val ctx: Context) {
     @Volatile private var dictCache: NameDictionary? = null
     @Volatile private var upnCache: UpnList? = null
 
-    fun dictionary(): NameDictionary? = dictCache ?: Files.dictionary(ctx).takeIf { it.exists() }
-        ?.readLines()?.filter { it.isNotBlank() }?.let { NameDictionary(it) }?.also { dictCache = it }
+    /** The unit's name list (assets/kurdish_names_fawj3.json) + the user's own imported names + roster names. */
+    fun dictionary(): NameDictionary = dictCache ?: synchronized(this) {
+        dictCache ?: run {
+            val base = runCatching { NameDictionary.fromJson(ctx.assets.open("kurdish_names_fawj3.json").bufferedReader().readText()) }.getOrDefault(emptyMap())
+            val own = Files.dictionary(ctx).takeIf { it.exists() }?.readLines()?.filter { it.isNotBlank() }.orEmpty()
+            val roster = upnList()?.entries?.map { it.name }.orEmpty()
+            NameDictionary(base + (own + roster).associateWith { (base[it] ?: 0) + 1 })
+        }.also { dictCache = it }
+    }
 
-    fun upnList(): UpnList? = upnCache ?: Files.upnList(ctx).takeIf { it.exists() }?.readLines()?.map { l ->
-        val c = l.split('\t'); UpnInfo(c.getOrElse(0) { "" }, c.getOrElse(1) { "" }, c.getOrElse(2) { "" }, c.getOrElse(3) { "" },
-            c.getOrElse(4) { "" }, c.getOrElse(5) { "" }, c.getOrElse(6) { "" }, c.getOrElse(7) { "" })
-    }?.let { UpnList(it) }?.also { upnCache = it }
+    /** The roster from Room (cached). */
+    fun upnList(): UpnList? {
+        upnCache?.let { return it.takeIf { l -> l.entries.isNotEmpty() } }
+        val l = kotlinx.coroutines.runBlocking(Dispatchers.IO) {
+            migrateRoster()
+            UpnList(db.roster().all().map { UpnInfo(it.upn, it.name, it.nid, it.zNo, it.rank, it.grp, it.unit, it.mobile) })
+        }
+        upnCache = l
+        return l.takeIf { it.entries.isNotEmpty() }
+    }
+
+    /** v1 kept the list in lists/upn.tsv: move it into the Room roster table once. */
+    private suspend fun migrateRoster() {
+        val f = Files.upnList(ctx)
+        if (!f.exists()) return
+        val list = f.readLines().filter { it.isNotBlank() }.map { l ->
+            val c = l.split('\t'); RosterEntity(c.getOrElse(0) { "" }, c.getOrElse(1) { "" }, c.getOrElse(2) { "" }, c.getOrElse(3) { "" },
+                c.getOrElse(4) { "" }, c.getOrElse(5) { "" }, c.getOrElse(6) { "" }, c.getOrElse(7) { "" })
+        }
+        if (db.roster().count() == 0) db.roster().insert(list.distinctBy { it.nid to it.upn })
+        f.delete()
+    }
 
     fun displayName(uri: Uri): String = ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
         if (it.moveToFirst()) it.getString(0) else null
@@ -49,19 +74,23 @@ class Repo(private val ctx: Context) {
         val names = rows.flatMap { it }.map { CardText.cleanName(it) }.filter { it.length >= 2 }.distinct()
         Files.dictionary(ctx).writeText(names.joinToString("\n"))
         dictCache = null; listsVersion.value++
-        dictionary()?.size ?: 0
+        names.size
     }
 
     suspend fun importUpn(uri: Uri): Int = withContext(Dispatchers.IO) {
         val list = UpnList.fromRows(readRows(uri))
-        Files.upnList(ctx).writeText(list.entries.joinToString("\n") { e ->
-            listOf(e.upn, e.name, e.nid, e.zNo, e.rank, e.group, e.unit, e.mobile).joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') }
-        })
-        upnCache = null; listsVersion.value++
+        db.roster().replace(list.entries.map { e -> RosterEntity(e.upn, e.name, e.nid, e.zNo, e.rank, e.group, e.unit, e.mobile) }
+            .distinctBy { it.nid to it.upn })
+        Files.upnList(ctx).delete()
+        upnCache = null; dictCache = null; listsVersion.value++
         list.entries.size
     }
 
-    fun clearLists() { Files.dictionary(ctx).delete(); Files.upnList(ctx).delete(); dictCache = null; upnCache = null; listsVersion.value++ }
+    fun clearLists() {
+        Files.dictionary(ctx).delete(); Files.upnList(ctx).delete()
+        kotlinx.coroutines.runBlocking(Dispatchers.IO) { db.roster().clear() }
+        dictCache = null; upnCache = null; listsVersion.value++
+    }
 
     // ------------------------------------------------------------------ jobs
     suspend fun newPdfJob(uri: Uri): Long = withContext(Dispatchers.IO) {
@@ -134,10 +163,10 @@ class Repo(private val ctx: Context) {
     }
 
     /** Stores names returned by Gemini into the page result. */
-    suspend fun setAiNames(job: Long, page: Int, byNid: Map<String, FrontNames>) {
+    suspend fun setAiNames(job: Long, page: Int, byNid: Map<String, FrontNames>, status: Map<String, Map<String, String>> = emptyMap()) {
         val pe = dao.pagesNow(job).firstOrNull { it.page == page } ?: return
         val pr = Json.page(pe.resultJson) ?: return
-        val upd = pr.copy(fronts = pr.fronts.map { f -> byNid[f.nid]?.let { f.copy(namesAi = it) } ?: f })
+        val upd = pr.copy(fronts = pr.fronts.map { f -> byNid[f.nid]?.let { f.copy(namesAi = it, aiStatus = status[f.nid] ?: f.aiStatus) } ?: f })
         dao.upsertPage(pe.copy(resultJson = Json.page(upd)))
     }
 

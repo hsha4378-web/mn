@@ -38,6 +38,28 @@ data class PersonEditEntity(val jobId: Long, val nid: String, val json: String)
 @Entity(tableName = "family_edits", primaryKeys = ["jobId", "key"])
 data class FamilyEditEntity(val jobId: Long, val key: String, val json: String)
 
+/** The peshmerga list (spec v2: Settings → «لیستی پێشمەرگەکان»): name | UPN | national ID number (+ optional columns). */
+@Entity(tableName = "roster", primaryKeys = ["nid", "upn"])
+data class RosterEntity(
+    val upn: String,
+    val name: String,
+    val nid: String,
+    val zNo: String = "",
+    val rank: String = "",
+    val grp: String = "",
+    val unit: String = "",
+    val mobile: String = "",
+)
+
+@Dao
+interface RosterDao {
+    @Query("SELECT * FROM roster") suspend fun all(): List<RosterEntity>
+    @Query("SELECT COUNT(*) FROM roster") suspend fun count(): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(r: List<RosterEntity>)
+    @Query("DELETE FROM roster") suspend fun clear()
+    @Transaction suspend fun replace(r: List<RosterEntity>) { clear(); insert(r) }
+}
+
 @Dao
 interface JobDao {
     @Query("SELECT * FROM jobs ORDER BY createdAt DESC") fun jobs(): Flow<List<JobEntity>>
@@ -68,14 +90,23 @@ interface JobDao {
     @Query("DELETE FROM family_edits WHERE jobId = :job") suspend fun deleteFamilyEdits(job: Long)
 }
 
-@Database(entities = [JobEntity::class, PageEntity::class, PersonEditEntity::class, FamilyEditEntity::class], version = 1, exportSchema = false)
+@Database(entities = [JobEntity::class, PageEntity::class, PersonEditEntity::class, FamilyEditEntity::class, RosterEntity::class], version = 2, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun jobs(): JobDao
+    abstract fun roster(): RosterDao
 
     companion object {
         @Volatile private var inst: AppDb? = null
+
+        /** v1 → v2: adds the roster table; jobs, pages and edits are kept. */
+        val M1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `roster` (`upn` TEXT NOT NULL, `name` TEXT NOT NULL, `nid` TEXT NOT NULL, `zNo` TEXT NOT NULL, " +
+                    "`rank` TEXT NOT NULL, `grp` TEXT NOT NULL, `unit` TEXT NOT NULL, `mobile` TEXT NOT NULL, PRIMARY KEY(`nid`, `upn`))")
+            }
+        }
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
-            inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "cards.db").build().also { inst = it }
+            inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "cards.db").addMigrations(M1_2).build().also { inst = it }
         }
     }
 }

@@ -26,6 +26,14 @@ data class BackRead(
     val mrzBox: Box,             // box around the 3 MRZ lines
     val cardBox: Box,            // estimated whole card
     val mrzText: String,
+    /** Dates read from their own regions (v2 region reading); null when not read. */
+    val issueTxt: String? = null,
+    val expiryTxt: String? = null,
+    val birthTxt: String? = null,
+    /** Extra issue-date readings (2× re-OCR of the issue region). */
+    val issueAlts: List<String> = emptyList(),
+    /** How this back was found: "card" (detected + warped card) or "page" (anchors on the whole page). */
+    val via: String = "page",
 )
 
 /** Names read from the front (Arabic script). */
@@ -49,6 +57,11 @@ data class FrontRead(
     val names: FrontNames? = null,      // offline engine (Tesseract)
     val namesAi: FrontNames? = null,    // online engine (Gemini), filled later in the background
     val rawText: String = "",
+    /** Document number printed bottom-left (e.g. AL7279172) — equals the doc number in MRZ line 1. */
+    val docNo: String? = null,
+    val via: String = "page",
+    /** Per-field Gemini answer status: field → "ok" | "retry" | "fail". */
+    val aiStatus: Map<String, String> = emptyMap(),
 )
 
 data class PageResult(
@@ -58,12 +71,16 @@ data class PageResult(
     val lineCount: Int,
     val rawText: String = "",
     val rotation: Int = 0,
+    /** Card shapes found by colour detection on the page. */
+    val cards: Int = 0,
 )
 
 enum class Severity { INFO, WARN, ERROR }
 
 data class Flag(val code: String, val message: String, val severity: Severity = Severity.WARN,
-                val field: String? = null, val suggestion: String? = null)
+                val field: String? = null, val suggestion: String? = null,
+                /** More suggestions, shown as chips (e.g. top-3 dictionary names). */
+                val alts: List<String> = emptyList())
 
 enum class Role(val code: String) {
     PESHMERGA("s"), WIFE("w"), CHILD("c");
@@ -94,6 +111,19 @@ data class Person(
     var backPage: Int = -1, var backBox: Box? = null, var mrzBox: Box? = null,
     var frontPage: Int = -1, var frontBox: Box? = null, var nameBox: Box? = null,
     var mrzOk: Boolean = true,
+    var docNo: String = "",
+    var birthTxt: String = "",
+    var expiryTxt: String = "",
+    var frontDocNo: String = "",
+    /** Name check per field: name/father/grand/mother → '✔' | '⚠' | '✘'. */
+    val nameStatus: MutableMap<String, Char> = mutableMapOf(),
+    /** Check per child field: nid/birth/issue/expiry → '✔' | '⚠' | '✘'. */
+    val fieldStatus: MutableMap<String, Char> = mutableMapOf(),
+    /** False for children not counted for the allowance (boys born before 2009, beyond the 4th child). */
+    var counted: Boolean = true,
+    var notCountedReason: String = "",
+    /** Names as OCR read them, when the roster / family rules replaced them. */
+    var ocrName: String = "",
     val flags: MutableList<Flag> = mutableListOf(),
     val edited: MutableSet<String> = mutableSetOf(),
 ) {
@@ -113,6 +143,8 @@ data class Family(
     val flags: MutableList<Flag> = mutableListOf(),
     /** The peshmerga's row in the imported list (name, UPN, NID, group …), when matched. */
     var info: com.fawj3.cardreader.export.UpnInfo? = null,
+    /** True when the roster entry was picked by the user (no card NID matched). */
+    var infoPicked: Boolean = false,
 ) {
     /** Shown name of the family: the peshmerga's name from the list, else the name read from the card. */
     val title: String get() = info?.name?.takeIf { it.isNotBlank() }

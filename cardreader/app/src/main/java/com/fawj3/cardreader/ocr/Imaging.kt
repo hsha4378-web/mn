@@ -22,7 +22,7 @@ object Imaging {
      * and sampled bilinearly, so it costs almost nothing extra and no big float buffers.
      * Works in place on a mutable bitmap.
      */
-    fun normalize(bmp: Bitmap) {
+    fun normalize(bmp: Bitmap, blurFrac: Double = 0.0) {
         val w = bmp.width; val h = bmp.height
         val px = IntArray(w * h)
         bmp.getPixels(px, 0, w, 0, 0, w, h)
@@ -30,7 +30,8 @@ object Imaging {
             val c = px[i]
             px[i] = (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
         }
-        val f = 8
+        // blur radius ≈ 3 passes of r=3 on a 1/f copy; for cards use ≈ 3 % of the width
+        val f = if (blurFrac > 0) maxOf(2, (blurFrac * w / 4.2).toInt()) else 8
         val sw = (w + f - 1) / f; val sh = (h + f - 1) / f
         var small = FloatArray(sw * sh)
         val cnt = IntArray(sw * sh)
@@ -65,6 +66,56 @@ object Imaging {
                 if (y >= 0) o[y * w + x] = acc / n } }
         return o
     }
+
+    /** Grey contrast stretch (1st–99th percentile → 0–255) + light unsharp mask; never binarised (Arabic dots survive). */
+    fun stretchAndSharpen(bmp: Bitmap) {
+        val w = bmp.width; val h = bmp.height
+        val px = IntArray(w * h); bmp.getPixels(px, 0, w, 0, 0, w, h)
+        val g = IntArray(w * h) { (((px[it] shr 16) and 255) * 299 + ((px[it] shr 8) and 255) * 587 + (px[it] and 255) * 114) / 1000 }
+        val hist = IntArray(256); g.forEach { hist[it]++ }
+        var lo = 0; var acc = 0; while (lo < 255 && acc + hist[lo] < g.size / 100) { acc += hist[lo]; lo++ }
+        var hi = 255; acc = 0; while (hi > lo + 1 && acc + hist[hi] < g.size / 100) { acc += hist[hi]; hi-- }
+        val span = maxOf(1, hi - lo)
+        for (i in g.indices) g[i] = ((g[i] - lo) * 255 / span).coerceIn(0, 255)
+        val out = IntArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            var sum = 0; var n = 0
+            for (dy in -1..1) for (dx in -1..1) { val yy = y + dy; val xx = x + dx; if (yy in 0 until h && xx in 0 until w) { sum += g[yy * w + xx]; n++ } }
+            val v = (g[y * w + x] + 0.6 * (g[y * w + x] - sum / n)).toInt().coerceIn(0, 255)
+            out[y * w + x] = Color.rgb(v, v, v)
+        }
+        bmp.setPixels(out, 0, w, 0, 0, w, h)
+    }
+
+    /** Crop → scaled so its height is at least [minH] px (text ≥ 40 px) → stretched and sharpened. */
+    fun fieldCrop(card: Bitmap, box: Box, minH: Int = 110): Bitmap {
+        val c = crop(card, box)
+        val s = maxOf(1f, minH.toFloat() / c.height)
+        val out = if (s > 1f) Bitmap.createScaledBitmap(c, (c.width * s).toInt(), (c.height * s).toInt(), true).also { c.recycle() } else c
+        val m = if (out.isMutable) out else out.copy(Bitmap.Config.ARGB_8888, true).also { out.recycle() }
+        stretchAndSharpen(m)
+        return m
+    }
+
+    /** Stacks field crops vertically, each under a Latin tag such as `[NAME]` (what Gemini sees). */
+    fun stackLabelled(parts: List<Pair<String, Bitmap>>, width: Int = 900): Bitmap {
+        val tagH = 34
+        val scaled = parts.map { (t, b) -> t to Bitmap.createScaledBitmap(b, width, maxOf(1, b.height * width / b.width), true) }
+        val out = Bitmap.createBitmap(width, scaled.sumOf { it.second.height + tagH }, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(out); cv.drawColor(Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(200, 0, 0); textSize = 26f; typeface = android.graphics.Typeface.MONOSPACE }
+        var y = 0
+        for ((t, b) in scaled) {
+            cv.drawText("[$t]", 6f, y + 27f, paint); y += tagH
+            cv.drawBitmap(b, 0f, y.toFloat(), null); y += b.height
+            b.recycle()
+        }
+        return out
+    }
+
+    fun fromPixels(px: IntArray, w: Int, h: Int): Bitmap = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).copy(Bitmap.Config.ARGB_8888, true)
+
+    fun scale(b: Bitmap, f: Float): Bitmap = Bitmap.createScaledBitmap(b, maxOf(1, (b.width * f).toInt()), maxOf(1, (b.height * f).toInt()), true)
 
     fun pdfPageCount(file: File): Int = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
         PdfRenderer(fd).use { it.pageCount }

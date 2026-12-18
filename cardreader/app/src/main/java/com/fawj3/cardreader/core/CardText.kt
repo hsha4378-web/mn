@@ -57,6 +57,13 @@ object CardText {
         .replace(Regex("[A-Za-z]"), " ")
         .replace(Regex("\\s+"), " ").trim()
 
+    /**
+     * Name normalisation for storage and display (spec v2 §5.1): Arabic ي/ى→ی, ك→ک, ة→ە,
+     * no tatweel/diacritics, label words that leaked in removed, single spaces.
+     */
+    fun normalizeName(t: String?): String = stripLabel(t ?: "")
+        .replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک').replace('ة', 'ە')
+
     /** Normalise Arabic/Kurdish letter variants so that two spellings can be compared. */
     fun fold(s: String): String = cleanName(s)
         .replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')

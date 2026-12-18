@@ -122,15 +122,35 @@ fun ProcessingScreen(nc: NavController, jobId: Long) {
                                     Text(ltr(m.nid ?: "????????????"), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     Text("DOB ${m.birth ?: "—"} ${if (m.okBirth) "✔" else "✘"} · EXP ${m.expiry ?: "—"} ${if (m.okExpiry) "✔" else "✘"}",
                                         fontSize = 12.sp, color = if (m.okBirth && m.okExpiry) C.ok else C.warn)
-                                    Text("${b.dates.firstOrNull() ?: "—"} · ${b.fam ?: "—"} · ${m.name ?: ""}", fontSize = 12.sp, color = C.dim)
+                                    Text("${b.issueTxt ?: b.dates.firstOrNull() ?: "—"} · ${b.fam ?: "—"} · ${m.name ?: ""} · ${m.docNo ?: ""}", fontSize = 12.sp, color = C.dim)
                                     Spacer(Modifier.height(4.dp))
                                 }
                                 r?.fronts?.forEach { f ->
                                     val n = f.namesAi ?: f.names
-                                    Text("${ltr(f.nid)} · ${listOfNotNull(n?.name, n?.father, n?.grand).joinToString(" ")}", fontSize = 12.sp)
+                                    Text("${ltr(f.nid)} ${f.docNo?.let { "· " + it } ?: ""} · ${listOfNotNull(n?.name, n?.father, n?.grand).joinToString(" ")}", fontSize = 12.sp)
                                 }
                             }
                         }
+                    }
+                }
+            }
+            item {
+                // per page: cards found by colour, fronts, backs and how many became a front+back pair
+                var open by remember { mutableStateOf(false) }
+                val results by remember(jobId) { repo.pageResults(jobId) }.collectAsState(initial = emptyList())
+                val people = fams.flatMap { it.members }
+                val rows = results.sortedBy { it.page }.map { r ->
+                    val pairs = people.count { it.hasFront && it.hasBack && (it.frontPage == r.page || it.backPage == r.page) }
+                    listOf(r.page + 1, r.cards, r.fronts.size, r.backs.size, pairs)
+                }
+                val odd = rows.count { it[2] != it[3] || it[4] < maxOf(it[2], it[3]) }
+                TextButton(onClick = { open = !open }) {
+                    Text(stringResource(R.string.page_counts_title) + if (odd > 0) " · ⚠ $odd" else "", color = if (odd > 0) C.warn else C.dim, fontSize = 13.sp)
+                }
+                if (open) Column {
+                    rows.forEach { r ->
+                        val bad = r[2] != r[3] || r[4] < maxOf(r[2], r[3])
+                        Text(stringResource(R.string.page_counts, r[0], r[1], r[2], r[3], r[4]), fontSize = 12.sp, color = if (bad) C.warn else C.dim)
                     }
                 }
             }

@@ -34,13 +34,72 @@ class Gemini(private val key: String, private val model: String) {
         return Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** Reads several crops in one request (saves the free quota). Returns names in the same order. */
+    /** Reads several crops in one request (legacy, crops of v1 fronts). Returns names in the same order. */
     fun read(crops: List<Bitmap>): List<FrontNames?> {
         val parts = JSONArray().put(JSONObject().put("text", prompt))
         crops.forEachIndexed { i, b ->
             parts.put(JSONObject().put("text", "IMAGE ${i + 1}"))
             parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", jpegB64(b))))
         }
+        return parse(call(parts), crops.size)
+    }
+
+    /** What the app already knows about the card, put in the prompt so the model chooses instead of guessing. */
+    data class CardContext(
+        val mrzName: String = "",
+        val sex: String = "",
+        val birthYear: String = "",
+        val peshmerga: String = "",
+        val expectedFather: String = "",
+        val expectedGrandfather: String = "",
+        val candidates: Map<String, List<String>> = emptyMap(),   // field → top names
+    )
+
+    class CardAnswer(val names: FrontNames, val confidence: Map<String, Double>, val unreadable: Set<String>)
+
+    private fun contextText(c: CardContext): String = buildString {
+        if (c.mrzName.isNotEmpty()) append("- The Latin MRZ first name of this card is ${c.mrzName} (Iraqi MRZ spelling: X marks a long vowel or ح, KH = ک, SH = ش, OV = ۆ).\n")
+        if (c.sex.isNotEmpty()) append("- Sex: ${if (c.sex == "M") "male" else "female"}.\n")
+        if (c.birthYear.isNotEmpty()) append("- Born in ${c.birthYear}.\n")
+        if (c.peshmerga.isNotEmpty()) append("- The card belongs to the family of the peshmerga «${c.peshmerga}».\n")
+        if (c.expectedFather.isNotEmpty()) append("- The father should be «${c.expectedFather}»" + (if (c.expectedGrandfather.isNotEmpty()) " and the grandfather «${c.expectedGrandfather}»" else "") + ".\n")
+        for ((f, l) in c.candidates) if (l.isNotEmpty()) append("- Likely spellings for ${f.uppercase()}: ${l.joinToString("، ")}\n")
+    }
+
+    /**
+     * One card front: the image holds ONLY the name-value crops stacked vertically, tagged
+     * [NAME] [FATHER] [GRANDFATHER] [MOTHER] [MOTHER_FATHER]. No photo, number or MRZ is sent.
+     */
+    fun readCard(stacked: Bitmap, ctx: CardContext): CardAnswer {
+        val text = """
+            The image shows name fields cut from one Iraqi national ID card (Arabic / Kurdish Sorani script), one under the other, each under a red tag: [NAME], [FATHER], [GRANDFATHER], [MOTHER], [MOTHER_FATHER].
+            Copy each value exactly as printed. Keep Kurdish letters ە ێ ۆ ڵ ڕ ڤ گ چ پ ژ ک ی as printed. Do not translate or transliterate. Do not include label words.
+            Known context:
+            ${contextText(ctx)}
+            If unsure, choose a name from the likely spellings ONLY when it matches the image. If a field cannot be read, return "" and list it in "unreadable".
+            Return strict JSON: {"name":"","father":"","grandfather":"","mother":"","mother_father":"","confidence":{"name":0-1,"father":0-1,"grandfather":0-1,"mother":0-1,"mother_father":0-1},"unreadable":[]}
+        """.trimIndent()
+        val parts = JSONArray().put(JSONObject().put("text", text))
+            .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", jpegB64(stacked))))
+        return parseCard(call(parts))
+    }
+
+    /** Retry of one field with a larger crop. Returns the value or "" when unreadable. */
+    fun readField(crop: Bitmap, field: String, ctx: CardContext): String {
+        val text = """
+            The image is the ${field.uppercase()} value cut from an Iraqi national ID card (Arabic / Kurdish Sorani script).
+            Copy it exactly as printed; keep Kurdish letters; no labels; no translation.
+            Known context:
+            ${contextText(ctx.copy(candidates = ctx.candidates.filterKeys { it == field }))}
+            Return strict JSON: {"value":"","confidence":0-1}
+        """.trimIndent()
+        val parts = JSONArray().put(JSONObject().put("text", text))
+            .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", jpegB64(crop))))
+        val t = call(parts).trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        return runCatching { JSONObject(t).optString("value") }.getOrDefault("")
+    }
+
+    private fun call(parts: JSONArray): String {
         val body = JSONObject()
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
             .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0))
@@ -59,13 +118,23 @@ class Gemini(private val key: String, private val model: String) {
                 throw ApiError(code, msg)
             }
             val resp = JSONObject(c.inputStream.bufferedReader().readText())
-            val text = resp.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+            return resp.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
                 .let { p -> (0 until p.length()).joinToString("") { p.getJSONObject(it).optString("text") } }
-            return parse(text, crops.size)
         } finally { c.disconnect() }
     }
 
     companion object {
+        fun parseCard(text: String): CardAnswer {
+            val t = text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+            val o = if (t.startsWith("[")) JSONArray(t).getJSONObject(0) else JSONObject(t)
+            val conf = o.optJSONObject("confidence")
+            val cm = conf?.keys()?.asSequence()?.associateWith { conf.optDouble(it, 0.5) } ?: emptyMap()
+            val un = o.optJSONArray("unreadable")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
+            val n = FrontNames(o.optString("name"), o.optString("father"), o.optString("grandfather"), o.optString("mother"),
+                o.optString("mother_father"), null, "gemini", if (cm.isEmpty()) 0.5 else cm.values.average())
+            return CardAnswer(n, cm, un)
+        }
+
         fun parse(text: String, n: Int): List<FrontNames?> {
             val t = text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
             val arr = if (t.startsWith("{")) JSONArray().put(JSONObject(t)) else JSONArray(t)

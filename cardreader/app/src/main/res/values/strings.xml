@@ -167,4 +167,15 @@
     <string name="accuracy_import">هێنانی JSONی ڕاستی (ground truth)</string>
     <string name="accuracy_job">کار</string>
     <string name="accuracy_missing">نەدۆزرایەوە: %1$s</string>
+    <string name="engine_roster">لیست</string>
+    <string name="engine_mrz">MRZ</string>
+    <string name="pesh_not_in_list">پێشمەرگە لە لیستدا نییە</string>
+    <string name="pick_from_roster">هەڵبژاردن لە لیستی پێشمەرگەکان</string>
+    <string name="picked_from_roster">بە دەست لە لیست هەڵبژێردرا</string>
+    <string name="clear_pick">لابردن</string>
+    <string name="search_roster">گەڕان بە ناو، UPN یان ژمارە</string>
+    <string name="children_table">منداڵەکان — ٤ خانە سەرەکییەکە</string>
+    <string name="not_counted">حیساب ناکرێت</string>
+    <string name="page_counts">لاپەڕە %1$d: کارت %2$d · ڕوو %3$d · پشت %4$d · جووت %5$d</string>
+    <string name="page_counts_title">ژمارەی ڕوو / پشت لە هەر لاپەڕەیەک</string>
 </resources>

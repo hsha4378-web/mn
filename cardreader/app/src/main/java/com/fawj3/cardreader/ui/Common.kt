@@ -79,17 +79,31 @@ fun PageThumb(jobId: Long, page: Int, modifier: Modifier = Modifier) {
 fun sevColor(s: Severity) = when (s) { Severity.ERROR -> C.err; Severity.WARN -> C.warn; Severity.INFO -> C.dim }
 
 @Composable
-fun FlagLine(f: Flag, onApply: (() -> Unit)? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(sevColor(f.severity)))
-        Spacer(Modifier.width(8.dp))
-        Text(f.message, color = sevColor(f.severity), fontSize = 13.sp, modifier = Modifier.weight(1f))
-        if (onApply != null && f.suggestion != null) {
-            TextButton(onClick = onApply, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text("${f.suggestion} ←", fontSize = 13.sp, color = C.accent, fontWeight = FontWeight.Bold)
+fun FlagLine(f: Flag, onApply: (() -> Unit)? = null, onPick: ((String) -> Unit)? = null) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(sevColor(f.severity)))
+            Spacer(Modifier.width(8.dp))
+            Text(f.message, color = sevColor(f.severity), fontSize = 13.sp, modifier = Modifier.weight(1f))
+            if (onApply != null && f.suggestion != null && f.alts.isEmpty()) {
+                TextButton(onClick = onApply, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Text("${f.suggestion} ←", fontSize = 13.sp, color = C.accent, fontWeight = FontWeight.Bold)
+                }
             }
         }
+        // top suggestions as chips (one tap = use it)
+        if (onPick != null && f.alts.isNotEmpty()) Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            f.alts.take(3).forEach { a -> SuggestionChip(onClick = { onPick(a) }, label = { Text(a, fontSize = 13.sp, color = C.accent) }) }
+        }
     }
+}
+
+/** ✔ ⚠ ✘ mark of a checked value. */
+@Composable
+fun StatusMark(c: Char?) {
+    if (c == null) return
+    Text(c.toString(), fontSize = 16.sp, fontWeight = FontWeight.Bold,
+        color = when (c) { '✔' -> C.ok; '⚠' -> C.warn; else -> C.err }, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 @Composable

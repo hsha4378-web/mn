@@ -24,6 +24,17 @@ class ArabicOcr(ctx: Context) : AutoCloseable {
         }
     }
 
+    /** One text line (a name-value crop). */
+    @Synchronized fun readLine(bmp: Bitmap): String {
+        if (!ready) return ""
+        api.pageSegMode = TessBaseAPI.PageSegMode.PSM_SINGLE_LINE
+        api.setImage(bmp)
+        val t = api.utF8Text ?: ""
+        api.clear()
+        api.pageSegMode = TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK
+        return t.replace('\n', ' ').trim()
+    }
+
     @Synchronized fun read(bmp: Bitmap): String {
         if (!ready) return ""
         api.setImage(bmp)
