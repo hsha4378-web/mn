@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>یارییە نیۆنەکان ⚡</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #05060f; color: #e8ecff; font-family: Tahoma, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+  #m { font-size: 18px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div id="m">⏳ یارییەکە باردەکرێت...</div>
+<script>
+// ئەم پەڕەیە هەمیشە نوێترین وەشانی یارییەکە لە GitHub باردەکات،
+// بۆیە ئەم لینکە هەرگیز ناگۆڕێت.
+(async () => {
+  const SRC = 'https://raw.githubusercontent.com/hsha4378-web/mn/refs/heads/claude/dazzling-newton-v67m5w/neon-hockey/neon-hockey.html';
+  let html = null;
+  try {
+    const r = await fetch(SRC + '?v=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) { html = await r.text(); try { localStorage.setItem('nh_page', html); } catch (e) {} }
+  } catch (e) {}
+  if (!html) html = localStorage.getItem('nh_page');
+  if (!html) {
+    document.getElementById('m').textContent = '❌ نەتوانرا یارییەکە باربکرێت. ئینتەرنێتەکەت بپشکنە و پەڕەکە نوێ بکەرەوە.';
+    return;
+  }
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body>
+</html>

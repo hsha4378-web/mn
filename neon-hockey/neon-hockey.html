@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05060f">
-<title>هۆکی نیۆن ⚡</title>
+<title>یارییە نیۆنەکان ⚡</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: #05060f; color: #e8ecff; overflow: hidden;
@@ -17,9 +17,9 @@
     overflow-y: auto; padding: 16px 0; }
   .hidden { display: none !important; }
   .card { background: linear-gradient(160deg, #12164a, #0a0c26); border: 1px solid #2d3480; margin: auto;
-    border-radius: 20px; padding: 24px 20px; width: min(92vw, 390px); text-align: center;
+    border-radius: 20px; padding: 22px 18px; width: min(94vw, 400px); text-align: center;
     box-shadow: 0 0 60px #5a3bff33, inset 0 0 30px #00e5ff0d; }
-  h1 { font-size: 32px; margin-bottom: 6px;
+  h1 { font-size: 30px; margin-bottom: 8px;
     background: linear-gradient(90deg, #00e5ff, #ff2bd6); -webkit-background-clip: text; background-clip: text; color: transparent; }
   h2 { font-size: 20px; margin-bottom: 10px; color: #7ff3ff; }
   .sub { opacity: .8; font-size: 14px; margin-bottom: 14px; line-height: 1.8; }
@@ -38,8 +38,15 @@
   .row { display: flex; gap: 8px; } .row button { flex: 1; }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .45; }
-  .rules { text-align: right; font-size: 13px; opacity: .8; margin-top: 16px; line-height: 1.9; }
-  .note { font-size: 12px; opacity: .65; margin-top: 12px; line-height: 1.7; }
+  .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+  .games button { margin: 0; padding: 10px 4px; border-radius: 14px; background: #070920; border: 2px solid #2d3480;
+    color: #e8ecff; box-shadow: none; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .games button .gi { font-size: 30px; }
+  .games button.sel { border-color: #00e5ff; box-shadow: 0 0 18px #00e5ff66; background: #0d1a40; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 10px 0 2px; font-size: 13px; }
+  .opts button { margin: 0; width: auto; padding: 7px 11px; font-size: 14px; background: #1b2160; color: #e8ecff; box-shadow: none; border: 1px solid #3a42a0; }
+  .opts button.on { background: linear-gradient(90deg, #00e5ff, #ff2bd6); color: #05060f; border-color: transparent; }
+  .rules { text-align: right; font-size: 13px; opacity: .8; margin-top: 14px; line-height: 1.9; }
   .spin { display: inline-block; width: 16px; height: 16px; border: 3px solid #ffffff33; border-top-color: #00e5ff;
     border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: middle; margin-left: 6px; }
   @keyframes s { to { transform: rotate(360deg); } }
@@ -51,50 +58,53 @@
   .prow button { margin: 0; width: auto; padding: 9px 14px; font-size: 14px; white-space: nowrap; }
   .gdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2bff88; box-shadow: 0 0 8px #2bff88; margin-left: 6px; }
   .empty { opacity: .6; font-size: 14px; padding: 18px 0; line-height: 1.8; }
-  details { margin-top: 14px; font-size: 14px; } summary { cursor: pointer; opacity: .7; }
+  .tag { display: inline-block; background: #070920; border: 1px solid #3a42a0; border-radius: 20px; padding: 4px 12px; font-size: 13px; margin-bottom: 6px; }
+  details { margin-top: 12px; font-size: 14px; } summary { cursor: pointer; opacity: .7; }
   #invScr { z-index: 15; }
   #invScr .card { border-color: #ff2bd6; box-shadow: 0 0 60px #ff2bd655; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #00e5ff; color: #05060f;
-    padding: 8px 16px; border-radius: 20px; font-weight: bold; z-index: 20; font-size: 14px; transition: opacity .3s; }
+    padding: 8px 16px; border-radius: 20px; font-weight: bold; z-index: 20; font-size: 14px; max-width: 90vw; text-align: center; }
+  #quit { position: fixed; top: 10px; right: 10px; z-index: 4; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%;
+    font-size: 16px; background: #0d1030cc; color: #e8ecff; border: 1px solid #3a42a0; box-shadow: none; }
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="c"></canvas></div>
+<button id="quit" class="hidden" title="دەرچوون">✕</button>
 <div id="toast" class="hidden"></div>
 
 <!-- ======= مێنووی سەرەکی ======= -->
 <div class="overlay" id="menu">
   <div class="card">
-    <h1>هۆکی نیۆن ⚡</h1>
-    <div class="sub">یاری هۆکی هەوایی دوونەفەری</div>
+    <h1>یارییە نیۆنەکان ⚡</h1>
     <input id="name" maxlength="14" placeholder="ناوەکەت بنووسە..." autocomplete="off">
+    <div class="games" id="gameList"></div>
+    <div class="opts" id="optBox"></div>
     <button id="btnOnline">🌐 یاری ئۆنلاین</button>
-    <button id="btnLocal" class="alt">📱 دوو کەس لەسەر یەک مۆبایل</button>
+    <div class="row">
+      <button id="btnLocal" class="alt small">📱 دوو کەس، یەک مۆبایل</button>
+      <button id="btnAI" class="alt small">🤖 دژی کۆمپیوتەر</button>
+    </div>
+    <div class="rules" id="rules"></div>
     <details>
       <summary>ڕێگای یەدەگ (ئاڵوگۆڕی کۆد بە دەست)</summary>
       <button id="btnHost" class="alt small">🎮 دروستکردنی کۆد</button>
       <button id="btnJoin" class="alt small">🔗 کۆدم هەیە</button>
     </details>
-    <div class="rules">
-      🖐️ بە پەنجە دەستەکەکەت بجووڵێنە<br>
-      🥅 تۆپەکە بخەرە ناو گۆڵی بەرامبەرەکەت<br>
-      🏆 یەکەم کەس بگاتە <b>٧ گۆڵ</b> دەیباتەوە<br>
-      💥 بە خێرایی لە تۆپەکە بدە بۆ لێدانی بەهێزتر!
-    </div>
   </div>
 </div>
 
-<!-- ======= میوانداری (هۆست) ======= -->
+<!-- ======= کۆدی دەستی: هۆست ======= -->
 <div class="overlay hidden" id="hostScr">
   <div class="card">
-    <h2>🎮 دروستکردنی یاری</h2>
-    <div class="step"><b>هەنگاوی ١:</b> ئەم کۆدە بنێرە بۆ هاوڕێکەت (واتساپ، تێلیگرام...)</div>
+    <h2>🎮 دروستکردنی کۆد</h2>
+    <div class="step"><b>هەنگاوی ١:</b> ئەم کۆدە بنێرە بۆ هاوڕێکەت:</div>
     <textarea id="hostCode" readonly placeholder="کۆد دروست دەکرێت..."></textarea>
     <div class="row">
       <button class="small" id="hostShare">📤 ناردن</button>
       <button class="small alt" id="hostCopy">📋 کۆپی</button>
     </div>
-    <div class="step"><b>هەنگاوی ٢:</b> هاوڕێکەت کۆدێکی وەڵامت بۆ دەنێرێتەوە، لێرە دایبنێ:</div>
+    <div class="step"><b>هەنگاوی ٢:</b> کۆدی وەڵامی هاوڕێکەت لێرە دابنێ:</div>
     <textarea id="hostAnswer" placeholder="کۆدی وەڵام لێرە پەیست بکە..."></textarea>
     <div class="row">
       <button class="small alt" id="hostPaste">📥 پەیست</button>
@@ -105,10 +115,10 @@
   </div>
 </div>
 
-<!-- ======= چوونە ناو یاری (میوان) ======= -->
+<!-- ======= کۆدی دەستی: میوان ======= -->
 <div class="overlay hidden" id="joinScr">
   <div class="card">
-    <h2>🔗 چوونە ناو یاری</h2>
+    <h2>🔗 کۆدم هەیە</h2>
     <div class="step"><b>هەنگاوی ١:</b> ئەو کۆدەی هاوڕێکەت ناردوویەتی لێرە دابنێ:</div>
     <textarea id="joinOffer" placeholder="کۆدەکە لێرە پەیست بکە..."></textarea>
     <div class="row">
@@ -132,18 +142,19 @@
 <div class="overlay hidden" id="lobbyScr">
   <div class="card">
     <h2>🌐 یاریزانە ئۆنلاینەکان</h2>
+    <div class="tag" id="lobbyGame"></div>
     <div class="sub" id="lobbyStatus" style="margin-bottom:4px"></div>
     <div class="plist" id="plist"></div>
-    <button class="alt small" id="lobbyBack">↩ گەڕانەوە</button>
+    <button class="alt small" id="lobbyBack">↩ گەڕانەوە (گۆڕینی یاری)</button>
   </div>
 </div>
 
 <!-- ======= داواکاری هاتوو ======= -->
 <div class="overlay hidden" id="invScr">
   <div class="card">
-    <h1 style="font-size:40px">⚔️</h1>
+    <h1 style="font-size:40px" id="invIcon">⚔️</h1>
     <h2 id="invText"></h2>
-    <div class="sub">دەیەوێت یاری لەگەڵت بکات!</div>
+    <div class="sub" id="invGame"></div>
     <div class="row">
       <button id="invYes">✅ قبوڵکردن</button>
       <button id="invNo" class="alt">❌ نەخێر</button>
@@ -158,7 +169,7 @@
     <div class="sub" id="overSub" style="font-size:18px"></div>
     <button id="rematchBtn">یارییەکی تر 🔁</button>
     <div class="sub" id="rematchInfo" style="margin:12px 0 0"></div>
-    <button class="alt small" id="overMenu">🏠 مێنووی سەرەکی</button>
+    <button class="alt small" id="overMenu">🏠 گەڕانەوە</button>
   </div>
 </div>
 
@@ -166,220 +177,811 @@
 <div class="overlay hidden" id="msgScr">
   <div class="card">
     <h2 id="msgText"></h2>
-    <button data-back>🏠 مێنووی سەرەکی</button>
+    <button data-back>🏠 گەڕانەوە</button>
   </div>
 </div>
 
 <script>
 (() => {
-  // ================= ئەندازە و یاساکان =================
-  const W = 400, H = 700, PR = 30, BR = 18, GOAL = 150, WIN = 7;
-  const MAXV = 24, MAXPAD = 45, FRICTION = 0.996, SUB = 4, STEP = 1000 / 60;
+  // =====================================================================
+  //  یارمەتیدەرە گشتییەکان
+  // =====================================================================
+  const W = 400, H = 700, STEP = 1000 / 60;
   const COL = ['#00e5ff', '#ff2bd6'];
   const $ = id => document.getElementById(id);
   const cv = $('c'), ctx = cv.getContext('2d');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const R1 = v => Math.round(v * 10) / 10;
+  const KU = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-  // mode: 'menu' | 'host' | 'guest' | 'local'
-  let mode = 'menu', slot = 0;
-  let names = ['', ''];
-  let pc = null, chU = null, chR = null, connected = false;
-
-  // دۆخی پیشاندان (هەموو جۆرەکان)
-  let k = null, score = [0, 0], phase = 'wait', tm = 0, rematch = [false, false];
-  let trail = [], parts = [], shake = 0, flash = null, goalText = null, lastCount = 0;
-  let myIn = null, dirty = false;
-  const view = () => (mode === 'guest' ? 1 : 0);
-
-  // ================= سیمولەیشن (لای هۆست و یەک مۆبایل) =================
-  const sim = {
-    puck: { x: W / 2, y: H / 2, vx: 0, vy: 0 },
-    pads: [{ x: W / 2, y: H - 90, tx: W / 2, ty: H - 90, vx: 0, vy: 0 },
-           { x: W / 2, y: 90, tx: W / 2, ty: 90, vx: 0, vy: 0 }],
-    score: [0, 0], phase: 'wait', timer: 0, ev: [], rematch: [false, false],
-  };
-
-  function resetPuck(conceder) {
-    const p = sim.puck; p.x = W / 2; p.vx = 0; p.vy = 0;
-    p.y = conceder === 0 ? H * 0.72 : conceder === 1 ? H * 0.28 : H / 2;
+  function glow(c, b) { ctx.shadowColor = c; ctx.shadowBlur = b; }
+  function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-  function newMatch() {
-    sim.score = [0, 0]; sim.rematch = [false, false]; resetPuck(-1);
-    sim.pads.forEach((p, i) => { p.x = p.tx = W / 2; p.y = p.ty = i === 0 ? H - 90 : 90; p.vx = p.vy = 0; });
-    sim.phase = 'countdown'; sim.timer = 180;
-    sendLobby();
+  function flipAll() { ctx.translate(W, H); ctx.rotate(Math.PI); }
+  function upright(txt, x, y, flipped) {
+    if (!flipped) { ctx.fillText(txt, x, y); return; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI); ctx.fillText(txt, 0, 0); ctx.restore();
   }
-  function goal(s) {
-    sim.score[s]++; sim.phase = 'goal'; sim.timer = 100; resetPuck(1 - s);
+  function fitFont(txt, size, maxW) {
+    ctx.font = 'bold ' + size + 'px Tahoma, sans-serif';
+    const w = ctx.measureText(txt).width;
+    if (w > maxW) ctx.font = 'bold ' + Math.floor(size * maxW / w) + 'px Tahoma, sans-serif';
   }
-  function capSpeed() {
-    const p = sim.puck, s = Math.hypot(p.vx, p.vy);
-    if (s > MAXV) { p.vx *= MAXV / s; p.vy *= MAXV / s; }
+  function bgGrad() {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1a0b2e'); bg.addColorStop(.5, '#0a0d24'); bg.addColorStop(1, '#061a2a');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   }
-  function walls() {
-    const p = sim.puck, inMouth = Math.abs(p.x - W / 2) < GOAL / 2;
-    if (p.x < BR) { p.x = BR; p.vx = Math.abs(p.vx) * 0.92; sim.ev.push(['w']); }
-    if (p.x > W - BR) { p.x = W - BR; p.vx = -Math.abs(p.vx) * 0.92; sim.ev.push(['w']); }
-    if (p.y < BR) {
-      if (inMouth) { if (p.y < -BR) return goal(0); }
-      else { p.y = BR; p.vy = Math.abs(p.vy) * 0.92; sim.ev.push(['w']); }
+  // شریتی ناو و خاڵ لە سەرەوە و خوارەوە (بۆ مار و چوار لە ڕیز)
+  function bars(s, P, rotTop) {
+    const me = P.view, sc = s ? s.sc : [0, 0];
+    for (const [i, y] of [[1 - me, 0], [me, H - 46]]) {
+      ctx.save();
+      if (rotTop && y === 0) { ctx.translate(W / 2, 23); ctx.rotate(Math.PI); ctx.translate(-W / 2, -23); }
+      // جێگا بۆ دوگمەی ✕ لە گۆشەی سەرەوەی ڕاست
+      const gap = y === 0 ? 44 : 0, gl = rotTop ? gap : 0, gr = rotTop ? 0 : gap;
+      ctx.fillStyle = COL[i] + '22'; rrect(8 + gl, y + 6, W - 16 - gap, 34, 12); ctx.fill();
+      ctx.strokeStyle = COL[i] + '88'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = COL[i]; glow(COL[i], 8); ctx.textBaseline = 'middle';
+      ctx.font = 'bold 16px Tahoma, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(P.names[i] || '', W - 22 - gr, y + 24);
+      ctx.font = 'bold 20px Tahoma, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(KU(sc[i]) + ' / ' + KU(P.target), 22 + gl, y + 24);
+      ctx.restore();
     }
-    if (p.y > H - BR) {
-      if (inMouth) { if (p.y > H + BR) return goal(1); }
-      else { p.y = H - BR; p.vy = -Math.abs(p.vy) * 0.92; sim.ev.push(['w']); }
-    }
-  }
-  function collide(pd) {
-    const p = sim.puck, dx = p.x - pd.x, dy = p.y - pd.y, d = Math.hypot(dx, dy), min = PR + BR;
-    if (d >= min) return;
-    let nx, ny;
-    if (d < 0.001) { nx = 0; ny = pd.y > H / 2 ? -1 : 1; } else { nx = dx / d; ny = dy / d; }
-    p.x = pd.x + nx * min; p.y = pd.y + ny * min;
-    const rvx = p.vx - pd.vx * SUB, rvy = p.vy - pd.vy * SUB, vn = rvx * nx + rvy * ny;
-    if (vn < 0) {
-      p.vx -= 1.85 * vn * nx; p.vy -= 1.85 * vn * ny; capSpeed();
-      if (vn < -1.5) sim.ev.push(['h', Math.round(p.x), Math.round(p.y), Math.min(1, -vn / MAXV)]);
-    }
-  }
-  function tick() {
-    if (sim.phase === 'countdown') { if (--sim.timer <= 0) sim.phase = 'play'; }
-    else if (sim.phase === 'goal' && --sim.timer <= 0) {
-      if (sim.score[0] >= WIN || sim.score[1] >= WIN) { sim.phase = 'over'; sendLobby(); }
-      else sim.phase = 'play';
-    }
-    const pads = sim.pads, prev = pads.map(p => ({ x: p.x, y: p.y }));
-    for (let i = 0; i < 2; i++) {
-      const p = pads[i];
-      let tx = clamp(p.tx, PR, W - PR);
-      let ty = i === 0 ? clamp(p.ty, H / 2, H - PR) : clamp(p.ty, PR, H / 2);
-      const dx = tx - p.x, dy = ty - p.y, dist = Math.hypot(dx, dy);
-      if (dist > MAXPAD) { tx = p.x + dx * MAXPAD / dist; ty = p.y + dy * MAXPAD / dist; }
-      p.nx = tx; p.ny = ty;
-    }
-    for (let s = 1; s <= SUB; s++) {
-      for (let i = 0; i < 2; i++) {
-        const p = pads[i];
-        const x = prev[i].x + (p.nx - prev[i].x) * s / SUB, y = prev[i].y + (p.ny - prev[i].y) * s / SUB;
-        p.vx = x - p.x; p.vy = y - p.y; p.x = x; p.y = y;
-      }
-      if (sim.phase === 'play') {
-        sim.puck.x += sim.puck.vx / SUB; sim.puck.y += sim.puck.vy / SUB;
-        walls();
-        if (sim.phase !== 'play') break;
-        collide(pads[0]); collide(pads[1]);
-      }
-    }
-    if (sim.phase === 'play') { sim.puck.vx *= FRICTION; sim.puck.vy *= FRICTION; }
-  }
-  function snapshot() {
-    const r = v => Math.round(v * 10) / 10, p = sim.pads;
-    const m = { t: 's', k: [r(sim.puck.x), r(sim.puck.y), r(p[0].x), r(p[0].y), r(p[1].x), r(p[1].y)],
-      sc: sim.score.slice(), ph: sim.phase, tm: sim.timer, ev: sim.ev };
-    sim.ev = [];
-    return m;
   }
 
-  // ================= دەنگ =================
+  // =====================================================================
+  //  دەنگ و ئەفێکت
+  // =====================================================================
   let ac = null;
   function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
-  function beep(freq, dur, type = 'sine', vol = .15, slide = 0) {
+  function beep(freq, dur, type = 'sine', vol = .15, slide = 0, delay = 0) {
     if (!ac) return;
     try {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
       o.type = type; o.frequency.setValueAtTime(freq, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
     } catch (e) {}
   }
+  const fanfare = () => { beep(523, .15, 'square', .1); beep(659, .15, 'square', .1, 0, .12); beep(784, .35, 'square', .1, 0, .24); };
+  const sad = () => beep(300, .5, 'sawtooth', .08, -200);
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
-  // ================= وەرگرتنی دۆخ و ئەفێکتەکان =================
-  function applyState(m) {
-    const prevPhase = phase, prevScore = score;
-    k = m.k; tm = m.tm; phase = m.ph; score = m.sc;
-    if (phase === 'countdown') {
-      const n = Math.ceil(tm / 60);
-      if (n !== lastCount) { lastCount = n; beep(440, .15, 'square', .08); }
-    } else lastCount = 0;
-    if (prevPhase === 'countdown' && phase === 'play') beep(880, .3, 'square', .1);
-    for (const ev of m.ev || []) {
-      if (ev[0] === 'h') {
-        const pw = ev[3];
-        beep(180 + pw * 500, .09, 'triangle', .12 + pw * .15, -100);
-        burst(ev[1], ev[2], 8 + pw * 18, '#ffffff', 2 + pw * 6);
-        shake = Math.max(shake, pw * 7);
-        if (pw > .5) vib(15);
-      } else if (ev[0] === 'w') beep(120, .05, 'sine', .06);
-    }
-    for (let s = 0; s < 2; s++) if (score[s] > prevScore[s]) onGoal(s);
-    if (prevPhase !== phase) updateOver();
-    if (k) { trail.push([k[0], k[1]]); if (trail.length > 14) trail.shift(); }
-  }
-  function onGoal(s) {
-    const good = mode === 'local' || s === slot;
-    flash = { c: COL[s], t: 1 }; goalText = { s, t: 1.6 }; shake = 14;
-    burst(W / 2, s === 0 ? 0 : H, 60, COL[s], 9);
-    if (good) { beep(523, .15, 'square', .1); setTimeout(() => beep(659, .15, 'square', .1), 120); setTimeout(() => beep(784, .35, 'square', .1), 240); }
-    else beep(300, .5, 'sawtooth', .08, -200);
-    vib(good ? [40, 40, 40] : 200);
-  }
+  const fx = { parts: [], shake: 0, flash: null, banner: null, count: 0 };
   function burst(x, y, n, c, sp) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = Math.random() * sp;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c, r: 1.5 + Math.random() * 2.5 });
+      fx.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: Array.isArray(c) ? c[i % c.length] : c, r: 1.5 + Math.random() * 2.5 });
+    }
+  }
+  function resetFx() { fx.parts = []; fx.shake = 0; fx.flash = null; fx.banner = null; fx.count = 0; if (G.reset) G.reset(); }
+  const good = s => s < 0 || mode === 'local' || s === slot;
+
+  function handleEvents(evs) {
+    for (const ev of evs) {
+      const k = ev[0];
+      if (k === 'h') {
+        const pw = ev[3];
+        beep(180 + pw * 500, .09, 'triangle', .12 + pw * .15, -100);
+        burst(ev[1], ev[2], 8 + pw * 18, '#ffffff', 2 + pw * 6);
+        fx.shake = Math.max(fx.shake, pw * 7); if (pw > .5) vib(15);
+      } else if (k === 'w') beep(120, .05, 'sine', .06);
+      else if (k === 'g') {
+        const s = ev[1];
+        fx.flash = { c: COL[s], t: 1 }; fx.shake = 14; burst(ev[2], ev[3], 60, COL[s], 9);
+        good(s) ? fanfare() : sad(); vib(good(s) ? [40, 40, 40] : 200);
+      } else if (k === 'bn') fx.banner = { s: ev[1], g: ev[2], b: ev[3], t: 1.7 };
+      else if (k === 'e') { beep(880, .08, 'square', .07, 300); burst(ev[1], ev[2], 14, ['#ffe873', COL[ev[3]]], 3); }
+      else if (k === 'x') {
+        beep(90, .45, 'sawtooth', .14, -50); fx.shake = 12; fx.flash = { c: '#ffffff', t: .6 };
+        burst(ev[1], ev[2], 50, [COL[ev[3]], '#ffffff', '#ffe873'], 7); vib(150);
+      } else if (k === 'd') beep(160, .12, 'triangle', .14, -60);
+      else if (k === 'r') { good(ev[1]) ? fanfare() : sad(); }
+      else if (k === 'pu') { [660, 880, 1100, 1320].forEach((f, i) => beep(f, .1, 'sine', .08, 0, i * .06)); burst(ev[1], ev[2], 30, ['#ffe873', '#2bff88', '#4d7cff', '#ff6b6b'], 5); vib(30); }
     }
   }
 
-  // ================= شاشەکان =================
-  const screens = ['menu', 'hostScr', 'joinScr', 'lobbyScr', 'overScr', 'msgScr'];
-  function show(id) { for (const s of screens) $(s).classList.toggle('hidden', s !== id); }
-  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), 1800); }
-  function message(t) { $('msgText').textContent = t; show('msgScr'); }
+  // =====================================================================
+  //  یاری ١: هۆکی نیۆن
+  // =====================================================================
+  const HK = { BR: 18, GOAL: 150, MAXV: 24, MAXPAD: 45, FR: 0.996, SUB: 4 };
+  const PU = {
+    big:    { icon: '🔵', c: '#4d7cff', g: 'دەستەکت گەورە بوو!', b: 'دەستەکی ئەو گەورە بوو!', self: true, dur: 480 },
+    shield: { icon: '🛡️', c: '#2bff88', g: 'گۆڵەکەت داخرا!', b: 'گۆڵی ئەو داخرا!', self: true, dur: 360 },
+    freeze: { icon: '❄️', c: '#9fe8ff', g: 'بەرامبەرت بەست!', b: 'بەستیت!', self: false, dur: 150 },
+    tiny:   { icon: '🔻', c: '#ff6b6b', g: 'دەستەکی ئەوت بچووک کرد!', b: 'دەستەکت بچووک بوو!', self: false, dur: 420 },
+  };
+  const Hockey = {
+    id: 'hockey', name: 'هۆکی نیۆن', icon: '🏒', flip: true, face: 'opposite', reliable: false, continuous: true,
+    targets: [3, 5, 7, 10], def: 7, unit: 'گۆڵ', hasPU: true, bannerY: H / 2 - 95,
+    rules: '🖐️ دەستەکەکەت بجووڵێنە و تۆپەکە بخەرە ناو گۆڵی بەرامبەر.<br>💥 بە خێرایی لێی بدە بۆ لێدانی بەهێزتر.<br>⚡ <b>هێزەکان:</b> بازنە ڕەنگاوڕەنگەکان بە تۆپەکە بگرە، کێ دوایین جار لە تۆپەکەی دابێت هێزەکە وەردەگرێت:<br>🔵 دەستەکی گەورە · 🛡️ داخستنی گۆڵ · ❄️ بەستنی بەرامبەر · 🔻 بچووککردنەوەی بەرامبەر',
+    _tr: [],
+    reset() { this._tr = []; },
+    create(o) {
+      return { o, puck: { x: W / 2, y: H / 2, vx: 0, vy: 0 },
+        pads: [0, 1].map(i => ({ x: W / 2, y: i ? 90 : H - 90, tx: W / 2, ty: i ? 90 : H - 90, vx: 0, vy: 0 })),
+        pr: [30, 30], eff: [{}, {}], sc: [0, 0], ph: 'countdown', tm: 180, ev: [], last: -1, pu: null, puT: 360, win: -1 };
+    },
+    input(st, who, m) { if (m && Number.isFinite(m.x) && Number.isFinite(m.y)) { st.pads[who].tx = m.x; st.pads[who].ty = m.y; } },
+    tick(st) {
+      const T = st.o.target;
+      if (st.ph === 'countdown') { if (--st.tm <= 0) st.ph = 'play'; }
+      else if (st.ph === 'goal' && --st.tm <= 0) {
+        if (st.sc[0] >= T || st.sc[1] >= T) { st.ph = 'over'; st.win = st.sc[0] > st.sc[1] ? 0 : 1; }
+        else st.ph = 'play';
+      }
+      if (st.ph === 'over') return;
+      for (const e of st.eff) for (const k in e) if (e[k] > 0) e[k]--;
+      st.pr = [0, 1].map(i => st.eff[i].big > 0 ? 46 : st.eff[i].tiny > 0 ? 19 : 30);
+      if (st.o.pu && st.ph === 'play') {
+        if (!st.pu) { if (--st.puT <= 0) { const ks = Object.keys(PU); st.pu = { x: rnd(70, 330), y: rnd(270, 430), k: ks[Math.random() * ks.length | 0], life: 540 }; } }
+        else if (--st.pu.life <= 0) { st.pu = null; st.puT = 300; }
+      }
+      const pads = st.pads, prev = pads.map(p => ({ x: p.x, y: p.y }));
+      for (let i = 0; i < 2; i++) {
+        const p = pads[i], pr = st.pr[i];
+        if (st.eff[i].freeze > 0) { p.nx = p.x; p.ny = p.y; continue; }
+        let tx = clamp(p.tx, pr, W - pr);
+        let ty = i === 0 ? clamp(p.ty, H / 2, H - pr) : clamp(p.ty, pr, H / 2);
+        const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+        if (d > HK.MAXPAD) { tx = p.x + dx * HK.MAXPAD / d; ty = p.y + dy * HK.MAXPAD / d; }
+        p.nx = tx; p.ny = ty;
+      }
+      for (let s = 1; s <= HK.SUB; s++) {
+        for (let i = 0; i < 2; i++) {
+          const p = pads[i];
+          const x = prev[i].x + (p.nx - prev[i].x) * s / HK.SUB, y = prev[i].y + (p.ny - prev[i].y) * s / HK.SUB;
+          p.vx = x - p.x; p.vy = y - p.y; p.x = x; p.y = y;
+        }
+        if (st.ph === 'play') {
+          st.puck.x += st.puck.vx / HK.SUB; st.puck.y += st.puck.vy / HK.SUB;
+          hkWalls(st);
+          if (st.ph !== 'play') break;
+          hkCollide(st, 0); hkCollide(st, 1);
+          if (st.pu && st.last >= 0 && Math.hypot(st.puck.x - st.pu.x, st.puck.y - st.pu.y) < HK.BR + 18) hkPickup(st);
+        }
+      }
+      if (st.ph === 'play') { st.puck.vx *= HK.FR; st.puck.vy *= HK.FR; }
+    },
+    snap(st) {
+      const p = st.pads, e = st.eff;
+      const s = { k: [R1(st.puck.x), R1(st.puck.y), R1(p[0].x), R1(p[0].y), R1(p[1].x), R1(p[1].y)],
+        pr: st.pr.slice(), sc: st.sc.slice(), ph: st.ph, tm: st.tm, win: st.win,
+        pu: st.pu ? [Math.round(st.pu.x), Math.round(st.pu.y), st.pu.k, st.pu.life] : 0,
+        fx: [e[0].shield > 0 ? 1 : 0, e[1].shield > 0 ? 1 : 0, e[0].freeze > 0 ? 1 : 0, e[1].freeze > 0 ? 1 : 0], ev: st.ev };
+      st.ev = [];
+      return s;
+    },
+    ai(st, who) {
+      const p = st.pads[who], b = st.puck;
+      let tx, ty, sp = 7.5;
+      if (b.y < H / 2 + 15) {
+        if (p.y < b.y - 6) {
+          const dx = W / 2 - b.x, dy = H - b.y, d = Math.hypot(dx, dy);
+          tx = b.x + dx / d * 40; ty = b.y + dy / d * 40; sp = 10;
+        } else { tx = b.x + (b.x < W / 2 ? 50 : -50); ty = b.y - 60; }
+      } else { tx = W / 2 + (b.x - W / 2) * 0.45; ty = 85; }
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+      if (d > sp) { tx = p.x + dx / d * sp; ty = p.y + dy / d * sp; }
+      return { x: tx, y: ty };
+    },
+    pointer(type, x, y, info) {
+      if (type === 'up') return null;
+      if (info.touch) y += info.faceTop ? 28 : -28;
+      return { x: Math.round(x), y: Math.round(y) };
+    },
+    localWho: (x, y) => (y < H / 2 ? 1 : 0),
+    render(s, P) {
+      const sc = s ? s.sc : [0, 0];
+      bgGrad();
+      ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
+      for (let x = 25; x < W; x += 25) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 25; y < H; y += 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      glow('#a46bff', 12); ctx.lineWidth = 3; ctx.strokeStyle = '#a46bffaa';
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, 60, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = COL[1] + '88'; glow(COL[1], 12);
+      ctx.beginPath(); ctx.arc(W / 2, 0, HK.GOAL / 2 + 20, 0, Math.PI); ctx.stroke();
+      ctx.strokeStyle = COL[0] + '88'; glow(COL[0], 12);
+      ctx.beginPath(); ctx.arc(W / 2, H, HK.GOAL / 2 + 20, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 120px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < 2; i++) {
+        ctx.fillStyle = COL[i] + '18';
+        upright(KU(sc[i]), W / 2, i === 0 ? H * .75 : H * .25, P.local ? i === 1 : P.view === 1);
+      }
+      ctx.lineWidth = 6; glow('#7f8cff', 18); ctx.strokeStyle = '#7f8cff';
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - HK.GOAL / 2, 3); ctx.lineTo(3, 3); ctx.lineTo(3, H - 3); ctx.lineTo(W / 2 - HK.GOAL / 2, H - 3);
+      ctx.moveTo(W / 2 + HK.GOAL / 2, 3); ctx.lineTo(W - 3, 3); ctx.lineTo(W - 3, H - 3); ctx.lineTo(W / 2 + HK.GOAL / 2, H - 3);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = COL[1]; glow(COL[1], 18);
+      ctx.beginPath(); ctx.moveTo(W / 2 - HK.GOAL / 2, 2); ctx.lineTo(W / 2 + HK.GOAL / 2, 2); ctx.stroke();
+      ctx.strokeStyle = COL[0]; glow(COL[0], 18);
+      ctx.beginPath(); ctx.moveTo(W / 2 - HK.GOAL / 2, H - 2); ctx.lineTo(W / 2 + HK.GOAL / 2, H - 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      if (!s) return;
+      const k = s.k;
+      for (let i = 0; i < 2; i++) if (s.fx[i]) {
+        const y = i === 0 ? H - 6 : 6;
+        ctx.save(); glow('#2bff88', 22); ctx.strokeStyle = '#2bff88'; ctx.lineWidth = 8;
+        ctx.globalAlpha = .7 + Math.sin(P.now / 90) * .3;
+        ctx.beginPath(); ctx.moveTo(W / 2 - HK.GOAL / 2 - 6, y); ctx.lineTo(W / 2 + HK.GOAL / 2 + 6, y); ctx.stroke(); ctx.restore();
+      }
+      if (s.pu) {
+        const [x, y, kk, life] = s.pu, t = PU[kk], pulse = 1 + Math.sin(P.now / 150) * .12;
+        if (!(life < 120 && Math.floor(P.now / 120) % 2)) {
+          ctx.save(); ctx.fillStyle = t.c + '44'; glow(t.c, 25); circle(x, y, 19 * pulse);
+          ctx.strokeStyle = t.c; ctx.lineWidth = 3; ctx.stroke(); ctx.shadowBlur = 0;
+          ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+          upright(t.icon, x, y + 1, P.view === 1); ctx.restore();
+        }
+      }
+      const tr = this._tr, lt = tr[tr.length - 1];
+      if (!lt || lt[0] !== k[0] || lt[1] !== k[1]) { tr.push([k[0], k[1]]); if (tr.length > 14) tr.shift(); }
+      for (let i = 0; i < tr.length; i++) {
+        const a = i / tr.length;
+        ctx.fillStyle = 'rgba(255,240,120,' + (a * .35) + ')'; circle(tr[i][0], tr[i][1], HK.BR * a);
+      }
+      const pg = ctx.createRadialGradient(k[0] - 5, k[1] - 5, 2, k[0], k[1], HK.BR);
+      pg.addColorStop(0, '#ffffff'); pg.addColorStop(.5, '#ffe873'); pg.addColorStop(1, '#ff9d00');
+      ctx.fillStyle = pg; glow('#ffd000', 25); circle(k[0], k[1], HK.BR); ctx.shadowBlur = 0;
+      for (let i = 0; i < 2; i++) {
+        let px = k[2 + i * 2], py = k[3 + i * 2];
+        const r = s.pr[i];
+        if (P.pred && i === P.slot && (s.ph === 'play' || s.ph === 'countdown') && !s.fx[2 + i]) {
+          const cx = clamp(P.pred.x, r, W - r), cy = i === 0 ? clamp(P.pred.y, H / 2, H - r) : clamp(P.pred.y, r, H / 2);
+          px += (cx - px) * .5; py += (cy - py) * .5;
+        }
+        hkPaddle(px, py, COL[i], r);
+        if (s.fx[2 + i]) {
+          ctx.fillStyle = 'rgba(190,240,255,.6)'; glow('#9fe8ff', 20); circle(px, py, r + 3); ctx.shadowBlur = 0;
+          ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+          upright('❄️', px, py, P.view === 1);
+        }
+      }
+    },
+    overlay(s, P) {
+      const me = P.view;
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < 2; i++) {
+        const flip = P.local && i === 1, dy = flip || i === me ? 16 : -16;
+        ctx.save(); if (flip) flipAll();
+        ctx.fillStyle = COL[i]; glow(COL[i], 8);
+        ctx.font = 'bold 14px Tahoma, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(P.names[i] || '', W - 16, H / 2 + dy);
+        ctx.font = 'bold 22px Tahoma, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(KU(s.sc[i]), 16, H / 2 + dy);
+        ctx.restore();
+      }
+    },
+  };
+  function hkPaddle(x, y, c, r) {
+    const g = ctx.createRadialGradient(x - 8, y - 8, 4, x, y, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, c); g.addColorStop(1, c + '55');
+    ctx.fillStyle = g; glow(c, 28); circle(x, y, r); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r * .55, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#05060f'; circle(x, y, r * .25);
+  }
+  function hkGoal(st, s) {
+    st.sc[s]++; st.ph = 'goal'; st.tm = 100; st.last = -1;
+    const p = st.puck; p.x = W / 2; p.vx = 0; p.vy = 0; p.y = s === 0 ? H * 0.28 : H * 0.72;
+    st.ev.push(['g', s, W / 2, s === 0 ? 0 : H], ['bn', s, 'گۆڵ! 🔥', 'ئاخ! 😱']);
+  }
+  function hkWalls(st) {
+    const p = st.puck, BR = HK.BR, mouth = Math.abs(p.x - W / 2) < HK.GOAL / 2;
+    if (p.x < BR) { p.x = BR; p.vx = Math.abs(p.vx) * 0.92; st.ev.push(['w']); }
+    if (p.x > W - BR) { p.x = W - BR; p.vx = -Math.abs(p.vx) * 0.92; st.ev.push(['w']); }
+    if (p.y < BR) {
+      if (mouth && !(st.eff[1].shield > 0)) { if (p.y < -BR) return hkGoal(st, 0); }
+      else { p.y = BR; p.vy = Math.abs(p.vy) * 0.92; st.ev.push(['w']); }
+    }
+    if (p.y > H - BR) {
+      if (mouth && !(st.eff[0].shield > 0)) { if (p.y > H + BR) return hkGoal(st, 1); }
+      else { p.y = H - BR; p.vy = -Math.abs(p.vy) * 0.92; st.ev.push(['w']); }
+    }
+  }
+  function hkCollide(st, i) {
+    const p = st.puck, pd = st.pads[i], dx = p.x - pd.x, dy = p.y - pd.y, d = Math.hypot(dx, dy), min = st.pr[i] + HK.BR;
+    if (d >= min) return;
+    let nx, ny;
+    if (d < 0.001) { nx = 0; ny = i === 0 ? -1 : 1; } else { nx = dx / d; ny = dy / d; }
+    p.x = pd.x + nx * min; p.y = pd.y + ny * min;
+    const rvx = p.vx - pd.vx * HK.SUB, rvy = p.vy - pd.vy * HK.SUB, vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      p.vx -= 1.85 * vn * nx; p.vy -= 1.85 * vn * ny;
+      const s = Math.hypot(p.vx, p.vy); if (s > HK.MAXV) { p.vx *= HK.MAXV / s; p.vy *= HK.MAXV / s; }
+      st.last = i;
+      if (vn < -1.5) st.ev.push(['h', Math.round(p.x), Math.round(p.y), Math.min(1, -vn / HK.MAXV)]);
+    }
+  }
+  function hkPickup(st) {
+    const u = st.pu, t = PU[u.k], who = st.last, target = t.self ? who : 1 - who;
+    const e = st.eff[target];
+    e[u.k] = t.dur;
+    if (u.k === 'big') e.tiny = 0;
+    if (u.k === 'tiny') e.big = 0;
+    st.ev.push(['pu', Math.round(u.x), Math.round(u.y)], ['bn', who, t.icon + ' ' + t.g, t.icon + ' ' + t.b]);
+    st.pu = null; st.puT = Math.round(rnd(360, 600));
+  }
 
-  function updateOver() {
-    if (phase !== 'over' || mode === 'menu') { if (!$('overScr').classList.contains('hidden')) show(null); return; }
-    const w = score[0] > score[1] ? 0 : 1;
-    if (mode === 'local') $('overTitle').textContent = '🏆 ' + (w === 0 ? 'خوارەوە' : 'سەرەوە') + ' بردییەوە!';
-    else $('overTitle').textContent = w === slot ? '🏆 بردتەوە!' : '😵 دۆڕایت!';
-    $('overSub').textContent = (names[0] || '?') + '  ' + score[0] + ' — ' + score[1] + '  ' + (names[1] || '?');
-    const mine = mode === 'local' ? false : rematch[slot], other = mode === 'local' ? false : rematch[1 - slot];
+  // =====================================================================
+  //  یاری ٢: مارە نیۆنەکان
+  // =====================================================================
+  const SN = { C: 20, R: 30, CS: 20, OY: 50 };
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  const Snake = {
+    id: 'snake', name: 'مارە نیۆنەکان', icon: '🐍', flip: true, face: 'opposite', reliable: true,
+    targets: [3, 5, 7], def: 5, unit: 'خاڵ', bannerY: H / 2,
+    rules: '👆 پەنجەت ڕابکێشە (سوایپ) بۆ گۆڕینی ئاراستەی مارەکەت.<br>🍎 سێوەکان بخۆ بۆ ئەوەی درێژتر ببیت.<br>💥 ئەوەی بەر دیوار، مارەکەی خۆی یان مارەکەی بەرامبەر بکەوێت، گەڕەکە دەدۆڕێنێت.<br>⏩ یارییەکە کەم‌کەم خێراتر دەبێت.<br>⌨️ لە کۆمپیوتەر: تیرەکان (یاریزانی دووەم: WASD).',
+    _sw: new Map(),
+    reset() { this._sw.clear(); },
+    create(o) { const st = { o, sc: [0, 0], ph: 'countdown', tm: 150, ev: [], win: -1, dirty: true }; snRound(st); return st; },
+    input(st, who, m) {
+      if (!m || !(m.d >= 0 && m.d < 4) || !st.sn) return;
+      const s = st.sn[who], last = s.q.length ? s.q[s.q.length - 1] : s.d;
+      if (m.d === last || (m.d + 2) % 4 === last || s.q.length >= 3) return;
+      s.q.push(m.d);
+    },
+    tick(st) {
+      if (st.ph === 'countdown') { st.tm--; if (st.tm % 10 === 0) st.dirty = true; if (st.tm <= 0) { st.ph = 'play'; st.dirty = true; } return; }
+      if (st.ph === 'pause') {
+        if (--st.tm <= 0) {
+          const T = st.o.target;
+          if (st.sc[0] >= T || st.sc[1] >= T) { st.ph = 'over'; st.win = st.sc[0] > st.sc[1] ? 0 : 1; }
+          else { snRound(st); st.ph = 'countdown'; st.tm = 120; }
+          st.dirty = true;
+        }
+        return;
+      }
+      if (st.ph !== 'play') return;
+      if (++st.step < st.every) return;
+      st.step = 0; st.moves++;
+      if (st.moves % 30 === 0 && st.every > 4) st.every--;
+      const S = st.sn;
+      for (const s of S) { if (s.q.length) s.d = s.q.shift(); const h = s.b[0]; s.nh = [h[0] + DX[s.d], h[1] + DY[s.d]]; }
+      for (const s of S) { s.ate = st.food.findIndex(f => f[0] === s.nh[0] && f[1] === s.nh[1]); if (s.ate >= 0) s.grow += 2; }
+      for (const s of S) { s.b.unshift(s.nh); if (s.grow > 0) s.grow--; else s.b.pop(); }
+      const occ = new Set();
+      S.forEach(s => s.b.forEach((c, j) => { if (j > 0) occ.add(c[0] + ',' + c[1]); }));
+      const dead = S.map(s => { const [x, y] = s.b[0]; return x < 0 || y < 0 || x >= SN.C || y >= SN.R || occ.has(x + ',' + y); });
+      if (S[0].b[0][0] === S[1].b[0][0] && S[0].b[0][1] === S[1].b[0][1]) dead[0] = dead[1] = true;
+      S.forEach((s, i) => {
+        if (s.ate >= 0 && st.food[s.ate] && !dead[i]) {
+          const f = st.food[s.ate];
+          st.ev.push(['e', f[0] * SN.CS + SN.CS / 2, SN.OY + f[1] * SN.CS + SN.CS / 2, i]);
+          st.food[s.ate] = null;
+        }
+      });
+      st.food = st.food.map(f => f || snFree(st));
+      if (dead[0] || dead[1]) {
+        S.forEach((s, i) => {
+          if (!dead[i]) return;
+          s.al = false;
+          const [x, y] = s.b[0];
+          st.ev.push(['x', clamp(x, 0, SN.C - 1) * SN.CS + 10, SN.OY + clamp(y, 0, SN.R - 1) * SN.CS + 10, i]);
+        });
+        if (dead[0] && dead[1]) st.ev.push(['bn', -1, 'یەکسان! 🤝', 'یەکسان! 🤝']);
+        else { const w = dead[0] ? 1 : 0; st.sc[w]++; st.ev.push(['r', w], ['bn', w, 'خاڵێک بۆ تۆ! 🔥', 'تێکشکایت! 💥']); }
+        st.ph = 'pause'; st.tm = 110;
+      }
+      st.dirty = true;
+    },
+    snap(st) {
+      if (!st.dirty) return null;
+      st.dirty = false;
+      const s = { sn: st.sn.map(s => ({ b: s.b.map(c => c.slice()), d: s.d, al: s.al })), f: st.food.map(f => f.slice()),
+        sc: st.sc.slice(), ph: st.ph, tm: st.tm, win: st.win, ev: st.ev };
+      st.ev = [];
+      return s;
+    },
+    ai(st, who) {
+      if (st.ph !== 'play' || st.step !== st.every - 1) return null;
+      const s = st.sn[who], o = st.sn[1 - who], h = s.b[0];
+      if (s.q.length) return null;
+      const occ = snOcc(st);
+      let best = null, bs = -1e9;
+      for (const d of [s.d, (s.d + 1) % 4, (s.d + 3) % 4]) {
+        const x = h[0] + DX[d], y = h[1] + DY[d];
+        if (x < 0 || y < 0 || x >= SN.C || y >= SN.R || occ.has(x + ',' + y)) continue;
+        const room = snFlood(occ, x, y, 150);
+        let fd = 99; for (const f of st.food) fd = Math.min(fd, Math.abs(f[0] - x) + Math.abs(f[1] - y));
+        const oh = o.b[0], near = o.al && Math.abs(oh[0] - x) + Math.abs(oh[1] - y) <= 1 ? 1 : 0;
+        const sc = (room < s.b.length + 8 ? room * 10 - 3000 : 0) - fd * 3 - near * 400 + (d === s.d ? 1 : 0) + Math.random();
+        if (sc > bs) { bs = sc; best = d; }
+      }
+      return best === null || best === s.d ? null : { d: best };
+    },
+    pointer(type, x, y, info) {
+      const sw = this._sw;
+      if (type === 'down') { sw.set(info.id, { x, y }); return null; }
+      if (type === 'up') { sw.delete(info.id); return null; }
+      const p = sw.get(info.id); if (!p) return null;
+      const dx = x - p.x, dy = y - p.y;
+      if (Math.hypot(dx, dy) < 22) return null;
+      sw.set(info.id, { x, y });
+      return { d: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0) };
+    },
+    localWho: (x, y) => (y < H / 2 ? 1 : 0),
+    render(s, P) {
+      bgGrad();
+      ctx.fillStyle = '#070a1fdd'; ctx.fillRect(0, SN.OY, W, SN.R * SN.CS);
+      ctx.fillStyle = '#ffffff10';
+      for (let x = 0; x < SN.C; x++) for (let y = 0; y < SN.R; y++) ctx.fillRect(x * SN.CS + 9, SN.OY + y * SN.CS + 9, 2, 2);
+      ctx.strokeStyle = '#7f8cff'; ctx.lineWidth = 4; glow('#7f8cff', 16);
+      ctx.strokeRect(2, SN.OY - 2, W - 4, SN.R * SN.CS + 4); ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#a46bff33'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); ctx.setLineDash([]);
+      if (!s) return;
+      for (const f of s.f) {
+        const x = f[0] * SN.CS + 10, y = SN.OY + f[1] * SN.CS + 10, r = 6.5 + Math.sin(P.now / 160 + f[0]) * 1.5;
+        ctx.fillStyle = '#ffe873'; glow('#ffb000', 18); circle(x, y, r); ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffffaa'; circle(x - 2, y - 2, 2);
+      }
+      for (let i = 0; i < 2; i++) {
+        const sn = s.sn[i], c = COL[i];
+        const pts = sn.b.map(p => [clamp(p[0], 0, SN.C - 1) * SN.CS + 10, SN.OY + clamp(p[1], 0, SN.R - 1) * SN.CS + 10]);
+        ctx.save(); ctx.globalAlpha = sn.al ? 1 : .3;
+        ctx.strokeStyle = c; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; glow(c, 16);
+        ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+        ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 4; ctx.shadowBlur = 0;
+        ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+        const [hx, hy] = pts[0], d = sn.d, px = -DY[d], py = DX[d];
+        ctx.fillStyle = '#ffffff'; glow(c, 20); circle(hx, hy, 9); ctx.shadowBlur = 0;
+        ctx.fillStyle = '#05060f';
+        circle(hx + DX[d] * 3 + px * 4, hy + DY[d] * 3 + py * 4, 2.3);
+        circle(hx + DX[d] * 3 - px * 4, hy + DY[d] * 3 - py * 4, 2.3);
+        ctx.restore();
+      }
+    },
+    overlay(s, P) { bars(s, P, P.local); },
+  };
+  function snRound(st) {
+    const mk = (x, y, d) => { const b = []; for (let k = 0; k < 4; k++) b.push([x - DX[d] * k, y - DY[d] * k]); return { b, d, q: [], al: true, grow: 0 }; };
+    st.sn = [mk(10, 24, 0), mk(9, 5, 2)];
+    st.food = [];
+    for (let k = 0; k < 3; k++) st.food.push(snFree(st));
+    st.step = 0; st.every = 7; st.moves = 0; st.dirty = true;
+  }
+  function snOcc(st) { const o = new Set(); for (const s of st.sn) for (const c of s.b) o.add(c[0] + ',' + c[1]); return o; }
+  function snFree(st) {
+    const o = snOcc(st);
+    for (const f of st.food || []) if (f) o.add(f[0] + ',' + f[1]);
+    for (let t = 0; t < 500; t++) { const x = Math.random() * SN.C | 0, y = 3 + (Math.random() * (SN.R - 6) | 0); if (!o.has(x + ',' + y)) return [x, y]; }
+    return [0, 0];
+  }
+  function snFlood(occ, x, y, cap) {
+    const seen = new Set([x + ',' + y]), q = [[x, y]];
+    while (q.length && seen.size < cap) {
+      const [a, b] = q.shift();
+      for (let d = 0; d < 4; d++) {
+        const nx = a + DX[d], ny = b + DY[d], k = nx + ',' + ny;
+        if (nx < 0 || ny < 0 || nx >= SN.C || ny >= SN.R || occ.has(k) || seen.has(k)) continue;
+        seen.add(k); q.push([nx, ny]);
+      }
+    }
+    return seen.size;
+  }
+
+  // =====================================================================
+  //  یاری ٣: چوار لە ڕیز
+  // =====================================================================
+  const F4 = { C: 7, R: 6, CS: 54 };
+  F4.X0 = (W - F4.C * F4.CS) / 2; F4.Y0 = (H - F4.R * F4.CS) / 2 + 20;
+  const ORDER = [3, 2, 4, 1, 5, 0, 6];
+  const Four = {
+    id: 'four', name: 'چوار لە ڕیز', icon: '🔴', flip: false, face: 'same', reliable: true,
+    targets: [1, 3, 5], def: 3, unit: 'بردنەوە', bannerY: F4.Y0 - 60,
+    rules: '👆 لەسەر ستوونێک دابگرە بۆ دانانی پارچەیەک.<br>🎯 یەکەم کەس چوار پارچەی لە یەک ڕیزدا هەبێت دەیباتەوە: ئاسۆیی، ستوونی یان لار.<br>🔁 هەر گەڕێک کەسێکی تر دەست پێدەکات.',
+    _anim: null, _mv: -1,
+    reset() { this._anim = null; this._mv = -1; },
+    create(o) { const st = { o, sc: [0, 0], ph: 'play', tm: 0, ev: [], win: -1, starter: 0, dirty: true }; f4New(st); return st; },
+    input(st, who, m) {
+      if (st.ph !== 'play' || who !== st.turn || !m) return;
+      const c = m.c | 0;
+      if (c < 0 || c >= F4.C) return;
+      const r = f4Drop(st.g, c, who);
+      if (r < 0) return;
+      st.last = [c, r]; st.moves++; st.ev.push(['d']); st.aiWait = 35;
+      const line = f4Line(st.g, c, r, who);
+      if (line) { st.line = line; st.sc[who]++; st.ph = 'pause'; st.tm = 170; st.ev.push(['r', who], ['bn', who, 'بردتەوە! 🎉', 'دۆڕایت! 😵']); }
+      else if (st.moves >= 42) { st.ph = 'pause'; st.tm = 140; st.ev.push(['bn', -1, 'یەکسان! 🤝', 'یەکسان! 🤝']); }
+      else st.turn = 1 - who;
+      st.dirty = true;
+    },
+    tick(st) {
+      if (st.ph === 'pause' && --st.tm <= 0) {
+        const T = st.o.target;
+        if (st.sc[0] >= T || st.sc[1] >= T) { st.ph = 'over'; st.win = st.sc[0] > st.sc[1] ? 0 : 1; }
+        else { st.starter = 1 - st.starter; f4New(st); }
+        st.dirty = true;
+      }
+    },
+    snap(st) {
+      if (!st.dirty) return null;
+      st.dirty = false;
+      const s = { g: st.g.slice(), turn: st.turn, last: st.last, line: st.line, mv: st.moves, sc: st.sc.slice(), ph: st.ph, tm: st.tm, win: st.win, ev: st.ev };
+      st.ev = [];
+      return s;
+    },
+    ai(st, who) {
+      if (st.ph !== 'play' || st.turn !== who) return null;
+      if (--st.aiWait > 0) return null;
+      return { c: f4Best(st.g, who) };
+    },
+    pointer(type, x, y) {
+      if (type !== 'down') return null;
+      const c = Math.floor((x - F4.X0) / F4.CS);
+      if (c < 0 || c >= F4.C || y < F4.Y0 - 90 || y > F4.Y0 + F4.R * F4.CS + 30) return null;
+      return { c };
+    },
+    localWho: (x, y, s) => (s ? s.turn : 0),
+    render(s, P) {
+      bgGrad();
+      const { X0, Y0, CS } = F4, bw = F4.C * CS, bh = F4.R * CS;
+      ctx.save(); glow('#5a6bff', 26); ctx.fillStyle = '#141a5c'; rrect(X0 - 10, Y0 - 10, bw + 20, bh + 20, 18); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = '#7f8cff'; ctx.lineWidth = 2; rrect(X0 - 10, Y0 - 10, bw + 20, bh + 20, 18); ctx.stroke();
+      if (s && s.mv !== this._mv) { this._mv = s.mv; this._anim = s.last ? { c: s.last[0], r: s.last[1], t0: P.now } : null; }
+      const a = this._anim;
+      for (let r = 0; r < F4.R; r++) for (let c = 0; c < F4.C; c++) {
+        const cx = X0 + c * CS + CS / 2, cy = Y0 + r * CS + CS / 2;
+        ctx.fillStyle = '#05060f'; circle(cx, cy, CS * .4);
+        const v = s ? s.g[r * F4.C + c] : -1;
+        if (v < 0) continue;
+        if (a && a.c === c && a.r === r) {
+          const dur = 200 + r * 55, t = Math.min(1, (P.now - a.t0) / dur);
+          const y0 = Y0 - CS / 2 - 14;
+          f4Piece(cx, y0 + (cy - y0) * f4Bounce(t), v);
+        } else f4Piece(cx, cy, v);
+      }
+      if (s && s.line) {
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; glow('#ffffff', 18);
+        ctx.globalAlpha = .6 + Math.sin(P.now / 120) * .4;
+        for (const [c, r] of s.line) { ctx.beginPath(); ctx.arc(X0 + c * CS + CS / 2, Y0 + r * CS + CS / 2, CS * .42, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      }
+    },
+    overlay(s, P) {
+      bars(s, P, false);
+      if (s.ph !== 'play') return;
+      const t = s.turn, mine = P.local || t === P.slot;
+      let txt;
+      if (P.local) txt = 'نۆرەی ' + P.names[t];
+      else if (t === P.slot) txt = 'نۆرەی تۆیە! 👇';
+      else txt = P.mode === 'ai' ? 'کۆمپیوتەر بیر دەکاتەوە... 🤔' : 'نۆرەی ' + P.names[t] + '...';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = COL[t]; glow(COL[t], 12);
+      fitFont(txt, 22, W - 60); ctx.fillText(txt, W / 2, F4.Y0 - 60); ctx.shadowBlur = 0;
+      if (mine) {
+        const bob = Math.sin(P.now / 200) * 4;
+        ctx.fillStyle = COL[t] + 'aa';
+        for (let c = 0; c < F4.C; c++) {
+          if (s.g[c] >= 0) continue;
+          const x = F4.X0 + c * F4.CS + F4.CS / 2, y = F4.Y0 - 24 + bob;
+          ctx.beginPath(); ctx.moveTo(x - 7, y - 5); ctx.lineTo(x + 7, y - 5); ctx.lineTo(x, y + 4); ctx.closePath(); ctx.fill();
+        }
+      }
+    },
+  };
+  function f4New(st) { st.g = new Array(42).fill(-1); st.turn = st.starter; st.last = null; st.line = null; st.moves = 0; st.ph = 'play'; st.aiWait = 50; st.dirty = true; }
+  function f4Drop(g, c, p) { for (let r = F4.R - 1; r >= 0; r--) if (g[r * 7 + c] < 0) { g[r * 7 + c] = p; return r; } return -1; }
+  function f4Line(g, c, r, p) {
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const cells = [[c, r]];
+      for (const sg of [1, -1]) {
+        let x = c + dx * sg, y = r + dy * sg;
+        while (x >= 0 && x < 7 && y >= 0 && y < 6 && g[y * 7 + x] === p) { cells.push([x, y]); x += dx * sg; y += dy * sg; }
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return null;
+  }
+  const F4WIN = [];
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++)
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const ec = c + dx * 3, er = r + dy * 3;
+      if (ec < 0 || ec >= 7 || er < 0 || er >= 6) continue;
+      F4WIN.push([0, 1, 2, 3].map(k => (r + dy * k) * 7 + c + dx * k));
+    }
+  function f4Eval(b, p) {
+    let s = 0;
+    for (const w of F4WIN) {
+      let mine = 0, opp = 0;
+      for (const i of w) { if (b[i] === p) mine++; else if (b[i] === 1 - p) opp++; }
+      if (mine && opp) continue;
+      if (mine === 3) s += 6; else if (mine === 2) s += 2;
+      if (opp === 3) s -= 7; else if (opp === 2) s -= 2;
+    }
+    for (let r = 0; r < 6; r++) { const v = b[r * 7 + 3]; if (v === p) s += 3; else if (v === 1 - p) s -= 3; }
+    return s;
+  }
+  function f4Neg(b, depth, a, be, p, lc, lr, lp) {
+    if (f4Line(b, lc, lr, lp)) return -(10000 + depth);
+    if (depth === 0) return f4Eval(b, p);
+    let any = false;
+    for (const c of ORDER) {
+      const r = f4Drop(b, c, p);
+      if (r < 0) continue;
+      any = true;
+      const v = -f4Neg(b, depth - 1, -be, -a, 1 - p, c, r, p);
+      b[r * 7 + c] = -1;
+      if (v > a) a = v;
+      if (a >= be) break;
+    }
+    return any ? a : 0;
+  }
+  function f4Best(g, p) {
+    const b = g.slice();
+    let best = ORDER.find(c => b[c] < 0), bv = -Infinity;
+    for (const c of ORDER) {
+      const r = f4Drop(b, c, p);
+      if (r < 0) continue;
+      const v = -f4Neg(b, 4, -Infinity, Infinity, 1 - p, c, r, p) + Math.random() * .5;
+      b[r * 7 + c] = -1;
+      if (v > bv) { bv = v; best = c; }
+    }
+    return best;
+  }
+  function f4Bounce(t) {
+    const n = 7.5625, d = 2.75;
+    if (t < 1 / d) return n * t * t;
+    if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75;
+    if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375;
+    return n * (t -= 2.625 / d) * t + .984375;
+  }
+  function f4Piece(x, y, v) {
+    const g = ctx.createRadialGradient(x - 7, y - 7, 3, x, y, F4.CS * .4);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.3, COL[v]); g.addColorStop(1, COL[v] + '88');
+    ctx.fillStyle = g; glow(COL[v], 16); circle(x, y, F4.CS * .4); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, F4.CS * .26, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const GAMES = { hockey: Hockey, snake: Snake, four: Four };
+
+  // =====================================================================
+  //  دۆخی سەرەکی
+  // =====================================================================
+  let gid = localStorage.getItem('nh_game'); if (!GAMES[gid]) gid = 'hockey';
+  let G = GAMES[gid];
+  let optsAll = {}; try { optsAll = JSON.parse(localStorage.getItem('nh_opts') || '{}') || {}; } catch (e) {}
+  function optsFor(id) {
+    const g = GAMES[id], o = Object.assign({ target: g.def }, g.hasPU ? { pu: true } : {}, optsAll[id] || {});
+    if (!g.targets.includes(o.target)) o.target = g.def;
+    return o;
+  }
+  let mode = 'menu', slot = 0, names = ['', ''], curOpts = optsFor(gid);
+  let st = null, snap = null, pred = null, pendingIn = null, acc = 0;
+  let rematch = [false, false], guestReady = false, lastSn = 0, sendSeq = 0, lastIn = 0;
+  let pc = null, chU = null, chR = null, connected = false;
+  const view = () => (mode === 'guest' ? 1 : 0);
+  const simSide = () => (mode === 'host' && connected) || mode === 'local' || mode === 'ai';
+  function setGame(id) { gid = id; G = GAMES[id]; if (G.reset) G.reset(); }
+
+  // =====================================================================
+  //  شاشەکان
+  // =====================================================================
+  const screens = ['menu', 'hostScr', 'joinScr', 'lobbyScr', 'overScr', 'msgScr'];
+  function show(id) {
+    for (const s of screens) $(s).classList.toggle('hidden', s !== id);
+    $('quit').classList.toggle('hidden', id !== null || mode === 'menu');
+  }
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), 2000); }
+  function message(t) { $('msgText').textContent = t; show('msgScr'); }
+  const gameLabel = (g, o) => g.icon + ' ' + g.name + ' · ' + KU(o.target) + ' ' + g.unit + (g.hasPU ? (o.pu ? ' · ⚡ هێز' : ' · بێ هێز') : '');
+
+  function renderMenu() {
+    const gl = $('gameList'); gl.innerHTML = '';
+    for (const g of Object.values(GAMES)) {
+      const b = document.createElement('button');
+      b.className = g.id === gid ? 'sel' : '';
+      const i = document.createElement('span'); i.className = 'gi'; i.textContent = g.icon;
+      const n = document.createElement('span'); n.textContent = g.name;
+      b.append(i, n);
+      b.onclick = () => { setGame(g.id); localStorage.setItem('nh_game', g.id); curOpts = optsFor(g.id); renderMenu(); };
+      gl.appendChild(b);
+    }
+    const ob = $('optBox'); ob.innerHTML = '';
+    const lab = document.createElement('span'); lab.textContent = 'بۆ بردنەوە:'; ob.appendChild(lab);
+    for (const t of G.targets) {
+      const b = document.createElement('button');
+      b.textContent = KU(t) + ' ' + G.unit; b.className = curOpts.target === t ? 'on' : '';
+      b.onclick = () => saveOpt('target', t); ob.appendChild(b);
+    }
+    if (G.hasPU) {
+      const b = document.createElement('button');
+      b.textContent = curOpts.pu ? '⚡ هێزەکان: هەیە' : '⚡ هێزەکان: نییە'; b.className = curOpts.pu ? 'on' : '';
+      b.onclick = () => saveOpt('pu', !curOpts.pu); ob.appendChild(b);
+    }
+    $('rules').innerHTML = G.rules;
+  }
+  function saveOpt(k, v) {
+    curOpts[k] = v; optsAll[gid] = Object.assign({}, curOpts);
+    localStorage.setItem('nh_opts', JSON.stringify(optsAll)); renderMenu();
+  }
+
+  function startMatch() {
+    st = G.create(Object.assign({}, curOpts)); snap = null; acc = 0; resetFx(); rematch = [false, false];
+    if (mode === 'host') sendR({ t: 'cfg', g: gid, o: curOpts, names });
+    show(null);
+  }
+
+  function applySnap(s) {
+    const prev = snap; snap = s;
+    if (s.ev && s.ev.length) handleEvents(s.ev);
+    if (s.ph === 'countdown') { const n = Math.ceil(s.tm / 60); if (n !== fx.count && n > 0) { fx.count = n; beep(440, .15, 'square', .08); } }
+    else if (fx.count) { fx.count = 0; beep(880, .3, 'square', .1); }
+    if (s.ph === 'over' && (!prev || prev.ph !== 'over')) showOver();
+  }
+
+  function showOver() {
+    const w = snap.win;
+    let title;
+    if (mode === 'local') title = '🏆 ' + names[w] + ' بردییەوە!';
+    else if (w === slot) title = '🏆 بردتەوە!';
+    else title = mode === 'ai' ? '🤖 کۆمپیوتەر بردییەوە!' : '😵 دۆڕایت!';
+    $('overTitle').textContent = title;
+    $('overSub').textContent = names[0] + '  ' + KU(snap.sc[0]) + ' — ' + KU(snap.sc[1]) + '  ' + names[1];
+    if (good(w)) fanfare(); else sad();
+    updateRematch();
+    setTimeout(() => { if (snap && snap.ph === 'over' && mode !== 'menu' && $('msgScr').classList.contains('hidden')) show('overScr'); }, 900);
+  }
+  function updateRematch() {
+    const online = mode === 'host' || mode === 'guest';
+    const mine = online && rematch[slot], other = online && rematch[1 - slot];
     $('rematchBtn').disabled = mine;
     $('rematchInfo').textContent = mine ? 'چاوەڕێی بەرامبەرەکەت...' : other ? 'بەرامبەرەکەت دەیەوێت دووبارە یاری بکات! 🔥' : '';
-    show('overScr');
   }
-
-  function resetView() {
-    k = null; score = [0, 0]; phase = 'wait'; tm = 0; rematch = [false, false];
-    trail = []; parts = []; goalText = null; flash = null; myIn = null;
-  }
+  $('rematchBtn').onclick = () => {
+    initAudio();
+    if (mode === 'local' || mode === 'ai') startMatch();
+    else if (mode === 'host') { rematch[0] = true; if (rematch[1]) startMatch(); else { sendR({ t: 'rm', r: rematch }); updateRematch(); } }
+    else if (mode === 'guest') { rematch[1] = true; sendR({ t: 'rematch' }); updateRematch(); }
+  };
 
   function toMenu() {
     if (pc) { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} try { pc.close(); } catch (e) {} }
-    pc = chU = chR = null; connected = false;
-    mode = 'menu'; sim.phase = 'wait'; resetView();
+    pc = chU = chR = null; connected = false; guestReady = false;
     const back = online.game; online.game = false;
+    mode = 'menu'; st = null; snap = null; pred = null; resetFx();
     online.peer = null; online.inviteTo = null; setPresence();
-    if (back && online.mq) { renderLobby(); show('lobbyScr'); } else show('menu');
+    if (back && online.mq) { renderLobby(); show('lobbyScr'); } else { renderMenu(); show('menu'); }
   }
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = toMenu);
   $('overMenu').onclick = toMenu;
+  $('quit').onclick = () => { if (confirm('دەتەوێت لە یارییەکە بچیتە دەرەوە؟')) toMenu(); };
 
   function myName() { const n = $('name').value.trim().slice(0, 14); localStorage.setItem('nh_name', n); return n || 'یاریزان'; }
   const saved = localStorage.getItem('nh_name'); if (saved) $('name').value = saved;
 
-  // ================= پەیوەندی (WebRTC بێ سێرڤەر) =================
-  const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  $('btnLocal').onclick = () => {
+    initAudio(); mode = 'local'; slot = 0; names = ['شین', 'پەمەیی']; curOpts = optsFor(gid);
+    startMatch(); setPresence();
+  };
+  $('btnAI').onclick = () => {
+    initAudio(); mode = 'ai'; slot = 0; names = [myName(), '🤖 کۆمپیوتەر']; curOpts = optsFor(gid);
+    startMatch(); setPresence();
+  };
 
+  // =====================================================================
+  //  پەیوەندی ڕاستەوخۆ (WebRTC)
+  // =====================================================================
+  const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
   function b64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   async function encode(desc) {
-    const txt = JSON.stringify({ t: desc.type, s: desc.sdp });
-    const raw = new TextEncoder().encode(txt);
+    const raw = new TextEncoder().encode(JSON.stringify({ t: desc.type, s: desc.sdp }));
     if (window.CompressionStream) {
       try {
-        const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-        return 'NH1' + b64(new Uint8Array(await new Response(st).arrayBuffer()));
+        const stx = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        return 'NH1' + b64(new Uint8Array(await new Response(stx).arrayBuffer()));
       } catch (e) {}
     }
     return 'NH0' + b64(raw);
@@ -389,8 +991,8 @@
     if (!m) throw new Error('bad');
     let bytes = unb64(m[2]);
     if (m[1] === '1') {
-      const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      bytes = new Uint8Array(await new Response(st).arrayBuffer());
+      const stx = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(stx).arrayBuffer());
     }
     const o = JSON.parse(new TextDecoder().decode(bytes));
     return { type: o.t, sdp: o.s };
@@ -402,7 +1004,6 @@
       p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); r(); } });
     });
   }
-
   function makePC(statusEl) {
     if (!window.RTCPeerConnection) { message('ئەم وێبگەڕە پشتگیری پەیوەندی ڕاستەوخۆ ناکات. Chrome یان Safari بەکاربهێنە.'); return null; }
     const p = new RTCPeerConnection(RTC_CFG);
@@ -411,257 +1012,66 @@
     chU.onmessage = e => onNet(JSON.parse(e.data));
     chR.onmessage = e => onNet(JSON.parse(e.data));
     chR.onopen = () => {
-      connected = true; lastRx = performance.now();
+      connected = true; lastRx = performance.now(); guestReady = false; lastSn = 0; lastIn = 0; sendSeq = 0;
       online.peer = null; online.inviteTo = null; setPresence();
-      chR.send(JSON.stringify({ t: 'hi', name: names[slot] }));
-      show(null);
-      toast('✅ پەیوەندی کرا!');
-      vib(60);
+      if (mode === 'guest') chR.send(JSON.stringify({ t: 'hi', name: names[1] }));
+      show(null); toast('✅ پەیوەندی کرا!'); vib(60);
     };
     p.onconnectionstatechange = () => {
       if (p !== pc) return;
       if (p.connectionState === 'connecting') statusEl.innerHTML = 'پەیوەندی دەکرێت <span class="spin"></span>';
       if (p.connectionState === 'failed') {
         if (connected) message('⚠️ پەیوەندی پچڕا');
-        else if (online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە، یان دڵنیابە هەمان وای‌فایتان هەیە.'); }
+        else if (online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); }
         else statusEl.textContent = '❌ پەیوەندی سەرکەوتوو نەبوو. دڵنیابە هەمان وای‌فایتان هەیە و دووبارە هەوڵ بدەوە.';
-      }
-      if (p.connectionState === 'disconnected' && connected) {
-        setTimeout(() => { if (p === pc && p.connectionState !== 'connected') message('⚠️ پەیوەندی لەگەڵ هاوڕێکەت پچڕا'); }, 4000);
       }
     };
     return p;
   }
-
-  function sendR(o) { if (chR && chR.readyState === 'open') chR.send(JSON.stringify(o)); }
+  function sendR(o) { if (chR && chR.readyState === 'open') { try { chR.send(JSON.stringify(o)); } catch (e) {} } }
   function sendU(o) { if (chU && chU.readyState === 'open') { try { chU.send(JSON.stringify(o)); } catch (e) {} } }
-  function sendLobby() {
-    if (mode === 'host') sendR({ t: 'lobby', names, rematch: sim.rematch, phase: sim.phase });
-    rematch = sim.rematch.slice();
+  function sendSnap(s) {
+    if (G.reliable) { sendR({ t: 's', s }); return; }
+    if (s.ev.length) sendR({ t: 'ev', ev: s.ev });
+    sendU({ t: 's', s: Object.assign({}, s, { ev: [] }), n: ++sendSeq });
   }
 
   let lastRx = 0, lastPing = 0;
   function onNet(m) {
     lastRx = performance.now();
-    if (m.t === 'bye') { message('👋 هاوڕێکەت یارییەکەی جێهێشت'); return; }
+    if (m.t === 'p') return;
+    if (m.t === 'bye') { connected = false; message('👋 هاوڕێکەت یارییەکەی جێهێشت'); return; }
     if (mode === 'host') {
-      if (m.t === 'hi') { names[1] = String(m.name || 'هاوڕێ').slice(0, 14); newMatch(); }
-      else if (m.t === 'm' && Number.isFinite(m.x) && Number.isFinite(m.y)) { sim.pads[1].tx = m.x; sim.pads[1].ty = m.y; }
-      else if (m.t === 'rematch' && sim.phase === 'over') { sim.rematch[1] = true; if (sim.rematch[0]) newMatch(); else { sendLobby(); updateOver(); } }
+      if (m.t === 'hi') { names[1] = String(m.name || 'هاوڕێ').slice(0, 14); startMatch(); }
+      else if (m.t === 'i' && st) {
+        if (!G.reliable) { if (m.n <= lastIn) return; lastIn = m.n; }
+        G.input(st, 1, m.m);
+      } else if (m.t === 'rematch' && snap && snap.ph === 'over') {
+        rematch[1] = true;
+        if (rematch[0]) startMatch(); else { sendR({ t: 'rm', r: rematch }); updateRematch(); }
+      }
     } else if (mode === 'guest') {
-      if (m.t === 's') applyState(m);
-      else if (m.t === 'lobby') { names = m.names; rematch = m.rematch; updateOver(); }
+      if (m.t === 'cfg') {
+        if (!GAMES[m.g]) return;
+        setGame(m.g); curOpts = m.o; names = m.names; snap = null; pred = null; resetFx();
+        rematch = [false, false]; guestReady = true; lastSn = 0; show(null);
+      } else if (m.t === 's') {
+        if (!guestReady) return;
+        if (!G.reliable) { if (m.n <= lastSn) return; lastSn = m.n; }
+        applySnap(m.s);
+      } else if (m.t === 'ev') { if (guestReady) handleEvents(m.ev); }
+      else if (m.t === 'rm') { rematch = m.r; updateRematch(); }
     }
   }
 
-  // ================= لۆبی ئۆنلاین (MQTT لەسەر WebSocket) =================
-  // سێرڤەری گشتی و بێبەرامبەر تەنها بۆ ناساندنی یاریزانەکان بەکاردێت؛ یارییەکە خۆی ڕاستەوخۆیە.
-  const qs = new URLSearchParams(location.search);
-  const MQTT_URLS = qs.get('mqtt') ? [qs.get('mqtt')] :
-    ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-  const TOP = 'neonhockey-ckb-v1/';
-  const myId = (sessionStorage.getItem('nh_id') || (() => { const v = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('nh_id', v); return v; })());
-  const online = { mq: null, ready: false, list: new Map(), inviteTo: null, inviteTimer: 0, peer: null, incoming: null };
-
-  function mqttClient(onMsg, onState) {
-    const te = new TextEncoder(), td = new TextDecoder();
-    const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-    const pkt = (h, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0); return new Uint8Array([h, ...len, ...body]); };
-    let ws, buf = new Uint8Array(0), idx = 0, ping = 0, pid = 1, closed = false;
-    const api = {
-      ready: false, will: null, subs: [],
-      pub(topic, obj, retain) {
-        if (!api.ready) return;
-        const p = obj == null ? [] : [...te.encode(JSON.stringify(obj))];
-        try { ws.send(pkt(0x30 | (retain ? 1 : 0), [...str(topic), ...p])); } catch (e) {}
-      },
-      close() { closed = true; clearInterval(ping); try { ws.close(); } catch (e) {} },
-    };
-    function open() {
-      const url = MQTT_URLS[idx % MQTT_URLS.length]; let ok = false;
-      onState('connecting');
-      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { idx++; setTimeout(open, 500); return; }
-      ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
-      const to = setTimeout(() => { if (!ok) try { ws.close(); } catch (e) {} }, 7000);
-      ws.onopen = () => {
-        // CONNECT: clean session + will (retained, empty => دەسڕێتەوە کاتێک پەیوەندی دەپچڕێت)
-        ws.send(pkt(0x10, [...str('MQTT'), 4, 0x02 | 0x04 | 0x20, 0, 30, ...str('nh-' + myId), ...str(api.will), 0, 0]));
-      };
-      ws.onmessage = e => {
-        const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length);
-        nb.set(buf); nb.set(d, buf.length); buf = nb;
-        for (;;) {
-          if (buf.length < 2) break;
-          let mul = 1, len = 0, i = 1, b;
-          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
-          if (buf.length < i + len) break;
-          const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len);
-          buf = buf.slice(i + len);
-          if (type === 2) {
-            if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
-            ok = true; clearTimeout(to); api.ready = true;
-            for (const f of api.subs) ws.send(pkt(0x82, [0, pid++ & 255 || 1, ...str(f), 0]));
-            clearInterval(ping); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 20000);
-            onState('open');
-          } else if (type === 3) {
-            const tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl));
-            const off = 2 + tl + (qos ? 2 : 0), payload = body.subarray(off);
-            let obj = null; if (payload.length) { try { obj = JSON.parse(td.decode(payload)); } catch (e) { continue; } }
-            onMsg(topic, obj);
-          }
-        }
-      };
-      ws.onclose = () => {
-        clearTimeout(to); clearInterval(ping); api.ready = false;
-        if (closed) return;
-        if (!ok) idx++;
-        onState('closed');
-        setTimeout(open, ok ? 1500 : 400);
-      };
-      ws.onerror = () => {};
-    }
-    setTimeout(open, 0);
-    return api;
-  }
-
-  const busy = () => connected || mode === 'local' || !!online.peer;
-  function setPresence() {
-    if (!online.mq || !online.mq.ready) return;
-    online.mq.pub(TOP + 'u/' + myId, { name: myName(), busy: busy(), ts: Date.now() }, true);
-  }
-  function sendTo(id, obj) { if (online.mq) online.mq.pub(TOP + 'in/' + id, Object.assign({ from: myId, name: myName() }, obj), false); }
-
-  function startOnline() {
-    if (online.mq) { setPresence(); return; }
-    const mq = mqttClient(onMqtt, st => {
-      online.ready = st === 'open';
-      if (st === 'open') { setPresence(); online.list.clear(); }
-      renderLobby();
-    });
-    mq.will = TOP + 'u/' + myId;
-    mq.subs = [TOP + 'u/+', TOP + 'in/' + myId];
-    online.mq = mq;
-    setInterval(setPresence, 30000);
-    setInterval(() => { const now = Date.now(); let ch = false;
-      for (const [id, p] of online.list) if (now - p.seen > 75000) { online.list.delete(id); ch = true; }
-      if (ch) renderLobby(); }, 10000);
-    addEventListener('pagehide', () => { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} });
-    addEventListener('pagehide', () => { try { mq.pub(TOP + 'u/' + myId, null, true); } catch (e) {} });
-  }
-
-  function onMqtt(topic, m) {
-    if (topic.startsWith(TOP + 'u/')) {
-      const id = topic.slice(TOP.length + 2);
-      if (id === myId) return;
-      if (!m || (m.ts && Date.now() - m.ts > 120000)) online.list.delete(id);
-      else online.list.set(id, { name: String(m.name || '؟').slice(0, 14), busy: !!m.busy, seen: Date.now() });
-      renderLobby();
-      return;
-    }
-    if (!m || !m.from || m.from === myId) return;
-    const from = m.from, nm = String(m.name || '؟').slice(0, 14);
-    if (m.t === 'inv') {
-      if (busy() || online.incoming) { sendTo(from, { t: 'dec', busy: true }); return; }
-      online.incoming = { id: from, name: nm };
-      $('invText').textContent = nm;
-      $('invScr').classList.remove('hidden');
-      beep(660, .12, 'square', .1); setTimeout(() => beep(880, .18, 'square', .1), 140); vib([80, 60, 80]);
-    } else if (m.t === 'cancel') {
-      if (online.incoming && online.incoming.id === from) { online.incoming = null; $('invScr').classList.add('hidden'); toast(nm + ' داواکارییەکەی هەڵوەشاندەوە'); }
-    } else if (m.t === 'dec') {
-      if (online.inviteTo === from) { online.inviteTo = null; renderLobby(); toast(m.busy ? '⏳ ' + nm + ' ئێستا لە یاریدایە' : '🙁 ' + nm + ' ڕەتی کردەوە'); }
-    } else if (m.t === 'acc') {
-      if (online.inviteTo === from && !busy()) { online.inviteTo = null; autoHost(from, nm); }
-    } else if (m.t === 'offer') {
-      if (online.peer && online.peer.id === from && online.peer.role === 'guest') autoGuest(m.d);
-    } else if (m.t === 'ans') {
-      if (online.peer && online.peer.id === from && online.peer.role === 'host' && pc)
-        decode(m.d).then(d => pc.setRemoteDescription(d)).catch(() => message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'));
-    }
-  }
-
-  function renderLobby() {
-    const st = $('lobbyStatus'), box = $('plist');
-    if (!online.ready) { st.innerHTML = 'پەیوەندی بە ئینتەرنێتەوە دەکرێت <span class="spin"></span>'; box.innerHTML = ''; return; }
-    if (online.peer) { st.innerHTML = 'یاری ئامادە دەکرێت لەگەڵ <b></b> <span class="spin"></span>'; st.querySelector('b').textContent = online.peer.name; }
-    else { st.innerHTML = '<span class="gdot"></span>تۆ ئۆنلاینیت وەک <b></b>'; st.querySelector('b').textContent = myName(); }
-    box.innerHTML = '';
-    const arr = [...online.list.entries()].sort((a, b) => a[1].busy - b[1].busy || a[1].name.localeCompare(b[1].name));
-    if (!arr.length) {
-      box.innerHTML = '<div class="empty">هێشتا کەس ئۆنلاین نییە...<br>با هاوڕێکەت هەمان پەڕە بکاتەوە و «یاری ئۆنلاین» دابگرێت.</div>';
-      return;
-    }
-    for (const [id, p] of arr) {
-      const row = document.createElement('div'); row.className = 'prow';
-      const n = document.createElement('div'); n.className = 'pn'; n.textContent = p.name;
-      const sm = document.createElement('small'); sm.textContent = p.busy ? '🎮 لە یاریدایە' : '🟢 ئامادەیە'; n.appendChild(sm);
-      const b = document.createElement('button');
-      if (online.inviteTo === id) { b.textContent = '⏳ هەڵوەشاندنەوە'; b.className = 'alt'; b.onclick = () => { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); }; }
-      else { b.textContent = '⚔️ داوای یاری'; b.disabled = p.busy || !!online.inviteTo || !!online.peer; b.onclick = () => invite(id); }
-      row.appendChild(n); row.appendChild(b); box.appendChild(row);
-    }
-  }
-
-  function invite(id) {
-    initAudio();
-    online.inviteTo = id; sendTo(id, { t: 'inv' }); renderLobby();
-    clearTimeout(online.inviteTimer);
-    online.inviteTimer = setTimeout(() => { if (online.inviteTo === id) { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); toast('هیچ وەڵامێک نەهات'); } }, 30000);
-  }
-
-  async function autoHost(id, nm) {
-    initAudio(); resetView();
-    mode = 'host'; slot = 0; names = [myName(), nm];
-    online.peer = { id, name: nm, role: 'host' }; online.game = true; setPresence(); renderLobby(); show('lobbyScr');
-    if (pc) { try { pc.close(); } catch (e) {} }
-    pc = makePC($('lobbyStatus')); if (!pc) return;
-    const my = pc;
-    await pc.setLocalDescription(await pc.createOffer());
-    await waitIce(pc, 3000);
-    if (my !== pc) return;
-    sendTo(id, { t: 'offer', d: await encode(pc.localDescription) });
-    setTimeout(() => { if (my === pc && !connected && online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
-  }
-
-  async function autoGuest(code) {
-    try {
-      const d = await decode(code);
-      if (pc) { try { pc.close(); } catch (e) {} }
-      pc = makePC($('lobbyStatus')); if (!pc) return;
-      const my = pc;
-      await pc.setRemoteDescription(d);
-      await pc.setLocalDescription(await pc.createAnswer());
-      await waitIce(pc, 3000);
-      if (my !== pc || !online.peer) return;
-      sendTo(online.peer.id, { t: 'ans', d: await encode(pc.localDescription) });
-    } catch (e) { online.peer = null; message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'); }
-  }
-
-  $('invYes').onclick = () => {
-    initAudio();
-    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
-    if (!inc || busy()) return;
-    resetView(); mode = 'guest'; slot = 1; names = ['', myName()];
-    online.inviteTo = null;
-    online.peer = { id: inc.id, name: inc.name, role: 'guest' }; online.game = true; setPresence();
-    sendTo(inc.id, { t: 'acc' });
-    renderLobby(); show('lobbyScr');
-    setTimeout(() => { if (online.peer && online.peer.id === inc.id && !connected) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
-  };
-  $('invNo').onclick = () => {
-    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
-    if (inc) sendTo(inc.id, { t: 'dec' });
-  };
-  $('btnOnline').onclick = () => { initAudio(); myName(); startOnline(); renderLobby(); show('lobbyScr'); };
-  $('lobbyBack').onclick = () => { if (online.inviteTo) { sendTo(online.inviteTo, { t: 'cancel' }); online.inviteTo = null; } toMenu(); };
-
-  // ---- هۆست ----
+  // ---- کۆدی دەستی (یەدەگ) ----
   $('btnHost').onclick = async () => {
-    initAudio(); resetView();
-    mode = 'host'; slot = 0; names = [myName(), ''];
+    initAudio(); resetFx();
+    mode = 'host'; slot = 0; names = [myName(), '']; curOpts = optsFor(gid);
     $('hostCode').value = ''; $('hostAnswer').value = '';
     $('hostStatus').innerHTML = 'کۆد دروست دەکرێت <span class="spin"></span>';
     show('hostScr');
+    if (pc) { try { pc.close(); } catch (e) {} }
     pc = makePC($('hostStatus')); if (!pc) return;
     const my = pc;
     await pc.setLocalDescription(await pc.createOffer());
@@ -678,10 +1088,8 @@
       $('hostStatus').innerHTML = 'پەیوەندی دەکرێت <span class="spin"></span>';
     } catch (e) { $('hostStatus').textContent = '❌ کۆدی وەڵام هەڵەیە. دڵنیابە کۆدە تەواوەکەت کۆپی کردووە.'; }
   };
-
-  // ---- میوان ----
   $('btnJoin').onclick = () => {
-    initAudio(); resetView();
+    initAudio(); resetFx();
     mode = 'guest'; slot = 1; names = ['', myName()];
     $('joinOffer').value = ''; $('joinAnswer').value = ''; $('joinStatus').textContent = '';
     $('joinStep2').classList.add('hidden'); $('joinMake').disabled = false;
@@ -707,17 +1115,8 @@
       $('joinStatus').innerHTML = 'چاوەڕێ بکە هەتا هاوڕێکەت کۆدەکە دادەنێت <span class="spin"></span>';
     } catch (e) { $('joinStatus').textContent = '❌ هەڵەیەک ڕوویدا: ' + e.message; $('joinMake').disabled = false; }
   };
-
-  // ---- یەک مۆبایل ----
-  $('btnLocal').onclick = () => {
-    initAudio(); resetView();
-    mode = 'local'; slot = -1; names = ['خوارەوە', 'سەرەوە'];
-    show(null); newMatch(); setPresence();
-  };
-
-  // ---- کۆپی / ناردن / پەیست ----
   async function copy(id) {
-    const t = $(id); const v = t.value; if (!v) return;
+    const t = $(id), v = t.value; if (!v) return;
     try { await navigator.clipboard.writeText(v); toast('📋 کۆپی کرا'); return; } catch (e) {}
     t.focus(); t.select(); t.setSelectionRange(0, v.length);
     try { document.execCommand('copy'); toast('📋 کۆپی کرا'); } catch (e) { toast('دەستی پێدابگرە و کۆپی بکە'); }
@@ -738,14 +1137,214 @@
   $('joinCopy').onclick = () => copy('joinAnswer');
   $('joinPaste').onclick = () => paste('joinOffer');
 
-  $('rematchBtn').onclick = () => {
-    initAudio();
-    if (mode === 'local') newMatch();
-    else if (mode === 'host') { sim.rematch[0] = true; if (sim.rematch[1]) newMatch(); else { sendLobby(); updateOver(); } }
-    else if (mode === 'guest') { rematch[1] = true; sendR({ t: 'rematch' }); updateOver(); }
-  };
+  // =====================================================================
+  //  لۆبی ئۆنلاین (MQTT لەسەر WebSocket)
+  // =====================================================================
+  const qs = new URLSearchParams(location.search);
+  const MQTT_URLS = qs.get('mqtt') ? [qs.get('mqtt')] :
+    ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const TOP = 'neonhockey-ckb-v2/';
+  const myId = sessionStorage.getItem('nh_id') || (() => { const v = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('nh_id', v); return v; })();
+  const online = { mq: null, ready: false, list: new Map(), inviteTo: null, inviteTimer: 0, peer: null, incoming: null, game: false };
 
-  // ================= قەبارە =================
+  function mqttClient(onMsg, onState) {
+    const te = new TextEncoder(), td = new TextDecoder();
+    const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const pkt = (h, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0); return new Uint8Array([h, ...len, ...body]); };
+    let ws, buf = new Uint8Array(0), idx = 0, ping = 0, pid = 1;
+    const api = {
+      ready: false, will: null, subs: [],
+      pub(topic, obj, retain) {
+        if (!api.ready) return;
+        const p = obj == null ? [] : [...te.encode(JSON.stringify(obj))];
+        try { ws.send(pkt(0x30 | (retain ? 1 : 0), [...str(topic), ...p])); } catch (e) {}
+      },
+    };
+    function open() {
+      const url = MQTT_URLS[idx % MQTT_URLS.length]; let ok = false;
+      onState('connecting');
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { idx++; setTimeout(open, 500); return; }
+      ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+      const to = setTimeout(() => { if (!ok) try { ws.close(); } catch (e) {} }, 7000);
+      ws.onopen = () => ws.send(pkt(0x10, [...str('MQTT'), 4, 0x02 | 0x04 | 0x20, 0, 30, ...str('nh-' + myId), ...str(api.will), 0, 0]));
+      ws.onmessage = e => {
+        const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length);
+        nb.set(buf); nb.set(d, buf.length); buf = nb;
+        for (;;) {
+          if (buf.length < 2) break;
+          let mul = 1, len = 0, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+          if (buf.length < i + len) break;
+          const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len);
+          buf = buf.slice(i + len);
+          if (type === 2) {
+            if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
+            ok = true; clearTimeout(to); api.ready = true;
+            for (const f of api.subs) { pid = (pid % 60000) + 1; ws.send(pkt(0x82, [pid >> 8, pid & 255, ...str(f), 0])); }
+            clearInterval(ping); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 20000);
+            onState('open');
+          } else if (type === 3) {
+            const tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl));
+            const off = 2 + tl + (qos ? 2 : 0), payload = body.subarray(off);
+            let obj = null; if (payload.length) { try { obj = JSON.parse(td.decode(payload)); } catch (e) { continue; } }
+            onMsg(topic, obj);
+          }
+        }
+      };
+      ws.onclose = () => {
+        clearTimeout(to); clearInterval(ping); api.ready = false;
+        if (!ok) idx++;
+        onState('closed');
+        setTimeout(open, ok ? 1500 : 400);
+      };
+      ws.onerror = () => {};
+    }
+    setTimeout(open, 0);
+    return api;
+  }
+
+  const busy = () => connected || mode === 'local' || mode === 'ai' || !!online.peer;
+  function setPresence() {
+    if (!online.mq || !online.mq.ready) return;
+    online.mq.pub(TOP + 'u/' + myId, { name: myName(), busy: busy(), ts: Date.now() }, true);
+  }
+  function sendTo(id, obj) { if (online.mq) online.mq.pub(TOP + 'in/' + id, Object.assign({ from: myId, name: myName() }, obj), false); }
+
+  function startOnline() {
+    if (online.mq) { setPresence(); return; }
+    const mq = mqttClient(onMqtt, s => {
+      online.ready = s === 'open';
+      if (s === 'open') { online.list.clear(); setPresence(); }
+      renderLobby();
+    });
+    mq.will = TOP + 'u/' + myId;
+    mq.subs = [TOP + 'u/+', TOP + 'in/' + myId];
+    online.mq = mq;
+    setInterval(setPresence, 30000);
+    setInterval(() => {
+      const now = Date.now(); let ch = false;
+      for (const [id, p] of online.list) if (now - p.seen > 75000) { online.list.delete(id); ch = true; }
+      if (ch) renderLobby();
+    }, 10000);
+    addEventListener('pagehide', () => { try { mq.pub(TOP + 'u/' + myId, null, true); } catch (e) {} });
+  }
+  addEventListener('pagehide', () => { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} });
+
+  function onMqtt(topic, m) {
+    if (topic.startsWith(TOP + 'u/')) {
+      const id = topic.slice(TOP.length + 2);
+      if (id === myId) return;
+      if (!m || (m.ts && Date.now() - m.ts > 120000)) online.list.delete(id);
+      else online.list.set(id, { name: String(m.name || '؟').slice(0, 14), busy: !!m.busy, seen: Date.now() });
+      renderLobby();
+      return;
+    }
+    if (!m || !m.from || m.from === myId) return;
+    const from = m.from, nm = String(m.name || '؟').slice(0, 14);
+    if (m.t === 'inv') {
+      const g = GAMES[m.g];
+      if (!g) { sendTo(from, { t: 'dec', old: true }); return; }
+      if (busy() || online.incoming) { sendTo(from, { t: 'dec', busy: true }); return; }
+      online.incoming = { id: from, name: nm };
+      $('invIcon').textContent = g.icon;
+      $('invText').textContent = nm + ' دەیەوێت یاری لەگەڵت بکات!';
+      $('invGame').textContent = gameLabel(g, Object.assign({ target: g.def }, m.o || {}));
+      $('invScr').classList.remove('hidden');
+      beep(660, .12, 'square', .1); beep(880, .18, 'square', .1, 0, .14); vib([80, 60, 80]);
+    } else if (m.t === 'cancel') {
+      if (online.incoming && online.incoming.id === from) { online.incoming = null; $('invScr').classList.add('hidden'); toast(nm + ' داواکارییەکەی هەڵوەشاندەوە'); }
+    } else if (m.t === 'dec') {
+      if (online.inviteTo === from) {
+        online.inviteTo = null; renderLobby();
+        toast(m.busy ? '⏳ ' + nm + ' ئێستا خەریکە' : m.old ? '⚠️ ' + nm + ' وەشانێکی کۆنی پەڕەکەی هەیە، با نوێی بکاتەوە' : '🙁 ' + nm + ' ڕەتی کردەوە');
+      }
+    } else if (m.t === 'acc') {
+      if (online.inviteTo === from && !busy()) { online.inviteTo = null; autoHost(from, nm); }
+    } else if (m.t === 'offer') {
+      if (online.peer && online.peer.id === from && online.peer.role === 'guest') autoGuest(m.d);
+    } else if (m.t === 'ans') {
+      if (online.peer && online.peer.id === from && online.peer.role === 'host' && pc)
+        decode(m.d).then(d => pc.setRemoteDescription(d)).catch(() => message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'));
+    }
+  }
+
+  function renderLobby() {
+    $('lobbyGame').textContent = 'یاری: ' + gameLabel(G, curOpts);
+    const stEl = $('lobbyStatus'), box = $('plist');
+    if (!online.ready) { stEl.innerHTML = 'پەیوەندی بە ئینتەرنێتەوە دەکرێت <span class="spin"></span>'; box.innerHTML = ''; return; }
+    if (online.peer) { stEl.innerHTML = 'یاری ئامادە دەکرێت لەگەڵ <b></b> <span class="spin"></span>'; stEl.querySelector('b').textContent = online.peer.name; }
+    else { stEl.innerHTML = '<span class="gdot"></span>تۆ ئۆنلاینیت وەک <b></b>'; stEl.querySelector('b').textContent = myName(); }
+    box.innerHTML = '';
+    const arr = [...online.list.entries()].sort((a, b) => a[1].busy - b[1].busy || a[1].name.localeCompare(b[1].name));
+    if (!arr.length) {
+      box.innerHTML = '<div class="empty">هێشتا کەس ئۆنلاین نییە...<br>با هاوڕێکەت هەمان پەڕە بکاتەوە و «یاری ئۆنلاین» دابگرێت.</div>';
+      return;
+    }
+    for (const [id, p] of arr) {
+      const row = document.createElement('div'); row.className = 'prow';
+      const n = document.createElement('div'); n.className = 'pn'; n.textContent = p.name;
+      const sm = document.createElement('small'); sm.textContent = p.busy ? '🎮 خەریکی یارییە' : '🟢 ئامادەیە'; n.appendChild(sm);
+      const b = document.createElement('button');
+      if (online.inviteTo === id) { b.textContent = '⏳ هەڵوەشاندنەوە'; b.className = 'alt'; b.onclick = () => { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); }; }
+      else { b.textContent = '⚔️ داوای یاری'; b.disabled = p.busy || !!online.inviteTo || !!online.peer; b.onclick = () => invite(id); }
+      row.append(n, b); box.appendChild(row);
+    }
+  }
+
+  function invite(id) {
+    initAudio();
+    online.inviteTo = id; sendTo(id, { t: 'inv', g: gid, o: curOpts }); renderLobby();
+    clearTimeout(online.inviteTimer);
+    online.inviteTimer = setTimeout(() => { if (online.inviteTo === id) { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); toast('هیچ وەڵامێک نەهات'); } }, 30000);
+  }
+
+  async function autoHost(id, nm) {
+    initAudio(); resetFx();
+    mode = 'host'; slot = 0; names = [myName(), nm];
+    online.peer = { id, name: nm, role: 'host' }; online.game = true; setPresence(); renderLobby(); show('lobbyScr');
+    if (pc) { try { pc.close(); } catch (e) {} }
+    pc = makePC($('lobbyStatus')); if (!pc) return;
+    const my = pc;
+    await pc.setLocalDescription(await pc.createOffer());
+    await waitIce(pc, 3000);
+    if (my !== pc) return;
+    sendTo(id, { t: 'offer', d: await encode(pc.localDescription) });
+    setTimeout(() => { if (my === pc && !connected && online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
+  }
+  async function autoGuest(code) {
+    try {
+      const d = await decode(code);
+      if (pc) { try { pc.close(); } catch (e) {} }
+      pc = makePC($('lobbyStatus')); if (!pc) return;
+      const my = pc;
+      await pc.setRemoteDescription(d);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await waitIce(pc, 3000);
+      if (my !== pc || !online.peer) return;
+      sendTo(online.peer.id, { t: 'ans', d: await encode(pc.localDescription) });
+    } catch (e) { online.peer = null; message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'); }
+  }
+  $('invYes').onclick = () => {
+    initAudio();
+    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
+    if (!inc || busy()) return;
+    resetFx(); mode = 'guest'; slot = 1; names = ['', myName()];
+    online.inviteTo = null;
+    online.peer = { id: inc.id, name: inc.name, role: 'guest' }; online.game = true; setPresence();
+    sendTo(inc.id, { t: 'acc' });
+    renderLobby(); show('lobbyScr');
+    setTimeout(() => { if (online.peer && online.peer.id === inc.id && !connected) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
+  };
+  $('invNo').onclick = () => {
+    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
+    if (inc) sendTo(inc.id, { t: 'dec' });
+  };
+  $('btnOnline').onclick = () => { initAudio(); myName(); curOpts = optsFor(gid); startOnline(); renderLobby(); show('lobbyScr'); };
+  $('lobbyBack').onclick = () => { if (online.inviteTo) { sendTo(online.inviteTo, { t: 'cancel' }); online.inviteTo = null; } online.game = false; toMenu(); };
+
+  // =====================================================================
+  //  قەبارە و دەستکاری
+  // =====================================================================
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const s = Math.min(innerWidth / W, innerHeight / H) * 0.98;
@@ -754,180 +1353,126 @@
   }
   addEventListener('resize', resize); resize();
 
-  // ================= دەستکاری =================
-  function toGame(e) {
+  const ptrWho = new Map();
+  function onPointer(type, e) {
+    if (mode === 'menu' || !snap) return;
     const r = cv.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
-  }
-  function onPtr(e) {
-    if (mode === 'menu') return;
-    let { x, y } = toGame(e);
-    const touch = e.pointerType === 'touch';
+    let x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    const flipped = G.flip && view() === 1;
+    if (flipped) { x = W - x; y = H - y; }
+    let who = slot;
     if (mode === 'local') {
-      const top = y < H / 2;
-      if (touch) y += top ? 28 : -28;
-      const p = sim.pads[top ? 1 : 0]; p.tx = x; p.ty = y;
-      return;
+      if (type === 'down' || !ptrWho.has(e.pointerId)) ptrWho.set(e.pointerId, G.localWho(x, y, snap));
+      who = ptrWho.get(e.pointerId);
+      if (type === 'up') ptrWho.delete(e.pointerId);
     }
-    if (touch) y -= 28;                   // دەستەکەکە کەمێک لە سەرووی پەنجەوە بێت
-    if (view() === 1) { x = W - x; y = H - y; }
-    myIn = { x, y }; dirty = true;
+    const faceTop = flipped || (mode === 'local' && G.face === 'opposite' && who === 1);
+    const m = G.pointer(type, x, y, { id: e.pointerId, who, faceTop, touch: e.pointerType === 'touch' });
+    if (m) deliver(who, m);
   }
-  cv.addEventListener('pointermove', onPtr);
-  cv.addEventListener('pointerdown', e => { initAudio(); onPtr(e); });
+  function deliver(who, m) {
+    if (simSide()) { if (st) G.input(st, who, m); }
+    else if (mode === 'guest' && connected && guestReady) {
+      if (G.continuous) { pred = m; pendingIn = m; }
+      else sendR({ t: 'i', m });
+    }
+  }
+  cv.addEventListener('pointerdown', e => { initAudio(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} onPointer('down', e); });
+  cv.addEventListener('pointermove', e => onPointer('move', e));
+  cv.addEventListener('pointerup', e => onPointer('up', e));
+  cv.addEventListener('pointercancel', e => onPointer('up', e));
   document.addEventListener('touchmove', e => { if (mode !== 'menu' && e.target === cv) e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', e => {
+    if (mode === 'menu' || !snap || G.id !== 'snake') return;
+    const map = { ArrowUp: [0, 0], ArrowRight: [1, 0], ArrowDown: [2, 0], ArrowLeft: [3, 0], KeyW: [0, 1], KeyD: [1, 1], KeyS: [2, 1], KeyA: [3, 1] };
+    const v = map[e.code]; if (!v) return;
+    e.preventDefault();
+    let [d, k] = v;
+    const who = mode === 'local' ? k : slot;
+    if (G.flip && view() === 1) d = (d + 2) % 4;
+    deliver(who, { d });
+  });
 
-  function clampMine(p) {
-    return { x: clamp(p.x, PR, W - PR), y: slot === 0 ? clamp(p.y, H / 2, H - PR) : clamp(p.y, PR, H / 2) };
-  }
-
-  // ================= وێنەکێشان =================
-  function glowCircle(x, y, r, c, blur) {
-    ctx.shadowColor = c; ctx.shadowBlur = blur;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-  }
-  function drawPaddle(x, y, c) {
-    const g = ctx.createRadialGradient(x - 8, y - 8, 4, x, y, PR);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, c); g.addColorStop(1, c + '55');
-    ctx.fillStyle = g; glowCircle(x, y, PR, c, 28);
-    ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, PR * .55, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#05060f'; ctx.beginPath(); ctx.arc(x, y, PR * .25, 0, Math.PI * 2); ctx.fill();
-  }
-  function flipAll() { ctx.translate(W, H); ctx.rotate(Math.PI); }
-
-  function drawRink() {
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#1a0b2e'); bg.addColorStop(.5, '#0a0d24'); bg.addColorStop(1, '#061a2a');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
-    for (let x = 25; x < W; x += 25) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 25; y < H; y += 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.shadowBlur = 12; ctx.lineWidth = 3; ctx.shadowColor = '#a46bff'; ctx.strokeStyle = '#a46bffaa';
-    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W / 2, H / 2, 60, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = COL[1] + '88'; ctx.shadowColor = COL[1];
-    ctx.beginPath(); ctx.arc(W / 2, 0, GOAL / 2 + 20, 0, Math.PI); ctx.stroke();
-    ctx.strokeStyle = COL[0] + '88'; ctx.shadowColor = COL[0];
-    ctx.beginPath(); ctx.arc(W / 2, H, GOAL / 2 + 20, Math.PI, Math.PI * 2); ctx.stroke();
-    ctx.shadowBlur = 0;
-    // ژمارە گەورەکان
-    ctx.font = 'bold 120px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let s = 0; s < 2; s++) {
-      ctx.save(); ctx.translate(W / 2, s === 0 ? H * .75 : H * .25);
-      if (mode === 'local' ? s === 1 : view() === 1) ctx.rotate(Math.PI);
-      ctx.fillStyle = COL[s] + '18'; ctx.fillText(score[s], 0, 0); ctx.restore();
-    }
-    // دیوار و گۆڵ
-    ctx.lineWidth = 6; ctx.shadowBlur = 18; ctx.strokeStyle = '#7f8cff'; ctx.shadowColor = '#7f8cff';
-    ctx.beginPath();
-    ctx.moveTo(W / 2 - GOAL / 2, 3); ctx.lineTo(3, 3); ctx.lineTo(3, H - 3); ctx.lineTo(W / 2 - GOAL / 2, H - 3);
-    ctx.moveTo(W / 2 + GOAL / 2, 3); ctx.lineTo(W - 3, 3); ctx.lineTo(W - 3, H - 3); ctx.lineTo(W / 2 + GOAL / 2, H - 3);
-    ctx.stroke();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = COL[1]; ctx.shadowColor = COL[1];
-    ctx.beginPath(); ctx.moveTo(W / 2 - GOAL / 2, 2); ctx.lineTo(W / 2 + GOAL / 2, 2); ctx.stroke();
-    ctx.strokeStyle = COL[0]; ctx.shadowColor = COL[0];
-    ctx.beginPath(); ctx.moveTo(W / 2 - GOAL / 2, H - 2); ctx.lineTo(W / 2 + GOAL / 2, H - 2); ctx.stroke();
-    ctx.shadowBlur = 0;
-  }
-
-  let last = performance.now(), acc = 0;
+  // =====================================================================
+  //  خولی سەرەکی
+  // =====================================================================
+  let last = performance.now();
   function loop(now) {
     const dtMs = Math.min(100, now - last); last = now;
     const dt = dtMs / 1000;
-
-    // سیمولەیشن
-    if ((mode === 'host' && connected) || mode === 'local') {
-      if (mode === 'host' && myIn) { sim.pads[0].tx = myIn.x; sim.pads[0].ty = myIn.y; }
+    if (simSide() && st) {
       acc += dtMs; let n = 0;
-      while (acc >= STEP && n < 6) { tick(); acc -= STEP; n++; }
+      while (acc >= STEP && n < 6) {
+        if (mode === 'ai') { const m = G.ai(st, 1); if (m) G.input(st, 1, m); }
+        G.tick(st); acc -= STEP; n++;
+      }
       if (n === 6) acc = 0;
-      if (n) { const snap = snapshot(); applyState(snap); if (mode === 'host') sendU(snap); }
+      if (n) { const s = G.snap(st); if (s) { if (mode === 'host') sendSnap(s); applySnap(s); } }
     } else acc = 0;
+    if (mode === 'guest' && pendingIn && connected) { sendU({ t: 'i', m: pendingIn, n: ++sendSeq }); pendingIn = null; }
     if (connected && (mode === 'host' || mode === 'guest')) {
       if (now - lastPing > 1000) { lastPing = now; sendU({ t: 'p' }); }
       if (now - lastRx > 6000 && $('msgScr').classList.contains('hidden')) { connected = false; message('⚠️ پەیوەندی لەگەڵ هاوڕێکەت پچڕا'); }
     }
-    if (mode === 'guest' && dirty && myIn) { sendU({ t: 'm', x: Math.round(myIn.x), y: Math.round(myIn.y) }); dirty = false; }
-
-    const t = cv.width / W;
-    ctx.setTransform(t, 0, 0, t, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.save();
-    if (shake > .2) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .88; }
-    if (view() === 1) flipAll();
-    drawRink();
-
-    if (k && mode !== 'menu') {
-      for (let i = 0; i < trail.length; i++) {
-        const a = i / trail.length;
-        ctx.fillStyle = 'rgba(255,240,120,' + (a * .35) + ')';
-        ctx.beginPath(); ctx.arc(trail[i][0], trail[i][1], BR * a, 0, Math.PI * 2); ctx.fill();
-      }
-      const pg = ctx.createRadialGradient(k[0] - 5, k[1] - 5, 2, k[0], k[1], BR);
-      pg.addColorStop(0, '#ffffff'); pg.addColorStop(.5, '#ffe873'); pg.addColorStop(1, '#ff9d00');
-      ctx.fillStyle = pg; glowCircle(k[0], k[1], BR, '#ffd000', 25);
-      for (let s = 0; s < 2; s++) {
-        let px = k[2 + s * 2], py = k[3 + s * 2];
-        if (mode === 'guest' && s === slot && myIn && (phase === 'play' || phase === 'countdown')) {
-          const c = clampMine(myIn); px += (c.x - px) * .5; py += (c.y - py) * .5;
-        }
-        drawPaddle(px, py, COL[s]);
-      }
-    }
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const p = parts[i];
-      p.x += p.vx; p.y += p.vy; p.vx *= .94; p.vy *= .94; p.l -= dt * 1.6;
-      if (p.l <= 0) { parts.splice(i, 1); continue; }
-      ctx.globalAlpha = p.l; ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-
-    if (mode !== 'menu' && k) drawTexts(dt);
+    draw(now, dt);
     requestAnimationFrame(loop);
   }
 
-  function drawTexts(dt) {
-    if (flash) {
-      ctx.fillStyle = flash.c; ctx.globalAlpha = flash.t * .25; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-      flash.t -= dt * 2; if (flash.t <= 0) flash = null;
+  function draw(now, dt) {
+    const t = cv.width / W;
+    ctx.setTransform(t, 0, 0, t, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const P = { view: view(), slot, local: mode === 'local', mode, names, pred: mode === 'guest' ? pred : null, now, target: curOpts.target };
+    const s = mode === 'menu' ? null : snap;
+    ctx.save();
+    if (fx.shake > .2) { ctx.translate((Math.random() - .5) * fx.shake, (Math.random() - .5) * fx.shake); fx.shake *= .88; }
+    if (G.flip && P.view === 1) flipAll();
+    G.render(s, P);
+    ctx.shadowBlur = 0;
+    for (let i = fx.parts.length - 1; i >= 0; i--) {
+      const p = fx.parts[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= .94; p.vy *= .94; p.l -= dt * 1.6;
+      if (p.l <= 0) { fx.parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.l; ctx.fillStyle = p.c; circle(p.x, p.y, p.r);
     }
-    ctx.textBaseline = 'middle';
-    const me = view();
-    for (let s = 0; s < 2; s++) {
-      if (!names[s]) continue;
-      const flip = mode === 'local' && s === 1;
-      const dy = flip || s === me ? 16 : -16;
-      ctx.save(); if (flip) flipAll();
-      ctx.fillStyle = COL[s]; ctx.shadowColor = COL[s]; ctx.shadowBlur = 8;
-      ctx.font = 'bold 14px Tahoma, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText(names[s], W - 16, H / 2 + dy);
-      ctx.font = 'bold 22px Tahoma, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(String(score[s]), 16, H / 2 + dy);
-      ctx.restore();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (fx.flash) {
+      ctx.fillStyle = fx.flash.c; ctx.globalAlpha = Math.max(0, fx.flash.t) * .25; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      fx.flash.t -= dt * 2; if (fx.flash.t <= 0) fx.flash = null;
     }
-    ctx.textAlign = 'center';
-    if (phase === 'countdown' && tm > 0) {
-      const n = Math.ceil(tm / 60), f = (tm % 60) / 60;
+    if (!s) return;
+    ctx.save(); G.overlay(s, P); ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (s.ph === 'countdown' && s.tm > 0) {
+      const n = Math.ceil(s.tm / 60), f = (s.tm % 60) / 60;
       ctx.font = 'bold ' + (70 + f * 50) + 'px Tahoma, sans-serif';
-      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .4 + f * .6; ctx.shadowColor = '#a46bff'; ctx.shadowBlur = 30;
-      ctx.fillText(n, W / 2, H / 2); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .4 + f * .6; glow('#a46bff', 30);
+      ctx.fillText(KU(n), W / 2, H / 2); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
-    if (goalText) {
-      const g = goalText;
-      ctx.font = 'bold ' + (56 + (1.6 - g.t) * 20) + 'px Tahoma, sans-serif';
-      ctx.fillStyle = COL[g.s]; ctx.shadowColor = COL[g.s]; ctx.shadowBlur = 30; ctx.globalAlpha = Math.min(1, g.t);
-      if (mode === 'local') {
-        ctx.fillText('گۆڵ! 🔥', W / 2, H / 2 + 100);
-        ctx.save(); flipAll(); ctx.fillText('گۆڵ! 🔥', W / 2, H / 2 + 100); ctx.restore();
-      } else ctx.fillText(g.s === slot ? 'گۆڵ! 🔥' : 'ئاخ! 😱', W / 2, H / 2 - 90);
+    const b = fx.banner;
+    if (b) {
+      const size = 44 + (1.7 - b.t) * 14;
+      const col = b.s < 0 ? '#ffffff' : COL[b.s];
+      ctx.globalAlpha = Math.min(1, b.t); ctx.fillStyle = col; glow(col, 30);
+      if (mode === 'local' && G.face === 'opposite') {
+        for (const side of [0, 1]) {
+          ctx.save(); if (side === 1) flipAll();
+          const txt = b.s < 0 || b.s === side ? b.g : b.b;
+          fitFont(txt, size, W - 30); ctx.fillText(txt, W / 2, H / 2 + 100); ctx.restore();
+        }
+      } else {
+        let txt = b.s < 0 ? b.g : b.s === slot ? b.g : b.b;
+        if (mode === 'local' && b.s >= 0) txt = names[b.s] + ' بردییەوە! 🎉';
+        fitFont(txt, size, W - 30); ctx.fillText(txt, W / 2, G.bannerY);
+      }
       ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-      g.t -= dt; if (g.t <= 0) goalText = null;
+      b.t -= dt; if (b.t <= 0) fx.banner = null;
     }
   }
+
+  renderMenu();
   requestAnimationFrame(loop);
 })();
 </script>
