@@ -113,5 +113,10 @@ fun AppNav(nc: NavHostController) {
         composable("camera/{id}", jobArg) { CameraScreen(nc, it.arguments!!.getLong("id")) }
         composable("settings") { SettingsScreen(nc) }
         composable("accuracy") { AccuracyScreen(nc) }
+        composable("profile/{upn}", listOf(navArgument("upn") { type = NavType.StringType })) { ProfileScreen(nc, Uri.decode(it.arguments!!.getString("upn")!!)) }
+        composable("gcap/{slot}/{side}", listOf(navArgument("slot") { type = NavType.LongType }, navArgument("side") { type = NavType.StringType })) {
+            GuidedCaptureScreen(nc, it.arguments!!.getLong("slot"), it.arguments!!.getString("side")!!)
+        }
+        composable("gexport") { GuidedExportScreen(nc) }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +58,12 @@ fun HomeScreen(nc: NavController) {
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).fillMaxSize()) {
             LicenseBanner { nc.navigate("settings") }
+            var tab by rememberSaveable { mutableIntStateOf(0) }
+            TabRow(tab, containerColor = C.bg, modifier = Modifier.padding(vertical = 4.dp)) {
+                Tab(tab == 0, { tab = 0 }, text = { Text("کارەکان (PDF/وێنە)") })
+                Tab(tab == 1, { tab = 1 }, text = { Text("پێشمەرگەکان") })
+            }
+            if (tab == 1) { RosterTab(nc); return@Column }
             Spacer(Modifier.height(8.dp))
             BigButton(stringResource(R.string.pick_pdf), { Icon(Icons.Default.PictureAsPdf, null) }, Modifier.fillMaxWidth(), canWork) {
                 pdf.launch(arrayOf("application/pdf"))

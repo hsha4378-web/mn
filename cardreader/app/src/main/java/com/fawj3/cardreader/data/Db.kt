@@ -90,10 +90,55 @@ interface JobDao {
     @Query("DELETE FROM family_edits WHERE jobId = :job") suspend fun deleteFamilyEdits(job: Long)
 }
 
-@Database(entities = [JobEntity::class, PageEntity::class, PersonEditEntity::class, FamilyEditEntity::class, RosterEntity::class], version = 2, exportSchema = false)
+/** v4 guided capture: one profile per peshmerga (by UPN). */
+@Entity(tableName = "profile")
+data class ProfileEntity(
+    @PrimaryKey val upn: String,
+    val setupDone: Boolean = false,
+    val marriageDate: String = "",
+    val contractNo: String = "",
+    val mobile: String = "",
+    val updatedAt: Long = System.currentTimeMillis(),
+)
+
+/** One card of a profile. [readJson] = the back and/or front as read (PageResult JSON); [editsJson] = typed values. */
+@Entity(tableName = "slot")
+data class SlotEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val upn: String,
+    val role: String,
+    val ord: Int,
+    val frontPath: String = "",
+    val backPath: String = "",
+    val nid: String = "",
+    val readJson: String = "",
+    val editsJson: String = "",
+    val status: String = "",
+)
+
+@Dao
+interface GuidedDao {
+    @Query("SELECT * FROM profile") fun profiles(): Flow<List<ProfileEntity>>
+    @Query("SELECT * FROM profile WHERE upn = :upn") fun profile(upn: String): Flow<ProfileEntity?>
+    @Query("SELECT * FROM profile WHERE upn = :upn") suspend fun getProfile(upn: String): ProfileEntity?
+    @Upsert suspend fun upsertProfile(p: ProfileEntity)
+    @Query("SELECT * FROM slot ORDER BY upn, ord") fun allSlots(): Flow<List<SlotEntity>>
+    @Query("SELECT * FROM slot ORDER BY upn, ord") suspend fun allSlotsNow(): List<SlotEntity>
+    @Query("SELECT * FROM slot WHERE upn = :upn ORDER BY ord") fun slots(upn: String): Flow<List<SlotEntity>>
+    @Query("SELECT * FROM slot WHERE upn = :upn ORDER BY ord") suspend fun slotsNow(upn: String): List<SlotEntity>
+    @Query("SELECT * FROM slot WHERE id = :id") suspend fun slot(id: Long): SlotEntity?
+    @Query("SELECT * FROM slot WHERE nid = :nid AND nid != ''") suspend fun byNid(nid: String): List<SlotEntity>
+    @Insert suspend fun insertSlots(s: List<SlotEntity>): List<Long>
+    @Update suspend fun updateSlot(s: SlotEntity)
+    @Query("DELETE FROM slot WHERE id = :id") suspend fun deleteSlot(id: Long)
+}
+
+@Database(entities = [JobEntity::class, PageEntity::class, PersonEditEntity::class, FamilyEditEntity::class, RosterEntity::class,
+    ProfileEntity::class, SlotEntity::class], version = 3, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun jobs(): JobDao
     abstract fun roster(): RosterDao
+    abstract fun guided(): GuidedDao
 
     companion object {
         @Volatile private var inst: AppDb? = null
@@ -105,8 +150,18 @@ abstract class AppDb : RoomDatabase() {
                     "`rank` TEXT NOT NULL, `grp` TEXT NOT NULL, `unit` TEXT NOT NULL, `mobile` TEXT NOT NULL, PRIMARY KEY(`nid`, `upn`))")
             }
         }
+        /** v2 → v3: guided capture tables; everything else is kept. */
+        val M2_3 = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `profile` (`upn` TEXT NOT NULL, `setupDone` INTEGER NOT NULL, `marriageDate` TEXT NOT NULL, " +
+                    "`contractNo` TEXT NOT NULL, `mobile` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`upn`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `slot` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `upn` TEXT NOT NULL, `role` TEXT NOT NULL, " +
+                    "`ord` INTEGER NOT NULL, `frontPath` TEXT NOT NULL, `backPath` TEXT NOT NULL, `nid` TEXT NOT NULL, `readJson` TEXT NOT NULL, " +
+                    "`editsJson` TEXT NOT NULL, `status` TEXT NOT NULL)")
+            }
+        }
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
-            inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "cards.db").addMigrations(M1_2).build().also { inst = it }
+            inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "cards.db").addMigrations(M1_2, M2_3).build().also { inst = it }
         }
     }
 }

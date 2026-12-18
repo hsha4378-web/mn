@@ -12,6 +12,10 @@ object Files {
     fun nameCrop(ctx: Context, job: Long, page: Int, nid: String) = File(jobDir(ctx, job), "name_%04d_%s.jpg".format(page, nid))
     /** One name-value crop of a front (`name`, `father` …) — shown next to the input and sent to Gemini. */
     fun fieldCrop(ctx: Context, job: Long, page: Int, nid: String, field: String) = File(jobDir(ctx, job), "f_%04d_%s_%s.jpg".format(page, nid, field))
+    /** Guided capture images, one folder per UPN (app-internal storage only). */
+    fun guidedDir(ctx: Context, upn: String) = File(ctx.filesDir, "guided/" + upn.replace(Regex("[^A-Za-z0-9_-]"), "_")).apply { mkdirs() }
+    fun slotSide(ctx: Context, upn: String, slot: Long, side: String) = File(guidedDir(ctx, upn), "slot_${slot}_$side.jpg")
+    fun slotCrop(ctx: Context, upn: String, slot: Long, field: String) = File(guidedDir(ctx, upn), "slot_${slot}_f_$field.jpg")
     fun lists(ctx: Context) = File(ctx.filesDir, "lists").apply { mkdirs() }
     fun dictionary(ctx: Context) = File(lists(ctx), "names.txt")
     fun upnList(ctx: Context) = File(lists(ctx), "upn.tsv")

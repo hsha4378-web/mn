@@ -83,11 +83,8 @@ class Assembler(
         const val MAX_CHILDREN = 4
     }
 
-    fun build(
-        pages: List<PageResult>,
-        personEdits: Map<String, PersonEdit> = emptyMap(),
-        familyEdits: Map<String, FamilyEdit> = emptyMap(),
-    ): List<Family> {
+    /** Steps 1–4: one Person per card (back + front paired), user edits applied. Also used by guided capture. */
+    fun collect(pages: List<PageResult>, personEdits: Map<String, PersonEdit> = emptyMap()): Pair<LinkedHashMap<String, Person>, HashMap<String, MutableSet<Int>>> {
         val people = LinkedHashMap<String, Person>()
         val pagesOf = HashMap<String, MutableSet<Int>>()
 
@@ -196,6 +193,15 @@ class Assembler(
             if (y != null && y in 1900..2035 && p.birth.length >= 4 && p.birth.take(4).toInt() != y)
                 p.flags += Flag("nid_year", "سەرەتای ژمارە ($y) و ساڵی لەدایکبوون جیاوازن", Severity.INFO, "nid")
         }
+        return people to pagesOf
+    }
+
+    fun build(
+        pages: List<PageResult>,
+        personEdits: Map<String, PersonEdit> = emptyMap(),
+        familyEdits: Map<String, FamilyEdit> = emptyMap(),
+    ): List<Family> {
+        val (people, pagesOf) = collect(pages, personEdits)
 
         // 5. family-number vote: numbers within Hamming ≤ 2 merge into the most frequent one
         val counts = people.values.filter { CardText.isFam(it.fam) && "fam" !in it.edited }.groupingBy { it.fam }.eachCount()

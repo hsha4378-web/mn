@@ -31,8 +31,10 @@ class Exporter(private val ctx: Context) {
     fun save(base: String, ext: String, mime: String, bytes: ByteArray): Saved = save(base, ext, mime) { it.write(bytes) }
 
     /** Streams into a private file first (no big byte arrays for 100-page exports), then copies to Downloads. */
-    fun save(base: String, ext: String, mime: String, write: (java.io.OutputStream) -> Unit): Saved {
-        val name = "${base}_${stamp()}.$ext"
+    fun save(base: String, ext: String, mime: String, write: (java.io.OutputStream) -> Unit): Saved = saveAs("${base}_${stamp()}.$ext", mime, write)
+
+    /** Saves under exactly [name] (Downloads may add « (1)» when it already exists). */
+    fun saveAs(name: String, mime: String, write: (java.io.OutputStream) -> Unit): Saved {
         val shareDir = File(ctx.cacheDir, "share").apply { mkdirs() }
         shareDir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
         val shareFile = File(shareDir, name)
@@ -75,6 +77,29 @@ class Exporter(private val ctx: Context) {
     fun csv(fams: List<Family>) = save("cards", "csv", "text/csv", TableExport.csv(fams))
     fun json(fams: List<Family>) = save("cards", "json", "application/json", TableExport.json(fams).toByteArray())
     fun debug(pages: List<PageResult>) = save("debug_ocr", "json", "application/json", TableExport.debug(pages).toByteArray())
+
+    /** v4: one folder per guided profile with its dossier PDF (all cards, front + back) + index.json. */
+    fun guidedZip(fams: List<Family>): Saved {
+        val store = Repo.get(ctx).guided
+        return save("family_cards", "zip", "application/zip") { out ->
+            val people = JSONArray(); val used = HashSet<String>()
+            ZipOutputStream(out).use { zip ->
+                for (f in fams) {
+                    val info = f.info ?: continue
+                    val pdf = kotlinx.coroutines.runBlocking { store.dossierPdf(info.upn) }
+                    var folder = ((if (info.zNo.isNotEmpty()) "ز" + info.zNo else info.upn) + " - " + info.name).replace(Regex("[/\\\\:*?\"<>|]"), " ").trim()
+                    var k = 2; val base = folder
+                    while (!used.add(folder)) folder = "$base ($k)".also { k++ }
+                    val file = com.fawj3.cardreader.core.Guided.fileName(info)
+                    zip.putNextEntry(ZipEntry("$folder/$file")); zip.write(pdf); zip.closeEntry()
+                    people.put(JSONObject().put("k", info.upn).put("d", folder).put("f", JSONArray().put(JSONArray(listOf(file, "n")))))
+                }
+                zip.putNextEntry(ZipEntry("index.json"))
+                zip.write(JSONObject().put("v", 1).put("app", "fawj3_scan").put("people", people).toString().toByteArray())
+                zip.closeEntry()
+            }
+        }
+    }
 
     /** One folder per peshmerga: `ز<no> - <full name>/فۆڕمی دەرماڵە.pdf` (the family's pages) + index.json. */
     fun pdfZip(job: Long, fams: List<Family>): Saved {

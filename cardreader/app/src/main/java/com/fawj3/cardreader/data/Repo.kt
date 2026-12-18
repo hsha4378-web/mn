@@ -18,6 +18,7 @@ class Repo(private val ctx: Context) {
     val dao = db.jobs()
     val settings = Settings(ctx)
     val license = Licensing(ctx, settings)
+    val guided by lazy { GuidedStore(ctx, this) }
 
     /** Bumped whenever the name dictionary / UPN list / preferences change, so families re-assemble. */
     val listsVersion = MutableStateFlow(0)

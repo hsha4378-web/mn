@@ -23,6 +23,33 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
 
     private class Card(val q: Quad, val side: CardReader.Side)
 
+    /** Where the name crops of one card are saved (job pages or a guided slot). */
+    class CropFiles(val field: (nid: String, field: String) -> java.io.File, val stack: (nid: String) -> java.io.File)
+    private fun jobFiles(jobId: Long, page: Int) = CropFiles({ n, f -> Files.fieldCrop(ctx, jobId, page, n, f) }, { n -> Files.nameCrop(ctx, jobId, page, n) })
+
+    /**
+     * v4 guided capture: one card side in a photo. The largest colour-detected card is used, else
+     * the on-screen guide frame (centred, 90 % wide, ISO aspect). Tries the photo rotated 90/270/180
+     * as well. The colour card, warped to 1600×1009, is saved to [cardOut] (JPEG 85).
+     */
+    suspend fun readSingle(photo: Bitmap, files: CropFiles, cardOut: java.io.File): CardReader.Side? {
+        for (deg in listOf(0, 90, 270, 180)) {
+            val b = if (deg == 0) photo else Imaging.rotate(photo, deg)
+            try {
+                val w = b.width; val h = b.height
+                val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+                val quads = CardDetector.detect(px, w, h).sortedByDescending { it.bounds.w.toLong() * it.bounds.h }.take(2)
+                val cw = w * 0.9; val ch = cw / 1.586
+                val guide = Quad(Pt((w - cw) / 2, (h - ch) / 2), Pt((w + cw) / 2, (h - ch) / 2), Pt((w + cw) / 2, (h + ch) / 2), Pt((w - cw) / 2, (h + ch) / 2))
+                for (q in quads + guide) {
+                    val side = readQuad(files, px, w, h, q) { Imaging.saveJpeg(it, cardOut, 85) }
+                    if (side is CardReader.Side.Back || side is CardReader.Side.Front) return side
+                }
+            } finally { if (b !== photo) b.recycle() }
+        }
+        return null
+    }
+
     suspend fun process(jobId: Long, page: Int, source: () -> Bitmap): PageResult {
         val bmp = source()
         try {
@@ -53,7 +80,7 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
         // 1. cards found by colour
         val quads = CardDetector.detect(px, w, h)
         val cards = ArrayList<Card>()
-        for (q in quads) readQuad(jobId, page, px, w, h, q)?.let { cards += Card(q, it) }
+        for (q in quads) readQuad(jobFiles(jobId, page), px, w, h, q)?.let { cards += Card(q, it) }
 
         // 2. whole page (anchors) for what the colour step missed
         val gray = colour.copy(Bitmap.Config.ARGB_8888, true)
@@ -71,13 +98,13 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
         for (b in pageRes.backs) {
             if (covered(b.mrzBox)) continue
             val q = CardTemplate.cardFromMrz(b.mrzBox).clip(w, h)
-            val s = readQuad(jobId, page, px, w, h, q)
+            val s = readQuad(jobFiles(jobId, page), px, w, h, q)
             if (s is CardReader.Side.Back && s.read.mrz.nid != null) { backs += s.read; cards += Card(q, s) } else backs += b
         }
         for (f in pageRes.fronts) {
             if (covered(f.nidBox)) continue
             val q = CardTemplate.cardFromNid(f.nidBox).clip(w, h)
-            val s = readQuad(jobId, page, px, w, h, q)
+            val s = readQuad(jobFiles(jobId, page), px, w, h, q)
             if (s is CardReader.Side.Front) { fronts += s.read; cards += Card(q, s) }
             else fronts += readFrontOld(jobId, page, colour, f)
         }
@@ -85,9 +112,10 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
     }
 
     /** Warps one card and reads it; tries 180° when the first reading finds nothing / an upside-down front. */
-    private suspend fun readQuad(jobId: Long, page: Int, px: IntArray, w: Int, h: Int, q0: Quad): CardReader.Side? {
+    private suspend fun readQuad(files: CropFiles, px: IntArray, w: Int, h: Int, q0: Quad, keep: ((Bitmap) -> Unit)? = null): CardReader.Side? {
         for (q in listOf(q0, q0.flipped())) {
             val card = Imaging.fromPixels(CardWarp.warp(px, w, h, q), CardTemplate.W, CardTemplate.H)
+            val colour = keep?.let { card.copy(Bitmap.Config.ARGB_8888, false) }
             try {
                 Imaging.normalize(card, 0.03)
                 val side = CardReader.read(latin.lines(card))
@@ -109,29 +137,31 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
                             c2.recycle()
                             b = b.copy(issueAlts = alts)
                         }
+                        colour?.let(keep)
                         return CardReader.Side.Back(b.copy(cardBox = q.bounds, mrzBox = pageBox(b.mrzBox)), side.regions)
                     }
                     is CardReader.Side.Front -> {
                         val f = side.read
-                        val names = readNames(jobId, page, card, f.nid, side.regions)
+                        val names = readNames(files, card, f.nid, side.regions)
+                        colour?.let(keep)
                         return CardReader.Side.Front(f.copy(cardBox = q.bounds, nidBox = pageBox(f.nidBox), nameBox = pageBox(f.nameBox), names = names,
                             rawText = names.let { listOf(it.name, it.father, it.grand, it.mother, it.motherFather).joinToString("\n") }), side.regions)
                     }
                     else -> {}
                 }
-            } finally { card.recycle() }
+            } finally { card.recycle(); colour?.recycle() }
         }
         return null
     }
 
     /** One Tesseract line per name-value region; crops saved for review and Gemini. The photo region is never touched. */
-    private fun readNames(jobId: Long, page: Int, card: Bitmap, nid: String, regions: Map<String, Region>): FrontNames {
+    private fun readNames(files: CropFiles, card: Bitmap, nid: String, regions: Map<String, Region>): FrontNames {
         val parts = ArrayList<Pair<String, Bitmap>>()
         val text = HashMap<String, String>()
         for ((field, tag) in CardTemplate.NAME_FIELDS) {
             val box = regions.getValue(field).toBox(card.width, card.height, pad = 0.12, padRight = 0.02)
             val crop = Imaging.fieldCrop(card, box)
-            Imaging.saveJpeg(crop, Files.fieldCrop(ctx, jobId, page, nid, field), 90)
+            Imaging.saveJpeg(crop, files.field(nid, field), 90)
             text[field] = try { CardText.normalizeName(arabic.readLine(crop)) } catch (_: Throwable) { "" }
             parts += tag to crop
         }
@@ -139,7 +169,7 @@ class PageProcessor(private val ctx: Context) : AutoCloseable {
         val sexTxt = try { arabic.readLine(sexCrop) } catch (_: Throwable) { "" }
         sexCrop.recycle()
         val stacked = Imaging.stackLabelled(parts)   // recycles the parts
-        Imaging.saveJpeg(stacked, Files.nameCrop(ctx, jobId, page, nid), 88)
+        Imaging.saveJpeg(stacked, files.stack(nid), 88)
         stacked.recycle()
         val sex = when {
             Regex("ذكر|ذکر|نێر").containsMatchIn(sexTxt) -> "M"
