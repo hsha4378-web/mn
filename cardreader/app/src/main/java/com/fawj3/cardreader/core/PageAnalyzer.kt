@@ -21,9 +21,7 @@ object PageAnalyzer {
 
     private fun isMrz2(t: String): Boolean {
         val u = up(t)
-        if (u.length < 15) return false
-        val c = MrzParser.fixDigits(u.take(7)) + u[7] + MrzParser.fixDigits(u.substring(8, 15))
-        return Regex("^\\d{7}[MF<]\\d{7}").containsMatchIn(c) || u.contains("IRQ") && Regex("\\d{6}").containsMatchIn(u)
+        return MrzParser.looksLikeL2(u) || u.contains("IRQ") && Regex("\\d{6}").containsMatchIn(u)
     }
 
     fun analyze(lines0: List<OcrLine>, pageW: Int, pageH: Int, page: Int = 0): PageResult {

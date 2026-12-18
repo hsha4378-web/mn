@@ -56,3 +56,32 @@ class NidTokenTest {
         org.junit.Assert.assertFalse(String(out, Charsets.ISO_8859_1).contains("ICC_PROFILE"))
     }
 }
+
+class UserReportedBugsTest {
+    private val c = com.fawj3.cardreader.core.MrzParser::check
+    private fun l2(b: String, sex: Char, e: String) = (b + c(b) + sex + e + c(e) + "IRQ").padEnd(30, '<')
+
+    @Test fun birthNotTakenFromExpiryWhenOcrDropsFirstChar() {
+        val doc = "A12345678"
+        val l1 = ("IDIRQ" + doc + c(doc) + "199012345678").padEnd(30, '<')
+        val line2 = l2("900215", 'M', "320101").drop(1)          // OCR lost the first digit
+        val m = MrzParser.parse("$l1\n$line2\n<<KARZAN<<<<<<<<<<<<<<<<<<<<<")!!
+        org.junit.Assert.assertEquals("2032-01-01", m.expiry)
+        org.junit.Assert.assertTrue(m.birth == null || m.birth!! < m.expiry!!)
+        val extra = "K" + l2("900215", 'M', "320101")              // OCR added a char
+        val m2 = MrzParser.parse("$l1\n$extra")!!
+        org.junit.Assert.assertEquals("1990-02-15", m2.birth); org.junit.Assert.assertEquals("2032-01-01", m2.expiry)
+        org.junit.Assert.assertTrue(m2.okBirth && m2.okExpiry)
+    }
+
+    @Test fun labelIsNotTheName() {
+        org.junit.Assert.assertEquals("کارزان", CardText.stripLabel("الاسم / ناو : کارزان"))
+        org.junit.Assert.assertEquals("کارزان", CardText.stripLabel("کارزان : ناو / الاسم"))
+        org.junit.Assert.assertEquals("کارزان", CardText.stripLabel("ناو کارزان"))
+        org.junit.Assert.assertEquals("محمد علی", CardText.stripLabel("الأب / باوک: محمد علی"))
+        org.junit.Assert.assertEquals("نارین", CardText.stripLabel("الاسم / ناو : نارین"))   // a real name starting like a label
+        org.junit.Assert.assertEquals("ناز", CardText.stripLabel("ناو: ناز"))
+        val n = CardText.parseFront("الاسم / ناو :\nکارزان\nالأب / باوک : محمد")
+        org.junit.Assert.assertEquals("کارزان", n.name); org.junit.Assert.assertEquals("محمد", n.father)
+    }
+}

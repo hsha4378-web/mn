@@ -53,7 +53,7 @@ object CardText {
     /** Remove labels, punctuation, digits and invisible marks; collapse spaces. */
     fun cleanName(t: String?): String = (t ?: "")
         .replace(BIDI, "").replace(DIAC, "")
-        .replace(LABELS, " ").replace(PUNCT, " ")
+        .replace(PUNCT, " ")
         .replace(Regex("[A-Za-z]"), " ")
         .replace(Regex("\\s+"), " ").trim()
 
@@ -63,13 +63,48 @@ object CardText {
         .replace(Regex("[أإآ]"), "ا").replace('ة', 'ه').replace('ە', 'ه')
         .replace('ۆ', 'و').replace('ێ', 'ی').replace('ڵ', 'ل').replace('ڕ', 'ر')
 
+    /** Label words printed on the front (Arabic / Kurdish) and the ways OCR misreads them. */
+    private val LABEL_WORDS = listOf("الاسم", "الأسم", "الإسم", "الاسـم", "اسم", "ناو", "نار", "تاو", "ناؤ", "باو",
+        "الأب", "الاب", "الآب", "باوک", "باوك", "الجد", "الحد", "بابیر", "بابير", "بابێر", "اللقب", "نازناو", "تازناو",
+        "الأم", "الام", "دایک", "دايك", "دابك", "دابک", "الجنس", "ڕەگەز", "رەگەز", "رهگهز")
+    private val LABEL_FOLDED = LABEL_WORDS.map { fold0(it) }.toSet()
+    private fun fold0(s: String) = s.replace(BIDI, "").replace(DIAC, "").replace('ي', 'ی').replace('ك', 'ک')
+        .replace(Regex("[أإآ]"), "ا").replace('ە', 'ه').replace('ێ', 'ی').replace('ڕ', 'ر')
+
+    private fun isLabel(w: String): Boolean {
+        val f = fold0(w)
+        if (f in LABEL_FOLDED) return true
+        // long labels (≥ 4 letters) also match with one OCR error; short ones only exactly (ناو ≠ ناز)
+        return f.length >= 4 && LABEL_FOLDED.any { it.length >= 4 && Fuzzy.lev(it, f) <= 1 }
+    }
+
+    /**
+     * Keeps only the person's name from a labelled line such as «الاسم / ناو : کارزان»:
+     * the text after the colon when there is one, and never the label words themselves.
+     */
+    fun stripLabel(line: String): String {
+        var t = line.replace(BIDI, "").replace('：', ':').replace('؛', ':')
+        if (t.contains(':')) {
+            val after = t.substringAfterLast(':')
+            val before = t.substringBeforeLast(':')
+            // in RTL OCR output the label can come after the colon; pick the side that is not only labels
+            val afterWords = cleanName(after).split(' ').filter { it.isNotEmpty() && !isLabel(it) }
+            t = if (afterWords.isNotEmpty()) after else before
+        }
+        return cleanName(t).split(' ').filter { it.isNotEmpty() && !isLabel(it) }.joinToString(" ")
+    }
+
     private fun grab(lines: List<String>, label: Regex, skip: Int = 0): String {
         var seen = 0
-        for (l in lines) {
+        for ((i, l) in lines.withIndex()) {
             if (label.containsMatchIn(l)) {
                 if (seen++ < skip) continue
-                val v = cleanName(l.replace(Regex("^.*?" + label.pattern), ""))
+                val v = stripLabel(l)
                 if (v.isNotEmpty()) return v
+                // OCR put the value on its own line right after the label
+                val next = lines.getOrNull(i + 1)
+                if (next != null && !LABELS.containsMatchIn(next)) return stripLabel(next)
+                return ""
             }
         }
         return ""

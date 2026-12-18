@@ -160,11 +160,11 @@ class Assembler(
         if (chosen == null) {
             p.flags += Flag("names_wait", "ناوەکان هێشتا نەخوێندراونەتەوە", Severity.WARN, "name"); return
         }
-        p.name = Translit.fixLeadingHamza(CardText.cleanName(chosen.name), p.mrzName)
-        p.father = CardText.cleanName(chosen.father)
-        p.grand = CardText.cleanName(chosen.grand)
-        p.mother = CardText.cleanName(chosen.mother)
-        p.motherFather = CardText.cleanName(chosen.motherFather)
+        p.name = Translit.fixLeadingHamza(CardText.stripLabel(chosen.name), p.mrzName)
+        p.father = CardText.stripLabel(chosen.father)
+        p.grand = CardText.stripLabel(chosen.grand)
+        p.mother = CardText.stripLabel(chosen.mother)
+        p.motherFather = CardText.stripLabel(chosen.motherFather)
         p.nameEngine = chosen.engine
         if (p.sex.isEmpty() && chosen.sex != null) p.sex = chosen.sex
         else if (chosen.sex != null && p.sex.isNotEmpty() && chosen.sex != p.sex)

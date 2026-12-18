@@ -67,10 +67,23 @@ object MrzParser {
 
     private val L1_RX = Regex("^[I1][D0O][I1]R[Q0O]")
 
-    private fun looksLikeL2(l: String): Boolean {
-        if (l.length < 15) return false
-        val c = fixDigits(l.take(7)) + l[7] + fixDigits(l.substring(8, 15))
-        return Regex("^\\d{7}[MF<]\\d{7}").containsMatchIn(c)
+    fun looksLikeL2(l: String): Boolean = l.length >= 14 && Regex("\\d{6,7}[MF<]\\d{7}").containsMatchIn(fixDigits(l))
+
+    /** Position of the sex letter (M/F/<) in MRZ line 2: the one with 7 digit-like chars on both sides, checksums preferred. */
+    fun sexIndex(l2: String): Int {
+        var best = 7; var bestScore = -1
+        for (i in 6 until l2.length - 6) {
+            if (l2[i] !in "MF<") continue
+            val b = fixDigits(l2.substring(maxOf(0, i - 7), i)); val e = fixDigits(l2.substring(i + 1, minOf(l2.length, i + 8)))
+            if (!Regex("^\\d{6,7}$").matches(b) || !Regex("^\\d{6,7}$").matches(e)) continue
+            var score = 1
+            if (l2[i] != '<') score += 1
+            if (b.length == 7 && check(b.take(6)) == b[6] - '0') score += 2
+            if (e.length == 7 && check(e.take(6)) == e[6] - '0') score += 2
+            if (i == 7) score += 1
+            if (score > bestScore) { bestScore = score; best = i }
+        }
+        return best
     }
 
     /** Birth: `YY <= current YY` → 20YY else 19YY.  Expiry: always 20YY. */
@@ -123,7 +136,11 @@ object MrzParser {
             }
         }
         if (l2 != null) {
-            val b = fixDigits(l2.take(7)); val sx = l2.getOrNull(7); val e = fixDigits(l2.drop(8).take(7))
+            // Anchor on the sex letter instead of fixed offsets: OCR often drops or adds a
+            // character at the start of the line, which used to shift expiry into birth.
+            val i = sexIndex(l2)
+            val b = fixDigits(l2.substring(maxOf(0, i - 7), i)); val sx = l2.getOrNull(i)
+            val e = fixDigits(l2.substring(minOf(l2.length, i + 1), minOf(l2.length, i + 8)))
             val b6 = if (b.length == 7) repair(b.take(6), b[6].digitToIntOrNull() ?: -1, true) else null
             val e6 = if (e.length == 7) repair(e.take(6), e[6].digitToIntOrNull() ?: -1, true) else null
             okB = b6 != null; okE = e6 != null
@@ -131,6 +148,13 @@ object MrzParser {
             birth = date6(b6 ?: b.take(6), true)
             expiry = date6(e6 ?: e.take(6), false)
             sex = when (sx) { 'M' -> "M"; 'F' -> "F"; else -> null }
+            // sanity: a birth date cannot be after the expiry date or in the future
+            val today = LocalDate.now().toString()
+            if (birth != null && expiry != null && birth > expiry) {
+                val bAsExp = date6((b6 ?: b.take(6)), false); val eAsBirth = date6((e6 ?: e.take(6)), true)
+                if (eAsBirth != null && bAsExp != null && eAsBirth <= today) { birth = eAsBirth; expiry = bAsExp; val t = okB; okB = okE; okE = t }
+            }
+            if (birth != null && birth > today) { birth = null; okB = false }
         }
         if (l3 != null) name = nameFromLine3(l3)
         return Mrz(nid, docNo, birth, sex, expiry, name, okDoc, okB, okE, repaired, listOfNotNull(l1, l2, l3))
