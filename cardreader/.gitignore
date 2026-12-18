@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# downloaded at build time by the downloadTessdata task
+app/src/main/assets/tessdata/*.traineddata
