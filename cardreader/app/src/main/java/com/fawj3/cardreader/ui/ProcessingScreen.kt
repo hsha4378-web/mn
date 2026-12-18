@@ -75,6 +75,8 @@ fun ProcessingScreen(nc: NavController, jobId: Long) {
                         LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, Modifier.fillMaxWidth().height(8.dp))
                         if (failed > 0) Text(stringResource(R.string.failed_pages, failed), color = C.err, modifier = Modifier.padding(top = 6.dp))
                         Spacer(Modifier.height(10.dp))
+                        val canWork = repo.license.status.collectAsState().value.canWork
+                        if (!canWork) Text(stringResource(R.string.lic_blocked), color = C.err, fontSize = 13.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (running && done < total) {
                                 OutlinedButton(onClick = { scope.launch { repo.dao.setStatus(jobId, JobEntity.STATUS_PAUSED); Jobs.stop(ctx, jobId) } }) {
@@ -82,10 +84,10 @@ fun ProcessingScreen(nc: NavController, jobId: Long) {
                                 OutlinedButton(onClick = { scope.launch { repo.dao.setStatus(jobId, JobEntity.STATUS_STOPPED); Jobs.stop(ctx, jobId) } },
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = C.err)) { Icon(Icons.Default.Stop, null); Text(stringResource(R.string.stop)) }
                             } else if (done < total) {
-                                Button(onClick = { scope.launch { repo.dao.setStatus(jobId, JobEntity.STATUS_QUEUED); Jobs.start(ctx, jobId) } }) {
+                                Button(enabled = canWork, onClick = { scope.launch { repo.dao.setStatus(jobId, JobEntity.STATUS_QUEUED); Jobs.start(ctx, jobId) } }) {
                                     Icon(Icons.Default.PlayArrow, null); Text(stringResource(R.string.resume)) }
                             }
-                            if (failed > 0 && !(running && done < total)) OutlinedButton(onClick = { scope.launch {
+                            if (failed > 0 && !(running && done < total)) OutlinedButton(enabled = canWork, onClick = { scope.launch {
                                 repo.dao.retryFailed(jobId); repo.dao.setStatus(jobId, JobEntity.STATUS_QUEUED); Jobs.start(ctx, jobId) } }) {
                                 Text(stringResource(R.string.retry_failed)) }
                         }
@@ -94,7 +96,7 @@ fun ProcessingScreen(nc: NavController, jobId: Long) {
                             val d = ai.progress.getInt("done", 0); val t = ai.progress.getInt("total", 0)
                             Text(stringResource(R.string.ai_progress, d, t), color = C.accent, modifier = Modifier.padding(top = 8.dp))
                         }
-                        if (repo.settings.geminiReady && done > 0 && ai?.state != WorkInfo.State.RUNNING && ai?.state != WorkInfo.State.ENQUEUED)
+                        if (canWork && repo.settings.geminiReady && done > 0 && ai?.state != WorkInfo.State.RUNNING && ai?.state != WorkInfo.State.ENQUEUED)
                             TextButton(onClick = { Jobs.startAi(ctx, jobId) }) { Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.run_ai_now)) }
                         if (aiErr.isNotEmpty() && ai?.state == WorkInfo.State.FAILED) Text(stringResource(R.string.ai_error, aiErr), color = C.err, fontSize = 12.sp)
                         Spacer(Modifier.height(10.dp))

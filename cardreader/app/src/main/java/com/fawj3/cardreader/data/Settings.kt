@@ -51,7 +51,27 @@ class Settings(ctx: Context) {
     private fun hash(pin: String): String =
         MessageDigest.getInstance("SHA-256").digest(("fawj3:" + pin).toByteArray()).joinToString("") { "%02x".format(it) }
 
-    fun clear() = prefs.edit().clear().apply()
+    // ---- activation (v3). Survives "delete all data" so a used code cannot be entered again ----
+    /** Exclusive end of the active licence; Long.MAX_VALUE = unlimited, 0 = never activated. */
+    var licenseEnd: Long
+        get() = prefs.getLong(LIC_END, 0L)
+        set(v) = prefs.edit().putLong(LIC_END, v).apply()
+    var usedCodes: Set<String>
+        get() = prefs.getStringSet(LIC_USED, emptySet()) ?: emptySet()
+        set(v) = prefs.edit().putStringSet(LIC_USED, HashSet(v)).apply()
+    /** Newest System.currentTimeMillis() ever observed (clock-rollback protection). */
+    val lastSeen: Long get() = prefs.getLong(LIC_SEEN, 0L)
+    @Synchronized fun touchClock(now: Long = System.currentTimeMillis()) {
+        if (now > lastSeen) prefs.edit().putLong(LIC_SEEN, now).apply()
+    }
 
-    companion object { const val DEFAULT_MODEL = "gemini-flash-latest" }
+    fun clear() {
+        val end = licenseEnd; val used = usedCodes; val seen = lastSeen
+        prefs.edit().clear().putLong(LIC_END, end).putStringSet(LIC_USED, HashSet(used)).putLong(LIC_SEEN, seen).apply()
+    }
+
+    companion object {
+        const val DEFAULT_MODEL = "gemini-flash-latest"
+        private const val LIC_END = "lic_end"; private const val LIC_USED = "lic_used"; private const val LIC_SEEN = "lic_seen"
+    }
 }

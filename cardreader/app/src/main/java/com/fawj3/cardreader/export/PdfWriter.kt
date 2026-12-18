@@ -9,7 +9,12 @@ import java.io.ByteArrayOutputStream
 object PdfWriter {
     data class Image(val jpeg: ByteArray, val width: Int, val height: Int, val gray: Boolean = false)
 
-    fun write(images: List<Image>): ByteArray {
+    /** Document info (Author / Creator), written as UTF-16BE so Kurdish shows correctly. */
+    data class Info(val author: String, val creator: String)
+
+    private fun pdfText(s: String) = "<FEFF" + s.toByteArray(Charsets.UTF_16BE).joinToString("") { "%02X".format(it) } + ">"
+
+    fun write(images: List<Image>, info: Info? = null): ByteArray {
         val out = ByteArrayOutputStream()
         val offsets = ArrayList<Int>()
         fun w(s: String) = out.write(s.toByteArray(Charsets.ISO_8859_1))
@@ -33,10 +38,12 @@ object PdfWriter {
                 out.write(jpeg); w("\nendstream")
             }
         }
+        val infoId = if (info != null) offsets.size + 1 else 0
+        if (info != null) obj(infoId) { w("<< /Author ${pdfText(info.author)} /Creator ${pdfText(info.creator)} /Producer ${pdfText(info.creator)} >>") }
         val xref = out.size()
         w("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
         for (o in offsets) w("%010d 00000 n \n".format(o))
-        w("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
+        w("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R${if (infoId > 0) " /Info $infoId 0 R" else ""} >>\nstartxref\n$xref\n%%EOF\n")
         return out.toByteArray()
     }
 

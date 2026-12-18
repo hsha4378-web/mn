@@ -37,6 +37,8 @@ fun HomeScreen(nc: NavController) {
     val jobs by repo.dao.jobs().collectAsState(initial = emptyList())
     var busy by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<JobEntity?>(null) }
+    val lic by repo.license.status.collectAsState()
+    val canWork = lic.canWork
 
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { busy = true; val id = runCatching { repo.newPdfJob(uri) }.getOrNull(); busy = false; if (id != null) nc.navigate("job/$id") }
@@ -54,16 +56,18 @@ fun HomeScreen(nc: NavController) {
             }, colors = TopAppBarDefaults.topAppBarColors(containerColor = C.bg))
     }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).fillMaxSize()) {
-            BigButton(stringResource(R.string.pick_pdf), { Icon(Icons.Default.PictureAsPdf, null) }, Modifier.fillMaxWidth()) {
+            LicenseBanner { nc.navigate("settings") }
+            Spacer(Modifier.height(8.dp))
+            BigButton(stringResource(R.string.pick_pdf), { Icon(Icons.Default.PictureAsPdf, null) }, Modifier.fillMaxWidth(), canWork) {
                 pdf.launch(arrayOf("application/pdf"))
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton(stringResource(R.string.pick_images), { Icon(Icons.Default.PhotoLibrary, null) }, Modifier.weight(1f)) {
+                BigButton(stringResource(R.string.pick_images), { Icon(Icons.Default.PhotoLibrary, null) }, Modifier.weight(1f), canWork) {
                     images.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                BigButton(stringResource(R.string.camera), { Icon(Icons.Default.PhotoCamera, null) }, Modifier.weight(1f)) {
-                    scope.launch { val id = repo.newCameraJob(); nc.navigate("camera/$id") }
+                BigButton(stringResource(R.string.camera), { Icon(Icons.Default.PhotoCamera, null) }, Modifier.weight(1f), canWork) {
+                    scope.launch { runCatching { repo.newCameraJob() }.onSuccess { nc.navigate("camera/$it") } }
                 }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))

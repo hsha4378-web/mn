@@ -72,6 +72,9 @@ fun SettingsScreen(nc: NavController) {
             colors = TopAppBarDefaults.topAppBarColors(containerColor = C.bg))
     }) { pad ->
         Column(Modifier.padding(pad).padding(16.dp).verticalScroll(rememberScrollState())) {
+            SectionTitle(stringResource(R.string.lic_section))
+            ActivationPanel()
+
             SectionTitle(stringResource(R.string.ocr_engine))
             Row(Modifier.fillMaxWidth().selectable(!online, onClick = { online = false; s.onlineEnabled = false }), verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(!online, { online = false; s.onlineEnabled = false }); Text(stringResource(R.string.engine_offline_only))
@@ -89,7 +92,7 @@ fun SettingsScreen(nc: NavController) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(preferAi, { preferAi = it; s.preferAi = it; repo.listsVersion.value++ }); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.prefer_ai))
                 }
-                OutlinedButton(onClick = { scope.launch {
+                OutlinedButton(enabled = repo.license.status.collectAsState().value.canWork, onClick = { scope.launch {
                     val r = withContext(Dispatchers.IO) { runCatching {
                         Gemini(s.geminiKey, s.geminiModel).read(listOf(android.graphics.Bitmap.createBitmap(64, 32, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }))
                     } }

@@ -25,6 +25,10 @@ import androidx.navigation.navArgument
 import com.fawj3.cardreader.data.Repo
 import com.fawj3.cardreader.ui.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.fawj3.cardreader.core.License
 
 class MainActivity : FragmentActivity() {
     private var locked by mutableStateOf(false)
@@ -42,11 +46,15 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null)
             registerForActivityResult(ActivityResultContracts.RequestPermission()) {}.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (savedInstanceState == null) handleIntent(intent)
+        // v3: lastSeen on every start/resume and every hour while running
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { repo.license.refresh(); delay(3_600_000L) } } }
 
         setContent {
             AppTheme {
                 Surface(Modifier.fillMaxSize()) {
+                    val lic by repo.license.status.collectAsState()
                     if (locked) LockScreen(repo.settings, this) { locked = false }
+                    else if (lic == License.Status.None) ActivationLock()
                     else {
                         val nc = rememberNavController(); nav = nc
                         LaunchedEffect(pendingRoute) { pendingRoute?.let { nc.navigate(it); pendingRoute = null } }
@@ -74,9 +82,10 @@ class MainActivity : FragmentActivity() {
             else -> emptyList()
         }
         if (uris.isEmpty()) return
+        if (!repo.license.canWork()) return   // expired: no new work from shared files
         lifecycleScope.launch {
             val isPdf = (i.type ?: contentResolver.getType(uris[0]) ?: "").contains("pdf")
-            val id = if (isPdf) repo.newPdfJob(uris[0]) else repo.newImagesJob(uris)
+            val id = runCatching { if (isPdf) repo.newPdfJob(uris[0]) else repo.newImagesJob(uris) }.getOrNull() ?: return@launch
             pendingRoute = "job/$id"
         }
     }

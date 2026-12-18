@@ -85,7 +85,7 @@ private fun CameraContent(nc: NavController, jobId: Long) {
         val f = File(ctx.cacheDir, "camera/shot_${System.currentTimeMillis()}.jpg").apply { parentFile?.mkdirs() }
         capture.takePicture(ImageCapture.OutputFileOptions.Builder(f).build(), ContextCompat.getMainExecutor(ctx), object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(o: ImageCapture.OutputFileResults) {
-                scope.launch { repo.addCameraShot(jobId, f); captured++; flash = true; lastShotKey = key; lastShotAt = System.currentTimeMillis(); shooting = false }
+                scope.launch { if (runCatching { repo.addCameraShot(jobId, f) }.isFailure) { f.delete(); shooting = false; status = ctx.getString(R.string.lic_blocked); return@launch }; captured++; flash = true; lastShotKey = key; lastShotAt = System.currentTimeMillis(); shooting = false }
             }
             override fun onError(e: ImageCaptureException) { shooting = false; status = e.message ?: "error" }
         })

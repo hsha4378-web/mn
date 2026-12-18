@@ -117,8 +117,8 @@ fun Pill(text: String, color: Color) {
 }
 
 @Composable
-fun BigButton(text: String, icon: @Composable (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier.heightIn(min = 64.dp), shape = RoundedCornerShape(14.dp)) {
+fun BigButton(text: String, icon: @Composable (() -> Unit)? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 64.dp), shape = RoundedCornerShape(14.dp)) {
         if (icon != null) { icon(); Spacer(Modifier.width(8.dp)) }
         Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }

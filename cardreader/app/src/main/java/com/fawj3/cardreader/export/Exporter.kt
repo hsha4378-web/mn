@@ -63,7 +63,8 @@ class Exporter(private val ctx: Context) {
     }, s.name)
 
     fun ministry(fams: List<Family>) = save("ministry", "xlsx",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", MinistryExport.build(fams).toBytes())
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", MinistryExport.build(fams)
+            .props(Ownership.xlsx(com.fawj3.cardreader.BuildConfig.VERSION_NAME, Repo.get(ctx).license.deviceCode)).toBytes())
 
     fun scanCheck(fams: List<Family>): Saved {
         val upn = Repo.get(ctx).upnList()
@@ -102,7 +103,7 @@ class Exporter(private val ctx: Context) {
                 var k = 2; val base = folder
                 while (!usedNames.add(folder)) folder = "$base ($k)".also { k++ }
                 val file = "فۆڕمی دەرماڵە.pdf"
-                zip.putNextEntry(ZipEntry("$folder/$file")); zip.write(PdfWriter.write(imgs)); zip.closeEntry()
+                zip.putNextEntry(ZipEntry("$folder/$file")); zip.write(PdfWriter.write(imgs, Ownership.pdf(com.fawj3.cardreader.BuildConfig.VERSION_NAME))); zip.closeEntry()
                 people.put(JSONObject().put("k", f.upn.ifEmpty { info?.upn ?: pesh.nid }).put("d", folder)
                     .put("f", JSONArray().put(JSONArray(listOf(file, "n")))))
             }

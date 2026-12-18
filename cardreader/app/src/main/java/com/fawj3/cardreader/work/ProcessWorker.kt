@@ -31,6 +31,8 @@ class ProcessWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
         val repo = Repo.get(applicationContext)
         val dao = repo.dao
         val j = dao.get(job) ?: return Result.failure()
+        // v3: no active activation code → no new OCR work (finished pages stay viewable/exportable)
+        if (!repo.license.canWork()) { dao.setStatus(job, JobEntity.STATUS_PAUSED); return Result.success() }
         dao.setStatus(job, JobEntity.STATUS_RUNNING)
         try { setForeground(getForegroundInfo()) } catch (_: Throwable) { /* background start not allowed: keep going */ }
         val ctx = applicationContext

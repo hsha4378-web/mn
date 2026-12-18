@@ -98,7 +98,7 @@ object ScanCheckExport {
                 .put("fp", JSONArray()).put("pr", JSONArray()).put("nf", JSONArray()).put("nt", notes)
             patch.put(key, o)
         }
-        return JSONObject().put("v", 5).put("app", "Scan_Check").put("date", today.toString()).put("patch", patch).toString()
+        return JSONObject().put("v", 5).put("app", "Scan_Check").put("date", today.toString()).put("_by", Ownership.BY).put("patch", patch).toString()
     }
 }
 
@@ -133,3 +133,14 @@ object TableExport {
 }
 
 fun Role.ku() = when (this) { Role.PESHMERGA -> "پێشمەرگە"; Role.WIFE -> "هاوسەر"; Role.CHILD -> "منداڵ" }
+
+/** v3 §5: authorship marks on exported files (no data rows change). */
+object Ownership {
+    const val AUTHOR = "هاوکار باقی"
+    const val COMPANY = "فەوجی ٣ — لیوای ٥١"
+    const val APP = "Fawj3 Card Reader"
+    const val BY = "Fawj3 Card Reader — هاوکار باقی"
+    fun xlsx(version: String, device: String, date: String = java.time.LocalDate.now().toString()) =
+        XlsxWriter.DocProps(AUTHOR, COMPANY, "$APP $version · $device · $date")
+    fun pdf(version: String) = PdfWriter.Info(AUTHOR, "$APP $version")
+}

@@ -17,6 +17,7 @@ class Repo(private val ctx: Context) {
     val db = AppDb.get(ctx)
     val dao = db.jobs()
     val settings = Settings(ctx)
+    val license = Licensing(ctx, settings)
 
     /** Bumped whenever the name dictionary / UPN list / preferences change, so families re-assemble. */
     val listsVersion = MutableStateFlow(0)
@@ -94,6 +95,7 @@ class Repo(private val ctx: Context) {
 
     // ------------------------------------------------------------------ jobs
     suspend fun newPdfJob(uri: Uri): Long = withContext(Dispatchers.IO) {
+        if (!license.canWork()) throw LicenseExpired()
         val id = dao.insert(JobEntity(title = displayName(uri).removeSuffix(".pdf"), sourceType = "pdf"))
         val f = Files.sourcePdf(ctx, id)
         ctx.contentResolver.openInputStream(uri)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
@@ -104,6 +106,7 @@ class Repo(private val ctx: Context) {
     }
 
     suspend fun newImagesJob(uris: List<Uri>): Long = withContext(Dispatchers.IO) {
+        if (!license.canWork()) throw LicenseExpired()
         val id = dao.insert(JobEntity(title = "وێنە " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()), sourceType = "images"))
         uris.forEachIndexed { i, u ->
             ctx.contentResolver.openInputStream(u)!!.use { inp -> Files.sourceImage(ctx, id, i).outputStream().use { inp.copyTo(it) } }
@@ -113,10 +116,11 @@ class Repo(private val ctx: Context) {
         Jobs.start(ctx, id); id
     }
 
-    suspend fun newCameraJob(): Long = dao.insert(JobEntity(title = "کامێرا " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()), sourceType = "camera"))
+    suspend fun newCameraJob(): Long = if (!license.canWork()) throw LicenseExpired() else dao.insert(JobEntity(title = "کامێرا " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()), sourceType = "camera"))
 
     /** Adds a captured photo to a camera job and processes it in the background. */
     suspend fun addCameraShot(job: Long, file: File) = withContext(Dispatchers.IO) {
+        if (!license.canWork()) throw LicenseExpired()
         val n = dao.get(job)?.pageCount ?: 0
         file.renameTo(Files.sourceImage(ctx, job, n)) || run { file.copyTo(Files.sourceImage(ctx, job, n), true); file.delete() }
         dao.setPageCount(job, n + 1)

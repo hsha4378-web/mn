@@ -32,7 +32,7 @@ class GeminiWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val job = inputData.getLong("job", -1)
         val repo = Repo.get(applicationContext)
         val s = repo.settings
-        if (!s.geminiReady) return Result.success()
+        if (!s.geminiReady || !repo.license.canWork()) return Result.success()
         val api = Gemini(s.geminiKey, s.geminiModel)
         val status = applicationContext.getSharedPreferences("ai_status", Context.MODE_PRIVATE)
         status.edit().putString("err", "").apply()

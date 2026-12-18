@@ -15,8 +15,8 @@ android {
         applicationId = "com.fawj3.cardreader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.3.0"
     }
 
     // a small APK per CPU type (arm64 = all recent phones, e.g. Galaxy S22) plus one universal APK
@@ -107,6 +107,8 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
     implementation("androidx.biometric:biometric:1.1.0")
+    // Ed25519 verification of activation codes (minSdk 26 has no platform Ed25519)
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
 
     // OCR: Latin/digits on-device (ML Kit, bundled model) + Arabic script (Tesseract, offline)
     implementation("com.google.mlkit:text-recognition:16.0.1")
