@@ -1,0 +1,81 @@
+package com.fawj3.cardreader.data
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "jobs")
+data class JobEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val createdAt: Long = System.currentTimeMillis(),
+    val sourceType: String,            // "pdf" | "images" | "camera"
+    val pageCount: Int = 0,
+    val status: String = STATUS_QUEUED, // queued | running | paused | done | stopped
+) {
+    companion object {
+        const val STATUS_QUEUED = "queued"; const val STATUS_RUNNING = "running"; const val STATUS_PAUSED = "paused"
+        const val STATUS_DONE = "done"; const val STATUS_STOPPED = "stopped"
+    }
+}
+
+@Entity(tableName = "pages", primaryKeys = ["jobId", "page"])
+data class PageEntity(
+    val jobId: Long,
+    val page: Int,
+    val status: Int = PENDING,         // 0 pending, 1 done, 2 failed
+    val resultJson: String = "",
+    val error: String = "",
+    val millis: Long = 0,
+    val doneAt: Long = 0,
+) {
+    companion object { const val PENDING = 0; const val DONE = 1; const val FAILED = 2 }
+}
+
+@Entity(tableName = "person_edits", primaryKeys = ["jobId", "nid"])
+data class PersonEditEntity(val jobId: Long, val nid: String, val json: String)
+
+@Entity(tableName = "family_edits", primaryKeys = ["jobId", "key"])
+data class FamilyEditEntity(val jobId: Long, val key: String, val json: String)
+
+@Dao
+interface JobDao {
+    @Query("SELECT * FROM jobs ORDER BY createdAt DESC") fun jobs(): Flow<List<JobEntity>>
+    @Query("SELECT * FROM jobs WHERE id = :id") fun job(id: Long): Flow<JobEntity?>
+    @Query("SELECT * FROM jobs WHERE id = :id") suspend fun get(id: Long): JobEntity?
+    @Insert suspend fun insert(j: JobEntity): Long
+    @Query("UPDATE jobs SET status = :s WHERE id = :id") suspend fun setStatus(id: Long, s: String)
+    @Query("UPDATE jobs SET pageCount = :n WHERE id = :id") suspend fun setPageCount(id: Long, n: Int)
+    @Query("UPDATE jobs SET title = :t WHERE id = :id") suspend fun rename(id: Long, t: String)
+    @Query("DELETE FROM jobs WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM jobs") suspend fun deleteAll()
+
+    @Query("SELECT * FROM pages WHERE jobId = :job ORDER BY page") fun pages(job: Long): Flow<List<PageEntity>>
+    @Query("SELECT * FROM pages WHERE jobId = :job ORDER BY page") suspend fun pagesNow(job: Long): List<PageEntity>
+    @Query("SELECT * FROM pages WHERE jobId = :job AND status = 0 ORDER BY page") suspend fun pending(job: Long): List<PageEntity>
+    @Upsert suspend fun upsertPage(p: PageEntity)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertPages(p: List<PageEntity>)
+    @Query("UPDATE pages SET status = 0, error = '' WHERE jobId = :job AND status = 2") suspend fun retryFailed(job: Long)
+    @Query("DELETE FROM pages WHERE jobId = :job") suspend fun deletePages(job: Long)
+
+    @Query("SELECT * FROM person_edits WHERE jobId = :job") fun personEdits(job: Long): Flow<List<PersonEditEntity>>
+    @Upsert suspend fun upsertPersonEdit(e: PersonEditEntity)
+    @Query("SELECT * FROM person_edits WHERE jobId = :job AND nid = :nid") suspend fun personEdit(job: Long, nid: String): PersonEditEntity?
+    @Query("SELECT * FROM family_edits WHERE jobId = :job") fun familyEdits(job: Long): Flow<List<FamilyEditEntity>>
+    @Upsert suspend fun upsertFamilyEdit(e: FamilyEditEntity)
+    @Query("SELECT * FROM family_edits WHERE jobId = :job AND `key` = :key") suspend fun familyEdit(job: Long, key: String): FamilyEditEntity?
+    @Query("DELETE FROM person_edits WHERE jobId = :job") suspend fun deletePersonEdits(job: Long)
+    @Query("DELETE FROM family_edits WHERE jobId = :job") suspend fun deleteFamilyEdits(job: Long)
+}
+
+@Database(entities = [JobEntity::class, PageEntity::class, PersonEditEntity::class, FamilyEditEntity::class], version = 1, exportSchema = false)
+abstract class AppDb : RoomDatabase() {
+    abstract fun jobs(): JobDao
+
+    companion object {
+        @Volatile private var inst: AppDb? = null
+        fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
+            inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "cards.db").build().also { inst = it }
+        }
+    }
+}

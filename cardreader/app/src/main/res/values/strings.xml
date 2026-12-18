@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">خوێنەری کارتی فەوج ٣</string>
+    <string name="notif_channel">خوێندنەوەی کارتەکان</string>
+    <string name="notif_title">خوێندنەوەی کارتەکان</string>
+    <string name="processing">خوێندنەوە…</string>
+    <string name="page_x_of_y">لاپەڕە %1$d لە %2$d</string>
+    <string name="remaining_min">ماوە نزیکەی %1$d خولەک</string>
+    <string name="remaining_less_min">ماوە کەمتر لە خولەکێک</string>
+
+    <!-- home -->
+    <string name="pick_pdf">PDF هەڵبژێرە</string>
+    <string name="pick_images">وێنە</string>
+    <string name="camera">کامێرا</string>
+    <string name="settings">ڕێکخستن</string>
+    <string name="recent_jobs">کارە دواییەکان</string>
+    <string name="no_jobs">هێشتا هیچ کارێک نییە. PDF یان وێنەیەک هەڵبژێرە.</string>
+    <string name="job_pages">%1$d لاپەڕە</string>
+    <string name="delete_job">سڕینەوەی ئەم کارە</string>
+    <string name="delete_job_q">ئەم کارە و هەموو داتاکەی بسڕدرێتەوە؟</string>
+    <string name="yes_delete">بەڵێ، بسڕەوە</string>
+    <string name="cancel">پاشگەزبوونەوە</string>
+    <string name="ok">باشە</string>
+    <string name="save">پاشەکەوت</string>
+    <string name="status_queued">لە ڕیزدایە</string>
+    <string name="status_running">خوێندنەوە…</string>
+    <string name="status_paused">وەستێنراوە</string>
+    <string name="status_done">تەواو بوو</string>
+    <string name="status_stopped">ڕاگیرا</string>
+    <string name="offline_badge">ئۆفلاین</string>
+    <string name="online_badge">Gemini چالاکە</string>
+
+    <!-- processing -->
+    <string name="pause">وەستان</string>
+    <string name="resume">بەردەوامبوون</string>
+    <string name="stop">ڕاگرتن</string>
+    <string name="retry_failed">دووبارە خوێندنەوەی شکستخواردووەکان</string>
+    <string name="last_page">📡 دوایین لاپەڕەی خوێندراو</string>
+    <string name="families_n">خێزانەکان (%1$d)</string>
+    <string name="people_n">%1$d کەس</string>
+    <string name="go_review">پێداچوونەوە</string>
+    <string name="go_export">هەناردن</string>
+    <string name="failed_pages">%1$d لاپەڕە شکستی هێنا</string>
+    <string name="ai_progress">ناوەکان بە Gemini: %1$d / %2$d</string>
+    <string name="ai_error">هەڵەی Gemini: %1$s</string>
+    <string name="nothing_found">هیچ کارتێک لەم لاپەڕەیەدا نەدۆزرایەوە</string>
+
+    <!-- review -->
+    <string name="review">پێداچوونەوە</string>
+    <string name="only_problems">تەنها کێشەدارەکان</string>
+    <string name="search">گەڕان بە ناو یان ژمارە</string>
+    <string name="family">خێزان</string>
+    <string name="unknown_family">بێ ژمارەی خێزانی</string>
+    <string name="role">ڕۆڵ</string>
+    <string name="role_s">پێشمەرگە</string>
+    <string name="role_w">هاوسەر</string>
+    <string name="role_c">منداڵ</string>
+    <string name="f_name">ناو</string>
+    <string name="f_father">باوک</string>
+    <string name="f_grand">باپیر</string>
+    <string name="f_mother">دایک</string>
+    <string name="f_mother_father">باپیری دایک</string>
+    <string name="f_nid">ژمارەی نیشتمانی</string>
+    <string name="f_birth">لەدایکبوون</string>
+    <string name="f_sex">ڕەگەز</string>
+    <string name="f_issue">دەرچوون</string>
+    <string name="f_expiry">بەسەرچوون</string>
+    <string name="f_fam">ژمارەی خێزانی</string>
+    <string name="f_mrz">ناوی MRZ</string>
+    <string name="male">نێر</string>
+    <string name="female">مێ</string>
+    <string name="marriage_date">بەرواری هاوسەرگیری (YYYY-MM-DD)</string>
+    <string name="contract_no">ژمارەی گرێبەست</string>
+    <string name="upn">UPN</string>
+    <string name="mobile">مۆبایل</string>
+    <string name="newly_married">تازە زەواج</string>
+    <string name="merge_into">تێکەڵکردن لەگەڵ…</string>
+    <string name="move_to">گواستنەوە بۆ خێزانێکی تر…</string>
+    <string name="new_family_no">ژمارەی خێزانی نوێ</string>
+    <string name="delete_person">سڕینەوەی ئەم تۆمارە</string>
+    <string name="apply_suggestion">جێبەجێکردن</string>
+    <string name="engine">بزوێنەر: %1$s</string>
+    <string name="engine_tesseract">ئۆفلاین</string>
+    <string name="engine_gemini">Gemini</string>
+    <string name="engine_user">دەستکاری</string>
+    <string name="not_in_list">لە لیستدا نییە</string>
+    <string name="undo">گەڕانەوە</string>
+    <string name="deleted">سڕایەوە</string>
+    <string name="swipe_hint">بۆ سڕینەوە ڕابکێشە</string>
+    <string name="crop_name">شوێنی ناو</string>
+    <string name="crop_mrz">MRZ</string>
+    <string name="flag_count">%1$d کێشە</string>
+    <string name="all_good">✔ هەمووی ڕێکە</string>
+
+    <!-- export -->
+    <string name="export">هەناردن</string>
+    <string name="export_warning">⚠️ ژمارەی ناسنامەی تێدایە — بە واتسئاپ مەینێرە</string>
+    <string name="export_ministry">ئێکسڵی وەزارەت (٣ شیت)</string>
+    <string name="export_scancheck">پاچی Scan_Check (.txt)</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_json">JSON</string>
+    <string name="export_debug">JSONی OCR بۆ چاککردنی هەڵە</string>
+    <string name="export_pdfzip">ZIPی PDF بۆ هەر پێشمەرگەیەک</string>
+    <string name="saved_to">پاشەکەوت کرا لە Downloads/Fawj3:\n%1$s</string>
+    <string name="share">ناردن</string>
+    <string name="export_failed">هەناردن سەرکەوتوو نەبوو: %1$s</string>
+    <string name="export_summary">%1$d خێزان، %2$d کەس، %3$d پێویستی بە پشکنین</string>
+    <string name="export_unreviewed">ئاگاداری: %1$d کەس هێشتا کێشەیان هەیە</string>
+
+    <!-- settings -->
+    <string name="ocr_engine">بزوێنەری خوێندنەوەی ناو</string>
+    <string name="engine_offline_only">تەنها ئۆفلاین (Tesseract)</string>
+    <string name="engine_online">ئۆفلاین + Gemini (ئۆنلاین، باشترە بۆ ناو)</string>
+    <string name="gemini_key">کلیلی Gemini API</string>
+    <string name="gemini_key_hint">لە aistudio.google.com بە بێ پارە وەریبگرە</string>
+    <string name="gemini_model">مۆدێل</string>
+    <string name="prefer_ai">پێشخستنی ناوی Gemini</string>
+    <string name="consent_title">ئاگاداری تایبەتمەندی</string>
+    <string name="consent_body">لە دۆخی ئۆنلایندا تەنها وێنەی بەشی ناوەکانی ڕووی کارت (ناو، باوک، باپیر، دایک) دەنێردرێت بۆ Google Gemini — هەرگیز وێنەی کەس، ژمارەی نیشتمانی، MRZ یان پشتی کارت نانێردرێت.\n\nلە پلانی بێ پارەدا Google لەوانەیە داتاکان هەڵبگرێت و پێداچوونەوەیان بۆ بکات بۆ باشترکردنی خزمەتگوزارییەکانی.\n\nڕازیت؟</string>
+    <string name="consent_yes">ڕازیم</string>
+    <string name="consent_no">نەخێر</string>
+    <string name="name_dict">فەرهەنگی ناوەکان</string>
+    <string name="name_dict_import">هێنانی لیستی ناو (Excel/CSV)</string>
+    <string name="name_dict_n">%1$d ناو</string>
+    <string name="upn_list">لیستی UPN (مووچە)</string>
+    <string name="upn_import">هێنانی لیستی UPN (Excel/CSV)</string>
+    <string name="upn_n">%1$d کەس</string>
+    <string name="clear_lists">سڕینەوەی لیستەکان</string>
+    <string name="app_pin">قفڵی PIN</string>
+    <string name="set_pin">دانانی PIN</string>
+    <string name="remove_pin">لابردنی PIN</string>
+    <string name="pin_hint">PIN (٤ تا ٨ ژمارە)</string>
+    <string name="clear_all">سڕینەوەی هەموو داتا</string>
+    <string name="clear_all_q">هەموو کارەکان، وێنەکان، لیستەکان و ڕێکخستنەکان دەسڕدرێنەوە. دڵنیایت؟</string>
+    <string name="cleared">هەموو داتا سڕایەوە</string>
+    <string name="version">وەشان %1$s</string>
+    <string name="imported_n">%1$d تۆمار هێنرا</string>
+    <string name="import_failed">هێنان سەرکەوتوو نەبوو: %1$s</string>
+    <string name="dev_enabled">دۆخی گەشەپێدەر چالاک کرا</string>
+    <string name="test_key">تاقیکردنەوەی کلیل</string>
+    <string name="key_ok">✔ کلیلەکە کار دەکات</string>
+    <string name="run_ai_now">خوێندنەوەی ناوەکان بە Gemini بۆ ئەم کارە</string>
+
+    <!-- lock -->
+    <string name="enter_pin">PIN بنووسە</string>
+    <string name="wrong_pin">PIN هەڵەیە</string>
+    <string name="unlock">کردنەوە</string>
+    <string name="use_biometric">پەنجەمۆر</string>
+
+    <!-- camera -->
+    <string name="camera_hint">کارتەکە بخە ناو چوارچێوەکە. کاتێک MRZ یان ژمارەکە خوێندرایەوە خۆکارانە وێنە دەگیرێت.</string>
+    <string name="camera_back_ok">✔ پشتی کارت: %1$s</string>
+    <string name="camera_front_ok">✔ ڕووی کارت: %1$s</string>
+    <string name="camera_captured">%1$d وێنە گیرا</string>
+    <string name="camera_shoot">گرتنی وێنە</string>
+    <string name="camera_done">تەواو</string>
+    <string name="camera_permission">ڕێگەپێدانی کامێرا پێویستە</string>
+    <string name="grant">ڕێگەپێدان</string>
+
+    <!-- accuracy -->
+    <string name="accuracy">تاقیکردنەوەی وردی</string>
+    <string name="accuracy_import">هێنانی JSONی ڕاستی (ground truth)</string>
+    <string name="accuracy_job">کار</string>
+    <string name="accuracy_missing">نەدۆزرایەوە: %1$s</string>
+</resources>

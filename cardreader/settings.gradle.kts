@@ -11,7 +11,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         // Tesseract4Android (offline Arabic/Kurdish OCR) is published on JitPack only
-        maven("https://jitpack.io") { content { includeGroup("com.github.adaptech-cz") } }
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.adaptech-cz.*") } }
     }
 }
 rootProject.name = "Fawj3CardReader"

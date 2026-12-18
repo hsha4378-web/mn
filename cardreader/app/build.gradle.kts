@@ -17,7 +17,16 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+    }
+
+    // a small APK per CPU type (arm64 = all recent phones, e.g. Galaxy S22) plus one universal APK
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
     }
 
     buildTypes {
@@ -48,20 +57,30 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
-// The Arabic Tesseract model (12 MB) is not stored in git: it is fetched once before the build.
-val downloadTessdata by tasks.registering {
-    val out = file("src/main/assets/tessdata/ara.traineddata")
-    outputs.file(out)
-    doLast {
-        if (!out.exists() || out.length() < 1_000_000) {
-            out.parentFile.mkdirs()
-            URI("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata")
-                .toURL().openStream().use { input -> out.outputStream().use { input.copyTo(it) } }
-        }
+// The Arabic Tesseract model (12 MB, tessdata_best) is not stored in git: it is downloaded once
+// into .tessdata/ and packaged as a generated asset (assets/tessdata/ara.traineddata).
+abstract class DownloadTessdata : DefaultTask() {
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction fun run() {
+        val out = outputDir.get().file("tessdata/ara.traineddata").asFile
+        if (out.exists() && out.length() > 1_000_000) return
+        out.parentFile.mkdirs()
+        val tmp = File(out.path + ".part")
+        URI("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ara.traineddata")
+            .toURL().openStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+        check(tmp.length() > 1_000_000) { "ara.traineddata download incomplete" }
+        tmp.renameTo(out)
     }
 }
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(downloadTessdata) }
-tasks.matching { it.name.startsWith("generate") && it.name.endsWith("Assets") }.configureEach { dependsOn(downloadTessdata) }
+
+val downloadTessdata = tasks.register<DownloadTessdata>("downloadTessdata") {
+    outputDir.set(rootProject.layout.projectDirectory.dir(".tessdata"))
+}
+
+androidComponents {
+    onVariants { v -> v.sources.assets?.addGeneratedSourceDirectory(downloadTessdata, DownloadTessdata::outputDir) }
+}
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.06.01")
@@ -91,7 +110,7 @@ dependencies {
 
     // OCR: Latin/digits on-device (ML Kit, bundled model) + Arabic script (Tesseract, offline)
     implementation("com.google.mlkit:text-recognition:16.0.1")
-    //TMP implementation("com.github.adaptech-cz:Tesseract4Android:4.9.0")
+    implementation("com.github.adaptech-cz.tesseract4android:tesseract4android-openmp:4.9.0")
 
     // camera
     implementation("androidx.camera:camera-camera2:1.4.2")

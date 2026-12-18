@@ -70,12 +70,18 @@ object PageAnalyzer {
 
         // fronts: a line that is (almost) only a 12-digit number, not part of an MRZ
         val fronts = ArrayList<FrontRead>()
-        lines.forEachIndexed { j, q ->
-            if (j in used) return@forEachIndexed
-            val raw = CardText.asciiDigits(q.text).replace(Regex("\\s"), "")
-            if (raw.length > 15 || raw.contains('<')) return@forEachIndexed
-            val t = MrzParser.fixDigits(raw.uppercase())
-            val m = NID_RX.find(t) ?: return@forEachIndexed
+        lines.forEachIndexed { j, q0 ->
+            if (j in used || q0.text.contains('<') || isMrz1(q0.text)) return@forEachIndexed
+            // the number can be glued to OCR noise: take the 12-digit token and its share of the line box
+            val txt = CardText.asciiDigits(q0.text)
+            val tok = Regex("[0-9OoIlSBZ]{12,14}").findAll(txt.replace(Regex("(?<=\\d) (?=\\d)"), ""))
+                .map { MrzParser.fixDigits(it.value.uppercase()) }.firstNotNullOfOrNull { NID_RX.find(it)?.value } ?: return@forEachIndexed
+            val start = txt.indexOf(tok.take(4)).coerceAtLeast(0)
+            val q = if (txt.length > 15 && txt.isNotEmpty()) {
+                val cw = q0.box.w.toDouble() / txt.length
+                OcrLine(tok, Box((q0.box.x0 + start * cw).toInt(), q0.box.y0, (q0.box.x0 + (start + 12) * cw).toInt().coerceAtMost(q0.box.x1), q0.box.y1))
+            } else q0
+            val m = NID_RX.find(tok) ?: return@forEachIndexed
             if (backs.any { it.mrzBox.x0 - 5 <= q.box.cx && q.box.cx <= it.mrzBox.x1 + 5 && q.box.cy in it.cardBox.y0..it.mrzBox.y1 }) return@forEachIndexed
             if (q.box.w < pageW * 0.04 || q.box.h > q.box.w) return@forEachIndexed
             if (fronts.any { it.nid == m.value && abs(it.nidBox.cy - q.box.cy) < q.box.w }) return@forEachIndexed

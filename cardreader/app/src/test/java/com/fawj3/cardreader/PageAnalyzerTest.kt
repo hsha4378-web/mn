@@ -40,3 +40,19 @@ class PageAnalyzerTest {
         assertEquals("شیلان", n.mother); assertEquals("حسن", n.motherFather); assertEquals("M", n.sex)
     }
 }
+
+class NidTokenTest {
+    @Test fun nidGluedToNoise() {
+        val lines = listOf(OcrLine("ea 1985 1234 5678 wl", Box(1000, 100, 1600, 140)))
+        val r = PageAnalyzer.analyze(lines, 1900, 2690)
+        org.junit.Assert.assertEquals("198512345678", r.fronts.single().nid)
+    }
+
+    @Test fun stripsIccProfile() {
+        val app2 = byteArrayOf(0xFF.toByte(), 0xE2.toByte(), 0, 16) + "ICC_PROFILE\u0000\u0001\u0001".toByteArray(Charsets.ISO_8859_1)
+        val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte()) + app2 + byteArrayOf(0xFF.toByte(), 0xDA.toByte(), 0, 2, 1, 2, 0xFF.toByte(), 0xD9.toByte())
+        val out = com.fawj3.cardreader.export.PdfWriter.stripIcc(jpeg)
+        org.junit.Assert.assertEquals(jpeg.size - app2.size, out.size)
+        org.junit.Assert.assertFalse(String(out, Charsets.ISO_8859_1).contains("ICC_PROFILE"))
+    }
+}

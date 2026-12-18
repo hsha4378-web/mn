@@ -27,15 +27,34 @@ object PdfWriter {
             obj(pid) { w("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${"%.2f".format(java.util.Locale.US, pw)} ${"%.2f".format(java.util.Locale.US, ph)}] /Resources << /XObject << /Im$i $iid 0 R >> >> /Contents $cid 0 R >>") }
             val content = "q ${"%.2f".format(java.util.Locale.US, pw)} 0 0 ${"%.2f".format(java.util.Locale.US, ph)} 0 0 cm /Im$i Do Q"
             obj(cid) { w("<< /Length ${content.length} >>\nstream\n$content\nendstream") }
+            val jpeg = stripIcc(img.jpeg)
             obj(iid) {
-                w("<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /${if (img.gray) "DeviceGray" else "DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.jpeg.size} >>\nstream\n")
-                out.write(img.jpeg); w("\nendstream")
+                w("<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /${if (img.gray) "DeviceGray" else "DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>\nstream\n")
+                out.write(jpeg); w("\nendstream")
             }
         }
         val xref = out.size()
         w("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
         for (o in offsets) w("%010d 00000 n \n".format(o))
         w("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
+        return out.toByteArray()
+    }
+
+    /** Removes APP2 ICC_PROFILE segments from a JPEG (plain sRGB, as the user's viewer needs). */
+    fun stripIcc(j: ByteArray): ByteArray {
+        if (j.size < 4 || j[0] != 0xFF.toByte() || j[1] != 0xD8.toByte()) return j
+        val out = ByteArrayOutputStream(j.size); out.write(j, 0, 2)
+        var i = 2
+        while (i + 4 <= j.size && j[i] == 0xFF.toByte()) {
+            val marker = j[i + 1].toInt() and 0xFF
+            if (marker == 0xDA || marker == 0xD9) break          // start of scan: copy the rest as is
+            val len = ((j[i + 2].toInt() and 0xFF) shl 8) or (j[i + 3].toInt() and 0xFF)
+            if (len < 2 || i + 2 + len > j.size) break
+            val icc = marker == 0xE2 && len >= 14 && String(j, i + 4, 11, Charsets.ISO_8859_1) == "ICC_PROFILE"
+            if (!icc) out.write(j, i, 2 + len)
+            i += 2 + len
+        }
+        out.write(j, i, j.size - i)
         return out.toByteArray()
     }
 }

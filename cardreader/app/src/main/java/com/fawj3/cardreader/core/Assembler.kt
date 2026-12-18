@@ -26,7 +26,7 @@ class Assembler(
             ocr.firstOrNull { it == a10 || it == a6 }?.let { return IssueResult(it, F_OK) }
             val cap = !birth.isNullOrEmpty() && Dates.age12Cap(birth) == expiry
             if (cap) {
-                val c = ocr.firstOrNull { it < expiry && (birth == null || it > birth) }
+                val c = ocr.firstOrNull { it < expiry && it > birth }
                 return if (c != null) IssueResult(c, F_OK) else IssueResult("", F_NEEDS_SCAN)
             }
             ocr.firstOrNull { it < expiry && it > "2015" }?.let { return IssueResult(it, F_MISMATCH) }
