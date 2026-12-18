@@ -43,6 +43,17 @@
   .spin { display: inline-block; width: 16px; height: 16px; border: 3px solid #ffffff33; border-top-color: #00e5ff;
     border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: middle; margin-left: 6px; }
   @keyframes s { to { transform: rotate(360deg); } }
+  .plist { margin-top: 6px; max-height: 46vh; overflow-y: auto; }
+  .prow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 8px; border-radius: 12px;
+    background: #070920; border: 1px solid #2d3480; text-align: right; }
+  .prow .pn { flex: 1; font-size: 16px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow .pn small { display: block; font-weight: normal; font-size: 12px; opacity: .6; }
+  .prow button { margin: 0; width: auto; padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+  .gdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2bff88; box-shadow: 0 0 8px #2bff88; margin-left: 6px; }
+  .empty { opacity: .6; font-size: 14px; padding: 18px 0; line-height: 1.8; }
+  details { margin-top: 14px; font-size: 14px; } summary { cursor: pointer; opacity: .7; }
+  #invScr { z-index: 15; }
+  #invScr .card { border-color: #ff2bd6; box-shadow: 0 0 60px #ff2bd655; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #00e5ff; color: #05060f;
     padding: 8px 16px; border-radius: 20px; font-weight: bold; z-index: 20; font-size: 14px; transition: opacity .3s; }
 </style>
@@ -57,9 +68,13 @@
     <h1>هۆکی نیۆن ⚡</h1>
     <div class="sub">یاری هۆکی هەوایی دوونەفەری</div>
     <input id="name" maxlength="14" placeholder="ناوەکەت بنووسە..." autocomplete="off">
-    <button id="btnHost">🎮 دروستکردنی یاری</button>
-    <button id="btnJoin" class="alt">🔗 چوونە ناو یاری (کۆدم هەیە)</button>
+    <button id="btnOnline">🌐 یاری ئۆنلاین</button>
     <button id="btnLocal" class="alt">📱 دوو کەس لەسەر یەک مۆبایل</button>
+    <details>
+      <summary>ڕێگای یەدەگ (ئاڵوگۆڕی کۆد بە دەست)</summary>
+      <button id="btnHost" class="alt small">🎮 دروستکردنی کۆد</button>
+      <button id="btnJoin" class="alt small">🔗 کۆدم هەیە</button>
+    </details>
     <div class="rules">
       🖐️ بە پەنجە دەستەکەکەت بجووڵێنە<br>
       🥅 تۆپەکە بخەرە ناو گۆڵی بەرامبەرەکەت<br>
@@ -110,6 +125,29 @@
     </div>
     <div class="sub" id="joinStatus" style="margin:12px 0 0"></div>
     <button class="alt small" data-back>↩ گەڕانەوە</button>
+  </div>
+</div>
+
+<!-- ======= یاریزانە ئۆنلاینەکان ======= -->
+<div class="overlay hidden" id="lobbyScr">
+  <div class="card">
+    <h2>🌐 یاریزانە ئۆنلاینەکان</h2>
+    <div class="sub" id="lobbyStatus" style="margin-bottom:4px"></div>
+    <div class="plist" id="plist"></div>
+    <button class="alt small" id="lobbyBack">↩ گەڕانەوە</button>
+  </div>
+</div>
+
+<!-- ======= داواکاری هاتوو ======= -->
+<div class="overlay hidden" id="invScr">
+  <div class="card">
+    <h1 style="font-size:40px">⚔️</h1>
+    <h2 id="invText"></h2>
+    <div class="sub">دەیەوێت یاری لەگەڵت بکات!</div>
+    <div class="row">
+      <button id="invYes">✅ قبوڵکردن</button>
+      <button id="invNo" class="alt">❌ نەخێر</button>
+    </div>
   </div>
 </div>
 
@@ -294,7 +332,7 @@
   }
 
   // ================= شاشەکان =================
-  const screens = ['menu', 'hostScr', 'joinScr', 'overScr', 'msgScr'];
+  const screens = ['menu', 'hostScr', 'joinScr', 'lobbyScr', 'overScr', 'msgScr'];
   function show(id) { for (const s of screens) $(s).classList.toggle('hidden', s !== id); }
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), 1800); }
   function message(t) { $('msgText').textContent = t; show('msgScr'); }
@@ -320,7 +358,9 @@
     if (pc) { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} try { pc.close(); } catch (e) {} }
     pc = chU = chR = null; connected = false;
     mode = 'menu'; sim.phase = 'wait'; resetView();
-    show('menu');
+    const back = online.game; online.game = false;
+    online.peer = null; online.inviteTo = null; setPresence();
+    if (back && online.mq) { renderLobby(); show('lobbyScr'); } else show('menu');
   }
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = toMenu);
   $('overMenu').onclick = toMenu;
@@ -355,10 +395,10 @@
     const o = JSON.parse(new TextDecoder().decode(bytes));
     return { type: o.t, sdp: o.s };
   }
-  function waitIce(p) {
+  function waitIce(p, ms = 5000) {
     if (p.iceGatheringState === 'complete') return Promise.resolve();
     return new Promise(r => {
-      const t = setTimeout(r, 5000);
+      const t = setTimeout(r, ms);
       p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); r(); } });
     });
   }
@@ -371,7 +411,8 @@
     chU.onmessage = e => onNet(JSON.parse(e.data));
     chR.onmessage = e => onNet(JSON.parse(e.data));
     chR.onopen = () => {
-      connected = true;
+      connected = true; lastRx = performance.now();
+      online.peer = null; online.inviteTo = null; setPresence();
       chR.send(JSON.stringify({ t: 'hi', name: names[slot] }));
       show(null);
       toast('✅ پەیوەندی کرا!');
@@ -381,7 +422,9 @@
       if (p !== pc) return;
       if (p.connectionState === 'connecting') statusEl.innerHTML = 'پەیوەندی دەکرێت <span class="spin"></span>';
       if (p.connectionState === 'failed') {
-        if (connected) message('⚠️ پەیوەندی پچڕا'); else statusEl.textContent = '❌ پەیوەندی سەرکەوتوو نەبوو. دڵنیابە هەمان وای‌فایتان هەیە و دووبارە هەوڵ بدەوە.';
+        if (connected) message('⚠️ پەیوەندی پچڕا');
+        else if (online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە، یان دڵنیابە هەمان وای‌فایتان هەیە.'); }
+        else statusEl.textContent = '❌ پەیوەندی سەرکەوتوو نەبوو. دڵنیابە هەمان وای‌فایتان هەیە و دووبارە هەوڵ بدەوە.';
       }
       if (p.connectionState === 'disconnected' && connected) {
         setTimeout(() => { if (p === pc && p.connectionState !== 'connected') message('⚠️ پەیوەندی لەگەڵ هاوڕێکەت پچڕا'); }, 4000);
@@ -397,7 +440,9 @@
     rematch = sim.rematch.slice();
   }
 
+  let lastRx = 0, lastPing = 0;
   function onNet(m) {
+    lastRx = performance.now();
     if (m.t === 'bye') { message('👋 هاوڕێکەت یارییەکەی جێهێشت'); return; }
     if (mode === 'host') {
       if (m.t === 'hi') { names[1] = String(m.name || 'هاوڕێ').slice(0, 14); newMatch(); }
@@ -408,6 +453,207 @@
       else if (m.t === 'lobby') { names = m.names; rematch = m.rematch; updateOver(); }
     }
   }
+
+  // ================= لۆبی ئۆنلاین (MQTT لەسەر WebSocket) =================
+  // سێرڤەری گشتی و بێبەرامبەر تەنها بۆ ناساندنی یاریزانەکان بەکاردێت؛ یارییەکە خۆی ڕاستەوخۆیە.
+  const qs = new URLSearchParams(location.search);
+  const MQTT_URLS = qs.get('mqtt') ? [qs.get('mqtt')] :
+    ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const TOP = 'neonhockey-ckb-v1/';
+  const myId = (sessionStorage.getItem('nh_id') || (() => { const v = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('nh_id', v); return v; })());
+  const online = { mq: null, ready: false, list: new Map(), inviteTo: null, inviteTimer: 0, peer: null, incoming: null };
+
+  function mqttClient(onMsg, onState) {
+    const te = new TextEncoder(), td = new TextDecoder();
+    const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const pkt = (h, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0); return new Uint8Array([h, ...len, ...body]); };
+    let ws, buf = new Uint8Array(0), idx = 0, ping = 0, pid = 1, closed = false;
+    const api = {
+      ready: false, will: null, subs: [],
+      pub(topic, obj, retain) {
+        if (!api.ready) return;
+        const p = obj == null ? [] : [...te.encode(JSON.stringify(obj))];
+        try { ws.send(pkt(0x30 | (retain ? 1 : 0), [...str(topic), ...p])); } catch (e) {}
+      },
+      close() { closed = true; clearInterval(ping); try { ws.close(); } catch (e) {} },
+    };
+    function open() {
+      const url = MQTT_URLS[idx % MQTT_URLS.length]; let ok = false;
+      onState('connecting');
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { idx++; setTimeout(open, 500); return; }
+      ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+      const to = setTimeout(() => { if (!ok) try { ws.close(); } catch (e) {} }, 7000);
+      ws.onopen = () => {
+        // CONNECT: clean session + will (retained, empty => دەسڕێتەوە کاتێک پەیوەندی دەپچڕێت)
+        ws.send(pkt(0x10, [...str('MQTT'), 4, 0x02 | 0x04 | 0x20, 0, 30, ...str('nh-' + myId), ...str(api.will), 0, 0]));
+      };
+      ws.onmessage = e => {
+        const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length);
+        nb.set(buf); nb.set(d, buf.length); buf = nb;
+        for (;;) {
+          if (buf.length < 2) break;
+          let mul = 1, len = 0, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+          if (buf.length < i + len) break;
+          const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len);
+          buf = buf.slice(i + len);
+          if (type === 2) {
+            if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
+            ok = true; clearTimeout(to); api.ready = true;
+            for (const f of api.subs) ws.send(pkt(0x82, [0, pid++ & 255 || 1, ...str(f), 0]));
+            clearInterval(ping); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 20000);
+            onState('open');
+          } else if (type === 3) {
+            const tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl));
+            const off = 2 + tl + (qos ? 2 : 0), payload = body.subarray(off);
+            let obj = null; if (payload.length) { try { obj = JSON.parse(td.decode(payload)); } catch (e) { continue; } }
+            onMsg(topic, obj);
+          }
+        }
+      };
+      ws.onclose = () => {
+        clearTimeout(to); clearInterval(ping); api.ready = false;
+        if (closed) return;
+        if (!ok) idx++;
+        onState('closed');
+        setTimeout(open, ok ? 1500 : 400);
+      };
+      ws.onerror = () => {};
+    }
+    setTimeout(open, 0);
+    return api;
+  }
+
+  const busy = () => connected || mode === 'local' || !!online.peer;
+  function setPresence() {
+    if (!online.mq || !online.mq.ready) return;
+    online.mq.pub(TOP + 'u/' + myId, { name: myName(), busy: busy(), ts: Date.now() }, true);
+  }
+  function sendTo(id, obj) { if (online.mq) online.mq.pub(TOP + 'in/' + id, Object.assign({ from: myId, name: myName() }, obj), false); }
+
+  function startOnline() {
+    if (online.mq) { setPresence(); return; }
+    const mq = mqttClient(onMqtt, st => {
+      online.ready = st === 'open';
+      if (st === 'open') { setPresence(); online.list.clear(); }
+      renderLobby();
+    });
+    mq.will = TOP + 'u/' + myId;
+    mq.subs = [TOP + 'u/+', TOP + 'in/' + myId];
+    online.mq = mq;
+    setInterval(setPresence, 30000);
+    setInterval(() => { const now = Date.now(); let ch = false;
+      for (const [id, p] of online.list) if (now - p.seen > 75000) { online.list.delete(id); ch = true; }
+      if (ch) renderLobby(); }, 10000);
+    addEventListener('pagehide', () => { try { chR && chR.readyState === 'open' && chR.send(JSON.stringify({ t: 'bye' })); } catch (e) {} });
+    addEventListener('pagehide', () => { try { mq.pub(TOP + 'u/' + myId, null, true); } catch (e) {} });
+  }
+
+  function onMqtt(topic, m) {
+    if (topic.startsWith(TOP + 'u/')) {
+      const id = topic.slice(TOP.length + 2);
+      if (id === myId) return;
+      if (!m || (m.ts && Date.now() - m.ts > 120000)) online.list.delete(id);
+      else online.list.set(id, { name: String(m.name || '؟').slice(0, 14), busy: !!m.busy, seen: Date.now() });
+      renderLobby();
+      return;
+    }
+    if (!m || !m.from || m.from === myId) return;
+    const from = m.from, nm = String(m.name || '؟').slice(0, 14);
+    if (m.t === 'inv') {
+      if (busy() || online.incoming) { sendTo(from, { t: 'dec', busy: true }); return; }
+      online.incoming = { id: from, name: nm };
+      $('invText').textContent = nm;
+      $('invScr').classList.remove('hidden');
+      beep(660, .12, 'square', .1); setTimeout(() => beep(880, .18, 'square', .1), 140); vib([80, 60, 80]);
+    } else if (m.t === 'cancel') {
+      if (online.incoming && online.incoming.id === from) { online.incoming = null; $('invScr').classList.add('hidden'); toast(nm + ' داواکارییەکەی هەڵوەشاندەوە'); }
+    } else if (m.t === 'dec') {
+      if (online.inviteTo === from) { online.inviteTo = null; renderLobby(); toast(m.busy ? '⏳ ' + nm + ' ئێستا لە یاریدایە' : '🙁 ' + nm + ' ڕەتی کردەوە'); }
+    } else if (m.t === 'acc') {
+      if (online.inviteTo === from && !busy()) { online.inviteTo = null; autoHost(from, nm); }
+    } else if (m.t === 'offer') {
+      if (online.peer && online.peer.id === from && online.peer.role === 'guest') autoGuest(m.d);
+    } else if (m.t === 'ans') {
+      if (online.peer && online.peer.id === from && online.peer.role === 'host' && pc)
+        decode(m.d).then(d => pc.setRemoteDescription(d)).catch(() => message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'));
+    }
+  }
+
+  function renderLobby() {
+    const st = $('lobbyStatus'), box = $('plist');
+    if (!online.ready) { st.innerHTML = 'پەیوەندی بە ئینتەرنێتەوە دەکرێت <span class="spin"></span>'; box.innerHTML = ''; return; }
+    if (online.peer) { st.innerHTML = 'یاری ئامادە دەکرێت لەگەڵ <b></b> <span class="spin"></span>'; st.querySelector('b').textContent = online.peer.name; }
+    else { st.innerHTML = '<span class="gdot"></span>تۆ ئۆنلاینیت وەک <b></b>'; st.querySelector('b').textContent = myName(); }
+    box.innerHTML = '';
+    const arr = [...online.list.entries()].sort((a, b) => a[1].busy - b[1].busy || a[1].name.localeCompare(b[1].name));
+    if (!arr.length) {
+      box.innerHTML = '<div class="empty">هێشتا کەس ئۆنلاین نییە...<br>با هاوڕێکەت هەمان پەڕە بکاتەوە و «یاری ئۆنلاین» دابگرێت.</div>';
+      return;
+    }
+    for (const [id, p] of arr) {
+      const row = document.createElement('div'); row.className = 'prow';
+      const n = document.createElement('div'); n.className = 'pn'; n.textContent = p.name;
+      const sm = document.createElement('small'); sm.textContent = p.busy ? '🎮 لە یاریدایە' : '🟢 ئامادەیە'; n.appendChild(sm);
+      const b = document.createElement('button');
+      if (online.inviteTo === id) { b.textContent = '⏳ هەڵوەشاندنەوە'; b.className = 'alt'; b.onclick = () => { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); }; }
+      else { b.textContent = '⚔️ داوای یاری'; b.disabled = p.busy || !!online.inviteTo || !!online.peer; b.onclick = () => invite(id); }
+      row.appendChild(n); row.appendChild(b); box.appendChild(row);
+    }
+  }
+
+  function invite(id) {
+    initAudio();
+    online.inviteTo = id; sendTo(id, { t: 'inv' }); renderLobby();
+    clearTimeout(online.inviteTimer);
+    online.inviteTimer = setTimeout(() => { if (online.inviteTo === id) { sendTo(id, { t: 'cancel' }); online.inviteTo = null; renderLobby(); toast('هیچ وەڵامێک نەهات'); } }, 30000);
+  }
+
+  async function autoHost(id, nm) {
+    initAudio(); resetView();
+    mode = 'host'; slot = 0; names = [myName(), nm];
+    online.peer = { id, name: nm, role: 'host' }; online.game = true; setPresence(); renderLobby(); show('lobbyScr');
+    if (pc) { try { pc.close(); } catch (e) {} }
+    pc = makePC($('lobbyStatus')); if (!pc) return;
+    const my = pc;
+    await pc.setLocalDescription(await pc.createOffer());
+    await waitIce(pc, 3000);
+    if (my !== pc) return;
+    sendTo(id, { t: 'offer', d: await encode(pc.localDescription) });
+    setTimeout(() => { if (my === pc && !connected && online.peer) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
+  }
+
+  async function autoGuest(code) {
+    try {
+      const d = await decode(code);
+      if (pc) { try { pc.close(); } catch (e) {} }
+      pc = makePC($('lobbyStatus')); if (!pc) return;
+      const my = pc;
+      await pc.setRemoteDescription(d);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await waitIce(pc, 3000);
+      if (my !== pc || !online.peer) return;
+      sendTo(online.peer.id, { t: 'ans', d: await encode(pc.localDescription) });
+    } catch (e) { online.peer = null; message('❌ هەڵەیەک لە پەیوەندیدا ڕوویدا'); }
+  }
+
+  $('invYes').onclick = () => {
+    initAudio();
+    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
+    if (!inc || busy()) return;
+    resetView(); mode = 'guest'; slot = 1; names = ['', myName()];
+    online.inviteTo = null;
+    online.peer = { id: inc.id, name: inc.name, role: 'guest' }; online.game = true; setPresence();
+    sendTo(inc.id, { t: 'acc' });
+    renderLobby(); show('lobbyScr');
+    setTimeout(() => { if (online.peer && online.peer.id === inc.id && !connected) { online.peer = null; message('❌ پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.'); } }, 25000);
+  };
+  $('invNo').onclick = () => {
+    const inc = online.incoming; online.incoming = null; $('invScr').classList.add('hidden');
+    if (inc) sendTo(inc.id, { t: 'dec' });
+  };
+  $('btnOnline').onclick = () => { initAudio(); myName(); startOnline(); renderLobby(); show('lobbyScr'); };
+  $('lobbyBack').onclick = () => { if (online.inviteTo) { sendTo(online.inviteTo, { t: 'cancel' }); online.inviteTo = null; } toMenu(); };
 
   // ---- هۆست ----
   $('btnHost').onclick = async () => {
@@ -466,7 +712,7 @@
   $('btnLocal').onclick = () => {
     initAudio(); resetView();
     mode = 'local'; slot = -1; names = ['خوارەوە', 'سەرەوە'];
-    show(null); newMatch();
+    show(null); newMatch(); setPresence();
   };
 
   // ---- کۆپی / ناردن / پەیست ----
@@ -599,6 +845,10 @@
       if (n === 6) acc = 0;
       if (n) { const snap = snapshot(); applyState(snap); if (mode === 'host') sendU(snap); }
     } else acc = 0;
+    if (connected && (mode === 'host' || mode === 'guest')) {
+      if (now - lastPing > 1000) { lastPing = now; sendU({ t: 'p' }); }
+      if (now - lastRx > 6000 && $('msgScr').classList.contains('hidden')) { connected = false; message('⚠️ پەیوەندی لەگەڵ هاوڕێکەت پچڕا'); }
+    }
     if (mode === 'guest' && dirty && myIn) { sendU({ t: 'm', x: Math.round(myIn.x), y: Math.round(myIn.y) }); dirty = false; }
 
     const t = cv.width / W;
