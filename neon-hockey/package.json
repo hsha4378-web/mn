@@ -1,0 +1,8 @@
+{
+  "name": "neon-hockey",
+  "version": "1.0.0",
+  "description": "Two-player LAN air hockey game (no dependencies)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
