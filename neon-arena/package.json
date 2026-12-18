@@ -1,0 +1,9 @@
+{
+  "name": "neon-arena",
+  "version": "1.0.0",
+  "description": "Neon Arena - online multiplayer 2D shooter",
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

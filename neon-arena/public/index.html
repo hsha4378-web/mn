@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>گۆڕەپانی نیۆن ⚡</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #05060f; color: #e8ecff; overflow: hidden;
+    font-family: Tahoma, 'Segoe UI', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #05060fcc; z-index: 10; padding: 16px; }
+  .card { width: min(420px, 100%); background: linear-gradient(160deg, #10153a, #0a0d24); border: 1px solid #2d3480; border-radius: 22px;
+    padding: 22px; text-align: center; box-shadow: 0 0 60px #00e5ff22; max-height: 100%; overflow: auto; }
+  h1 { margin: 0 0 6px; font-size: 30px; background: linear-gradient(90deg, #00e5ff, #ff2bd6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { opacity: .75; font-size: 14px; margin-bottom: 14px; line-height: 1.7; }
+  input { width: 100%; padding: 13px; font-size: 18px; border-radius: 14px; border: 2px solid #2d3480; background: #070920; color: #fff; text-align: center; outline: none; }
+  input:focus { border-color: #00e5ff; }
+  .colors { display: flex; gap: 8px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+  .colors button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; }
+  .colors button.sel { border-color: #fff; box-shadow: 0 0 14px currentColor; }
+  .play { width: 100%; padding: 15px; font-size: 20px; font-weight: bold; border: 0; border-radius: 14px; cursor: pointer; color: #05060f;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6); box-shadow: 0 0 24px #ff2bd655; font-family: inherit; }
+  .play:disabled { opacity: .5; }
+  .help { font-size: 13px; opacity: .7; margin-top: 14px; line-height: 1.8; }
+  #status { margin-top: 10px; font-size: 13px; min-height: 18px; color: #ffd23f; }
+  .hidden { display: none !important; }
+  #rank { list-style: none; padding: 0; margin: 12px 0; text-align: right; }
+  #rank li { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 10px; margin: 4px 0; background: #070920; font-size: 15px; }
+  #rank li.me { outline: 2px solid #00e5ff; }
+  #emoBtn { position: fixed; z-index: 5; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid #3a42a0; background: #0d1030cc; font-size: 22px; padding: 0; cursor: pointer; }
+  #emoBar { position: fixed; z-index: 5; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 2px;
+    background: #0d1030ee; border: 1px solid #3a42a0; border-radius: 24px; padding: 4px; }
+  #emoBar button { width: 40px; height: 40px; border: 0; background: transparent; font-size: 24px; padding: 0; cursor: pointer; border-radius: 50%; }
+  #emoBar button:active { background: #3a42a0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="emoBtn" class="hidden">😀</button>
+<div id="emoBar" class="hidden"></div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h1>گۆڕەپانی نیۆن ⚡</h1>
+    <div class="sub">شەڕەتەقەی ئۆنلاین لەگەڵ هەموو کەس!<br>تا کۆتایی کات زۆرترین کەس بکوژە 🏆</div>
+    <input id="name" maxlength="16" placeholder="ناوەکەت بنووسە..." autocomplete="off">
+    <div class="colors" id="colors"></div>
+    <button class="play" id="playBtn">🎮 یاری بکە</button>
+    <div id="status"></div>
+    <div class="help">
+      📱 <b>مۆبایل:</b> پەنجەی چەپ = جووڵە · پەنجەی ڕاست = نیشانە و تەقە<br>
+      💻 <b>کۆمپیوتەر:</b> WASD = جووڵە · ماوس = نیشانە · کلیک = تەقە<br>
+      ❤️ تەندروستی · 🔱 تەقەی سێ‌لایی · ⚡ خێرایی
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="end">
+  <div class="card">
+    <h1 id="endTitle">🏆</h1>
+    <ul id="rank"></ul>
+    <div class="sub" id="endSub">گەڕی داهاتوو بەم زووانە دەست پێدەکات...</div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
