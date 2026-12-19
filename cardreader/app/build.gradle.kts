@@ -15,8 +15,8 @@ android {
         applicationId = "com.fawj3.cardreader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.4.0"
+        versionCode = 5
+        versionName = "1.4.1"
     }
 
     // a small APK per CPU type (arm64 = all recent phones, e.g. Galaxy S22) plus one universal APK

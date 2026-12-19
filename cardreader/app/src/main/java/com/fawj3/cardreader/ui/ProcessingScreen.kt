@@ -136,26 +136,6 @@ fun ProcessingScreen(nc: NavController, jobId: Long) {
                     }
                 }
             }
-            item {
-                // per page: cards found by colour, fronts, backs and how many became a front+back pair
-                var open by remember { mutableStateOf(false) }
-                val results by remember(jobId) { repo.pageResults(jobId) }.collectAsState(initial = emptyList())
-                val people = fams.flatMap { it.members }
-                val rows = results.sortedBy { it.page }.map { r ->
-                    val pairs = people.count { it.hasFront && it.hasBack && (it.frontPage == r.page || it.backPage == r.page) }
-                    listOf(r.page + 1, r.cards, r.fronts.size, r.backs.size, pairs)
-                }
-                val odd = rows.count { it[2] != it[3] || it[4] < maxOf(it[2], it[3]) }
-                TextButton(onClick = { open = !open }) {
-                    Text(stringResource(R.string.page_counts_title) + if (odd > 0) " · ⚠ $odd" else "", color = if (odd > 0) C.warn else C.dim, fontSize = 13.sp)
-                }
-                if (open) Column {
-                    rows.forEach { r ->
-                        val bad = r[2] != r[3] || r[4] < maxOf(r[2], r[3])
-                        Text(stringResource(R.string.page_counts, r[0], r[1], r[2], r[3], r[4]), fontSize = 12.sp, color = if (bad) C.warn else C.dim)
-                    }
-                }
-            }
             item { SectionTitle(stringResource(R.string.families_n, fams.size)) }
             val touched = { f: Family -> last != null && f.members.any { it.backPage == last.page || it.frontPage == last.page } }
             val ordered = fams.sortedByDescending { touched(it) }

@@ -71,7 +71,10 @@ fun GuidedCaptureScreen(nc: NavController, slotId: Long, side: String) {
 
     fun process(file: File) = scope.launch {
         processing = true; failMsg = ""
-        try { capture = repo.guided.read(slotId, side, file) } catch (e: Throwable) { failMsg = if (e is com.fawj3.cardreader.data.LicenseExpired) "کاتی کۆدەکە تەواو بووە" else (e.message ?: "error") }
+        try {
+            val r = repo.guided.read(slotId, side, file)
+            if (r.error == null) { repo.guided.commit(r); nc.popBackStack() } else capture = r
+        } catch (e: Throwable) { failMsg = if (e is com.fawj3.cardreader.data.LicenseExpired) "کاتی کۆدەکە تەواو بووە" else (e.message ?: "error") }
         finally { file.delete(); processing = false }
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -222,7 +225,6 @@ private fun ConfirmSheet(c: GuidedStore.Capture, label: String, onOk: (Map<Strin
     Column(Modifier.fillMaxSize().background(C.bg).statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
         Text(label, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            if (c.cardFile.exists()) CropImage(c.cardFile, null, Modifier.fillMaxWidth().aspectRatio(1.586f).padding(vertical = 6.dp), 1000)
             c.error?.let { Card(colors = CardDefaults.cardColors(containerColor = C.err.copy(alpha = 0.18f)), modifier = Modifier.fillMaxWidth()) {
                 Text("✘ $it", color = C.err, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp)) } }
             for ((region, title, value) in rows) {
@@ -233,7 +235,6 @@ private fun ConfirmSheet(c: GuidedStore.Capture, label: String, onOk: (Map<Strin
                         if (editing && k != null) OutlinedTextField(values[k] ?: value, { values[k] = it }, Modifier.fillMaxWidth(), singleLine = true)
                         else Text((k?.let { values[it] } ?: value).ifEmpty { "—" }, fontWeight = FontWeight.Bold)
                     }
-                    c.crops[region]?.let { CropImage(it, null, Modifier.weight(1.2f).heightIn(max = 70.dp), 600) }
                 }
             }
         }

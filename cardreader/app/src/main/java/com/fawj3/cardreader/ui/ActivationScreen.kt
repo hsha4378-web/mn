@@ -28,8 +28,6 @@ import com.fawj3.cardreader.R
 import com.fawj3.cardreader.core.License
 import com.fawj3.cardreader.data.Repo
 
-private val Orange = Color(0xFFFB923C)
-
 /** Device code with copy and share buttons (the person sends it to the owner to get a code). */
 @Composable
 fun DeviceCodeRow(code: String) {
@@ -75,9 +73,7 @@ fun ActivationPanel(onActivated: () -> Unit = {}) {
 
 @Composable
 fun LicenseStateLine(st: License.Status) = when (st) {
-    is License.Status.Active -> Text(
-        if (st.unlimited) stringResource(R.string.lic_unlimited) else stringResource(R.string.lic_active_until, License.day(st.endMs), st.daysLeft),
-        color = if (st.warn) Orange else C.ok)
+    is License.Status.Active -> Text(stringResource(R.string.lic_active), color = C.ok)
     is License.Status.Expired -> Text(stringResource(R.string.lic_expired_full), color = C.err)
     License.Status.Clock -> Text(stringResource(R.string.lic_clock), color = C.err)
     License.Status.None -> Text(stringResource(R.string.lic_none), color = C.dim)
@@ -105,10 +101,7 @@ fun LicenseBanner(onEnterCode: () -> Unit) {
     val repo = remember { Repo.get(ctx) }
     val st by repo.license.status.collectAsState()
     when (val s = st) {
-        is License.Status.Active -> if (!s.unlimited) Text(stringResource(R.string.lic_active_until, License.day(s.endMs), s.daysLeft),
-            color = if (s.warn) Color.Black else C.ok, fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                .background(if (s.warn) Orange else C.ok.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 4.dp))
+        is License.Status.Active -> {}   // active: nothing shown, just work
         is License.Status.Expired, License.Status.Clock -> Card(colors = CardDefaults.cardColors(containerColor = C.err.copy(alpha = 0.15f)),
             modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {

@@ -192,6 +192,7 @@
     <string name="lic_err_not_yet">کۆدەکە هێشتا دەستی پێ نەکردووە</string>
     <string name="lic_err_used">ئەم کۆدە پێشتر لەم ئامێرە بەکارهاتووە</string>
     <string name="lic_clock">کاتی مۆبایلەکە ڕاست نییە — کات و بەروار ڕێک بخە</string>
+    <string name="lic_active">✔ چالاکە</string>
     <string name="lic_active_until">چالاکە تا %1$s (%2$d ڕۆژ ماوە)</string>
     <string name="lic_unlimited">چالاکە — بێ کاتی بەسەرچوون</string>
     <string name="lic_none">هێشتا چالاک نەکراوە</string>

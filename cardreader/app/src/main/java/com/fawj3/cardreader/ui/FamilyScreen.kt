@@ -120,7 +120,7 @@ private fun FamilyHeader(f: Family, repo: Repo, edit: (( FamilyEdit) -> FamilyEd
         Column(Modifier.padding(12.dp)) {
             Text(ltr(if (f.key.startsWith("?")) stringResource(R.string.unknown_family) else f.key.substringBefore('#')), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
             f.info?.let { i -> Text("✔ " + stringResource(R.string.in_list) + ": " + listOf(i.name, i.rank, i.group, i.unit).filter { it.isNotBlank() }.joinToString(" · "), color = C.accent, fontSize = 13.sp) }
-            f.flags.forEach { FlagLine(it) }
+            f.flags.filter { it.severity != Severity.INFO }.forEach { FlagLine(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 EditField(stringResource(R.string.upn), f.upn, Modifier.weight(1f)) { v -> edit { it.copy(upn = v) } }
                 EditField(stringResource(R.string.mobile), f.mobile, Modifier.weight(1f), KeyboardType.Phone) { v -> edit { it.copy(mobile = v) } }
@@ -235,9 +235,6 @@ private fun PersonCard(jobId: Long, p: Person, onEdit: (String, String) -> Unit,
                 Spacer(Modifier.width(8.dp))
                 Text(ltr(p.nid), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (!p.counted) { Pill(stringResource(R.string.not_counted) + " · " + p.notCountedReason, C.dim); Spacer(Modifier.width(4.dp)) }
-                if (p.nameEngine.isNotEmpty()) Pill(when (p.nameEngine) { "gemini" -> stringResource(R.string.engine_gemini); "user" -> stringResource(R.string.engine_user)
-                        "roster" -> stringResource(R.string.engine_roster); "mrz" -> stringResource(R.string.engine_mrz); else -> stringResource(R.string.engine_tesseract) },
-                    when (p.nameEngine) { "gemini" -> C.accent; "user", "roster" -> C.ok; else -> C.warn })
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, null) }
                     DropdownMenu(menu, { menu = false }) {
@@ -288,7 +285,7 @@ private fun PersonCard(jobId: Long, p: Person, onEdit: (String, String) -> Unit,
                 EditField(stringResource(R.string.f_fam), p.fam, Modifier.weight(1f), flagged = sev("fam")) { onEdit("fam", it.uppercase()) }
             }
             if (p.issueFlag.isNotEmpty() && p.issueFlag != "ok") Text(stringResource(R.string.f_issue) + ": " + p.issueFlag, color = C.warn, fontSize = 12.sp)
-            p.flags.forEach { fl ->
+            p.flags.filter { it.severity != Severity.INFO }.forEach { fl ->
                 val field = fl.field
                 val cur = when (field) { "name" -> p.name; "father" -> p.father; "grand" -> p.grand; "mother" -> p.mother; else -> "" }
                 FlagLine(fl, field?.let { f -> { onEdit(f, fl.suggestion!!) } },
