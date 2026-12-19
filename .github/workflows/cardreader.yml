@@ -1,0 +1,33 @@
+name: Card Reader APK
+
+on:
+  push:
+    paths: ["cardreader/**", ".github/workflows/cardreader.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cardreader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # ubuntu-latest already has the Android SDK (ANDROID_HOME); Gradle fetches any missing platform
+      - name: Cache Arabic OCR model
+        uses: actions/cache@v4
+        with:
+          path: cardreader/.tessdata
+          key: tessdata-ara-best-v1
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Build APKs
+        run: ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fawj3-cardreader-apk
+          path: cardreader/app/build/outputs/apk/release/*.apk
