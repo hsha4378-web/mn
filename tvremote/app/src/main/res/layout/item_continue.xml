@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="210dp"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:layout_marginHorizontal="4dp"
     android:background="@drawable/bg_row"
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="12dp">
-    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="16sp" />
-    <TextView android:id="@+id/subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="@color/text2" android:textSize="13sp" />
+    android:padding="10dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="100dp" android:background="@drawable/bg_poster">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:src="@drawable/ic_play"
+            app:tint="#FFFFFFFF" android:contentDescription="@null" />
+    </FrameLayout>
     <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
-        android:layout_height="4dp" android:layout_marginTop="6dp" android:layoutDirection="ltr" android:progressTint="@color/accent" />
+        android:layout_height="4dp" android:layout_marginTop="8dp" android:layoutDirection="ltr" android:progressTint="@color/accent"
+        android:progressBackgroundTint="#33FFFFFF" />
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text2" android:textSize="12sp" />
 </LinearLayout>

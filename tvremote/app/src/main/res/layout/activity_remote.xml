@@ -6,81 +6,73 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- header: which TV -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:paddingHorizontal="12dp">
-        <LinearLayout android:id="@+id/device_box" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:background="?attr/selectableItemBackground" android:gravity="center_vertical">
-            <View android:id="@+id/dot" android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/dot_off" />
+    <!-- top bar: the TV this phone controls, and settings -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical"
+        android:paddingHorizontal="16dp">
+        <LinearLayout android:id="@+id/device_box" android:layout_width="wrap_content" android:layout_height="44dp"
+            android:background="@drawable/bg_pill" android:foreground="?attr/selectableItemBackground" android:gravity="center_vertical"
+            android:paddingStart="12dp" android:paddingEnd="10dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_tv" app:tint="@color/accent"
+                android:contentDescription="@null" />
             <TextView android:id="@+id/device_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="10dp" android:maxLines="1" android:ellipsize="end"
-                android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
-                android:text="▾" android:textColor="@color/text2" />
+                android:layout_marginStart="8dp" android:maxWidth="190dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/text" android:textSize="15sp" android:textStyle="bold" />
+            <View android:id="@+id/dot" android:layout_width="12dp" android:layout_height="12dp" android:layout_marginStart="8dp"
+                android:background="@drawable/dot_off" />
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="4dp" android:src="@drawable/ic_expand"
+                app:tint="@color/text2" android:contentDescription="@null" />
         </LinearLayout>
-        <TextView android:id="@+id/btn_menu" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center"
-            android:background="?attr/selectableItemBackgroundBorderless" android:text="⋮" android:textColor="@color/text" android:textSize="24sp" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/btn_menu" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/bg_pill"
+            android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="11dp" android:src="@drawable/ic_settings"
+            app:tint="@color/text" android:contentDescription="@string/settings" />
     </LinearLayout>
 
     <TextView android:id="@+id/conn_banner" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp" android:background="@drawable/bg_card" android:padding="12dp"
-        android:textColor="@color/bad" android:textSize="14sp" android:visibility="gone" />
+        android:layout_marginHorizontal="16dp" android:layout_marginBottom="6dp" android:background="@drawable/bg_alert"
+        android:drawableStart="@drawable/ic_wifi" android:drawablePadding="12dp" android:drawableTint="@color/bad"
+        android:gravity="center_vertical" android:padding="14dp" android:textColor="@color/text" android:textSize="13sp" android:visibility="gone" />
 
     <Button android:id="@+id/b_update_tv" style="@style/Primary" android:layout_width="match_parent"
-        android:layout_marginHorizontal="12dp" android:layout_marginTop="4dp" android:visibility="gone" />
+        android:layout_marginHorizontal="16dp" android:layout_marginBottom="6dp" android:visibility="gone" app:icon="@drawable/ic_update" />
 
-    <!-- now playing -->
-    <LinearLayout android:id="@+id/now_card" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp" android:layout_marginTop="4dp" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="12dp" android:visibility="gone">
-        <TextView android:id="@+id/now_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:id="@+id/now_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
-        <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:layoutDirection="ltr" android:progressTint="@color/accent" android:thumbTint="@color/accent" />
-        <LinearLayout android:id="@+id/time_row" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layoutDirection="ltr" android:paddingHorizontal="12dp">
-            <TextView android:id="@+id/time_pos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:textColor="@color/text2" android:textSize="12sp" />
-            <TextView android:id="@+id/time_dur" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="@color/text2" android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layoutDirection="ltr">
-            <Button android:id="@+id/b_prev" style="@style/KeySmall" android:text="⏮" />
-            <Button android:id="@+id/b_rew30" style="@style/KeySmall" android:text="⏪30" />
-            <Button android:id="@+id/b_rew10" style="@style/KeySmall" android:text="⏪10" />
-            <Button android:id="@+id/b_play" style="@style/KeySmall" android:text="▶" android:textSize="18sp" app:backgroundTint="@color/accent_dark" />
-            <Button android:id="@+id/b_fwd10" style="@style/KeySmall" android:text="10⏩" />
-            <Button android:id="@+id/b_fwd30" style="@style/KeySmall" android:text="30⏩" />
-            <Button android:id="@+id/b_next" style="@style/KeySmall" android:text="⏭" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
-            <Button android:id="@+id/b_speed" style="@style/KeySmall" android:text="1x" />
-            <Button android:id="@+id/b_audio" style="@style/KeySmall" android:text="@string/b_audio" />
-            <Button android:id="@+id/b_sub" style="@style/KeySmall" android:text="@string/b_sub" />
-            <Button android:id="@+id/b_resize" style="@style/KeySmall" android:text="⛶" />
-
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
-            <Button android:id="@+id/b_subset" style="@style/KeySmall" android:text="@string/b_subset" />
-            <Button android:id="@+id/b_engine" style="@style/KeySmall" android:text="Exo" />
-            <Button android:id="@+id/b_sleep" style="@style/KeySmall" android:text="⏾" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
-            <Button android:id="@+id/b_listen" style="@style/KeySmall" android:layout_weight="2" android:text="@string/b_listen" />
-            <Button android:id="@+id/b_stop" style="@style/KeySmall" android:layout_weight="2" android:text="@string/b_stop_film" app:backgroundTint="@color/bad" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <com.google.android.material.tabs.TabLayout android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:background="@color/bg" app:tabIndicatorColor="@color/accent"
-        app:tabSelectedTextColor="@color/accent" app:tabTextColor="@color/text2" app:tabMode="auto" app:tabGravity="fill" />
-
+    <!-- one place for each part of the app -->
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <include android:id="@+id/page_remote" layout="@layout/page_remote" />
+        <include android:id="@+id/page_home" layout="@layout/page_home" />
         <include android:id="@+id/page_link" layout="@layout/page_link" />
-        <include android:id="@+id/page_mouse" layout="@layout/page_mouse" />
-        <include android:id="@+id/page_apps" layout="@layout/page_apps" />
-        <include android:id="@+id/page_channels" layout="@layout/page_channels" />
+        <include android:id="@+id/page_player" layout="@layout/page_player" />
+        <include android:id="@+id/page_remote" layout="@layout/page_remote" />
+        <include android:id="@+id/page_tv" layout="@layout/page_tv" />
+        <include android:id="@+id/page_settings" layout="@layout/page_settings" />
     </FrameLayout>
+
+    <!-- mini player: what plays on the TV, from every page -->
+    <FrameLayout android:id="@+id/mini_player" android:layout_width="match_parent" android:layout_height="66dp"
+        android:layout_marginHorizontal="12dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_mini"
+        android:foreground="?attr/selectableItemBackground" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical"
+            android:paddingStart="10dp" android:paddingEnd="8dp">
+            <ImageView android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/bg_poster" android:padding="11dp"
+                android:src="@drawable/ic_movie" app:tint="#FFFFFFFF" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/mini_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+                <TextView android:id="@+id/mini_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+            </LinearLayout>
+            <Button android:id="@+id/mini_play" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_play" app:backgroundTint="@color/accent" app:iconTint="@color/on_accent" />
+        </LinearLayout>
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/mini_progress"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+            android:layout_marginHorizontal="14dp" android:layoutDirection="ltr" android:max="1000"
+            app:indicatorColor="@color/accent" app:trackColor="#22FFFFFF" app:trackThickness="2dp" app:trackCornerRadius="1dp" />
+    </FrameLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottom_nav"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_nav"
+        app:itemActiveIndicatorStyle="@style/NavIndicator" app:itemIconTint="@color/nav_item" app:itemTextColor="@color/nav_item"
+        app:itemTextAppearanceActive="@style/NavText" app:itemTextAppearanceInactive="@style/NavText"
+        app:labelVisibilityMode="labeled" app:menu="@menu/bottom_nav" />
 </LinearLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    android:background="@drawable/bg_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:padding="12dp">
+    <TextView android:id="@+id/site_mono" android:layout_width="42dp" android:layout_height="42dp" android:background="@drawable/bg_poster"
+        android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="17sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp"
+        android:orientation="vertical">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1"
+            android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+        <TextView android:id="@+id/subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1"
+            android:ellipsize="end" android:textColor="@color/text2" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

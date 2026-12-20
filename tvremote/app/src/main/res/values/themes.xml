@@ -2,22 +2,34 @@
 <resources>
     <style name="Theme.KurdCast" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">#00222A</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorPrimaryContainer">@color/accent_dark</item>
         <item name="colorOnPrimaryContainer">@color/text</item>
         <item name="colorSecondary">@color/accent</item>
-        <item name="colorSecondaryContainer">@color/surface2</item>
+        <item name="colorSecondaryContainer">@color/surface3</item>
         <item name="colorOnSecondaryContainer">@color/text</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/text2</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface2</item>
+        <item name="colorSurfaceContainerHighest">@color/surface3</item>
+        <item name="colorOutline">@color/border</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text2</item>
+        <item name="materialAlertDialogTheme">@style/KcDialog</item>
     </style>
+
+    <style name="KcDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface2</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="shapeAppearanceMediumComponent">@style/KcShape24</item>
+    </style>
+    <style name="KcShape24"><item name="cornerFamily">rounded</item><item name="cornerSize">24dp</item></style>
 
     <style name="Theme.KurdCast.Fullscreen" parent="Theme.KurdCast">
         <item name="android:windowFullscreen">true</item>
@@ -32,58 +44,154 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
-    <!-- a key on the remote: dark tile, big symbol -->
+    <!-- a key: soft tile, no border -->
     <style name="Key" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginStart">4dp</item>
         <item name="android:layout_marginEnd">4dp</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
         <item name="android:maxLines">1</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="backgroundTint">@color/surface2</item>
         <item name="android:textColor">@color/text</item>
-        <item name="strokeColor">@color/border</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="iconTint">@color/text</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">20dp</item>
     </style>
 
     <style name="KeySmall" parent="Key">
         <item name="android:layout_height">46dp</item>
         <item name="android:textSize">13sp</item>
+        <item name="iconSize">18dp</item>
+    </style>
+
+    <!-- a round key with only an icon -->
+    <style name="IconKey" parent="Key">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">24dp</item>
+        <item name="cornerRadius">28dp</item>
+    </style>
+
+    <!-- a tile: icon above a short label -->
+    <style name="Tile" parent="Key">
+        <item name="android:layout_height">78dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="iconGravity">top</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconTint">@color/accent</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">8dp</item>
     </style>
 
     <style name="Primary" parent="Widget.Material3.Button">
         <item name="android:layout_height">56dp</item>
-        <item name="android:textSize">16sp</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <!-- a plain text button (clear, add…) -->
+    <style name="TextAction" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
     </style>
 
+    <!-- section heading: big, white; the accent is a small bar before it -->
     <style name="Section">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">18dp</item>
-        <item name="android:layout_marginBottom">6dp</item>
-        <item name="android:textColor">@color/accent</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:drawableStart">@drawable/section_bar</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+    </style>
+
+    <style name="PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PageSubtitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/text2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Hint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text3</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <style name="Field" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">54dp</item>
         <item name="android:background">@drawable/bg_field</item>
-        <item name="android:padding">12dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
         <item name="android:textColor">@color/text</item>
-        <item name="android:textColorHint">@color/text2</item>
+        <item name="android:textColorHint">@color/text3</item>
         <item name="android:textSize">15sp</item>
     </style>
+
+    <style name="Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">18dp</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="backgroundTint">@color/segment_bg</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="iconTint">@color/segment_text</item>
+    </style>
+
     <style name="WidgetKey">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
@@ -91,5 +199,12 @@
         <item name="android:gravity">center</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="NavText" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/accent_soft</item>
     </style>
 </resources>

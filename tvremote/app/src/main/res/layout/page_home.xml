@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingHorizontal="16dp" android:paddingTop="4dp" android:paddingBottom="24dp">
+
+        <TextView style="@style/PageTitle" android:text="@string/home_title" />
+        <TextView style="@style/PageSubtitle" android:text="@string/home_subtitle" />
+
+        <!-- the TV -->
+        <LinearLayout android:id="@+id/home_tv_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_hero" android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <ImageView android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/bg_icon_circle" android:padding="13dp"
+                    android:src="@drawable/ic_tv" app:tint="@color/accent" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="14dp" android:orientation="vertical">
+                    <TextView android:id="@+id/home_tv_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="19sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/home_tv_info" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                <TextView android:id="@+id/home_chip_conn" android:layout_width="wrap_content" android:layout_height="32dp"
+                    android:background="@drawable/bg_pill" android:drawablePadding="6dp" android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp" android:textColor="@color/text" android:textSize="12sp" />
+                <TextView android:id="@+id/home_chip_vol" android:layout_width="wrap_content" android:layout_height="32dp"
+                    android:layout_marginStart="8dp" android:background="@drawable/bg_pill" android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp" android:textColor="@color/text" android:textSize="12sp" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:id="@+id/acc_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/bg_card" android:drawableStart="@drawable/ic_info"
+            android:drawablePadding="12dp" android:drawableTint="@color/warn" android:gravity="center_vertical" android:padding="14dp"
+            android:text="@string/acc_hint" android:textColor="@color/text2" android:textSize="12sp" android:visibility="gone" />
+
+        <!-- what is on the TV now -->
+        <FrameLayout android:id="@+id/home_now" android:layout_width="match_parent" android:layout_height="150dp"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_poster_dark" android:foreground="?attr/selectableItemBackground"
+            android:visibility="gone">
+            <ImageView android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="-10dp" android:alpha="0.12" android:src="@drawable/ic_movie" app:tint="#FFFFFFFF"
+                android:contentDescription="@null" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="18dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_pill"
+                    android:paddingHorizontal="10dp" android:paddingVertical="3dp" android:text="@string/now_on_tv" android:textColor="@color/accent"
+                    android:textSize="11sp" android:textStyle="bold" />
+                <TextView android:id="@+id/home_now_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text"
+                    android:textSize="18sp" android:textStyle="bold" />
+                <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/home_now_sub" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+                    <Button android:id="@+id/home_now_play" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                        app:icon="@drawable/ic_play" app:backgroundTint="@color/accent" app:iconTint="@color/on_accent" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- quick actions -->
+        <TextView style="@style/Section" android:text="@string/quick_actions" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="-4dp">
+            <Button android:id="@+id/q_link" style="@style/Tile" android:text="@string/q_link" app:icon="@drawable/ic_link" />
+            <Button android:id="@+id/q_sites" style="@style/Tile" android:text="@string/q_sites" app:icon="@drawable/ic_globe" />
+            <Button android:id="@+id/q_file" style="@style/Tile" android:text="@string/q_file" app:icon="@drawable/ic_folder" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="-4dp">
+            <Button android:id="@+id/q_channels" style="@style/Tile" android:text="@string/q_channels" app:icon="@drawable/ic_live" />
+            <Button android:id="@+id/q_apps" style="@style/Tile" android:text="@string/q_apps" app:icon="@drawable/ic_apps" />
+            <Button android:id="@+id/q_keyboard" style="@style/Tile" android:text="@string/q_keyboard" app:icon="@drawable/ic_keyboard" />
+        </LinearLayout>
+
+        <!-- continue watching: a row of cards -->
+        <TextView android:id="@+id/continue_title" style="@style/Section" android:text="@string/continue_watching" android:visibility="gone" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="-16dp"
+            android:clipToPadding="false" android:paddingHorizontal="12dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/continue_list" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingHorizontal="16dp" android:paddingTop="4dp">
+        <TextView style="@style/PageTitle" android:text="@string/tv_title" />
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/tv_mode_group"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            app:selectionRequired="true" app:singleSelection="true">
+            <Button android:id="@+id/tv_seg_channels" style="@style/Segment" android:text="@string/channels" app:icon="@drawable/ic_live" />
+            <Button android:id="@+id/tv_seg_apps" style="@style/Segment" android:text="@string/tab_apps" app:icon="@drawable/ic_apps" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <include android:id="@+id/page_channels" layout="@layout/page_channels" />
+        <include android:id="@+id/page_apps" layout="@layout/page_apps" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

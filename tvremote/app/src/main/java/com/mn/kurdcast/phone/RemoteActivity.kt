@@ -24,7 +24,6 @@ import androidx.core.content.ContextCompat
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -33,7 +32,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.tabs.TabLayout
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.mn.kurdcast.App
 import com.mn.kurdcast.BuildConfig
 import com.mn.kurdcast.LaunchActivity
@@ -99,7 +101,9 @@ class RemoteActivity : AppCompatActivity() {
         TvClient.init(this)
 
         setupHeader()
-        setupTabs()
+        setupNav()
+        setupHome()
+        setupSettings()
         setupNowPlaying()
         setupRemote()
         setupLink()
@@ -121,7 +125,7 @@ class RemoteActivity : AppCompatActivity() {
     private fun handleIncoming(i: Intent?) {
         val u = i?.getStringExtra("url") ?: return
         findViewById<EditText>(R.id.url_input).setText(u)
-        findViewById<TabLayout>(R.id.tabs).getTabAt(1)?.select()
+        selectTab(1)
     }
 
     // ---------- helpers ----------
@@ -259,75 +263,228 @@ class RemoteActivity : AppCompatActivity() {
     private fun setupHeader() {
         findViewById<View>(R.id.device_box).setOnClickListener { pickDevice.launch(Intent(this, DevicesActivity::class.java)) }
         findViewById<View>(R.id.conn_banner).setOnClickListener { pickDevice.launch(Intent(this, DevicesActivity::class.java)) }
-        findViewById<View>(R.id.btn_menu).setOnClickListener { v -> showMenu(v) }
+        findViewById<View>(R.id.btn_menu).setOnClickListener { showSettings(true) }
     }
 
     private fun refreshHeader() {
         findViewById<TextView>(R.id.device_name).text = TvClient.name ?: getString(R.string.no_device)
     }
 
-    private fun showMenu(anchor: View) {
-        val m = PopupMenu(this, anchor)
-        m.menu.add(0, 1, 0, R.string.menu_devices)
-        m.menu.add(0, 2, 0, R.string.menu_language)
-        m.menu.add(0, 3, 0, R.string.menu_volume_keys).apply { isCheckable = true; isChecked = prefs.volumeKeys }
-        m.menu.add(0, 4, 0, R.string.menu_vibrate).apply { isCheckable = true; isChecked = prefs.vibrate }
-        m.menu.add(0, 5, 0, R.string.menu_ask_share).apply { isCheckable = true; isChecked = prefs.askModeOnShare }
-        m.menu.add(0, 6, 0, R.string.menu_stop_file)
-        m.menu.add(0, 9, 0, R.string.menu_player)
-        m.menu.add(0, 10, 0, R.string.menu_notif).apply { isCheckable = true; isChecked = prefs.notifRemote }
-        m.menu.add(0, 11, 0, R.string.menu_voice)
-        m.menu.add(0, 12, 0, R.string.menu_diag)
-        m.menu.add(0, 13, 0, R.string.menu_update_tv)
-        m.menu.add(0, 7, 0, R.string.menu_tv_mode)
-        m.menu.add(0, 8, 0, R.string.menu_about)
-        m.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1 -> pickDevice.launch(Intent(this, DevicesActivity::class.java))
-                2 -> { val n = if (prefs.language == "en") "ckb" else "en"; prefs.language = n; App.applyLanguage(n) }
-                3 -> prefs.volumeKeys = !prefs.volumeKeys
-                4 -> prefs.vibrate = !prefs.vibrate
-                5 -> prefs.askModeOnShare = !prefs.askModeOnShare
-                6 -> FileServer.stop(this)
-                7 -> AlertDialog.Builder(this).setMessage(R.string.menu_tv_mode_confirm).setPositiveButton(R.string.yes) { _, _ ->
-                    prefs.role = LaunchActivity.ROLE_TV; startActivity(Intent(this, TvHomeActivity::class.java)); finish()
-                }.setNegativeButton(R.string.no, null).show()
-                9 -> playerSettings()
-                10 -> { prefs.notifRemote = !prefs.notifRemote; if (!prefs.notifRemote) RemoteNotifier.hide(this) }
-                11 -> {
-                    val codes = arrayOf("ckb-IQ", "ar-IQ", "en-US", "fa-IR", "tr-TR")
-                    val names = arrayOf("کوردی (سۆرانی)", "العربية", "English", "فارسی", "Türkçe")
-                    AlertDialog.Builder(this).setTitle(R.string.menu_voice).setSingleChoiceItems(names, codes.indexOf(prefs.voiceLang)) { d, w ->
-                        prefs.voiceLang = codes[w]; d.dismiss()
-                    }.show()
-                }
-                12 -> startActivity(Intent(this, DiagnosticsActivity::class.java))
-                13 -> updateTv(true)
-                8 -> AlertDialog.Builder(this).setTitle(R.string.app_name)
-                    .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME)).setPositiveButton(R.string.ok, null).show()
-            }
-            true
-        }
-        m.show()
+    // ---------- sections (bottom navigation) ----------
+    private val navPages = intArrayOf(R.id.page_home, R.id.page_link, R.id.page_player, R.id.page_remote, R.id.page_tv)
+    private val navIds = intArrayOf(R.id.nav_home, R.id.nav_browse, R.id.nav_player, R.id.nav_remote, R.id.nav_tv)
+    private var curPage = 0
+    private var settingsOpen = false
+    private var tvSegment = 0
+    private val settingsBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { showSettings(false) }
     }
 
-    // ---------- tabs ----------
-    private val pages = intArrayOf(R.id.page_remote, R.id.page_link, R.id.page_mouse, R.id.page_apps, R.id.page_channels)
-    private fun setupTabs() {
-        val tabs = findViewById<TabLayout>(R.id.tabs)
-        listOf(R.string.tab_remote, R.string.tab_link, R.string.tab_mouse, R.string.tab_apps, R.string.tab_channels).forEach { tabs.addTab(tabs.newTab().setText(it)) }
-        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(t: TabLayout.Tab) {
-                pages.forEachIndexed { i, id -> findViewById<View>(id).visibility = if (i == t.position) View.VISIBLE else View.GONE }
-                prefs.sp.edit().putInt("tab", t.position).apply()
-                if (t.position == 3 && appsLoaded.not()) loadApps()
-                if (t.position == 1) { renderLists(); loadTvLists() }
+    private fun setupNav() {
+        val nav = findViewById<BottomNavigationView>(R.id.bottom_nav)
+        nav.setOnItemSelectedListener { item -> showPage(navIds.indexOf(item.itemId).coerceAtLeast(0)); true }
+        nav.setOnItemReselectedListener { showSettings(false) }
+        onBackPressedDispatcher.addCallback(this, settingsBack)
+        val start = prefs.sp.getInt("tab", 0).coerceIn(0, 4)
+        nav.selectedItemId = navIds[start]
+        showPage(start)
+
+        val tvGroup = findViewById<MaterialButtonToggleGroup>(R.id.tv_mode_group)
+        tvGroup.addOnButtonCheckedListener { _, id, checked -> if (checked) showTvSegment(if (id == R.id.tv_seg_apps) 1 else 0) }
+        tvGroup.check(if (prefs.sp.getInt("tv_seg", 0) == 1) R.id.tv_seg_apps else R.id.tv_seg_channels)
+    }
+
+    private fun showPage(i: Int) {
+        curPage = i
+        showSettings(false)
+        navPages.forEachIndexed { k, id -> findViewById<View>(id).visibility = if (k == i) View.VISIBLE else View.GONE }
+        prefs.sp.edit().putInt("tab", i).apply()
+        if (i == 0 || i == 1) { renderLists(); loadTvLists() }
+        if (i == 4 && tvSegment == 1 && !appsLoaded) loadApps()
+        updateMini()
+    }
+
+    private fun selectTab(i: Int) { findViewById<BottomNavigationView>(R.id.bottom_nav).selectedItemId = navIds[i] }
+
+    private fun showTvSegment(seg: Int) {
+        tvSegment = seg
+        prefs.sp.edit().putInt("tv_seg", seg).apply()
+        findViewById<View>(R.id.page_channels).visibility = if (seg == 0) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.page_apps).visibility = if (seg == 1) View.VISIBLE else View.GONE
+        if (seg == 1 && !appsLoaded && curPage == 4) loadApps()
+    }
+
+    private fun openTvSegment(seg: Int) {
+        findViewById<MaterialButtonToggleGroup>(R.id.tv_mode_group).check(if (seg == 1) R.id.tv_seg_apps else R.id.tv_seg_channels)
+        selectTab(4)
+        showTvSegment(seg)
+    }
+
+    // ---------- home ----------
+    private fun setupHome() {
+        findViewById<View>(R.id.home_tv_card).setOnClickListener {
+            if (status.optBoolean("ok")) selectTab(3) else pickDevice.launch(Intent(this, DevicesActivity::class.java))
+        }
+        findViewById<View>(R.id.home_now).setOnClickListener { selectTab(2) }
+        bind(R.id.home_now_play) { media("toggle") }
+        findViewById<View>(R.id.mini_player).setOnClickListener { selectTab(2) }
+        bind(R.id.mini_play) { media("toggle") }
+        findViewById<View>(R.id.player_go_browse).setOnClickListener { selectTab(1) }
+        findViewById<View>(R.id.q_link).setOnClickListener { selectTab(1); focusField(R.id.url_input) }
+        findViewById<View>(R.id.q_sites).setOnClickListener { selectTab(1) }
+        findViewById<View>(R.id.q_file).setOnClickListener { pickVideo.launch("video/*") }
+        findViewById<View>(R.id.q_channels).setOnClickListener { openTvSegment(0) }
+        findViewById<View>(R.id.q_apps).setOnClickListener { openTvSegment(1) }
+        findViewById<View>(R.id.q_keyboard).setOnClickListener { selectTab(3); focusField(R.id.kb_input) }
+        renderHomeTv(null)
+    }
+
+    private fun focusField(id: Int) {
+        val f = findViewById<EditText>(id)
+        f.post {
+            f.requestFocus()
+            (f.parent as? View)?.let { p -> var v: View? = p; while (v != null && v !is android.widget.ScrollView) v = v.parent as? View; (v as? android.widget.ScrollView)?.smoothScrollTo(0, 0) }
+            (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(f, 0)
+        }
+    }
+
+    private var nowShown = false
+    private fun renderNow(s: JSONObject, show: Boolean, sub: String) {
+        nowShown = show
+        val title = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
+        val playIcon = if (s.optBoolean("playing")) R.drawable.ic_pause else R.drawable.ic_play
+        findViewById<View>(R.id.home_now).visibility = if (show) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.home_now_title).text = title
+        findViewById<TextView>(R.id.home_now_sub).text = sub
+        findViewById<MaterialButton>(R.id.home_now_play).setIconResource(playIcon)
+        findViewById<TextView>(R.id.mini_title).text = title
+        findViewById<TextView>(R.id.mini_sub).text = sub
+        findViewById<MaterialButton>(R.id.mini_play).setIconResource(playIcon)
+        val dur = s.optLong("dur", -1); val pos = s.optLong("pos", 0)
+        findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.mini_progress).apply {
+            max = 1000; progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
+            visibility = if (dur > 0) View.VISIBLE else View.INVISIBLE
+        }
+        updateMini()
+    }
+
+    private fun updateMini() {
+        findViewById<View>(R.id.mini_player).visibility = if (nowShown && curPage != 2 && !settingsOpen) View.VISIBLE else View.GONE
+    }
+
+    private fun renderHomeTv(s: JSONObject?) {
+        val ok = s != null && s.optBoolean("ok")
+        if (!ok) nowShown = false
+        findViewById<TextView>(R.id.home_tv_name).text = TvClient.name ?: getString(R.string.home_no_tv)
+        findViewById<TextView>(R.id.home_tv_info).text = if (ok) listOfNotNull(TvClient.host, s!!.optString("verName").takeIf { it.isNotBlank() }?.let { "KurdCast $it" }).joinToString(" · ")
+            else getString(R.string.home_tap_connect)
+        findViewById<TextView>(R.id.home_chip_conn).apply {
+            text = getString(if (ok) R.string.chip_online else R.string.chip_offline)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(if (ok) R.drawable.dot_on else R.drawable.dot_off, 0, 0, 0)
+        }
+        findViewById<TextView>(R.id.home_chip_vol).apply {
+            visibility = if (ok && s!!.optInt("volMax") > 0) View.VISIBLE else View.GONE
+            if (ok) text = getString(R.string.volume) + "  " + s!!.optInt("vol") + " / " + s.optInt("volMax")
+        }
+        if (!ok) updateMini()
+    }
+
+    // ---------- settings page ----------
+    private fun showSettings(open: Boolean) {
+        if (open == settingsOpen) return
+        settingsOpen = open
+        settingsBack.isEnabled = open
+        if (open) renderSettings()
+        findViewById<View>(R.id.page_settings).visibility = if (open) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.bottom_nav).visibility = if (open) View.GONE else View.VISIBLE
+        updateMini()
+    }
+
+    private fun setupSettings() {
+        findViewById<View>(R.id.settings_back).setOnClickListener { showSettings(false) }
+        findViewById<TextView>(R.id.settings_version).text = "KurdCast · " + getString(R.string.version_label, BuildConfig.VERSION_NAME)
+    }
+
+    private class SetRow(val id: Int, val icon: Int, val title: Int, val sub: (() -> String?)? = null, val switch: (() -> Boolean)? = null)
+
+    private fun renderSettings() {
+        val box = findViewById<LinearLayout>(R.id.settings_list)
+        box.removeAllViews()
+        val voiceNames = mapOf("ckb-IQ" to "کوردی (سۆرانی)", "ar-IQ" to "العربية", "en-US" to "English", "fa-IR" to "فارسی", "tr-TR" to "Türkçe")
+        val groups = listOf(
+            R.string.set_connection to listOf(
+                SetRow(1, R.drawable.ic_tv, R.string.menu_devices, { TvClient.name ?: getString(R.string.no_device) }),
+                SetRow(13, R.drawable.ic_update, R.string.menu_update_tv),
+                SetRow(12, R.drawable.ic_bug, R.string.menu_diag)),
+            R.string.set_controls to listOf(
+                SetRow(3, R.drawable.ic_vol_up, R.string.menu_volume_keys, switch = { prefs.volumeKeys }),
+                SetRow(4, R.drawable.ic_vibrate, R.string.menu_vibrate, switch = { prefs.vibrate }),
+                SetRow(10, R.drawable.ic_bell, R.string.menu_notif, switch = { prefs.notifRemote }),
+                SetRow(11, R.drawable.ic_mic, R.string.menu_voice, { voiceNames[prefs.voiceLang] ?: prefs.voiceLang }),
+                SetRow(9, R.drawable.ic_movie, R.string.menu_player)),
+            R.string.set_general to listOf(
+                SetRow(2, R.drawable.ic_language, R.string.menu_language, { getString(R.string.lang_current) }),
+                SetRow(5, R.drawable.ic_share, R.string.menu_ask_share, switch = { prefs.askModeOnShare }),
+                SetRow(6, R.drawable.ic_folder, R.string.menu_stop_file)),
+            R.string.set_tools to listOf(
+                SetRow(7, R.drawable.ic_desktop, R.string.menu_tv_mode),
+                SetRow(8, R.drawable.ic_info, R.string.menu_about, { BuildConfig.VERSION_NAME })))
+        val dp = resources.displayMetrics.density
+        for ((head, rows) in groups) {
+            val h = TextView(this, null, 0, R.style.Section)
+            h.setText(head)
+            box.addView(h, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (22 * dp).toInt(); bottomMargin = (10 * dp).toInt() })
+            val card = LinearLayout(this)
+            card.orientation = LinearLayout.VERTICAL
+            card.setBackgroundResource(R.drawable.bg_card)
+            card.clipToOutline = true
+            box.addView(card, LinearLayout.LayoutParams(-1, -2))
+            for (r in rows) {
+                val v = LayoutInflater.from(this).inflate(R.layout.item_setting, card, false)
+                v.findViewById<ImageView>(R.id.set_icon).setImageResource(r.icon)
+                v.findViewById<TextView>(R.id.set_title).setText(r.title)
+                val subText = r.sub?.invoke()
+                v.findViewById<TextView>(R.id.set_sub).apply { visibility = if (subText.isNullOrBlank()) View.GONE else View.VISIBLE; text = subText }
+                val sw = v.findViewById<MaterialSwitch>(R.id.set_switch)
+                if (r.switch != null) {
+                    sw.visibility = View.VISIBLE; sw.isChecked = r.switch.invoke()
+                    v.findViewById<View>(R.id.set_chevron).visibility = View.GONE
+                }
+                v.setOnClickListener {
+                    buzz(it)
+                    menuAction(r.id)
+                    if (r.switch != null) sw.isChecked = r.switch.invoke()
+                }
+                card.addView(v)
             }
-            override fun onTabUnselected(t: TabLayout.Tab) {}
-            override fun onTabReselected(t: TabLayout.Tab) {}
-        })
-        tabs.getTabAt(prefs.sp.getInt("tab", 0).coerceIn(0, 4))?.select()
-        pages.forEachIndexed { i, id -> findViewById<View>(id).visibility = if (i == tabs.selectedTabPosition) View.VISIBLE else View.GONE }
+        }
+    }
+
+    private fun menuAction(id: Int) {
+        when (id) {
+            1 -> pickDevice.launch(Intent(this, DevicesActivity::class.java))
+            2 -> { val n = if (prefs.language == "en") "ckb" else "en"; prefs.language = n; App.applyLanguage(n) }
+            3 -> prefs.volumeKeys = !prefs.volumeKeys
+            4 -> prefs.vibrate = !prefs.vibrate
+            5 -> prefs.askModeOnShare = !prefs.askModeOnShare
+            6 -> { FileServer.stop(this); Toast.makeText(this, R.string.menu_stop_file, Toast.LENGTH_SHORT).show() }
+            7 -> AlertDialog.Builder(this).setMessage(R.string.menu_tv_mode_confirm).setPositiveButton(R.string.yes) { _, _ ->
+                prefs.role = LaunchActivity.ROLE_TV; startActivity(Intent(this, TvHomeActivity::class.java)); finish()
+            }.setNegativeButton(R.string.no, null).show()
+            9 -> playerSettings()
+            10 -> { prefs.notifRemote = !prefs.notifRemote; if (!prefs.notifRemote) RemoteNotifier.hide(this) }
+            11 -> {
+                val codes = arrayOf("ckb-IQ", "ar-IQ", "en-US", "fa-IR", "tr-TR")
+                val names = arrayOf("کوردی (سۆرانی)", "العربية", "English", "فارسی", "Türkçe")
+                AlertDialog.Builder(this).setTitle(R.string.menu_voice).setSingleChoiceItems(names, codes.indexOf(prefs.voiceLang)) { d, w ->
+                    prefs.voiceLang = codes[w]; d.dismiss(); if (settingsOpen) renderSettings()
+                }.show()
+            }
+            12 -> startActivity(Intent(this, DiagnosticsActivity::class.java))
+            13 -> updateTv(true)
+            8 -> AlertDialog.Builder(this).setTitle(R.string.app_name)
+                .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME)).setPositiveButton(R.string.ok, null).show()
+        }
     }
 
     // ---------- now playing ----------
@@ -372,6 +529,10 @@ class RemoteActivity : AppCompatActivity() {
             banner.visibility = View.VISIBLE
             banner.text = getString(if (s?.optString("err") == "auth") R.string.err_auth else if (TvClient.configured) R.string.banner_offline else R.string.err_nodevice)
             findViewById<View>(R.id.now_card).visibility = View.GONE
+            findViewById<View>(R.id.player_empty).visibility = View.VISIBLE
+            findViewById<View>(R.id.home_now).visibility = View.GONE
+            findViewById<View>(R.id.mini_player).visibility = View.GONE
+            renderHomeTv(null)
             return
         }
         status = s
@@ -383,10 +544,12 @@ class RemoteActivity : AppCompatActivity() {
         val hasMedia = screen == Protocol.SCREEN_PLAYER || (screen == Protocol.SCREEN_BROWSER && s.has("dur"))
         val card = findViewById<View>(R.id.now_card)
         card.visibility = if (hasMedia || screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.player_empty).visibility = if (card.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.browser_box).visibility = if (screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.now_title).text = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
         val isPlayer = screen == Protocol.SCREEN_PLAYER
         listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize, R.id.b_engine, R.id.b_subset, R.id.b_listen).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }
-        val extra = StringBuilder(if (isPlayer) "🎬 " else "🌐 ")
+        val extra = StringBuilder()
         extra.append(UrlUtil.host(s.optString("url")))
         if (s.optBoolean("buffering")) extra.append(" · ").append(getString(R.string.buffering))
         s.optString("audio").takeIf { it.isNotBlank() }?.let { extra.append(" · 🔈").append(it) }
@@ -396,7 +559,8 @@ class RemoteActivity : AppCompatActivity() {
         s.optString("site").takeIf { it.isNotBlank() }?.let { extra.append(" · ").append(it.substringBefore(" · ")) }
         if (s.has("countdown")) extra.append(" · ⏭ ").append(s.optInt("countdown"))
         findViewById<TextView>(R.id.now_sub).text = extra
-        findViewById<Button>(R.id.b_play).text = if (s.optBoolean("playing")) "⏸" else "▶"
+        findViewById<MaterialButton>(R.id.b_play).setIconResource(if (s.optBoolean("playing")) R.drawable.ic_pause else R.drawable.ic_play)
+        renderNow(s, hasMedia || screen == Protocol.SCREEN_BROWSER, extra.toString())
         findViewById<Button>(R.id.b_speed).text = "${s.optDouble("speed", 1.0)}x"
 
         val dur = s.optLong("dur", -1)
@@ -420,6 +584,7 @@ class RemoteActivity : AppCompatActivity() {
         renderEpisodes(s.optJSONArray("episodes"), screen == Protocol.SCREEN_BROWSER)
         renderExtras(s)
         findViewById<Button>(R.id.w_cursor).text = getString(if (s.optBoolean("cursor", true)) R.string.w_cursor_hide else R.string.w_cursor_show)
+        renderHomeTv(s)
         findViewById<Button>(R.id.w_desktop).text = getString(if (s.optBoolean("desktop")) R.string.w_mobile else R.string.w_desktop)
     }
 
@@ -507,13 +672,21 @@ class RemoteActivity : AppCompatActivity() {
         }
         val pad = findViewById<GesturePadView>(R.id.gesture_pad)
         pad.onKey = { k -> send(key(k)) }
-        val applyPad = {
-            findViewById<View>(R.id.dpad_box).visibility = if (prefs.swipePad) View.GONE else View.VISIBLE
-            pad.visibility = if (prefs.swipePad) View.VISIBLE else View.GONE
-            findViewById<Button>(R.id.btn_pad_mode).setText(if (prefs.swipePad) R.string.pad_buttons else R.string.pad_swipe)
+        if (!prefs.sp.contains("pad_mode")) prefs.sp.edit().putInt("pad_mode", if (prefs.swipePad) 1 else 0).apply()
+        val group = findViewById<MaterialButtonToggleGroup>(R.id.pad_mode_group)
+        val modeIds = intArrayOf(R.id.pad_mode_buttons, R.id.pad_mode_swipe, R.id.pad_mode_mouse)
+        val applyPad = { m: Int ->
+            findViewById<View>(R.id.dpad_box).visibility = if (m == 0) View.VISIBLE else View.GONE
+            pad.visibility = if (m == 1) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.mouse_box).visibility = if (m == 2) View.VISIBLE else View.GONE
         }
-        applyPad()
-        findViewById<View>(R.id.btn_pad_mode).setOnClickListener { prefs.swipePad = !prefs.swipePad; applyPad() }
+        val start = prefs.sp.getInt("pad_mode", 0).coerceIn(0, 2)
+        group.check(modeIds[start]); applyPad(start)
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val m = modeIds.indexOf(id).coerceAtLeast(0)
+            prefs.sp.edit().putInt("pad_mode", m).apply(); prefs.swipePad = m == 1; applyPad(m)
+        }
     }
 
     /** Speech → text, in the language chosen in the menu. */
@@ -610,7 +783,8 @@ class RemoteActivity : AppCompatActivity() {
         for (it in items) {
             val u = it.optString("url")
             val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
-            row.findViewById<TextView>(R.id.title).text = (if (fav) "⭐ " else "") + it.optString("title").ifBlank { UrlUtil.titleOf(u) }
+            row.findViewById<TextView>(R.id.title).text = it.optString("title").ifBlank { UrlUtil.titleOf(u) }
+            row.findViewById<ImageView>(R.id.row_icon).setImageResource(if (fav) R.drawable.ic_star else R.drawable.ic_history)
             row.findViewById<TextView>(R.id.subtitle).text = u
             row.setOnClickListener { _ -> openLink(it.optString("mode", Protocol.MODE_AUTO).ifBlank { Protocol.MODE_AUTO }, u, it.optString("title")) }
             row.setOnLongClickListener { _ ->
@@ -670,7 +844,8 @@ class RemoteActivity : AppCompatActivity() {
         for (i in n - 1 downTo 0) {
             val o = arr!!.getJSONObject(i)
             val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
-            row.findViewById<TextView>(R.id.title).text = "▶ " + o.optString("kind") + " · " + UrlUtil.titleOf(o.optString("url"))
+            row.findViewById<TextView>(R.id.title).text = o.optString("kind") + " · " + UrlUtil.titleOf(o.optString("url"))
+            row.findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_play)
             row.findViewById<TextView>(R.id.subtitle).text = o.optString("url")
             row.setOnClickListener { send(web("play").put("i", i)) }
             box.addView(row)
@@ -766,7 +941,8 @@ class RemoteActivity : AppCompatActivity() {
         for (i in 0 until n) {
             val o = arr!!.getJSONObject(i)
             val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
-            row.findViewById<TextView>(R.id.title).text = "🎞 " + o.optString("t")
+            row.findViewById<TextView>(R.id.title).text = o.optString("t")
+            row.findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_movie)
             row.findViewById<TextView>(R.id.subtitle).text = o.optString("u")
             row.setOnClickListener { send(web("open").put("url", o.optString("u")).put("autoplay", true)) }
             box.addView(row)
@@ -780,9 +956,13 @@ class RemoteActivity : AppCompatActivity() {
         findViewById<View>(R.id.b_prev).visibility = if (media) View.VISIBLE else View.GONE
         findViewById<View>(R.id.b_next).visibility = if (media) View.VISIBLE else View.GONE
         val sleep = s.optLong("sleep", 0)
-        findViewById<Button>(R.id.b_sleep).text = if (sleep > 0) "⏾ " + (sleep / 60000 + 1) + "′" else "⏾"
+        findViewById<Button>(R.id.b_sleep).text = if (sleep > 0) "" + (sleep / 60000 + 1) + "′" else getString(R.string.sleep_title)
         findViewById<Button>(R.id.b_engine).text = if (s.optString("engine") == "vlc") "VLC" else "Exo"
-        findViewById<Button>(R.id.w_autoplay).setText(if (s.optBoolean("autoplay")) R.string.w_autoplay_on else R.string.w_autoplay_off)
+        findViewById<MaterialButton>(R.id.w_autoplay).apply {
+            val on = s.optBoolean("autoplay")
+            setIconResource(if (on) R.drawable.ic_check else R.drawable.ic_play)
+            setTextColor(getColor(if (on) R.color.accent else R.color.text))
+        }
         if (s.optInt("queue") != lastQueue) { lastQueue = s.optInt("queue"); if (findViewById<View>(R.id.page_link).visibility == View.VISIBLE) loadTvLists() }
         if (!sitesSynced) {
             sitesSynced = true
@@ -811,6 +991,7 @@ class RemoteActivity : AppCompatActivity() {
             val o = arr.getJSONObject(i)
             val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
             row.findViewById<TextView>(R.id.title).text = "${i + 1}. " + o.optString("title")
+            row.findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_queue)
             row.findViewById<TextView>(R.id.subtitle).text = o.optString("url")
             row.setOnClickListener { send(JSONObject().put("a", "queue").put("op", "play").put("i", i)) { loadTvLists() } }
             row.setOnLongClickListener { send(JSONObject().put("a", "queue").put("op", "remove").put("i", i)) { loadTvLists() }; true }
@@ -825,7 +1006,7 @@ class RemoteActivity : AppCompatActivity() {
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
             val row = LayoutInflater.from(this).inflate(R.layout.item_continue, box, false)
-            row.findViewById<TextView>(R.id.title).text = "⏯ " + o.optString("title")
+            row.findViewById<TextView>(R.id.title).text = o.optString("title")
             val dur = o.optLong("dur"); val pos = o.optLong("pos")
             row.findViewById<TextView>(R.id.subtitle).text = UrlUtil.formatTime(pos) + " / " + UrlUtil.formatTime(dur)
             row.findViewById<android.widget.ProgressBar>(R.id.progress).apply { max = 1000; progress = if (dur > 0) (pos * 1000 / dur).toInt() else 0 }
@@ -836,14 +1017,23 @@ class RemoteActivity : AppCompatActivity() {
 
     // ---------- Kurdish film sites ----------
     private fun renderSites() {
-        val box = findViewById<com.google.android.material.chip.ChipGroup>(R.id.sites_list)
+        val box = findViewById<android.widget.GridLayout>(R.id.sites_list)
         box.removeAllViews()
         for (site in prefs.sites()) {
-            val c = com.google.android.material.chip.Chip(this)
-            c.text = (if (site.url.isBlank()) "🔎 " else "🎬 ") + site.name.substringBefore(" · ")
-            c.setOnClickListener { openSite(site) }
-            c.setOnLongClickListener { editSite(site); true }
-            box.addView(c)
+            val v = LayoutInflater.from(this).inflate(R.layout.item_site_tile, box, false)
+            val name = site.name.substringBefore(" · ")
+            val latin = site.name.substringAfter(" · ", name)
+            v.findViewById<TextView>(R.id.site_mono).text = latin.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "•"
+            v.findViewById<TextView>(R.id.title).text = name
+            v.findViewById<TextView>(R.id.subtitle).text = if (site.url.isBlank()) getString(R.string.site_find_short) else UrlUtil.host(site.url)
+            v.layoutParams = android.widget.GridLayout.LayoutParams(
+                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)).apply {
+                width = 0; val m = (5 * resources.displayMetrics.density).toInt(); setMargins(m, m, m, m)
+            }
+            v.setOnClickListener { openSite(site) }
+            v.setOnLongClickListener { editSite(site); true }
+            box.addView(v)
         }
     }
 

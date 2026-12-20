@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingHorizontal="16dp" android:paddingTop="4dp" android:paddingBottom="24dp">
+
+        <TextView style="@style/PageTitle" android:text="@string/player_title" />
+
+        <!-- nothing on the TV -->
+        <LinearLayout android:id="@+id/player_empty" style="@style/Card" android:layout_marginTop="18dp" android:gravity="center_horizontal"
+            android:paddingVertical="36dp">
+            <ImageView android:layout_width="84dp" android:layout_height="84dp" android:background="@drawable/bg_icon_circle" android:padding="22dp"
+                android:src="@drawable/ic_movie" app:tint="@color/accent" android:contentDescription="@null" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:text="@string/player_empty" android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center"
+                android:text="@string/player_empty_hint" android:textColor="@color/text2" android:textSize="13sp" />
+            <Button android:id="@+id/player_go_browse" style="@style/Primary" android:layout_width="wrap_content" android:layout_marginTop="18dp"
+                android:paddingHorizontal="24dp" android:text="@string/player_go_browse" app:icon="@drawable/ic_globe" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/now_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:orientation="vertical" android:visibility="gone">
+
+            <!-- poster -->
+            <FrameLayout android:layout_width="match_parent" android:layout_height="190dp" android:background="@drawable/bg_poster_dark">
+                <ImageView android:layout_width="150dp" android:layout_height="150dp" android:layout_gravity="center" android:alpha="0.10"
+                    android:src="@drawable/ic_movie" app:tint="#FFFFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+                    android:orientation="vertical" android:padding="18dp">
+                    <TextView android:id="@+id/now_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="2" android:ellipsize="end" android:textColor="@color/text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/now_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                android:layoutDirection="ltr" android:progressTint="@color/accent" android:thumbTint="@color/accent"
+                android:progressBackgroundTint="#44FFFFFF" />
+            <LinearLayout android:id="@+id/time_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layoutDirection="ltr" android:paddingHorizontal="16dp">
+                <TextView android:id="@+id/time_pos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:textColor="@color/text2" android:textSize="12sp" />
+                <TextView android:id="@+id/time_dur" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/text2" android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- transport -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:gravity="center" android:layoutDirection="ltr">
+                <Button android:id="@+id/b_prev" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                    app:backgroundTint="@android:color/transparent" app:icon="@drawable/ic_prev" />
+                <Button android:id="@+id/b_rew10" style="@style/IconKey" android:layout_marginStart="6dp" app:icon="@drawable/ic_rewind" />
+                <Button android:id="@+id/b_play" style="@style/IconKey" android:layout_width="78dp" android:layout_height="78dp"
+                    android:layout_marginHorizontal="14dp" app:backgroundTint="@color/accent" app:cornerRadius="39dp"
+                    app:icon="@drawable/ic_play" app:iconSize="36dp" app:iconTint="@color/on_accent" />
+                <Button android:id="@+id/b_fwd10" style="@style/IconKey" android:layout_marginEnd="6dp" app:icon="@drawable/ic_ffwd" />
+                <Button android:id="@+id/b_next" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                    app:backgroundTint="@android:color/transparent" app:icon="@drawable/ic_next" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:layoutDirection="ltr" android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/b_rew30" style="@style/KeySmall" android:text="−30s" />
+                <Button android:id="@+id/b_speed" style="@style/KeySmall" android:text="1x" app:icon="@drawable/ic_speed" />
+                <Button android:id="@+id/b_fwd30" style="@style/KeySmall" android:text="+30s" />
+            </LinearLayout>
+
+            <!-- film options -->
+            <TextView style="@style/Section" android:text="@string/player_options" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/b_audio" style="@style/Tile" android:text="@string/b_audio" app:icon="@drawable/ic_audio" />
+                <Button android:id="@+id/b_sub" style="@style/Tile" android:text="@string/b_sub" app:icon="@drawable/ic_subtitles" />
+                <Button android:id="@+id/b_subset" style="@style/Tile" android:text="@string/b_subset" app:icon="@drawable/ic_edit" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/b_resize" style="@style/Tile" android:text="@string/b_resize" app:icon="@drawable/ic_aspect" />
+                <Button android:id="@+id/b_engine" style="@style/Tile" android:text="Exo" app:icon="@drawable/ic_swap" />
+                <Button android:id="@+id/b_sleep" style="@style/Tile" android:text="@string/sleep_title" app:icon="@drawable/ic_timer" />
+            </LinearLayout>
+            <Button android:id="@+id/b_listen" style="@style/Key" android:layout_width="match_parent" android:layout_marginTop="12dp"
+                android:layout_marginHorizontal="0dp" android:text="@string/b_listen" app:icon="@drawable/ic_headset" app:iconTint="@color/accent" />
+            <Button android:id="@+id/b_stop" style="@style/Key" android:layout_width="match_parent" android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="0dp" android:text="@string/b_stop_film" android:textColor="@color/bad"
+                app:backgroundTint="@color/bad_dark" app:icon="@drawable/ic_stop" app:iconTint="@color/bad" />
+        </LinearLayout>
+
+        <!-- web page on the TV -->
+        <LinearLayout android:id="@+id/browser_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone">
+            <TextView style="@style/Section" android:text="@string/web_controls" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/w_back" style="@style/KeySmall" app:icon="@drawable/ic_back" app:iconPadding="0dp" />
+                <Button android:id="@+id/w_forward" style="@style/KeySmall" app:icon="@drawable/ic_forward" app:iconPadding="0dp" />
+                <Button android:id="@+id/w_reload" style="@style/KeySmall" app:icon="@drawable/ic_refresh" app:iconPadding="0dp" />
+                <Button android:id="@+id/w_top" style="@style/KeySmall" app:icon="@drawable/ic_top" app:iconPadding="0dp" />
+                <Button android:id="@+id/w_zoomout" style="@style/KeySmall" app:icon="@drawable/ic_zoom_out" app:iconPadding="0dp" />
+                <Button android:id="@+id/w_zoomin" style="@style/KeySmall" app:icon="@drawable/ic_zoom_in" app:iconPadding="0dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/w_desktop" style="@style/KeySmall" android:text="@string/w_desktop" app:icon="@drawable/ic_desktop" />
+                <Button android:id="@+id/w_cursor" style="@style/KeySmall" android:text="@string/w_cursor_hide" app:icon="@drawable/ic_mouse" />
+                <Button android:id="@+id/w_fullscreen" style="@style/KeySmall" android:text="@string/w_fullscreen" app:icon="@drawable/ic_fullscreen" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/w_prev_ep" style="@style/KeySmall" android:text="@string/w_prev_ep" />
+                <Button android:id="@+id/w_next_ep" style="@style/KeySmall" android:text="@string/w_next_ep" />
+                <Button android:id="@+id/w_autoplay" style="@style/KeySmall" android:text="@string/w_autoplay_off" />
+            </LinearLayout>
+            <TextView android:id="@+id/found_title" style="@style/Section" />
+            <LinearLayout android:id="@+id/found_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/eps_title" style="@style/Section" android:visibility="gone" />
+            <LinearLayout android:id="@+id/eps_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

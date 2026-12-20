@@ -1,64 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:scrollbars="none">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingHorizontal="16dp" android:paddingTop="4dp" android:paddingBottom="24dp">
 
-        <TextView android:id="@+id/acc_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp" android:background="@drawable/bg_card" android:padding="10dp"
-            android:text="@string/acc_hint" android:textColor="@color/text2" android:textSize="12sp" android:visibility="gone" />
+        <TextView style="@style/PageTitle" android:text="@string/remote_title" />
 
-        <Button android:id="@+id/btn_pad_mode" style="@style/KeySmall" android:layout_width="wrap_content" android:layout_weight="0"
-            android:layout_gravity="end" android:layout_marginBottom="6dp" />
+        <!-- three ways to steer the TV -->
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/pad_mode_group"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            app:selectionRequired="true" app:singleSelection="true">
+            <Button android:id="@+id/pad_mode_buttons" style="@style/Segment" android:text="@string/pad_buttons" app:icon="@drawable/ic_remote" />
+            <Button android:id="@+id/pad_mode_swipe" style="@style/Segment" android:text="@string/pad_swipe" app:icon="@drawable/ic_touch" />
+            <Button android:id="@+id/pad_mode_mouse" style="@style/Segment" android:text="@string/pad_mouse" app:icon="@drawable/ic_mouse" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
 
-        <com.mn.kurdcast.phone.GesturePadView android:id="@+id/gesture_pad" android:layout_width="match_parent" android:layout_height="250dp"
-            android:background="@drawable/bg_touchpad" android:visibility="gone" />
+        <com.mn.kurdcast.phone.GesturePadView android:id="@+id/gesture_pad" android:layout_width="match_parent" android:layout_height="280dp"
+            android:layout_marginTop="16dp" android:background="@drawable/bg_touchpad" android:visibility="gone" />
 
         <!-- D-pad: always left-to-right, even in Kurdish -->
-        <FrameLayout android:id="@+id/dpad_box" android:layout_width="250dp" android:layout_height="250dp" android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_dpad" android:layoutDirection="ltr">
-            <Button android:id="@+id/d_up" style="@style/Key" android:layout_width="80dp" android:layout_height="72dp" android:layout_weight="0"
-                android:layout_gravity="top|center_horizontal" android:layout_marginTop="6dp" android:text="▲" android:textSize="22sp" />
-            <Button android:id="@+id/d_down" style="@style/Key" android:layout_width="80dp" android:layout_height="72dp" android:layout_weight="0"
-                android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="6dp" android:text="▼" android:textSize="22sp" />
-            <Button android:id="@+id/d_left" style="@style/Key" android:layout_width="72dp" android:layout_height="80dp" android:layout_weight="0"
-                android:layout_gravity="left|center_vertical" android:layout_marginStart="6dp" android:text="◀" android:textSize="22sp" />
-            <Button android:id="@+id/d_right" style="@style/Key" android:layout_width="72dp" android:layout_height="80dp" android:layout_weight="0"
-                android:layout_gravity="right|center_vertical" android:layout_marginEnd="6dp" android:text="▶" android:textSize="22sp" />
-            <Button android:id="@+id/d_ok" style="@style/Primary" android:layout_width="86dp" android:layout_height="86dp"
-                android:layout_gravity="center" android:text="OK" android:textSize="20sp" android:textStyle="bold" />
+        <FrameLayout android:id="@+id/dpad_box" android:layout_width="280dp" android:layout_height="280dp" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_dpad" android:layoutDirection="ltr">
+            <Button android:id="@+id/d_up" style="@style/IconKey" android:layout_width="84dp" android:layout_height="76dp"
+                android:layout_gravity="top|center_horizontal" android:layout_marginTop="8dp" app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_up" app:iconSize="40dp" app:cornerRadius="38dp" />
+            <Button android:id="@+id/d_down" style="@style/IconKey" android:layout_width="84dp" android:layout_height="76dp"
+                android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="8dp" app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_down" app:iconSize="40dp" app:cornerRadius="38dp" />
+            <Button android:id="@+id/d_left" style="@style/IconKey" android:layout_width="76dp" android:layout_height="84dp"
+                android:layout_gravity="left|center_vertical" android:layout_marginStart="8dp" app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_left" app:iconSize="40dp" app:cornerRadius="38dp" />
+            <Button android:id="@+id/d_right" style="@style/IconKey" android:layout_width="76dp" android:layout_height="84dp"
+                android:layout_gravity="right|center_vertical" android:layout_marginEnd="8dp" app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_right" app:iconSize="40dp" app:cornerRadius="38dp" />
+            <Button android:id="@+id/d_ok" style="@style/Primary" android:layout_width="104dp" android:layout_height="104dp"
+                android:layout_gravity="center" android:text="OK" android:textSize="22sp" app:cornerRadius="52dp" />
         </FrameLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
-            <Button android:id="@+id/k_back" style="@style/Key" android:text="@string/k_back" />
-            <Button android:id="@+id/k_home" style="@style/Key" android:text="@string/k_home" />
-            <Button android:id="@+id/k_menu" style="@style/Key" android:text="@string/k_menu" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layoutDirection="ltr">
-            <Button android:id="@+id/v_down" style="@style/Key" android:text="🔉 −" />
-            <Button android:id="@+id/v_mute" style="@style/Key" android:text="🔇" />
-            <Button android:id="@+id/v_up" style="@style/Key" android:text="🔊 +" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-            <Button android:id="@+id/k_tvapp" style="@style/KeySmall" android:text="@string/k_tvapp" />
-            <Button android:id="@+id/k_recents" style="@style/KeySmall" android:text="@string/k_recents" />
-            <Button android:id="@+id/k_notif" style="@style/KeySmall" android:text="🔔" />
-            <Button android:id="@+id/k_settings" style="@style/KeySmall" android:text="⚙" />
-            <Button android:id="@+id/k_power" style="@style/KeySmall" android:text="⏻" />
+        <!-- touchpad mouse (web pages, every app with Accessibility) -->
+        <LinearLayout android:id="@+id/mouse_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:orientation="vertical" android:visibility="gone">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="280dp" android:background="@drawable/bg_touchpad">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                    android:drawableTop="@drawable/ic_touch" android:drawablePadding="8dp" android:drawableTint="#558A97A8"
+                    android:gravity="center" android:text="@string/touchpad_hint" android:textColor="#778A97A8" android:textSize="13sp" />
+                <com.mn.kurdcast.phone.TouchpadView android:id="@+id/touchpad" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/m_click" style="@style/KeySmall" android:text="@string/m_click" />
+                <Button android:id="@+id/m_long" style="@style/KeySmall" android:text="@string/m_long" />
+                <Button android:id="@+id/m_scroll_up" style="@style/KeySmall" app:icon="@drawable/ic_up" app:iconPadding="0dp" />
+                <Button android:id="@+id/m_scroll_down" style="@style/KeySmall" app:icon="@drawable/ic_down" app:iconPadding="0dp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView style="@style/Section" android:text="@string/keyboard" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <EditText android:id="@+id/kb_input" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
-                android:hint="@string/kb_hint" android:imeOptions="actionSend" android:inputType="text" />
-            <Button android:id="@+id/kb_voice" style="@style/Key" android:layout_width="52dp" android:layout_height="48dp" android:layout_weight="0" android:text="🎤" />
-            <Button android:id="@+id/kb_send" style="@style/Primary" android:layout_width="wrap_content" android:layout_height="48dp"
-                android:layout_marginStart="6dp" android:text="@string/send" />
+        <!-- back · home · menu -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:layout_marginHorizontal="-4dp">
+            <Button android:id="@+id/k_back" style="@style/Tile" android:layout_height="70dp" android:text="@string/k_back" app:icon="@drawable/ic_back" />
+            <Button android:id="@+id/k_home" style="@style/Tile" android:layout_height="70dp" android:text="@string/k_home" app:icon="@drawable/ic_home" />
+            <Button android:id="@+id/k_menu" style="@style/Tile" android:layout_height="70dp" android:text="@string/k_menu" app:icon="@drawable/ic_menu" />
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-            <Button android:id="@+id/kb_backspace" style="@style/KeySmall" android:text="⌫" />
-            <Button android:id="@+id/kb_enter" style="@style/KeySmall" android:text="↵ Enter" />
+
+        <!-- volume -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_pill" android:gravity="center_vertical" android:layoutDirection="ltr" android:paddingHorizontal="6dp">
+            <Button android:id="@+id/v_down" style="@style/IconKey" android:layout_width="52dp" android:layout_height="52dp"
+                app:backgroundTint="@color/surface3" app:icon="@drawable/ic_vol_down" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center"
+                android:text="@string/volume" android:textColor="@color/text2" android:textSize="13sp" />
+            <Button android:id="@+id/v_mute" style="@style/IconKey" android:layout_width="52dp" android:layout_height="52dp"
+                app:backgroundTint="@android:color/transparent" app:icon="@drawable/ic_vol_off" app:iconTint="@color/text2" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <Button android:id="@+id/v_up" style="@style/IconKey" android:layout_width="52dp" android:layout_height="52dp"
+                app:backgroundTint="@color/surface3" app:icon="@drawable/ic_vol_up" />
+        </LinearLayout>
+
+        <!-- more TV keys -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="-4dp">
+            <Button android:id="@+id/k_tvapp" style="@style/KeySmall" app:icon="@drawable/ic_tv" app:iconPadding="0dp" />
+            <Button android:id="@+id/k_recents" style="@style/KeySmall" app:icon="@drawable/ic_recents" app:iconPadding="0dp" />
+            <Button android:id="@+id/k_notif" style="@style/KeySmall" app:icon="@drawable/ic_bell" app:iconPadding="0dp" />
+            <Button android:id="@+id/k_settings" style="@style/KeySmall" app:icon="@drawable/ic_settings" app:iconPadding="0dp" />
+            <Button android:id="@+id/k_power" style="@style/KeySmall" app:icon="@drawable/ic_power" app:iconPadding="0dp" app:iconTint="@color/bad" />
+        </LinearLayout>
+
+        <!-- keyboard -->
+        <TextView style="@style/Section" android:text="@string/keyboard" />
+        <LinearLayout style="@style/Card">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <EditText android:id="@+id/kb_input" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
+                    android:hint="@string/kb_hint" android:imeOptions="actionSend" android:inputType="text" />
+                <Button android:id="@+id/kb_voice" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                    android:layout_marginStart="8dp" app:icon="@drawable/ic_mic" />
+                <Button android:id="@+id/kb_send" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
+                    app:backgroundTint="@color/accent" app:icon="@drawable/ic_send" app:iconTint="@color/on_accent" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:layout_marginHorizontal="-4dp">
+                <Button android:id="@+id/kb_backspace" style="@style/KeySmall" android:text="@string/kb_delete" app:icon="@drawable/ic_backspace" />
+                <Button android:id="@+id/kb_enter" style="@style/KeySmall" android:text="Enter" app:icon="@drawable/ic_enter" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
