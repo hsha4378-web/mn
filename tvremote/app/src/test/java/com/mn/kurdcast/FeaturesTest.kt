@@ -1,0 +1,69 @@
+package com.mn.kurdcast
+
+import com.mn.kurdcast.common.AdBlock
+import com.mn.kurdcast.common.M3u
+import com.mn.kurdcast.common.Site
+import com.mn.kurdcast.common.Subs
+import com.mn.kurdcast.common.UrlUtil
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FeaturesTest {
+    @Test fun nextEpisodeFromKeyword() {
+        assertEquals("https://s.com/show/episode-6", UrlUtil.nextEpisode("https://s.com/show/episode-5"))
+        assertEquals("https://s.com/x/ep09.mp4", UrlUtil.nextEpisode("https://s.com/x/ep08.mp4"))
+        assertEquals("https://s.com/x/ep07.mp4", UrlUtil.nextEpisode("https://s.com/x/ep08.mp4", -1))
+        assertEquals(12, UrlUtil.episodeNumber("https://s.com/drama-2024/episode-12/"))
+    }
+
+    @Test fun nextEpisodeFallsBackToLastNumber() {
+        assertEquals("https://s.com/series/kurd/3", UrlUtil.nextEpisode("https://s.com/series/kurd/2"))
+    }
+
+    @Test fun parsesM3u() {
+        val list = M3u.parse("#EXTM3U\n#EXTINF:-1 tvg-logo=\"http://l/a.png\" group-title=\"News\",Rudaw, HD\nhttp://x/rudaw.m3u8\n#EXTINF:-1,K24\nhttp://x/k24.m3u8\n")
+        assertEquals(2, list.size)
+        assertEquals("Rudaw, HD", list[0].name)
+        assertEquals("News", list[0].group)
+        assertEquals("http://l/a.png", list[0].logo)
+        assertEquals("http://x/k24.m3u8", list[1].url)
+    }
+
+    @Test fun parsesSrtAndWindows1256() {
+        val srt = "1\r\n00:00:01,000 --> 00:00:02,500\r\nسڵاو\r\n\r\n2\r\n00:00:03,000 --> 00:00:04,000\r\nLine <i>two</i>\r\n"
+        val cues = Subs.parse(Subs.decode(srt.toByteArray()))
+        assertEquals(2, cues.size)
+        assertEquals(1000L, cues[0].start)
+        assertEquals("سڵاو", Subs.at(cues, 1500))
+        assertEquals("", Subs.at(cues, 2700))
+        val arabic = "مرحبا".toByteArray(charset("windows-1256"))
+        assertEquals("مرحبا", Subs.decode(arabic))
+    }
+
+    @Test fun parsesVtt() {
+        val cues = Subs.parse("WEBVTT\n\n00:01.000 --> 00:02.000\nHi\n")
+        assertEquals(1, cues.size)
+        assertEquals(1000L, cues[0].start)
+    }
+
+    @Test fun adBlockMatchesParents() {
+        assertTrue(AdBlock.isAd("https://a.b.doubleclick.net/x"))
+        assertFalse(AdBlock.isAd("https://kurdcinama.com/film"))
+        val set = AdBlock.parse("# c\n0.0.0.0 ads.example.com\n127.0.0.1 localhost\n0.0.0.0 t.co # x\n")
+        assertTrue("ads.example.com" in set)
+        assertFalse("localhost" in set)
+    }
+
+    @Test fun siteMatchesSubdomains() {
+        val s = Site("k", "Kurd", "https://kurdcinama.com")
+        assertTrue(s.matches("https://www.kurdcinama.com/movie/1"))
+        assertTrue(s.matches("https://m.kurdcinama.com/"))
+        assertFalse(s.matches("https://other.com/kurdcinama.com"))
+        assertFalse(Site("x", "X", "").matches("https://a.com"))
+        assertTrue(Site.isSearchPage("https://www.google.com/search?q=a"))
+        assertNull(null)
+    }
+}

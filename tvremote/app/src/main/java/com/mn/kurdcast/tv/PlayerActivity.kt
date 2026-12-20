@@ -2,159 +2,125 @@ package com.mn.kurdcast.tv
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.view.KeyEvent
-import android.view.View
-import android.view.WindowManager
-import android.widget.TextView
 import androidx.annotation.OptIn
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
-import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.Diag
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.UrlUtil
-import org.json.JSONObject
 
-/** Native full-screen player for direct links: HLS (m3u8), DASH, MP4, MKV, WebM, … */
+/** ExoPlayer: HLS (m3u8), DASH, MP4, MKV, WebM… Hands over to VLC when the device cannot decode the file. */
 @OptIn(UnstableApi::class)
-class PlayerActivity : AppCompatActivity(), RemoteScreen {
-    override val screenKind = Protocol.SCREEN_PLAYER
+class PlayerActivity : BasePlayerActivity() {
+    override val engineName = "exo"
     private lateinit var view: PlayerView
-    private lateinit var osd: TextView
-    private lateinit var info: TextView
     private var player: ExoPlayer? = null
-    private val h = Handler(Looper.getMainLooper())
-    private lateinit var prefs: Prefs
-
-    private var url = ""
-    private var title = ""
-    private var mode = Protocol.MODE_AUTO
-    private var headers = JSONObject()
-    private var ua = ""
-    private var sub = ""
     private var forceHls = false
-    private var lastError = ""
     private var resize = 0
+    private var audioChecked = false
     private val resizeModes = intArrayOf(AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_ZOOM, AspectRatioFrameLayout.RESIZE_MODE_FILL)
-    private val hideOsd = Runnable { osd.visibility = View.GONE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_player)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        prefs = Prefs(this)
         view = findViewById(R.id.player_view)
-        osd = findViewById(R.id.osd)
-        info = findViewById(R.id.info)
         view.setShowSubtitleButton(true)
         view.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> info.visibility = v })
-        immersive()
-        TvService.start(this)
-        load(intent)
+        setupCommon()
     }
 
-    private fun immersive() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        saveResume()
-        load(intent)
-    }
-
-    private fun load(i: Intent) {
-        url = i.getStringExtra("url").orEmpty()
-        title = i.getStringExtra("title").orEmpty().ifBlank { UrlUtil.titleOf(url) }
-        mode = i.getStringExtra("mode") ?: Protocol.MODE_AUTO
-        ua = i.getStringExtra("ua").orEmpty()
-        sub = i.getStringExtra("sub").orEmpty()
-        headers = try { JSONObject(i.getStringExtra("headers").orEmpty().ifBlank { "{}" }) } catch (e: Exception) { JSONObject() }
-        i.getStringExtra("referer")?.takeIf { it.isNotBlank() }?.let { if (!headers.has("Referer")) headers.put("Referer", it) }
+    override fun engineStart(startMs: Long) {
         forceHls = false
-        info.text = title
-        var start = i.getLongExtra("start", 0)
-        if (start <= 0) {
-            start = prefs.resumeOf(url)
-            if (start > 0) showOsd(getString(R.string.player_resume, UrlUtil.formatTime(start)))
-        }
-        build(start)
+        build(startMs)
     }
 
     private fun build(startMs: Long) {
         player?.release()
         lastError = ""
+        audioChecked = false
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
-            .setUserAgent(ua.ifBlank { Protocol.DESKTOP_UA })
+            .setUserAgent(item.optString("ua").ifBlank { Protocol.DESKTOP_UA })
         val map = HashMap<String, String>()
         headers.keys().forEach { k -> if (!k.equals("User-Agent", true)) map[k] = headers.optString(k) }
         http.setDefaultRequestProperties(map)
-        val p = ExoPlayer.Builder(this)
+        // prefer the device's decoders, fall back to the software ones (old TV boxes)
+        val renderers = DefaultRenderersFactory(this).setEnableDecoderFallback(true)
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        val p = ExoPlayer.Builder(this, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)))
             .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
             .build()
         player = p
         view.player = p
         view.resizeMode = resizeModes[resize]
+        applyEngineSubStyle()
         val b = MediaItem.Builder().setUri(Uri.parse(url))
         if (forceHls) b.setMimeType(MimeTypes.APPLICATION_M3U8)
         else when (UrlUtil.mediaKind(url)) {
             "HLS" -> b.setMimeType(MimeTypes.APPLICATION_M3U8)
             "DASH" -> b.setMimeType(MimeTypes.APPLICATION_MPD)
         }
-        if (sub.isNotBlank()) {
-            b.setSubtitleConfigurations(listOf(MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
-                .setMimeType(UrlUtil.subtitleMime(sub)).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).setLanguage("ku").build()))
-        }
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = onError(error)
-            override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_ENDED) prefs.setResume(url, 0)
-            }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) onEnded() }
+            override fun onTracksChanged(tracks: Tracks) = checkTracks(tracks)
+            override fun onIsPlayingChanged(isPlaying: Boolean) { TvHub.onChanged?.invoke() }
         })
         p.setMediaItem(b.build(), startMs.coerceAtLeast(0))
         p.prepare()
         p.playWhenReady = true
     }
 
+    /** Sound (AC3/DTS/…) or picture (HEVC on old boxes) the device cannot play: VLC can. */
+    private fun checkTracks(tracks: Tracks) {
+        if (audioChecked || tracks.groups.isEmpty()) return
+        audioChecked = true
+        val audio = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+        val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+        val noAudio = audio.isNotEmpty() && audio.none { g -> (0 until g.length).any { g.isTrackSupported(it) } }
+        val noVideo = video.isNotEmpty() && video.none { g -> (0 until g.length).any { g.isTrackSupported(it) } }
+        if ((noAudio || noVideo) && prefs.engine != "exo") {
+            showOsd(getString(R.string.switch_vlc))
+            switchEngine("vlc", if (noAudio) "audio codec" else "video codec")
+        }
+    }
+
     private fun onError(e: PlaybackException) {
+        Diag.log("exo", "error ${e.errorCodeName}")
         val sourceProblem = e.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
             e.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
         if (sourceProblem && !forceHls && UrlUtil.mediaKind(url) != "HLS") {
-            // links without an extension are often HLS
-            forceHls = true
+            forceHls = true // links without an extension are often HLS
             build(0)
             return
         }
+        val decoder = e.errorCode in listOf(
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FAILED, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+        )
         lastError = e.errorCodeName
-        if (mode == Protocol.MODE_AUTO && (sourceProblem || e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)) {
-            // not a video: it is a web page, open it in the browser
+        if ((decoder || sourceProblem) && prefs.engine != "exo") { switchEngine("vlc", e.errorCodeName); return }
+        if (item.optString("mode") == Protocol.MODE_AUTO && (sourceProblem || e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)) {
+            // not a video: it is a web page
             startActivity(Intent(this, BrowserActivity::class.java).putExtra("url", url).putExtra("title", title))
             finish()
             return
@@ -162,45 +128,31 @@ class PlayerActivity : AppCompatActivity(), RemoteScreen {
         showOsd(getString(R.string.player_error, e.errorCodeName), 15000)
     }
 
-    private fun showOsd(text: String, ms: Long = 2000) {
-        osd.text = text
-        osd.visibility = View.VISIBLE
-        h.removeCallbacks(hideOsd)
-        h.postDelayed(hideOsd, ms)
-    }
+    override fun engineRelease() { player?.release(); player = null }
+    override val position get() = player?.currentPosition ?: 0
+    override val duration get() = player?.duration?.takeIf { it != C.TIME_UNSET } ?: -1
+    override var playing: Boolean
+        get() = player?.let { it.playWhenReady && it.playbackState != Player.STATE_ENDED } ?: false
+        set(v) { player?.let { if (v && it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.playWhenReady = v } }
+    override val buffering get() = player?.playbackState == Player.STATE_BUFFERING
+    override val live get() = player?.isCurrentMediaItemLive ?: false
+    override fun seekTo(ms: Long) { player?.seekTo(ms) }
+    override var speed: Float
+        get() = player?.playbackParameters?.speed ?: 1f
+        set(v) { player?.setPlaybackSpeed(v) }
 
-    private fun seekRel(ms: Long) {
-        val p = player ?: return
-        val dur = p.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
-        p.seekTo((p.currentPosition + ms).coerceIn(0, dur))
-        showOsd((if (ms >= 0) "⏩ +" else "⏪ −") + (Math.abs(ms) / 1000) + "s   " + UrlUtil.formatTime(p.currentPosition) + " / " + UrlUtil.formatTime(dur.takeIf { it != Long.MAX_VALUE } ?: -1))
-    }
-
-    private fun toggle() {
-        val p = player ?: return
-        if (p.playbackState == Player.STATE_ENDED) p.seekTo(0)
-        p.playWhenReady = !p.playWhenReady
-        showOsd(if (p.playWhenReady) "▶" else "⏸")
-    }
-
-    /** Next audio / subtitle track; subtitles also have "off". Returns the new track's name. */
-    private fun cycleTrack(type: Int): String {
+    private fun cycle(type: Int): String {
         val p = player ?: return ""
-        val opts = ArrayList<Pair<androidx.media3.common.Tracks.Group?, Int>>()
+        val opts = ArrayList<Pair<Tracks.Group?, Int>>()
         for (g in p.currentTracks.groups) if (g.type == type) for (i in 0 until g.length) if (g.isTrackSupported(i)) opts.add(g to i)
         if (type == C.TRACK_TYPE_TEXT) opts.add(0, null to -1)
         if (opts.size <= 1 && type != C.TRACK_TYPE_TEXT) return getString(R.string.player_one_track)
-        val textOff = p.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        val cur = opts.indexOfFirst { (g, i) -> if (g == null) textOff || p.currentTracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected } else !textOff && g.isTrackSelected(i) }
+        val off = p.trackSelectionParameters.disabledTrackTypes.contains(type)
+        val cur = opts.indexOfFirst { (g, i) -> if (g == null) off || p.currentTracks.groups.none { it.type == type && it.isSelected } else !off && g.isTrackSelected(i) }
         val (g, i) = opts[(cur + 1) % opts.size]
         val b = p.trackSelectionParameters.buildUpon()
-        if (g == null) {
-            b.setTrackTypeDisabled(type, true)
-            p.trackSelectionParameters = b.build()
-            return getString(R.string.player_sub_off)
-        }
-        b.setTrackTypeDisabled(type, false).setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
-        p.trackSelectionParameters = b.build()
+        if (g == null) { p.trackSelectionParameters = b.setTrackTypeDisabled(type, true).build(); return getString(R.string.player_sub_off) }
+        p.trackSelectionParameters = b.setTrackTypeDisabled(type, false).setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
         val f = g.getTrackFormat(i)
         return f.label ?: f.language ?: "#${opts.indexOf(g to i) + 1}"
     }
@@ -214,89 +166,24 @@ class PlayerActivity : AppCompatActivity(), RemoteScreen {
         return ""
     }
 
-    // ---------- remote ----------
-    override fun onRemoteCommand(a: String, cmd: JSONObject): Boolean {
-        val p = player ?: return false
-        when (a) {
-            "media" -> when (cmd.optString("m")) {
-                "toggle" -> toggle()
-                "play" -> p.playWhenReady = true
-                "pause" -> p.playWhenReady = false
-                "stop" -> { prefs.setResume(url, p.currentPosition); finish() }
-                "seek" -> { p.seekTo(cmd.optLong("v").coerceAtLeast(0)); showOsd(UrlUtil.formatTime(cmd.optLong("v"))) }
-                "rel" -> seekRel(cmd.optLong("v"))
-                "speed" -> { val s = cmd.optDouble("v", 1.0).toFloat().coerceIn(0.25f, 3f); p.setPlaybackSpeed(s); showOsd("${s}x") }
-                "audio" -> showOsd("🔈 " + cycleTrack(C.TRACK_TYPE_AUDIO))
-                "sub" -> showOsd("💬 " + cycleTrack(C.TRACK_TYPE_TEXT))
-                "resize" -> { resize = (resize + 1) % resizeModes.size; view.resizeMode = resizeModes[resize]; showOsd(getString(listOf(R.string.resize_fit, R.string.resize_zoom, R.string.resize_fill)[resize])) }
-                "info" -> view.showController()
-                "restart" -> build(0)
-                else -> return false
-            }
-            "key" -> {
-                if (view.isControllerFullyVisible) {
-                    if (cmd.optString("k") == "back") { view.hideController(); return true }
-                    return false // let the key move the focus between the player buttons
-                }
-                when (cmd.optString("k")) {
-                    "left" -> seekRel(-10_000)
-                    "right" -> seekRel(10_000)
-                    "ok" -> toggle()
-                    "up", "down", "menu" -> view.showController()
-                    "back" -> { saveResume(); finish() }
-                    else -> return false
-                }
-            }
-            else -> return false
-        }
-        return true
+    override fun cycleAudio() = cycle(C.TRACK_TYPE_AUDIO)
+    override fun cycleEmbeddedSub() = cycle(C.TRACK_TYPE_TEXT)
+    override fun audioName() = trackName(C.TRACK_TYPE_AUDIO)
+    override fun embeddedSubName() = trackName(C.TRACK_TYPE_TEXT)
+    override fun cycleResize(): String {
+        resize = (resize + 1) % resizeModes.size
+        view.resizeMode = resizeModes[resize]
+        return getString(listOf(R.string.resize_fit, R.string.resize_zoom, R.string.resize_fill)[resize])
     }
+    override fun embeddedSubDelay(ms: Long) = false
+    override fun controlsVisible() = view.isControllerFullyVisible
+    override fun showControls() = view.showController()
+    override fun hideControls() = view.hideController()
 
-    override fun fillStatus(o: JSONObject) {
-        val p = player
-        o.put("title", title).put("url", url)
-        if (p == null) return
-        o.put("playing", p.playWhenReady && p.playbackState != Player.STATE_ENDED)
-        o.put("buffering", p.playbackState == Player.STATE_BUFFERING)
-        o.put("pos", p.currentPosition)
-        o.put("dur", if (p.duration == C.TIME_UNSET) -1 else p.duration)
-        o.put("speed", p.playbackParameters.speed.toDouble())
-        o.put("audio", trackName(C.TRACK_TYPE_AUDIO)).put("sub", trackName(C.TRACK_TYPE_TEXT))
-        o.put("live", p.isCurrentMediaItemLive)
-        if (lastError.isNotEmpty()) o.put("error", lastError)
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // TV remote: left/right seek and OK pauses while the controls are hidden
-        if (event.action == KeyEvent.ACTION_DOWN && !view.isControllerFullyVisible) {
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> { seekRel(if (event.repeatCount > 3) -30_000 else -10_000); return true }
-                KeyEvent.KEYCODE_DPAD_RIGHT -> { seekRel(if (event.repeatCount > 3) 30_000 else 10_000); return true }
-                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { toggle(); view.showController(); return true }
-            }
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    private fun saveResume() {
-        val p = player ?: return
-        val d = p.duration
-        if (d == C.TIME_UNSET || d < 120_000) return
-        val pos = p.currentPosition
-        prefs.setResume(url, if (pos > 30_000 && pos < d - 60_000) pos else 0)
-    }
-
-    override fun onResume() { super.onResume(); TvHub.screen = this; immersive() }
-    override fun onPause() {
-        super.onPause()
-        if (TvHub.screen === this) TvHub.screen = null
-        saveResume()
-        if (Build.VERSION.SDK_INT < 24 || !isInMultiWindowMode) player?.playWhenReady = false
-    }
-
-    override fun onDestroy() {
-        player?.release(); player = null
-        h.removeCallbacksAndMessages(null)
-        super.onDestroy()
+    override fun applyEngineSubStyle() {
+        val sv = view.subtitleView ?: return
+        sv.setStyle(CaptionStyleCompat(prefs.subColor, if (prefs.subBg) 0x99000000.toInt() else 0, 0,
+            if (prefs.subBg) CaptionStyleCompat.EDGE_TYPE_NONE else CaptionStyleCompat.EDGE_TYPE_OUTLINE, 0xFF000000.toInt(), null))
+        sv.setFixedTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, prefs.subSize.toFloat())
     }
 }

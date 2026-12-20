@@ -105,8 +105,50 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
         renderRecent()
     }
 
+    private var lastLists = ""
+    private fun renderLists() {
+        val cont = prefs.continueList()
+        val sig = TvHub.sites.joinToString { it.url + it.name } + cont.joinToString { it.optString("url") + it.optLong("pos") / 60000 } + Channels.hash
+        if (sig == lastLists) return
+        lastLists = sig
+        val sitesBox = findViewById<LinearLayout>(R.id.sites_list)
+        sitesBox.removeAllViews()
+        for (site in TvHub.sites) {
+            val b = LayoutInflater.from(this).inflate(R.layout.item_tv_chip, sitesBox, false) as Button
+            b.text = site.name.substringBefore(" · ")
+            b.setOnClickListener {
+                if (site.url.isNotBlank()) TvHub.open(JSONObject().put("url", site.url).put("mode", Protocol.MODE_BROWSER))
+                else startActivity(Intent(this, BrowserActivity::class.java).putExtra("url", com.mn.kurdcast.common.Site.searchUrl(site)).putExtra("learnSite", site.id))
+            }
+            sitesBox.addView(b)
+        }
+        val contBox = findViewById<LinearLayout>(R.id.continue_list)
+        contBox.removeAllViews()
+        findViewById<View>(R.id.continue_title).visibility = if (cont.isEmpty()) View.GONE else View.VISIBLE
+        for (c in cont.take(10)) {
+            val row = LayoutInflater.from(this).inflate(R.layout.item_tv_link, contBox, false)
+            row.findViewById<TextView>(R.id.title).text = "⏯ " + c.optString("title")
+            val pct = if (c.optLong("dur") > 0) (100 * c.optLong("pos") / c.optLong("dur")) else 0
+            row.findViewById<TextView>(R.id.subtitle).text = UrlUtil.formatTime(c.optLong("pos")) + " / " + UrlUtil.formatTime(c.optLong("dur")) + "  (" + pct + "%)"
+            row.setOnClickListener { TvHub.open(JSONObject(c.toString()).put("start", c.optLong("pos")).put("mode", Protocol.MODE_PLAYER)) }
+            contBox.addView(row)
+        }
+        val chBox = findViewById<LinearLayout>(R.id.channels_list)
+        chBox.removeAllViews()
+        val chs = Channels.list
+        findViewById<View>(R.id.channels_title).visibility = if (chs.isEmpty()) View.GONE else View.VISIBLE
+        chs.take(200).forEachIndexed { i, c ->
+            val row = LayoutInflater.from(this).inflate(R.layout.item_tv_link, chBox, false)
+            row.findViewById<TextView>(R.id.title).text = "📡 ${i + 1}. " + c.name
+            row.findViewById<TextView>(R.id.subtitle).text = c.group.ifBlank { UrlUtil.host(c.url) }
+            row.setOnClickListener { TvHub.playChannel(i) }
+            chBox.addView(row)
+        }
+    }
+
     private var lastRecent = ""
     private fun renderRecent() {
+        renderLists()
         val items = prefs.list("tv_history")
         val sig = items.joinToString { it.optString("url") }
         if (sig == lastRecent) return
@@ -133,6 +175,6 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
     }
     override fun fillStatus(o: JSONObject) { o.put("title", getString(R.string.app_name)) }
 
-    override fun onResume() { super.onResume(); TvHub.screen = this; lastRecent = "-"; h.post(tick) }
+    override fun onResume() { super.onResume(); TvHub.screen = this; lastRecent = "-"; lastLists = "-"; h.post(tick) }
     override fun onPause() { super.onPause(); if (TvHub.screen === this) TvHub.screen = null; h.removeCallbacks(tick) }
 }

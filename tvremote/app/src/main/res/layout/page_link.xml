@@ -9,6 +9,7 @@
             <EditText android:id="@+id/url_input" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
                 android:hint="@string/link_hint" android:imeOptions="actionGo" android:inputType="textUri" android:maxLines="3"
                 android:textDirection="ltr" />
+            <Button android:id="@+id/btn_voice_link" style="@style/Key" android:layout_width="wrap_content" android:layout_weight="0" android:text="🎤" />
             <Button android:id="@+id/btn_paste" style="@style/Key" android:layout_width="wrap_content" android:layout_weight="0" android:text="📋" />
         </LinearLayout>
 
@@ -17,6 +18,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
             <Button android:id="@+id/btn_player" style="@style/Key" android:text="@string/open_player" />
             <Button android:id="@+id/btn_browser" style="@style/Key" android:text="@string/open_browser" />
+            <Button android:id="@+id/btn_queue_add" style="@style/Key" android:layout_width="56dp" android:layout_weight="0" android:text="➕" />
             <Button android:id="@+id/btn_fav" style="@style/Key" android:layout_width="56dp" android:layout_weight="0" android:text="⭐" />
         </LinearLayout>
 
@@ -34,6 +36,25 @@
             <Button android:id="@+id/btn_file" style="@style/Key" android:text="@string/link_file" />
             <Button android:id="@+id/btn_phone_browser" style="@style/Key" android:text="@string/link_phone_browser" />
         </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1" android:text="@string/sites" />
+            <TextView android:id="@+id/btn_add_site" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp"
+                android:layout_marginTop="12dp" android:background="?attr/selectableItemBackground" android:text="@string/site_add" android:textColor="@color/accent" />
+        </LinearLayout>
+        <com.google.android.material.chip.ChipGroup android:id="@+id/sites_list" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sites_help"
+            android:textColor="@color/text2" android:textSize="12sp" />
+
+        <TextView android:id="@+id/continue_title" style="@style/Section" android:text="@string/continue_watching" android:visibility="gone" />
+        <LinearLayout android:id="@+id/continue_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/queue_title" style="@style/Section" android:layout_width="0dp" android:layout_weight="1" />
+            <TextView android:id="@+id/btn_queue_clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp"
+                android:layout_marginTop="12dp" android:background="?attr/selectableItemBackground" android:text="@string/clear" android:textColor="@color/text2" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/queue_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
         <TextView style="@style/Section" android:text="@string/favorites" />
         <TextView android:id="@+id/fav_empty" android:layout_width="match_parent" android:layout_height="wrap_content"

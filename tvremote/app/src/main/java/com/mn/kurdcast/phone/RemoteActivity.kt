@@ -36,7 +36,9 @@ import com.mn.kurdcast.BuildConfig
 import com.mn.kurdcast.LaunchActivity
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.M3u
 import com.mn.kurdcast.common.Protocol
+import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.UrlUtil
 import com.mn.kurdcast.tv.TvHomeActivity
 import org.json.JSONArray
@@ -58,7 +60,22 @@ class RemoteActivity : AppCompatActivity() {
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) sendLocalFile(uri)
     }
-    private val pickDevice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refreshHeader(); poll() }
+    private val pickDevice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        refreshHeader(); sitesSynced = false; TvClient.disconnect(); TvClient.connect(); poll()
+    }
+    private var voiceTarget: ((String) -> Unit)? = null
+    private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val text = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (r.resultCode == RESULT_OK && !text.isNullOrBlank()) voiceTarget?.invoke(text)
+    }
+    private val pickM3u = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) TvClient.async {
+            val text = try { contentResolver.openInputStream(uri)?.use { com.mn.kurdcast.common.Subs.decode(it.readBytes()) } } catch (e: Exception) { null }
+            TvClient.ui { importChannels(text) }
+        }
+    }
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var sitesSynced = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +91,12 @@ class RemoteActivity : AppCompatActivity() {
         setupLink()
         setupMouse()
         setupApps()
+        setupChannels()
+        setupExtras()
         refreshHeader()
+        if (android.os.Build.VERSION.SDK_INT >= 33 && prefs.notifRemote &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         if (!TvClient.configured) pickDevice.launch(Intent(this, DevicesActivity::class.java))
         handleIncoming(intent)
     }
@@ -160,6 +182,10 @@ class RemoteActivity : AppCompatActivity() {
         m.menu.add(0, 4, 0, R.string.menu_vibrate).apply { isCheckable = true; isChecked = prefs.vibrate }
         m.menu.add(0, 5, 0, R.string.menu_ask_share).apply { isCheckable = true; isChecked = prefs.askModeOnShare }
         m.menu.add(0, 6, 0, R.string.menu_stop_file)
+        m.menu.add(0, 9, 0, R.string.menu_player)
+        m.menu.add(0, 10, 0, R.string.menu_notif).apply { isCheckable = true; isChecked = prefs.notifRemote }
+        m.menu.add(0, 11, 0, R.string.menu_voice)
+        m.menu.add(0, 12, 0, R.string.menu_diag)
         m.menu.add(0, 7, 0, R.string.menu_tv_mode)
         m.menu.add(0, 8, 0, R.string.menu_about)
         m.setOnMenuItemClickListener {
@@ -173,6 +199,16 @@ class RemoteActivity : AppCompatActivity() {
                 7 -> AlertDialog.Builder(this).setMessage(R.string.menu_tv_mode_confirm).setPositiveButton(R.string.yes) { _, _ ->
                     prefs.role = LaunchActivity.ROLE_TV; startActivity(Intent(this, TvHomeActivity::class.java)); finish()
                 }.setNegativeButton(R.string.no, null).show()
+                9 -> playerSettings()
+                10 -> { prefs.notifRemote = !prefs.notifRemote; if (!prefs.notifRemote) RemoteNotifier.hide(this) }
+                11 -> {
+                    val codes = arrayOf("ckb-IQ", "ar-IQ", "en-US", "fa-IR", "tr-TR")
+                    val names = arrayOf("کوردی (سۆرانی)", "العربية", "English", "فارسی", "Türkçe")
+                    AlertDialog.Builder(this).setTitle(R.string.menu_voice).setSingleChoiceItems(names, codes.indexOf(prefs.voiceLang)) { d, w ->
+                        prefs.voiceLang = codes[w]; d.dismiss()
+                    }.show()
+                }
+                12 -> startActivity(Intent(this, DiagnosticsActivity::class.java))
                 8 -> AlertDialog.Builder(this).setTitle(R.string.app_name)
                     .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME)).setPositiveButton(R.string.ok, null).show()
             }
@@ -182,21 +218,21 @@ class RemoteActivity : AppCompatActivity() {
     }
 
     // ---------- tabs ----------
-    private val pages = intArrayOf(R.id.page_remote, R.id.page_link, R.id.page_mouse, R.id.page_apps)
+    private val pages = intArrayOf(R.id.page_remote, R.id.page_link, R.id.page_mouse, R.id.page_apps, R.id.page_channels)
     private fun setupTabs() {
         val tabs = findViewById<TabLayout>(R.id.tabs)
-        listOf(R.string.tab_remote, R.string.tab_link, R.string.tab_mouse, R.string.tab_apps).forEach { tabs.addTab(tabs.newTab().setText(it)) }
+        listOf(R.string.tab_remote, R.string.tab_link, R.string.tab_mouse, R.string.tab_apps, R.string.tab_channels).forEach { tabs.addTab(tabs.newTab().setText(it)) }
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(t: TabLayout.Tab) {
                 pages.forEachIndexed { i, id -> findViewById<View>(id).visibility = if (i == t.position) View.VISIBLE else View.GONE }
                 prefs.sp.edit().putInt("tab", t.position).apply()
                 if (t.position == 3 && appsLoaded.not()) loadApps()
-                if (t.position == 1) renderLists()
+                if (t.position == 1) { renderLists(); loadTvLists() }
             }
             override fun onTabUnselected(t: TabLayout.Tab) {}
             override fun onTabReselected(t: TabLayout.Tab) {}
         })
-        tabs.getTabAt(prefs.sp.getInt("tab", 0).coerceIn(0, 3))?.select()
+        tabs.getTabAt(prefs.sp.getInt("tab", 0).coerceIn(0, 4))?.select()
         pages.forEachIndexed { i, id -> findViewById<View>(id).visibility = if (i == tabs.selectedTabPosition) View.VISIBLE else View.GONE }
     }
 
@@ -212,6 +248,11 @@ class RemoteActivity : AppCompatActivity() {
         bind(R.id.b_sub) { media("sub") }
         bind(R.id.b_resize) { media("resize") }
         bind(R.id.b_stop) { media("stop") }
+        bind(R.id.b_prev) { media("prev") }
+        bind(R.id.b_next) { media("next") }
+        bind(R.id.b_engine) { media("engine") }
+        findViewById<View>(R.id.b_sleep).setOnClickListener { sleepDialog() }
+        findViewById<View>(R.id.b_subset).setOnClickListener { subtitleDialog() }
         findViewById<View>(R.id.b_speed).setOnClickListener {
             val names = speeds.map { s -> "${s}x" }.toTypedArray()
             AlertDialog.Builder(this).setTitle(R.string.speed).setItems(names) { _, i -> send(media("speed", speeds[i])) }.show()
@@ -247,13 +288,16 @@ class RemoteActivity : AppCompatActivity() {
         card.visibility = if (hasMedia || screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.now_title).text = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
         val isPlayer = screen == Protocol.SCREEN_PLAYER
-        listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }
+        listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize, R.id.b_engine, R.id.b_subset).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }
         val extra = StringBuilder(if (isPlayer) "🎬 " else "🌐 ")
         extra.append(UrlUtil.host(s.optString("url")))
         if (s.optBoolean("buffering")) extra.append(" · ").append(getString(R.string.buffering))
         s.optString("audio").takeIf { it.isNotBlank() }?.let { extra.append(" · 🔈").append(it) }
         s.optString("sub").takeIf { it.isNotBlank() }?.let { extra.append(" · 💬").append(it) }
         if (s.has("error")) extra.append(" · ⚠ ").append(s.optString("error"))
+        if (isPlayer) extra.append(" · ").append(if (s.optString("engine") == "vlc") "VLC" else "Exo")
+        s.optString("site").takeIf { it.isNotBlank() }?.let { extra.append(" · ").append(it.substringBefore(" · ")) }
+        if (s.has("countdown")) extra.append(" · ⏭ ").append(s.optInt("countdown"))
         findViewById<TextView>(R.id.now_sub).text = extra
         findViewById<Button>(R.id.b_play).text = if (s.optBoolean("playing")) "⏸" else "▶"
         findViewById<Button>(R.id.b_speed).text = "${s.optDouble("speed", 1.0)}x"
@@ -276,6 +320,8 @@ class RemoteActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.time_dur).text = ""
         }
         renderFound(s.optJSONArray("media"), screen == Protocol.SCREEN_BROWSER)
+        renderEpisodes(s.optJSONArray("episodes"), screen == Protocol.SCREEN_BROWSER)
+        renderExtras(s)
         findViewById<Button>(R.id.w_cursor).text = getString(if (s.optBoolean("cursor", true)) R.string.w_cursor_hide else R.string.w_cursor_show)
         findViewById<Button>(R.id.w_desktop).text = getString(if (s.optBoolean("desktop")) R.string.w_mobile else R.string.w_desktop)
     }
@@ -286,6 +332,8 @@ class RemoteActivity : AppCompatActivity() {
     }
 
     private fun poll() {
+        if (TvClient.wsOpen) return
+        if (TvClient.configured) TvClient.connect()
         if (inFlight || !TvClient.configured) { if (!TvClient.configured) renderStatus(null); return }
         inFlight = true
         TvClient.async {
@@ -310,6 +358,8 @@ class RemoteActivity : AppCompatActivity() {
         super.onResume()
         polling = true
         refreshHeader()
+        TvClient.onStatus = { st -> failures = 0; renderStatus(st) }
+        TvClient.connect()
         h.post(pollTask)
     }
 
@@ -317,6 +367,8 @@ class RemoteActivity : AppCompatActivity() {
         super.onPause()
         polling = false
         h.removeCallbacks(pollTask)
+        TvClient.onStatus = null
+        TvClient.disconnect()
     }
 
     override fun onDestroy() { rediscovery?.stop(); super.onDestroy() }
@@ -350,6 +402,28 @@ class RemoteActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.kb_send).setOnClickListener { buzz(it); sendText() }
         input.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { sendText(); true } else false }
+        findViewById<View>(R.id.kb_voice).setOnClickListener {
+            listen { t -> send(JSONObject().put("a", "text").put("t", t)) { Toast.makeText(this, "🎤 $t", Toast.LENGTH_SHORT).show() } }
+        }
+        val pad = findViewById<GesturePadView>(R.id.gesture_pad)
+        pad.onKey = { k -> send(key(k)) }
+        val applyPad = {
+            findViewById<View>(R.id.dpad_box).visibility = if (prefs.swipePad) View.GONE else View.VISIBLE
+            pad.visibility = if (prefs.swipePad) View.VISIBLE else View.GONE
+            findViewById<Button>(R.id.btn_pad_mode).setText(if (prefs.swipePad) R.string.pad_buttons else R.string.pad_swipe)
+        }
+        applyPad()
+        findViewById<View>(R.id.btn_pad_mode).setOnClickListener { prefs.swipePad = !prefs.swipePad; applyPad() }
+    }
+
+    /** Speech → text, in the language chosen in the menu. */
+    private fun listen(target: (String) -> Unit) {
+        voiceTarget = target
+        val i = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, prefs.voiceLang)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt))
+        try { voice.launch(i) } catch (e: Exception) { Toast.makeText(this, R.string.voice_missing, Toast.LENGTH_LONG).show() }
     }
 
     // ---------- link tab ----------
@@ -379,6 +453,23 @@ class RemoteActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btn_clear_history).setOnClickListener { prefs.saveList("history", emptyList()); renderLists() }
         input.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_GO) { openLink(Protocol.MODE_AUTO); true } else false }
+        findViewById<View>(R.id.btn_voice_link).setOnClickListener {
+            listen { t ->
+                val u = UrlUtil.extractUrl(t)
+                if (u != null && !t.contains(' ')) input.setText(u)
+                else startActivity(Intent(this, PhoneBrowserActivity::class.java).putExtra("url", t))
+            }
+        }
+        findViewById<View>(R.id.btn_queue_add).setOnClickListener {
+            val u = UrlUtil.normalize(input.text.toString())
+            if (u.isBlank()) return@setOnClickListener
+            send(JSONObject().put("a", "queue").put("op", "add").put("item", JSONObject().put("url", u).put("title", UrlUtil.titleOf(u)).put("mode", Protocol.MODE_AUTO))) {
+                Toast.makeText(this, R.string.queue_added, Toast.LENGTH_SHORT).show(); loadTvLists()
+            }
+        }
+        findViewById<View>(R.id.btn_queue_clear).setOnClickListener { send(JSONObject().put("a", "queue").put("op", "clear")) { loadTvLists() } }
+        findViewById<View>(R.id.btn_add_site).setOnClickListener { editSite(null) }
+        renderSites()
         renderLists()
     }
 
@@ -552,5 +643,274 @@ class RemoteActivity : AppCompatActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // ---------- extras: episodes, sites sync, notification ----------
+    private fun setupExtras() {
+        bind(R.id.w_prev_ep) { web("prev") }
+        bind(R.id.w_next_ep) { web("next") }
+        bind(R.id.w_autoplay) { web("autoplay") }
+    }
+
+    private var lastEpsSig = ""
+    private fun renderEpisodes(arr: JSONArray?, browser: Boolean) {
+        val sig = (arr?.toString() ?: "") + browser
+        if (sig == lastEpsSig) return
+        lastEpsSig = sig
+        val box = findViewById<LinearLayout>(R.id.eps_list)
+        box.removeAllViews()
+        val n = if (browser) arr?.length() ?: 0 else 0
+        findViewById<View>(R.id.eps_title).visibility = if (n > 0) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.eps_title).text = getString(R.string.eps_title, n)
+        for (i in 0 until n) {
+            val o = arr!!.getJSONObject(i)
+            val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
+            row.findViewById<TextView>(R.id.title).text = "🎞 " + o.optString("t")
+            row.findViewById<TextView>(R.id.subtitle).text = o.optString("u")
+            row.setOnClickListener { send(web("open").put("url", o.optString("u")).put("autoplay", true)) }
+            box.addView(row)
+        }
+    }
+
+    private var lastQueue = -1
+    private fun renderExtras(s: JSONObject) {
+        val screen = s.optString("screen")
+        val media = screen == Protocol.SCREEN_PLAYER || screen == Protocol.SCREEN_BROWSER
+        findViewById<View>(R.id.b_prev).visibility = if (media) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.b_next).visibility = if (media) View.VISIBLE else View.GONE
+        val sleep = s.optLong("sleep", 0)
+        findViewById<Button>(R.id.b_sleep).text = if (sleep > 0) "⏾ " + (sleep / 60000 + 1) + "′" else "⏾"
+        findViewById<Button>(R.id.b_engine).text = if (s.optString("engine") == "vlc") "VLC" else "Exo"
+        findViewById<Button>(R.id.w_autoplay).setText(if (s.optBoolean("autoplay")) R.string.w_autoplay_on else R.string.w_autoplay_off)
+        if (s.optInt("queue") != lastQueue) { lastQueue = s.optInt("queue"); if (findViewById<View>(R.id.page_link).visibility == View.VISIBLE) loadTvLists() }
+        if (!sitesSynced) {
+            sitesSynced = true
+            TvClient.cmd(JSONObject().put("a", "sites_set").put("list", JSONArray(Site.toJson(prefs.sites()))))
+        }
+        if (prefs.notifRemote) {
+            if (media) RemoteNotifier.show(this, s.optString("title"), s.optBoolean("playing")) else RemoteNotifier.hide(this)
+        }
+    }
+
+    // ---------- queue + continue watching (kept on the TV) ----------
+    private fun loadTvLists() {
+        if (!TvClient.configured) return
+        TvClient.cmd(JSONObject().put("a", "queue").put("op", "list")) { r -> renderQueue(r.optJSONArray("items") ?: JSONArray()) }
+        TvClient.cmd(JSONObject().put("a", "continue")) { r -> renderContinue(r.optJSONArray("items") ?: JSONArray()) }
+    }
+
+    private fun renderQueue(arr: JSONArray) {
+        val box = findViewById<LinearLayout>(R.id.queue_list)
+        box.removeAllViews()
+        findViewById<TextView>(R.id.queue_title).text = getString(R.string.queue_title, arr.length())
+        findViewById<View>(R.id.btn_queue_clear).visibility = if (arr.length() > 0) View.VISIBLE else View.GONE
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
+            row.findViewById<TextView>(R.id.title).text = "${i + 1}. " + o.optString("title")
+            row.findViewById<TextView>(R.id.subtitle).text = o.optString("url")
+            row.setOnClickListener { send(JSONObject().put("a", "queue").put("op", "play").put("i", i)) { loadTvLists() } }
+            row.setOnLongClickListener { send(JSONObject().put("a", "queue").put("op", "remove").put("i", i)) { loadTvLists() }; true }
+            box.addView(row)
+        }
+    }
+
+    private fun renderContinue(arr: JSONArray) {
+        val box = findViewById<LinearLayout>(R.id.continue_list)
+        box.removeAllViews()
+        findViewById<View>(R.id.continue_title).visibility = if (arr.length() > 0) View.VISIBLE else View.GONE
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val row = LayoutInflater.from(this).inflate(R.layout.item_continue, box, false)
+            row.findViewById<TextView>(R.id.title).text = "⏯ " + o.optString("title")
+            val dur = o.optLong("dur"); val pos = o.optLong("pos")
+            row.findViewById<TextView>(R.id.subtitle).text = UrlUtil.formatTime(pos) + " / " + UrlUtil.formatTime(dur)
+            row.findViewById<android.widget.ProgressBar>(R.id.progress).apply { max = 1000; progress = if (dur > 0) (pos * 1000 / dur).toInt() else 0 }
+            row.setOnClickListener { send(JSONObject(o.toString()).put("a", "open").put("start", pos).put("mode", Protocol.MODE_PLAYER)) }
+            box.addView(row)
+        }
+    }
+
+    // ---------- Kurdish film sites ----------
+    private fun renderSites() {
+        val box = findViewById<com.google.android.material.chip.ChipGroup>(R.id.sites_list)
+        box.removeAllViews()
+        for (site in prefs.sites()) {
+            val c = com.google.android.material.chip.Chip(this)
+            c.text = (if (site.url.isBlank()) "🔎 " else "🎬 ") + site.name.substringBefore(" · ")
+            c.setOnClickListener { openSite(site) }
+            c.setOnLongClickListener { editSite(site); true }
+            box.addView(c)
+        }
+    }
+
+    private fun openSite(site: Site) {
+        val opts = arrayOf(getString(R.string.site_on_tv), getString(R.string.site_on_phone), getString(R.string.site_edit))
+        AlertDialog.Builder(this).setTitle(site.name).setItems(opts) { _, w ->
+            when (w) {
+                0 -> if (site.url.isNotBlank()) openLink(Protocol.MODE_BROWSER, site.url, site.name)
+                     else Toast.makeText(this, R.string.site_find_first, Toast.LENGTH_LONG).show().also {
+                         startActivity(Intent(this, PhoneBrowserActivity::class.java).putExtra("url", Site.searchUrl(site)).putExtra("learnSite", site.id))
+                     }
+                1 -> startActivity(Intent(this, PhoneBrowserActivity::class.java)
+                    .putExtra("url", site.url.ifBlank { Site.searchUrl(site) }).also { if (site.url.isBlank()) it.putExtra("learnSite", site.id) })
+                2 -> editSite(site)
+            }
+        }.show()
+    }
+
+    private fun editSite(site: Site?) {
+        val v = LayoutInflater.from(this).inflate(R.layout.dialog_site, null)
+        val name = v.findViewById<EditText>(R.id.site_name)
+        val url = v.findViewById<EditText>(R.id.site_url)
+        val auto = v.findViewById<CheckBox>(R.id.site_auto)
+        val desk = v.findViewById<CheckBox>(R.id.site_desktop)
+        name.setText(site?.name.orEmpty()); url.setText(site?.url.orEmpty())
+        auto.isChecked = site?.autoPlay ?: true; desk.isChecked = site?.desktop ?: false
+        val b = AlertDialog.Builder(this).setTitle(if (site == null) R.string.site_add else R.string.site_edit).setView(v)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val n = name.text.toString().trim()
+                if (n.isEmpty()) return@setPositiveButton
+                val u = url.text.toString().trim().let { if (it.isEmpty()) "" else UrlUtil.normalize(it) }
+                val updated = Site(site?.id ?: ("s" + System.currentTimeMillis()), n, u, auto.isChecked, desk.isChecked)
+                val list = prefs.sites().toMutableList()
+                val i = list.indexOfFirst { it.id == updated.id }
+                if (i >= 0) list[i] = updated else list.add(updated)
+                saveSites(list)
+            }.setNegativeButton(R.string.cancel, null)
+        if (site != null) b.setNeutralButton(R.string.delete) { _, _ -> saveSites(prefs.sites().filter { it.id != site.id }) }
+        b.show()
+    }
+
+    private fun saveSites(list: List<Site>) {
+        prefs.saveSites(list)
+        renderSites()
+        TvClient.cmd(JSONObject().put("a", "sites_set").put("list", JSONArray(Site.toJson(list))))
+    }
+
+    // ---------- dialogs ----------
+    private fun sleepDialog() {
+        val mins = intArrayOf(0, 15, 30, 45, 60, 90, 120)
+        val names = mins.map { if (it == 0) getString(R.string.sleep_off) else getString(R.string.sleep_min, it) }.toTypedArray()
+        AlertDialog.Builder(this).setTitle(R.string.sleep_title).setItems(names) { _, w -> send(JSONObject().put("a", "sleep").put("min", mins[w])) }.show()
+    }
+
+    private fun subtitleDialog() {
+        val v = LayoutInflater.from(this).inflate(R.layout.dialog_subs, null)
+        val delay = v.findViewById<TextView>(R.id.sub_delay_text)
+        fun show() { delay.text = String.format(java.util.Locale.ROOT, "%+.1f s", status.optLong("subDelay") / 1000.0) }
+        show()
+        fun d(ms: Long) = send(media("subdelay").put("v", ms)) { h.postDelayed({ show() }, 600) }
+        v.findViewById<View>(R.id.sub_minus).setOnClickListener { d(-500) }
+        v.findViewById<View>(R.id.sub_plus).setOnClickListener { d(500) }
+        v.findViewById<View>(R.id.sub_minus5).setOnClickListener { d(-5000) }
+        v.findViewById<View>(R.id.sub_plus5).setOnClickListener { d(5000) }
+        v.findViewById<View>(R.id.sub_reset).setOnClickListener { send(media("subdelay").put("set", 0)) { h.postDelayed({ show() }, 600) } }
+        v.findViewById<View>(R.id.sub_next).setOnClickListener { send(media("sub")) }
+        val sizes = intArrayOf(22, 26, 30, 36, 42, 50)
+        v.findViewById<View>(R.id.sub_size).setOnClickListener {
+            AlertDialog.Builder(this).setItems(sizes.map { "$it" }.toTypedArray()) { _, w -> send(JSONObject().put("a", "prefs").put("subSize", sizes[w])) }.show()
+        }
+        val colors = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFEB3B.toInt(), 0xFF00C8F0.toInt(), 0xFF8BC34A.toInt())
+        v.findViewById<View>(R.id.sub_color).setOnClickListener {
+            val names = arrayOf(getString(R.string.color_white), getString(R.string.color_yellow), getString(R.string.color_cyan), getString(R.string.color_green))
+            AlertDialog.Builder(this).setItems(names) { _, w -> send(JSONObject().put("a", "prefs").put("subColor", colors[w])) }.show()
+        }
+        v.findViewById<CheckBox>(R.id.sub_bg).setOnCheckedChangeListener { _, c -> send(JSONObject().put("a", "prefs").put("subBg", c)) }
+        AlertDialog.Builder(this).setTitle(R.string.sub_settings).setView(v).setPositiveButton(R.string.ok, null).show()
+    }
+
+    private fun playerSettings() {
+        TvClient.cmd(JSONObject().put("a", "prefs")) { r ->
+            if (!r.optBoolean("ok")) { showErr(r.optString("err")); return@cmd }
+            val engines = arrayOf("auto", "exo", "vlc")
+            val names = arrayOf(getString(R.string.engine_auto), "ExoPlayer", "VLC")
+            val v = LayoutInflater.from(this).inflate(R.layout.dialog_player, null)
+            val group = v.findViewById<android.widget.RadioGroup>(R.id.engine_group)
+            names.forEachIndexed { i, n -> group.addView(android.widget.RadioButton(this).apply { text = n; id = 100 + i; isChecked = r.optString("engine") == engines[i] }) }
+            val autoNext = v.findViewById<CheckBox>(R.id.auto_next).apply { isChecked = r.optBoolean("autoNext", true) }
+            val ad = v.findViewById<CheckBox>(R.id.adblock).apply { isChecked = r.optBoolean("adblock", true) }
+            AlertDialog.Builder(this).setTitle(R.string.menu_player).setView(v).setPositiveButton(R.string.ok) { _, _ ->
+                val e = engines.getOrElse(group.checkedRadioButtonId - 100) { "auto" }
+                send(JSONObject().put("a", "prefs").put("engine", e).put("autoNext", autoNext.isChecked).put("adblock", ad.isChecked))
+            }.setNegativeButton(R.string.cancel, null).show()
+        }
+    }
+
+    // ---------- IPTV channels ----------
+    private var channels: List<M3u.Channel> = emptyList()
+    private var shownChannels: List<Pair<Int, M3u.Channel>> = emptyList()
+
+    private fun channelsFile() = java.io.File(filesDir, "phone_channels.json")
+    private fun channelsHash() = channels.size.toString() + "-" + channels.joinToString("") { it.url }.hashCode()
+
+    private fun setupChannels() {
+        channels = try { com.mn.kurdcast.tv.Channels.fromJson(JSONArray(channelsFile().readText())) } catch (e: Exception) { emptyList() }
+        val list = findViewById<RecyclerView>(R.id.ch_list)
+        list.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        list.adapter = ChannelAdapter()
+        findViewById<View>(R.id.btn_ch_file).setOnClickListener { pickM3u.launch("*/*") }
+        findViewById<View>(R.id.btn_ch_url).setOnClickListener {
+            val input = EditText(this).apply { hint = "https://…/playlist.m3u"; inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI; textDirection = View.TEXT_DIRECTION_LTR }
+            AlertDialog.Builder(this).setTitle(R.string.ch_from_url).setView(input).setPositiveButton(R.string.ok) { _, _ ->
+                val u = UrlUtil.normalize(input.text.toString())
+                if (u.isBlank()) return@setPositiveButton
+                Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
+                TvClient.async {
+                    val text = try { Http.request(u, null, null, 15000).let { if (it.code == 200) it.body else null } } catch (e: Exception) { null }
+                    TvClient.ui { importChannels(text) }
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+        }
+        findViewById<View>(R.id.btn_ch_clear).setOnClickListener {
+            channels = emptyList(); channelsFile().delete(); filterChannels()
+        }
+        findViewById<EditText>(R.id.ch_search).addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) = filterChannels()
+            override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+        })
+        filterChannels()
+    }
+
+    private fun importChannels(text: String?) {
+        val list = if (text == null) emptyList() else M3u.parse(text)
+        if (list.isEmpty()) { Toast.makeText(this, R.string.ch_none_found, Toast.LENGTH_LONG).show(); return }
+        channels = list
+        channelsFile().writeText(com.mn.kurdcast.tv.Channels.toJson(list).toString())
+        Toast.makeText(this, getString(R.string.ch_imported, list.size), Toast.LENGTH_LONG).show()
+        filterChannels()
+    }
+
+    private fun filterChannels() {
+        val q = findViewById<EditText>(R.id.ch_search).text.toString().trim().lowercase()
+        shownChannels = channels.mapIndexed { i, c -> i to c }.filter { q.isEmpty() || it.second.name.lowercase().contains(q) || it.second.group.lowercase().contains(q) }
+        findViewById<TextView>(R.id.ch_empty).visibility = if (channels.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<RecyclerView>(R.id.ch_list).adapter?.notifyDataSetChanged()
+    }
+
+    private fun playChannel(i: Int) {
+        val hash = channelsHash()
+        val go = { send(JSONObject().put("a", "channel").put("i", i)) }
+        if (status.optString("chHash") == hash) go()
+        else {
+            Toast.makeText(this, R.string.ch_sending, Toast.LENGTH_SHORT).show()
+            send(JSONObject().put("a", "channels_set").put("hash", hash).put("list", com.mn.kurdcast.tv.Channels.toJson(channels))) { status.put("chHash", hash); go() }
+        }
+    }
+
+    private inner class ChannelAdapter : RecyclerView.Adapter<ChannelAdapter.VH>() {
+        inner class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val title: TextView = v.findViewById(R.id.title)
+            val sub: TextView = v.findViewById(R.id.subtitle)
+        }
+        override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(LayoutInflater.from(p.context).inflate(R.layout.item_link, p, false))
+        override fun getItemCount() = shownChannels.size
+        override fun onBindViewHolder(vh: VH, pos: Int) {
+            val (i, c) = shownChannels[pos]
+            vh.title.text = "📡 ${i + 1}. " + c.name
+            vh.sub.text = c.group.ifBlank { UrlUtil.host(c.url) }
+            vh.itemView.setOnClickListener { buzz(it); playChannel(i) }
+        }
     }
 }

@@ -86,13 +86,52 @@ class Prefs(ctx: Context) {
         return !had
     }
 
-    // resume position per link (TV player)
-    fun resumeOf(url: String): Long = try { JSONObject(sp.getString("resume", "{}")!!).optLong(url.take(300), 0) } catch (e: Exception) { 0 }
-    fun setResume(url: String, ms: Long) {
-        val o = try { JSONObject(sp.getString("resume", "{}")!!) } catch (e: Exception) { JSONObject() }
-        val k = url.take(300)
-        if (ms <= 0) o.remove(k) else o.put(k, ms)
-        if (o.length() > 60) o.keys().asSequence().firstOrNull()?.let { o.remove(it) }
-        sp.edit().putString("resume", o.toString()).apply()
+    // ---- player settings (TV) ----
+    var engine: String
+        get() = sp.getString("engine", "auto") ?: "auto"
+        set(v) = sp.edit().putString("engine", v).apply()
+    var autoNext: Boolean
+        get() = sp.getBoolean("auto_next", true)
+        set(v) = sp.edit().putBoolean("auto_next", v).apply()
+    var subSize: Int
+        get() = sp.getInt("sub_size", 30)
+        set(v) = sp.edit().putInt("sub_size", v).apply()
+    var subColor: Int
+        get() = sp.getInt("sub_color", 0xFFFFFFFF.toInt())
+        set(v) = sp.edit().putInt("sub_color", v).apply()
+    var subBg: Boolean
+        get() = sp.getBoolean("sub_bg", true)
+        set(v) = sp.edit().putBoolean("sub_bg", v).apply()
+
+    // ---- phone settings ----
+    var voiceLang: String
+        get() = sp.getString("voice_lang", "ckb-IQ") ?: "ckb-IQ"
+        set(v) = sp.edit().putString("voice_lang", v).apply()
+    var notifRemote: Boolean
+        get() = sp.getBoolean("notif_remote", true)
+        set(v) = sp.edit().putBoolean("notif_remote", v).apply()
+    var swipePad: Boolean
+        get() = sp.getBoolean("swipe_pad", false)
+        set(v) = sp.edit().putBoolean("swipe_pad", v).apply()
+
+    // ---- sites (both sides) ----
+    fun sites(): List<com.mn.kurdcast.common.Site> = com.mn.kurdcast.common.Site.listFrom(sp.getString("sites", null))
+    fun saveSites(list: List<com.mn.kurdcast.common.Site>) = sp.edit().putString("sites", com.mn.kurdcast.common.Site.toJson(list)).apply()
+
+    // ---- continue watching: {url,title,pos,dur,page,mode,headers,ua,sub,ch,t} ----
+    fun continueList() = list("continue")
+
+    fun resumeOf(url: String): Long = continueList().firstOrNull { it.optString("url") == url }?.optLong("pos", 0) ?: 0
+
+    /** Saves progress; finished (or barely started) videos leave the list. */
+    fun saveProgress(item: JSONObject, pos: Long, dur: Long) {
+        val url = item.optString("url")
+        val l = continueList()
+        l.removeAll { it.optString("url") == url }
+        if (dur > 120_000 && pos > 30_000 && pos < dur - 90_000) {
+            l.add(0, JSONObject(item.toString()).put("pos", pos).put("dur", dur).put("t", System.currentTimeMillis()))
+        }
+        while (l.size > 30) l.removeAt(l.size - 1)
+        saveList("continue", l)
     }
 }

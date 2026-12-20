@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/btn_ch_url" style="@style/KeySmall" android:text="@string/ch_from_url" />
+        <Button android:id="@+id/btn_ch_file" style="@style/KeySmall" android:text="@string/ch_from_file" />
+        <Button android:id="@+id/btn_ch_clear" style="@style/KeySmall" android:layout_width="48dp" android:layout_weight="0" android:text="🗑" />
+    </LinearLayout>
+    <EditText android:id="@+id/ch_search" style="@style/Field" android:layout_marginTop="8dp" android:hint="@string/ch_search" android:inputType="text" />
+    <TextView android:id="@+id/ch_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp"
+        android:text="@string/ch_empty" android:textColor="@color/text2" android:textSize="14sp" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/ch_list" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="8dp" />
+</LinearLayout>

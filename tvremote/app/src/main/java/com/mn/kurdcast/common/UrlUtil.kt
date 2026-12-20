@@ -118,4 +118,49 @@ object UrlUtil {
             }
         } catch (e: NumberFormatException) { null }
     }
+
+    private val episodeWords = Regex("""(?i)(?<![a-z])(episode|episod|ep|part|alqa|elqe|xelek|hal[qg]a|al-?halqa|الحلقة|حلقة|ئەڵقەی|ئەڵقە|ئەلقە|ئەڵقه|ئه‌ڵقه‌|بەشی|بەش|s\d+e)[-_ =./]?(\d{1,3})(?!\d)""")
+
+    /**
+     * Next (delta = 1) or previous (delta = -1) episode of a link, by the episode number in it:
+     * ".../episode-5/" → ".../episode-6/", "...?ep=09" → "...?ep=10", "...-alqa-3" → "...-alqa-4".
+     * Falls back to the last number in the path when it is short (1–3 digits). Null when nothing fits.
+     */
+    fun nextEpisode(url: String, delta: Int = 1): String? {
+        val decoded = try { java.net.URLDecoder.decode(url, "UTF-8") } catch (e: Exception) { url }
+        val src = if (decoded != url && episodeWords.containsMatchIn(decoded) && !episodeWords.containsMatchIn(url)) decoded else url
+        val m = episodeWords.findAll(src).lastOrNull()
+        val group = if (m != null) m.groups[2]!! else {
+            // last short number in the path (not in the host, not a year)
+            val pathStart = src.indexOf('/', src.indexOf("://").let { if (it < 0) 0 else it + 3 })
+            if (pathStart < 0) return null
+            Regex("""(?<![0-9])(\d{1,3})(?![0-9])""").findAll(src, pathStart).lastOrNull()?.groups?.get(1) ?: return null
+        }
+        val n = group.value.toInt() + delta
+        if (n < 1) return null
+        val text = n.toString().padStart(group.value.length, '0')
+        return src.substring(0, group.range.first) + text + src.substring(group.range.last + 1)
+    }
+
+    fun episodeNumber(url: String): Int? = episodeWords.findAll(url).lastOrNull()?.groups?.get(2)?.value?.toIntOrNull()
+
+    /** Requests that look like an advert video rather than the film. */
+    fun looksLikeAd(url: String): Boolean {
+        val u = url.lowercase(Locale.ROOT)
+        return listOf("/ads/", "/ad/", "vast", "preroll", "pre-roll", "advert", "doubleclick", "/promo", "adserver", "imasdk", "banner").any { u.contains(it) }
+    }
+
+    /** Higher is better when choosing which found video is the film. */
+    fun mediaScore(url: String): Int {
+        val u = url.lowercase(Locale.ROOT)
+        var s = 0
+        if (looksLikeAd(u)) s -= 100
+        if (u.contains(".m3u8")) s += 30
+        if (u.contains("master") || u.contains("playlist") || u.contains("index.m3u8")) s += 10
+        if (u.contains("chunklist") || u.contains("/hls/") && u.contains("_")) s -= 2
+        if (u.endsWith(".mp4") || u.contains(".mp4?")) s += 20
+        if (u.contains("1080")) s += 4 else if (u.contains("720")) s += 3
+        if (u.contains("trailer") || u.contains("preview") || u.contains("sample")) s -= 30
+        return s
+    }
 }

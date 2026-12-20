@@ -16,7 +16,10 @@ import android.widget.Toast
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
 import com.mn.kurdcast.common.Protocol
+import com.mn.kurdcast.common.Diag
+import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.UrlUtil
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -36,7 +39,23 @@ object TvHub {
     private val main = Handler(Looper.getMainLooper())
     private val instrumentation = Instrumentation()
 
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    /** Videos waiting to be played after the current one (each one is an "open" command). */
+    val queue = java.util.concurrent.CopyOnWriteArrayList<JSONObject>()
+    @Volatile var sleepAt = 0L
+    @Volatile var sites: List<Site> = Site.DEFAULTS
+    /** Called after every command so WebSocket clients get the new state at once. */
+    @Volatile var onChanged: (() -> Unit)? = null
+    private val sleepTask = Runnable { goToSleep() }
+
+    fun init(ctx: Context) {
+        if (::app.isInitialized) return
+        app = ctx.applicationContext
+        sites = Prefs(app).sites()
+        Channels.load(app)
+        com.mn.kurdcast.common.AdBlock.init(app)
+    }
+
+    fun siteFor(url: String): Site? = sites.firstOrNull { it.matches(url) }
 
     private fun <T> onMain(timeoutMs: Long = 2500, block: () -> T): T? {
         if (Looper.myLooper() == Looper.getMainLooper()) return block()
@@ -66,6 +85,11 @@ object TvHub {
         o.put("acc", KcAccessibilityService.instance != null)
         o.put("bg", canStartFromBackground())
         o.put("name", TvService.deviceName(app))
+        o.put("queue", queue.size)
+        if (sleepAt > 0) o.put("sleep", (sleepAt - System.currentTimeMillis()).coerceAtLeast(0))
+        o.put("chHash", Channels.hash).put("ch", Channels.current)
+        val pr = Prefs(app)
+        o.put("engine", pr.engine).put("autoNext", pr.autoNext)
         val s = screen
         o.put("screen", s?.screenKind ?: Protocol.SCREEN_OTHER)
         if (s != null) onMain { s.fillStatus(o) }
@@ -74,7 +98,8 @@ object TvHub {
 
     fun handle(cmd: JSONObject): JSONObject {
         val a = cmd.optString("a")
-        return try {
+        if (a != "mouse") Diag.log("cmd", a + " " + (cmd.optString("k") + cmd.optString("m") + cmd.optString("w") + cmd.optString("v")).take(20))
+        val result = try {
             when (a) {
                 "open" -> open(cmd)
                 "vol" -> volume(cmd)
@@ -82,14 +107,30 @@ object TvHub {
                 "close" -> { startActivity(Intent(app, TvHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)); ok() }
                 "key" -> key(cmd)
                 "settings" -> { startActivity(Intent(Settings.ACTION_SETTINGS)); ok() }
+                "queue" -> queueCmd(cmd)
+                "sleep" -> { setSleep(cmd.optInt("min")); ok() }
+                "channels_set" -> { Channels.set(app, cmd.optJSONArray("list") ?: JSONArray(), cmd.optString("hash")); ok() }
+                "channel" -> playChannel(cmd.optInt("i"))
+                "continue" -> ok().put("items", JSONArray(Prefs(app).continueList()))
+                "continue_clear" -> { Prefs(app).saveList("continue", emptyList()); ok() }
+                "prefs" -> prefsCmd(cmd)
+                "sites_set" -> {
+                    val arr = cmd.optJSONArray("list") ?: JSONArray()
+                    sites = List(arr.length()) { Site.fromJson(arr.getJSONObject(it)) }
+                    Prefs(app).saveSites(sites); ok()
+                }
+                "log" -> ok().put("log", Diag.dump())
                 else -> {
                     val s = screen
                     if (s != null && onMain { s.onRemoteCommand(a, cmd) } == true) ok() else fallback(a, cmd)
                 }
             }
         } catch (e: Exception) {
+            Diag.log("error", a + ": " + e)
             err(e.javaClass.simpleName + ": " + (e.message ?: ""))
         }
+        if (a != "mouse") onChanged?.invoke()
+        return result
     }
 
     private fun startActivity(i: Intent): Boolean {
@@ -97,21 +138,96 @@ object TvHub {
         return try { app.startActivity(i); true } catch (e: ActivityNotFoundException) { false }
     }
 
-    private fun open(cmd: JSONObject): JSONObject {
+    /** Opens a link: direct videos in a player (ExoPlayer, or VLC), web pages in the TV browser. */
+    fun open(cmd: JSONObject): JSONObject {
         val url = UrlUtil.normalize(cmd.optString("url"))
         if (url.isEmpty()) return err("empty")
         val mode = cmd.optString("mode", Protocol.MODE_AUTO)
         val title = cmd.optString("title").ifBlank { UrlUtil.titleOf(url) }
         val usePlayer = mode == Protocol.MODE_PLAYER || (mode == Protocol.MODE_AUTO && UrlUtil.isDirectMedia(url))
-        val i = if (usePlayer) Intent(app, PlayerActivity::class.java) else Intent(app, BrowserActivity::class.java)
+        val engine = cmd.optString("engine").ifBlank { Prefs(app).engine }
+        val cls = when {
+            !usePlayer -> BrowserActivity::class.java
+            engine == "vlc" -> VlcPlayerActivity::class.java
+            else -> PlayerActivity::class.java
+        }
+        val i = Intent(app, cls)
         i.putExtra("url", url).putExtra("title", title).putExtra("mode", mode)
             .putExtra("referer", cmd.optString("referer")).putExtra("ua", cmd.optString("ua"))
             .putExtra("sub", cmd.optString("sub")).putExtra("start", cmd.optLong("start", 0))
+            .putExtra("page", cmd.optString("page")).putExtra("ch", cmd.optInt("ch", -1))
+            .putExtra("autoplay", cmd.optBoolean("autoplay"))
             .putExtra("headers", cmd.optJSONObject("headers")?.toString() ?: "")
-        Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)
-        val background = screen == null
-        main.post { startActivity(i) }
+        if (cmd.optInt("ch", -1) < 0) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)
+        val s = screen
+        val background = s == null
+        main.post {
+            // a player of the other engine is in front: close it so Back does not return to the old video
+            if (s is BasePlayerActivity && s.javaClass != cls) s.finish()
+            startActivity(i)
+        }
         return if (background && !canStartFromBackground()) err("background") else ok()
+    }
+
+    private fun queueCmd(cmd: JSONObject): JSONObject {
+        when (cmd.optString("op")) {
+            "add" -> cmd.optJSONObject("item")?.let { queue.add(it) }
+            "clear" -> queue.clear()
+            "remove" -> cmd.optInt("i", -1).takeIf { it in queue.indices }?.let { queue.removeAt(it) }
+            "play" -> {
+                val i = cmd.optInt("i", 0)
+                if (i in queue.indices) { val item = queue.removeAt(i); return open(item) }
+            }
+        }
+        return ok().put("items", JSONArray(queue.toList()))
+    }
+
+    /** The next video in the queue, if any (the player calls this when a video ends or ⏭ is pressed). */
+    fun playNextInQueue(): Boolean {
+        if (queue.isEmpty()) return false
+        open(queue.removeAt(0))
+        return true
+    }
+
+    fun playChannel(i: Int): JSONObject {
+        val list = Channels.list
+        if (list.isEmpty()) return err("nochannels")
+        val idx = ((i % list.size) + list.size) % list.size
+        Channels.current = idx
+        val c = list[idx]
+        return open(JSONObject().put("url", c.url).put("title", c.name).put("mode", Protocol.MODE_PLAYER).put("ch", idx))
+    }
+
+    private fun prefsCmd(cmd: JSONObject): JSONObject {
+        val p = Prefs(app)
+        if (cmd.has("engine")) p.engine = cmd.optString("engine")
+        if (cmd.has("autoNext")) p.autoNext = cmd.optBoolean("autoNext")
+        if (cmd.has("subSize")) p.subSize = cmd.optInt("subSize").coerceIn(12, 80)
+        if (cmd.has("subColor")) p.subColor = cmd.optInt("subColor")
+        if (cmd.has("subBg")) p.subBg = cmd.optBoolean("subBg")
+        if (cmd.has("adblock")) p.adBlock = cmd.optBoolean("adblock")
+        (screen as? BasePlayerActivity)?.let { pl -> main.post { pl.applySubStyle() } }
+        return ok().put("engine", p.engine).put("autoNext", p.autoNext).put("subSize", p.subSize)
+            .put("subColor", p.subColor).put("subBg", p.subBg).put("adblock", p.adBlock)
+    }
+
+    private fun setSleep(min: Int) {
+        main.removeCallbacks(sleepTask)
+        if (min <= 0) { sleepAt = 0; return }
+        sleepAt = System.currentTimeMillis() + min * 60_000L
+        main.postDelayed(sleepTask, min * 60_000L)
+        toast(app.getString(R.string.sleep_set, min))
+    }
+
+    private fun goToSleep() {
+        sleepAt = 0
+        val s = screen
+        if (s != null) s.onRemoteCommand("media", JSONObject().put("m", "pause")) else mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        val acc = KcAccessibilityService.instance
+        if (acc == null || !acc.global(KcAccessibilityService.LOCK)) {
+            if (acc != null) acc.global(KcAccessibilityService.HOME)
+        }
+        onChanged?.invoke()
     }
 
     private fun volume(cmd: JSONObject): JSONObject {

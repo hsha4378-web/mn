@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <EditText android:id="@+id/site_name" style="@style/Field" android:hint="@string/site_name" android:inputType="text" />
+    <EditText android:id="@+id/site_url" style="@style/Field" android:layout_marginTop="8dp" android:hint="@string/site_url"
+        android:inputType="textUri" android:textDirection="ltr" />
+    <CheckBox android:id="@+id/site_auto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:text="@string/site_auto" />
+    <CheckBox android:id="@+id/site_desktop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/link_desktop" />
+</LinearLayout>

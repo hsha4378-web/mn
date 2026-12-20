@@ -4,11 +4,21 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.mn.kurdcast.Prefs
+import com.mn.kurdcast.common.Diag
 import com.mn.kurdcast.common.Protocol
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.Proxy
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 object Http {
     class Result(val code: Int, val body: String) {
@@ -73,22 +83,74 @@ object TvClient {
         id = prefs.sp.getString("dev_id", null)
     }
 
+    // ---------- WebSocket: commands out, live status in ----------
+    private val ok = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).pingInterval(4, TimeUnit.SECONDS)
+        .connectTimeout(4, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).build()
+    private var ws: WebSocket? = null
+    @Volatile var wsOpen = false; private set
+    private val seq = AtomicInteger(1)
+    private val pending = ConcurrentHashMap<Int, (JSONObject) -> Unit>()
+    /** Live status from the TV (main thread); null when the connection dropped. */
+    var onStatus: ((JSONObject?) -> Unit)? = null
+    @Volatile var lastStatus: JSONObject? = null; private set
+
+    fun connect() {
+        if (host == null || ws != null) return
+        val tok = token.orEmpty()
+        val req = Request.Builder().url("ws://$host:$port/ws?t=" + java.net.URLEncoder.encode(tok, "UTF-8")).build()
+        ws = ok.newWebSocket(req, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) { wsOpen = true; Diag.log("ws", "connected") }
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                val o = try { JSONObject(text) } catch (e: Exception) { return }
+                when (o.optString("type")) {
+                    "status" -> { lastStatus = o; main.post { onStatus?.invoke(o) } }
+                    "reply" -> pending.remove(o.optInt("id"))?.let { cb -> main.post { cb(o) } }
+                }
+            }
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { closed(webSocket, "fail ${response?.code ?: t.javaClass.simpleName}") }
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { closed(webSocket, "closed") }
+        })
+    }
+
+    private fun closed(w: WebSocket, why: String) {
+        if (ws !== w) return
+        ws = null; wsOpen = false
+        Diag.log("ws", why)
+        val cbs = pending.values.toList(); pending.clear()
+        main.post { cbs.forEach { it(JSONObject().put("ok", false).put("err", "offline")) } }
+    }
+
+    fun disconnect() { ws?.close(1000, "bye"); ws = null; wsOpen = false }
+
     fun select(host: String, port: Int, name: String, id: String, token: String?) {
+        disconnect()
         this.host = host; this.port = port; this.name = name; this.id = id
         prefs.deviceHost = host; prefs.devicePort = port; prefs.deviceName = name
         prefs.sp.edit().putString("dev_id", id).apply()
         if (token != null) prefs.setToken(id, token)
     }
 
-    fun updateHost(newHost: String) { host = newHost; prefs.deviceHost = newHost }
+    fun updateHost(newHost: String) { disconnect(); host = newHost; prefs.deviceHost = newHost }
 
     /** Fire a command; [cb] gets the TV's answer (ok/err) on the main thread. */
     fun cmd(o: JSONObject, cb: ((JSONObject) -> Unit)? = null) {
         if (host == null) { cb?.invoke(JSONObject().put("ok", false).put("err", "nodevice")); return }
+        val w = ws
+        if (wsOpen && w != null) {
+            val msg = JSONObject(o.toString())
+            if (cb != null) {
+                val id = seq.getAndIncrement()
+                msg.put("id", id)
+                pending[id] = cb
+                main.postDelayed({ pending.remove(id)?.invoke(JSONObject().put("ok", false).put("err", "offline")) }, 6000)
+            }
+            if (w.send(msg.toString())) return
+            if (cb != null) pending.remove(msg.optInt("id"))
+        }
         val url = "$base/api/cmd"
         val tok = token
         exec.execute {
-            val r = try { Http.request(url, o.toString(), tok, 3000).let { if (it.code == 401) JSONObject().put("ok", false).put("err", "auth") else it.json() } }
+            val r = try { Http.request(url, o.toString(), tok, if (o.optString("a") == "channels_set") 15000 else 3000).let { if (it.code == 401) JSONObject().put("ok", false).put("err", "auth") else it.json() } }
                 catch (e: Exception) { JSONObject().put("ok", false).put("err", "offline") }
             if (cb != null) main.post { cb(r) }
         }

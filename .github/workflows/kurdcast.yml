@@ -23,8 +23,13 @@ jobs:
       - name: Build APK
         run: ./gradlew --no-daemon assembleRelease
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk kurdcast.apk
+        run: |
+          mkdir -p out
+          for f in app/build/outputs/apk/release/app-*-release.apk; do
+            n=$(basename "$f" | sed 's/^app-//; s/-release.apk$//')
+            cp "$f" "out/kurdcast-$n.apk"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: kurdcast-apk
-          path: tvremote/kurdcast.apk
+          path: tvremote/out/*.apk

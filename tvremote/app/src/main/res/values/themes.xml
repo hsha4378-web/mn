@@ -84,4 +84,12 @@
         <item name="android:textColorHint">@color/text2</item>
         <item name="android:textSize">15sp</item>
     </style>
+    <style name="WidgetKey">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
 </resources>

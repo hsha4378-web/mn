@@ -32,8 +32,15 @@
             <Button android:id="@+id/w_cursor" style="@style/KeySmall" android:text="@string/w_cursor_hide" />
             <Button android:id="@+id/w_fullscreen" style="@style/KeySmall" android:text="@string/w_fullscreen" />
         </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <Button android:id="@+id/w_prev_ep" style="@style/KeySmall" android:text="@string/w_prev_ep" />
+            <Button android:id="@+id/w_next_ep" style="@style/KeySmall" android:text="@string/w_next_ep" />
+            <Button android:id="@+id/w_autoplay" style="@style/KeySmall" android:text="@string/w_autoplay_off" />
+        </LinearLayout>
 
         <TextView android:id="@+id/found_title" style="@style/Section" />
         <LinearLayout android:id="@+id/found_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:id="@+id/eps_title" style="@style/Section" android:visibility="gone" />
+        <LinearLayout android:id="@+id/eps_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </ScrollView>

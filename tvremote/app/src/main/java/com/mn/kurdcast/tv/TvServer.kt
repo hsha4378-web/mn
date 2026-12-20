@@ -11,16 +11,71 @@ import android.os.Build
 import com.mn.kurdcast.BuildConfig
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.common.Protocol
+import com.mn.kurdcast.common.Diag
 import fi.iki.elonen.NanoHTTPD
+import fi.iki.elonen.NanoWSD
+import java.io.IOException
+import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
-/** HTTP API on port 8765. Every call but /api/info and /api/pair needs the token from pairing. */
-class TvServer(private val ctx: Context, port: Int) : NanoHTTPD(port) {
+/**
+ * HTTP API on port 8765 plus a WebSocket at /ws (commands in, live status out).
+ * Every call but /api/info and /api/pair needs the token from pairing.
+ */
+class TvServer(private val ctx: Context, port: Int) : NanoWSD(port) {
     private val prefs = Prefs(ctx)
+    private val sockets = CopyOnWriteArraySet<Ws>()
+    private val pusher = Executors.newSingleThreadScheduledExecutor()
+    @Volatile private var pushQueued = false
+
+    init {
+        pusher.scheduleWithFixedDelay({ if (sockets.isNotEmpty()) pushStatus() }, 1, 1, TimeUnit.SECONDS)
+        TvHub.onChanged = { schedulePush() }
+    }
+
+    private fun schedulePush() {
+        if (sockets.isEmpty() || pushQueued) return
+        pushQueued = true
+        pusher.schedule({ pushQueued = false; pushStatus() }, 120, TimeUnit.MILLISECONDS)
+    }
+
+    private fun pushStatus() {
+        val text = try { TvHub.status().put("ok", true).put("type", "status").toString() } catch (e: Exception) { return }
+        for (w in sockets) try { w.send(text) } catch (e: Exception) { sockets.remove(w) }
+    }
+
+    inner class Ws(handshake: IHTTPSession) : WebSocket(handshake) {
+        override fun onOpen() { sockets.add(this); Diag.log("ws", "phone connected (${sockets.size})"); schedulePush() }
+        override fun onClose(code: NanoWSD.WebSocketFrame.CloseCode?, reason: String?, remote: Boolean) { sockets.remove(this); Diag.log("ws", "phone left") }
+        override fun onPong(f: NanoWSD.WebSocketFrame?) {}
+        override fun onException(e: IOException?) { sockets.remove(this) }
+        override fun onMessage(f: NanoWSD.WebSocketFrame) {
+            val cmd = try { JSONObject(f.textPayload) } catch (e: Exception) { return }
+            if (cmd.optString("a") == "ping") return
+            val id = cmd.opt("id")
+            val r = TvHub.handle(cmd)
+            if (id != null) try { send(r.put("type", "reply").put("id", id).toString()) } catch (e: Exception) { }
+        }
+    }
+
+    override fun openWebSocket(handshake: IHTTPSession): WebSocket = Ws(handshake)
+
+    override fun serve(s: IHTTPSession): Response {
+        if (isWebsocketRequested(s) && !authorized(s)) return json(JSONObject().put("ok", false).put("err", "auth"), Response.Status.UNAUTHORIZED)
+        return super.serve(s)
+    }
+
+    override fun stop() {
+        pusher.shutdownNow()
+        sockets.forEach { try { it.close(NanoWSD.WebSocketFrame.CloseCode.GoingAway, "bye", false) } catch (e: Exception) { } }
+        super.stop()
+    }
 
     private fun json(o: Any, status: Response.Status = Response.Status.OK): Response =
         newFixedLengthResponse(status, "application/json; charset=utf-8", o.toString()).also {
@@ -30,7 +85,7 @@ class TvServer(private val ctx: Context, port: Int) : NanoHTTPD(port) {
 
     private fun body(s: IHTTPSession): String {
         val len = s.headers["content-length"]?.toIntOrNull() ?: return ""
-        if (len <= 0 || len > 1_000_000) return ""
+        if (len <= 0 || len > 16_000_000) return ""
         val buf = ByteArray(len)
         var read = 0
         while (read < len) {
@@ -47,7 +102,7 @@ class TvServer(private val ctx: Context, port: Int) : NanoHTTPD(port) {
         return t in prefs.tvTokens()
     }
 
-    override fun serve(s: IHTTPSession): Response {
+    override fun serveHttp(s: IHTTPSession): Response {
         if (s.method == Method.OPTIONS) return json(JSONObject()).also {
             it.addHeader("Access-Control-Allow-Headers", "Content-Type, X-Token")
             it.addHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -67,6 +122,7 @@ class TvServer(private val ctx: Context, port: Int) : NanoHTTPD(port) {
                         "/api/cmd" -> json(TvHub.handle(JSONObject(body(s).ifBlank { "{}" })))
                         "/api/apps" -> json(apps())
                         "/api/icon" -> icon(s.parameters["pkg"]?.firstOrNull().orEmpty())
+                        "/api/log" -> newFixedLengthResponse(Response.Status.OK, "text/plain; charset=utf-8", Diag.dump())
                         else -> newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "not found")
                     }
                 }

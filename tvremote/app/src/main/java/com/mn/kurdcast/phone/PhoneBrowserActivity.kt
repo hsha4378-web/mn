@@ -35,6 +35,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
     private lateinit var prefs: Prefs
     private val found = CopyOnWriteArrayList<Pair<String, String>>() // url, referer
+    private val subs = CopyOnWriteArrayList<String>()
     @Volatile private var pageUrl = ""
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -61,13 +62,25 @@ class PhoneBrowserActivity : AppCompatActivity() {
                 val s = try { JSONObject(json).optString("s") } catch (e: Exception) { "" }
                 if (s.startsWith("http") && UrlUtil.isSniffableMedia(s)) add(s, pageUrl)
             }
+            @JavascriptInterface fun scan(json: String) {
+                try {
+                    val a = org.json.JSONArray(json)
+                    for (i in 0 until a.length()) {
+                        val o = a.getJSONObject(i); val u = o.optString("u")
+                        when (o.optString("k")) {
+                            "url" -> if (UrlUtil.isSniffableMedia(u)) add(u, o.optString("f", pageUrl)) else if (isSub(u)) addSub(u)
+                            "sub" -> addSub(u)
+                        }
+                    }
+                } catch (e: Exception) { }
+            }
         }, "KCBridge")
         web.webViewClient = object : WebViewClient() {
             override fun onPageStarted(v: WebView, url: String, favicon: Bitmap?) {
                 if (UrlUtil.host(url) != UrlUtil.host(pageUrl)) { found.clear(); updateFound() }
                 pageUrl = url; address.setText(url); progress.visibility = View.VISIBLE
             }
-            override fun onPageFinished(v: WebView, url: String) { progress.visibility = View.GONE; v.evaluateJavascript(BrowserActivity.JS, null) }
+            override fun onPageFinished(v: WebView, url: String) { progress.visibility = View.GONE; v.evaluateJavascript(BrowserActivity.JS, null); learnSite(url) }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val s = r.url.scheme
                 if (s != "http" && s != "https") return true
@@ -79,6 +92,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
                 val u = r.url.toString()
                 if (isAd(u)) return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 if (UrlUtil.isSniffableMedia(u)) add(u, r.requestHeaders?.get("Referer") ?: pageUrl)
+                else if (isSub(u)) addSub(u)
                 return null
             }
         }
@@ -102,7 +116,22 @@ class PhoneBrowserActivity : AppCompatActivity() {
 
     private fun isAd(u: String): Boolean {
         val host = UrlUtil.host(u).lowercase()
-        return BrowserActivity.AD_HOSTS.any { host == it || host.endsWith(".$it") }
+        return com.mn.kurdcast.common.AdBlock.isAd(u)
+    }
+
+    private fun isSub(u: String) = u.substringBefore('?').lowercase().let { it.endsWith(".vtt") || it.endsWith(".srt") }
+    private fun addSub(u: String) { if (u.startsWith("http") && u !in subs) subs.add(u) }
+
+    /** A Kurdish site without an address: the first real page after the search becomes its address. */
+    private fun learnSite(url: String) {
+        val id = intent.getStringExtra("learnSite") ?: return
+        if (!url.startsWith("http") || com.mn.kurdcast.common.Site.isSearchPage(url)) return
+        val base = url.substringBefore("://") + "://" + UrlUtil.host(url)
+        val list = prefs.sites().map { if (it.id == id && it.url.isBlank()) it.copy(url = base) else it }
+        prefs.saveSites(list)
+        intent.removeExtra("learnSite")
+        Toast.makeText(this, getString(R.string.site_learned, UrlUtil.host(url)), Toast.LENGTH_LONG).show()
+        TvClient.cmd(JSONObject().put("a", "sites_set").put("list", org.json.JSONArray(com.mn.kurdcast.common.Site.toJson(list))))
     }
 
     private fun go() {
@@ -125,10 +154,11 @@ class PhoneBrowserActivity : AppCompatActivity() {
 
     private fun showFound() {
         if (found.isEmpty()) return
-        val list = found.reversed()
+        val list = found.sortedByDescending { UrlUtil.mediaScore(it.first) }
         val names = list.map { UrlUtil.mediaKind(it.first) + " · " + UrlUtil.titleOf(it.first) + "\n" + it.first.take(90) }.toTypedArray()
         AlertDialog.Builder(this).setTitle(R.string.pb_send_title).setItems(names) { _, w ->
             val (u, ref) = list[w]
+            val sub = subs.lastOrNull { val l = it.lowercase(); l.contains("kur") || l.contains("ckb") || l.contains("/ku") } ?: subs.lastOrNull().orEmpty()
             val headers = JSONObject()
             if (ref.isNotBlank()) {
                 headers.put("Referer", ref)
@@ -137,7 +167,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
             CookieManager.getInstance().getCookie(u)?.let { headers.put("Cookie", it) }
             sendOpen(JSONObject().put("a", "open").put("url", u).put("mode", Protocol.MODE_PLAYER)
                 .put("title", web.title.orEmpty().ifBlank { UrlUtil.titleOf(u) })
-                .put("ua", web.settings.userAgentString).put("headers", headers))
+                .put("ua", web.settings.userAgentString).put("headers", headers).put("page", pageUrl).put("sub", sub))
         }.show()
     }
 

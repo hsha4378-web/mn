@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/menu_diag"
+            android:textColor="@color/text" android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:id="@+id/btn_close" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless" android:text="✕" android:textColor="@color/text" android:textSize="20sp" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_card">
+        <TextView android:id="@+id/diag_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="10dp"
+            android:fontFamily="monospace" android:textDirection="ltr" android:textIsSelectable="true" android:textColor="@color/text" android:textSize="11sp" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+        <Button android:id="@+id/btn_refresh" style="@style/Key" android:text="⟳" />
+        <Button android:id="@+id/btn_copy" style="@style/Key" android:text="@string/copy" />
+        <Button android:id="@+id/btn_share" style="@style/Key" android:text="@string/share" />
+    </LinearLayout>
+</LinearLayout>

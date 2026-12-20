@@ -54,7 +54,7 @@ class TvService : Service() {
 
     private fun startServer() {
         try { server?.stop() } catch (e: Exception) { }
-        server = try { TvServer(this, Protocol.PORT).also { it.start(5000, true) } } catch (e: Exception) { null }
+        server = try { TvServer(this, Protocol.PORT).also { it.start(20_000, true) } } catch (e: Exception) { com.mn.kurdcast.common.Diag.log("server", "start failed: $e"); null }
         running = server != null
         register()
     }

@@ -30,7 +30,10 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.AdBlock
+import com.mn.kurdcast.common.Diag
 import com.mn.kurdcast.common.Protocol
+import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.UrlUtil
 import org.json.JSONArray
 import org.json.JSONObject
@@ -63,6 +66,15 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 
     data class Found(val url: String, val referer: String, val kind: String)
     private val found = CopyOnWriteArrayList<Found>()
+    private val foundSubs = CopyOnWriteArrayList<String>()
+    @Volatile private var episodes = JSONArray()
+
+    // auto play: the film's video goes to the native player as soon as it is found
+    private var explicitAutoUrl = ""
+    private var autoArmed = false
+    private var autoDone = false
+    private var autoPage = ""
+    private val autoRun = Runnable { tryAutoPlay() }
 
     // state of the page's <video> (reported by the injected script from any frame)
     @Volatile private var vTime = -1L
@@ -116,8 +128,11 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     private fun handle(i: Intent) {
         val url = i.getStringExtra("url") ?: return
         val ua = i.getStringExtra("ua").orEmpty()
-        if (ua.isNotBlank()) web.settings.userAgentString = ua
-        found.clear()
+        val site = TvHub.siteFor(url)
+        desktop = site?.desktop == true
+        web.settings.userAgentString = ua.ifBlank { if (desktop) Protocol.DESKTOP_UA else null }
+        if (i.getBooleanExtra("autoplay", false)) explicitAutoUrl = url
+        found.clear(); foundSubs.clear(); episodes = JSONArray()
         web.loadUrl(url)
     }
 
@@ -125,7 +140,14 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     private inner class Client : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageUrl = url
-            if (UrlUtil.host(url) != UrlUtil.host(lastFoundPage)) { found.clear(); lastFoundPage = url }
+            if (UrlUtil.host(url) != UrlUtil.host(lastFoundPage)) { found.clear(); foundSubs.clear(); lastFoundPage = url }
+            episodes = JSONArray()
+            if (url != autoPage) {
+                autoPage = url
+                autoDone = false
+                autoArmed = url == explicitAutoUrl || TvHub.siteFor(url)?.autoPlay == true
+                found.clear()
+            }
             progress.visibility = View.VISIBLE
         }
 
@@ -133,6 +155,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
             progress.visibility = View.GONE
             pageTitle = view.title.orEmpty()
             view.evaluateJavascript(JS, null)
+            learnSite(url)
             if (url.startsWith("http")) prefs.addHistory(url, pageTitle.ifBlank { UrlUtil.titleOf(url) }, Protocol.MODE_BROWSER, "tv_history", 30)
         }
 
@@ -151,6 +174,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
             val u = request.url.toString()
             if (adBlock && isAd(u)) return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
             if (UrlUtil.isSniffableMedia(u)) addFound(u, request.requestHeaders?.get("Referer") ?: pageUrl)
+            else if (isSubtitle(u)) addSub(u)
             return null
         }
     }
@@ -158,10 +182,40 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     private var lastFoundPage = ""
 
     private fun addFound(u: String, referer: String) {
-        if (found.any { it.url == u }) return
+        if (found.any { it.url == u } || (adBlock && isAd(u))) return
         found.add(Found(u, referer, UrlUtil.mediaKind(u)))
         while (found.size > 30) found.removeAt(0)
-        h.post { showOsd(getString(R.string.browser_found, found.size)) }
+        Diag.log("browser", "found " + UrlUtil.mediaKind(u) + " on " + UrlUtil.host(u))
+        h.post {
+            TvHub.onChanged?.invoke()
+            if (autoArmed && !autoDone && UrlUtil.mediaScore(u) > 0) {
+                showOsd(getString(R.string.browser_autoplay))
+                h.removeCallbacks(autoRun)
+                h.postDelayed(autoRun, 1800) // wait a little: the master playlist often comes with others
+            } else showOsd(getString(R.string.browser_found, found.size))
+        }
+    }
+
+    private fun tryAutoPlay() {
+        if (autoDone || isFinishing) return
+        val best = found.filter { UrlUtil.mediaScore(it.url) > 0 }.maxByOrNull { UrlUtil.mediaScore(it.url) } ?: return
+        autoDone = true
+        playNative(best.url, best.referer)
+    }
+
+    private fun isSubtitle(u: String): Boolean {
+        val p = u.substringBefore('?').lowercase()
+        return p.endsWith(".vtt") || p.endsWith(".srt")
+    }
+
+    private fun addSub(u: String) {
+        if (u.startsWith("http") && u !in foundSubs) { foundSubs.add(u); Diag.log("browser", "subtitle found") }
+    }
+
+    /** Kurdish subtitles first, then the last one the page loaded. */
+    private fun bestSub(): String {
+        val k = foundSubs.lastOrNull { val l = it.lowercase(); l.contains("kur") || l.contains("ckb") || l.contains("sorani") || l.contains("/ku") || l.contains("_ku") }
+        return k ?: foundSubs.lastOrNull().orEmpty()
     }
 
     private inner class Chrome : WebChromeClient() {
@@ -226,11 +280,46 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                 if (src.startsWith("http") && UrlUtil.isSniffableMedia(src)) addFound(src, o.optString("f", pageUrl))
             } catch (e: Exception) { }
         }
+
+        /** Links found in the page's HTML/scripts/players, subtitle tracks and the episode list. */
+        @JavascriptInterface fun scan(json: String) {
+            try {
+                val a = JSONArray(json)
+                for (i in 0 until a.length()) {
+                    val o = a.getJSONObject(i)
+                    val u = o.optString("u")
+                    when (o.optString("k")) {
+                        "url" -> if (u.startsWith("http")) { if (UrlUtil.isSniffableMedia(u)) addFound(u, o.optString("f", pageUrl)) else if (isSubtitle(u)) addSub(u) }
+                        "sub" -> addSub(u)
+                        "eps" -> episodes = o.optJSONArray("l") ?: JSONArray()
+                    }
+                }
+            } catch (e: Exception) { }
+        }
     }
 
-    private fun isAd(u: String): Boolean {
-        val host = UrlUtil.host(u).lowercase()
-        return AD_HOSTS.any { host == it || host.endsWith(".$it") }
+    private fun isAd(u: String) = AdBlock.isAd(u)
+
+    /** A site without an address was opened by a search: the first real page found becomes its address. */
+    private fun learnSite(url: String) {
+        val id = intent.getStringExtra("learnSite") ?: return
+        if (!url.startsWith("http") || Site.isSearchPage(url)) return
+        val base = url.substringBefore("://") + "://" + UrlUtil.host(url)
+        TvHub.sites = TvHub.sites.map { if (it.id == id && it.url.isBlank()) it.copy(url = base) else it }
+        prefs.saveSites(TvHub.sites)
+        intent.removeExtra("learnSite")
+        showOsd(getString(R.string.site_learned, UrlUtil.host(url)))
+    }
+
+    /** Next/previous episode: a "next" link on the page, else the episode number in the address. */
+    private fun episode(delta: Int) {
+        val byKeyword = if (UrlUtil.episodeNumber(pageUrl) != null) UrlUtil.nextEpisode(pageUrl, delta) else null
+        if (byKeyword != null) { explicitAutoUrl = byKeyword; web.loadUrl(byKeyword); return }
+        web.evaluateJavascript(NEXT_JS.replace("DELTA", delta.toString())) { r ->
+            val href = r?.trim('"')?.replace("\\/", "/").orEmpty()
+            val target = href.takeIf { it.startsWith("http") } ?: UrlUtil.nextEpisode(pageUrl, delta)
+            if (target != null) { explicitAutoUrl = target; web.loadUrl(target) } else showOsd(getString(R.string.no_next))
+        }
     }
 
     private fun playNative(u: String, referer: String) {
@@ -240,11 +329,10 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
             headers.put("Origin", referer.substringBefore("://") + "://" + UrlUtil.host(referer))
         }
         CookieManager.getInstance().getCookie(u)?.let { headers.put("Cookie", it) }
-        startActivity(Intent(this, PlayerActivity::class.java)
-            .putExtra("url", u).putExtra("title", pageTitle.ifBlank { UrlUtil.titleOf(u) })
-            .putExtra("mode", Protocol.MODE_PLAYER)
-            .putExtra("ua", web.settings.userAgentString)
-            .putExtra("headers", headers.toString()))
+        Diag.log("browser", "play natively " + UrlUtil.mediaKind(u))
+        TvHub.open(JSONObject().put("url", u).put("title", pageTitle.ifBlank { UrlUtil.titleOf(u) })
+            .put("mode", Protocol.MODE_PLAYER).put("ua", web.settings.userAgentString)
+            .put("headers", headers).put("page", pageUrl).put("sub", bestSub()))
     }
 
     private fun showOsd(text: String) {
@@ -340,12 +428,17 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                     playNative(f.url, f.referer)
                 }
                 "fullscreen" -> js(JSONObject().put("m", "fs"))
+                "next" -> episode(1)
+                "prev" -> episode(-1)
+                "open" -> { val u = cmd.optString("url"); if (u.startsWith("http")) { explicitAutoUrl = if (cmd.optBoolean("autoplay")) u else explicitAutoUrl; web.loadUrl(u) } }
+                "autoplay" -> { autoArmed = !autoArmed; autoDone = false; showOsd(getString(if (autoArmed) R.string.browser_autoplay_on else R.string.browser_autoplay_off)); if (autoArmed) tryAutoPlay() }
                 else -> return false
             }
             "text" -> typeText(cmd.optString("t"), cmd.optBoolean("enter"))
             "media" -> {
                 val m = cmd.optString("m")
                 if (m == "stop") { finish(); return true }
+                if (m == "next" || m == "prev") { episode(if (m == "next") 1 else -1); return true }
                 if (m !in setOf("toggle", "play", "pause", "rel", "seek", "speed")) return false
                 js(JSONObject().put("m", m).put("v", cmd.opt("v") ?: 0))
             }
@@ -379,6 +472,10 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         val arr = JSONArray()
         found.forEach { arr.put(JSONObject().put("url", it.url).put("kind", it.kind).put("referer", it.referer)) }
         o.put("media", arr)
+        o.put("subs", foundSubs.size).put("autoplay", autoArmed)
+        o.put("episodes", episodes)
+        o.put("hasNext", true)
+        TvHub.siteFor(pageUrl)?.let { o.put("site", it.name) }
     }
 
     // ---------- the TV's own remote ----------
@@ -430,16 +527,6 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     }
 
     companion object {
-        val AD_HOSTS = listOf(
-            "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com", "pagead2.googlesyndication.com",
-            "popads.net", "popcash.net", "propellerads.com", "propellerclick.com", "onclickads.net", "onclkds.com", "exoclick.com",
-            "exosrv.com", "juicyads.com", "adsterra.com", "adsterratech.com", "highperformanceformat.com", "profitablecpmrate.com",
-            "hilltopads.net", "clickadu.com", "adcash.com", "mgid.com", "taboola.com", "outbrain.com", "revcontent.com",
-            "trafficjunky.net", "a-ads.com", "yllix.com", "admaven.com", "ad-maven.com", "monetag.com", "pushame.com",
-            "realsrv.com", "tsyndicate.com", "adnxs.com", "rubiconproject.com", "pubmatic.com", "criteo.com", "zedo.com",
-            "betterads.co", "dolohen.com", "acint.net", "galaksion.com", "richpush.co", "pushground.com", "evadav.com",
-        )
-
         /** Runs in every frame: lets the phone control the page's <video> and reports its state. */
         const val JS = """(function(){
 if(window.__kcInit)return;window.__kcInit=1;
@@ -456,8 +543,18 @@ else if(c.m=='fs'){var f=v.requestFullscreen||v.webkitRequestFullscreen||v.webki
 function relay(c){for(var i=0;i<window.frames.length;i++){try{window.frames[i].postMessage({__kc:c},'*');}catch(e){}}}
 window.__kc=function(c){apply(c);relay(c);};
 window.addEventListener('message',function(e){if(e.data&&e.data.__kc){apply(e.data.__kc);relay(e.data.__kc);}});
+function scan(){if(!window.KCBridge)return;try{var out=[],i;
+var tr=document.querySelectorAll('track[src]');for(i=0;i<tr.length;i++)out.push({k:'sub',u:tr[i].src});
+var html=document.documentElement.innerHTML;if(html.length<3000000){var re=/https?:(?:\\?\/){2}[^"'\s<>()]+?\.(?:m3u8|mp4|mkv|vtt|srt)(?:\?[^"'\s<>()]*)?/gi,m,n=0;while((m=re.exec(html))&&n<40){out.push({k:'url',u:m[0].replace(/\\\//g,'/'),f:location.href});n++;}}
+try{if(window.jwplayer){var it=jwplayer().getPlaylistItem();if(it&&it.file)out.push({k:'url',u:it.file,f:location.href});if(it&&it.tracks)for(i=0;i<it.tracks.length;i++){var t=it.tracks[i];if(t.file&&(t.kind=='captions'||t.kind=='subtitles'))out.push({k:'sub',u:t.file});}}}catch(e){}
+if(window.top===window){var eps=[],as=document.querySelectorAll('a[href]'),rx=/(episode|\bep\s*\d|ئەڵقە|ئەلقە|ئه‌ڵقه‌|الحلقة|حلقة|بەشی|part\s*\d|xelek)/i;for(i=0;i<as.length&&eps.length<300;i++){var a=as[i],tx=(a.textContent||'').trim().replace(/\s+/g,' ').slice(0,80);var hu=a.href;try{hu=decodeURIComponent(hu);}catch(x){}if((rx.test(tx)||rx.test(hu))&&a.href.indexOf('http')==0)eps.push({t:tx||a.href,u:a.href});}out.push({k:'eps',l:eps});}
+KCBridge.scan(JSON.stringify(out));}catch(e){}}
+setTimeout(scan,1500);setInterval(scan,5000);
 setInterval(function(){var v=best();if(!v||!window.KCBridge)return;var s=v.currentSrc||v.src||'';
 try{KCBridge.report(JSON.stringify({t:v.currentTime*1000,d:isFinite(v.duration)?v.duration*1000:-1,p:v.paused,s:s.indexOf('blob:')==0?'':s,f:location.href}));}catch(e){}},1000);
 })();"""
+
+        /** Finds the page's "next episode" link; DELTA is 1 or -1. */
+        const val NEXT_JS = """(function(d){var rx=d>0?/(next|التالي|دواتر|داهاتوو|›|»)/i:/(prev|السابق|پێشوو|‹|«)/i;var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var a=as[i];var t=(a.textContent||'')+' '+(a.getAttribute('title')||'')+' '+(a.getAttribute('rel')||'')+' '+(a.className||'');if(rx.test(t)&&a.href.indexOf('http')==0&&a.href.split('#')[0]!=location.href.split('#')[0])return a.href;}return '';})(DELTA)"""
     }
 }

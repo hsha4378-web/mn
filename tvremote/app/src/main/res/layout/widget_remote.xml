@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_card"
+    android:gravity="center"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal"
+    android:padding="4dp">
+    <TextView android:id="@+id/w_open" style="@style/WidgetKey" android:text="📺" />
+    <TextView android:id="@+id/w_rew" style="@style/WidgetKey" android:text="⏪" />
+    <TextView android:id="@+id/w_toggle" style="@style/WidgetKey" android:text="⏯" />
+    <TextView android:id="@+id/w_fwd" style="@style/WidgetKey" android:text="⏩" />
+    <TextView android:id="@+id/w_voldown" style="@style/WidgetKey" android:text="🔉" />
+    <TextView android:id="@+id/w_volup" style="@style/WidgetKey" android:text="🔊" />
+</LinearLayout>
