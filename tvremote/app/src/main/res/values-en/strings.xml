@@ -228,4 +228,10 @@
     <string name="w_autoplay_on">⏹ Auto play</string>
     <string name="w_next_ep">Next episode ⏭</string>
     <string name="w_prev_ep">⏮ Previous</string>
+    <string name="pb_ad_blocked">🛡 Ad page blocked</string>
+    <string name="pb_open_anyway">Open</string>
+    <string name="browser_ad_blocked">🛡 Ad page blocked. If it was not an ad, press OK again</string>
+    <string name="err_webview">This TV has no working WebView. Update “Android System WebView” from the Play Store</string>
+    <string name="err_tv_title">The TV did not open the page</string>
+    <string name="err_notshown">The command reached the TV, but the page did not appear on screen.\n\n• Open KurdCast on the TV and try again.\n• On the TV, in KurdCast, turn on “Accessibility” and “Display over other apps”.\n• If it still fails, open Diagnostics and send me the log.</string>
 </resources>

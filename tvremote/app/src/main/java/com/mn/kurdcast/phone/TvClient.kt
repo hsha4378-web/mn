@@ -142,7 +142,7 @@ object TvClient {
                 val id = seq.getAndIncrement()
                 msg.put("id", id)
                 pending[id] = cb
-                main.postDelayed({ pending.remove(id)?.invoke(JSONObject().put("ok", false).put("err", "offline")) }, 6000)
+                main.postDelayed({ pending.remove(id)?.invoke(JSONObject().put("ok", false).put("err", "offline")) }, timeoutFor(o).toLong())
             }
             if (w.send(msg.toString())) return
             if (cb != null) pending.remove(msg.optInt("id"))
@@ -150,10 +150,17 @@ object TvClient {
         val url = "$base/api/cmd"
         val tok = token
         exec.execute {
-            val r = try { Http.request(url, o.toString(), tok, if (o.optString("a") == "channels_set") 15000 else 3000).let { if (it.code == 401) JSONObject().put("ok", false).put("err", "auth") else it.json() } }
+            val r = try { Http.request(url, o.toString(), tok, timeoutFor(o)).let { if (it.code == 401) JSONObject().put("ok", false).put("err", "auth") else it.json() } }
                 catch (e: Exception) { JSONObject().put("ok", false).put("err", "offline") }
             if (cb != null) main.post { cb(r) }
         }
+    }
+
+    /** "open" waits on the TV until the page or player is on screen; channel lists are big. */
+    private fun timeoutFor(o: JSONObject): Int = when (o.optString("a")) {
+        "channels_set" -> 15000
+        "open", "queue", "channel" -> 10000
+        else -> 4000
     }
 
     fun status(): JSONObject? = try {

@@ -240,4 +240,10 @@
     <string name="w_autoplay_on">⏹ لێدانی خۆکار</string>
     <string name="w_next_ep">ئەڵقەی دواتر ⏭</string>
     <string name="w_prev_ep">⏮ پێشوو</string>
+    <string name="pb_ad_blocked">🛡 پەڕەیەکی ڕیکلام ڕاگیرا</string>
+    <string name="pb_open_anyway">کردنەوە</string>
+    <string name="browser_ad_blocked">🛡 پەڕەی ڕیکلام ڕاگیرا. ئەگەر ڕیکلام نەبوو، دووبارە OK دابگرە</string>
+    <string name="err_webview">WebView لەسەر ئەم تیڤییە نییە یان کار ناکات. لە Play Store ـەوە «Android System WebView» نوێ بکەرەوە</string>
+    <string name="err_tv_title">تیڤییەکە لاپەڕەکەی نەکردەوە</string>
+    <string name="err_notshown">فەرمانەکە گەیشتە تیڤی، بەڵام لاپەڕەکە لەسەر شاشە دەرنەکەوت.\n\n• لەسەر تیڤی کوردکاست بکەرەوە و دووبارە هەوڵ بدەرەوە.\n• لەسەر تیڤی، لە کوردکاست «Accessibility» و «پیشاندان لەسەر ئەپەکانی تر» چالاک بکە.\n• ئەگەر هەر کاری نەکرد، «پشکنین» بکەرەوە و تۆمارەکەم بۆ بنێرە.</string>
 </resources>

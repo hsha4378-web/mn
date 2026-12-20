@@ -69,7 +69,7 @@ class VlcPlayerActivity : BasePlayerActivity() {
             MediaPlayer.Event.EncounteredError -> {
                 lastError = "VLC"
                 Diag.log("vlc", "error")
-                showOsd(getString(R.string.player_error, "VLC"), 15000)
+                failed(getString(R.string.player_error, "VLC"))
             }
         }
     }

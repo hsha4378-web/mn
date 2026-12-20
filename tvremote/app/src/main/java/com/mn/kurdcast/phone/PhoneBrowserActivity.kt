@@ -20,7 +20,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.NavGuard
 import com.mn.kurdcast.common.Protocol
+import com.mn.kurdcast.common.Site
+import com.google.android.material.snackbar.Snackbar
 import com.mn.kurdcast.common.UrlUtil
 import com.mn.kurdcast.tv.BrowserActivity
 import org.json.JSONObject
@@ -37,6 +40,11 @@ class PhoneBrowserActivity : AppCompatActivity() {
     private val found = CopyOnWriteArrayList<Pair<String, String>>() // url, referer
     private val subs = CopyOnWriteArrayList<String>()
     @Volatile private var pageUrl = ""
+    /** Until this time, redirects of an address the user typed or picked are allowed anywhere. */
+    @Volatile private var trustedUntil = 0L
+    /** The site the user is on: Back returns here when an ad got in. */
+    @Volatile private var homeBase = ""
+    private var lastBlockNote = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,14 +86,19 @@ class PhoneBrowserActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageStarted(v: WebView, url: String, favicon: Bitmap?) {
                 if (UrlUtil.host(url) != UrlUtil.host(pageUrl)) { found.clear(); updateFound() }
+                if (NavGuard.isHomeCandidate(url, System.currentTimeMillis() < trustedUntil, homeBase, prefs.sites())) homeBase = NavGuard.baseDomain(url)
                 pageUrl = url; address.setText(url); progress.visibility = View.VISIBLE
             }
             override fun onPageFinished(v: WebView, url: String) { progress.visibility = View.GONE; v.evaluateJavascript(BrowserActivity.JS, null); learnSite(url) }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val s = r.url.scheme
-                if (s != "http" && s != "https") return true
-                if (isAd(r.url.toString())) return true
-                if (r.isForMainFrame && UrlUtil.isDirectMedia(r.url.toString())) { add(r.url.toString(), pageUrl); showFound(); return true }
+                val u = r.url.toString()
+                if (s != "http" && s != "https") { if (r.isForMainFrame) blocked(null); return true } // intent:, market:… ads
+                if (r.isForMainFrame && UrlUtil.isDirectMedia(u)) { add(u, pageUrl); showFound(); return true }
+                if (!r.isForMainFrame) return isAd(u)
+                val trusted = System.currentTimeMillis() < trustedUntil
+                if (!NavGuard.allowTop(pageUrl, u, trusted, prefs.sites())) { blocked(u); return true }
+                if (trusted || Site.isSearchPage(pageUrl)) trustedUntil = System.currentTimeMillis() + 4000 // its redirects
                 return false
             }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
@@ -98,7 +111,29 @@ class PhoneBrowserActivity : AppCompatActivity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(v: WebView, p: Int) { progress.progress = p }
-            override fun onCreateWindow(v: WebView, d: Boolean, g: Boolean, m: android.os.Message): Boolean = false
+            /** window.open / target=_blank: the site's own pages open here, ads are dropped. */
+            override fun onCreateWindow(v: WebView, d: Boolean, g: Boolean, m: android.os.Message): Boolean {
+                val temp = WebView(this@PhoneBrowserActivity)
+                var done = false
+                fun take(u: String) {
+                    if (done) return
+                    done = true
+                    temp.stopLoading()
+                    web.post { temp.destroy() }
+                    when {
+                        UrlUtil.isDirectMedia(u) -> { add(u, pageUrl); showFound() }
+                        NavGuard.allowPopup(pageUrl, u, prefs.sites()) -> web.loadUrl(u)
+                        else -> blocked(u)
+                    }
+                }
+                temp.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(w: WebView, r: WebResourceRequest): Boolean { take(r.url.toString()); return true }
+                    override fun onPageStarted(w: WebView, url: String, favicon: Bitmap?) { take(url) }
+                }
+                (m.obj as WebView.WebViewTransport).webView = temp
+                m.sendToTarget()
+                return true
+            }
         }
 
         address.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_GO) { go(); true } else false }
@@ -114,10 +149,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
         updateFound()
     }
 
-    private fun isAd(u: String): Boolean {
-        val host = UrlUtil.host(u).lowercase()
-        return com.mn.kurdcast.common.AdBlock.isAd(u)
-    }
+    private fun isAd(u: String): Boolean = com.mn.kurdcast.common.AdBlock.isAd(u)
 
     private fun isSub(u: String) = u.substringBefore('?').lowercase().let { it.endsWith(".vtt") || it.endsWith(".srt") }
     private fun addSub(u: String) { if (u.startsWith("http") && u !in subs) subs.add(u) }
@@ -125,7 +157,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
     /** A Kurdish site without an address: the first real page after the search becomes its address. */
     private fun learnSite(url: String) {
         val id = intent.getStringExtra("learnSite") ?: return
-        if (!url.startsWith("http") || com.mn.kurdcast.common.Site.isSearchPage(url)) return
+        if (!url.startsWith("http") || Site.isSearchPage(url)) return
         val base = url.substringBefore("://") + "://" + UrlUtil.host(url)
         val list = prefs.sites().map { if (it.id == id && it.url.isBlank()) it.copy(url = base) else it }
         prefs.saveSites(list)
@@ -138,7 +170,31 @@ class PhoneBrowserActivity : AppCompatActivity() {
         val t = address.text.toString().trim()
         if (t.isEmpty()) return
         val u = if (t.contains('.') && !t.contains(' ')) UrlUtil.normalize(t) else "https://www.google.com/search?q=" + android.net.Uri.encode(t)
+        trustedUntil = System.currentTimeMillis() + 8000
+        homeBase = ""
         web.loadUrl(u)
+    }
+
+    /** An ad tried to take the page or open a window: say so, and let the user open it if it was real. */
+    private fun blocked(u: String?) {
+        com.mn.kurdcast.common.Diag.log("phone-browser", "blocked " + (u?.let { UrlUtil.host(it) } ?: "app link"))
+        val now = System.currentTimeMillis()
+        if (now - lastBlockNote < 1500) return
+        lastBlockNote = now
+        runOnUiThread {
+            val bar = Snackbar.make(web, R.string.pb_ad_blocked, Snackbar.LENGTH_LONG)
+            if (u != null) bar.setAction(R.string.pb_open_anyway) { trustedUntil = System.currentTimeMillis() + 8000; web.loadUrl(u) }
+            bar.show()
+        }
+    }
+
+    /** Back skips ad pages and redirect loops and returns to the film site. */
+    private fun smartBack(): Boolean {
+        val list = web.copyBackForwardList()
+        val urls = List(list.size) { list.getItemAtIndex(it)?.url.orEmpty() }
+        val step = NavGuard.backSteps(urls, list.currentIndex, homeBase)
+        if (step != null) { web.goBackOrForward(step); return true }
+        return if (web.canGoBack()) { web.goBack(); true } else false
     }
 
     private fun add(u: String, referer: String) {
@@ -176,12 +232,12 @@ class PhoneBrowserActivity : AppCompatActivity() {
             if (r.optBoolean("ok")) {
                 prefs.addHistory(o.optString("url"), o.optString("title"), o.optString("mode"))
                 Toast.makeText(this, getString(R.string.share_sent, TvClient.name ?: "TV"), Toast.LENGTH_SHORT).show()
-            } else Toast.makeText(this, if (r.optString("err") == "background") getString(R.string.err_background) else getString(R.string.err_offline), Toast.LENGTH_LONG).show()
+            } else Toast.makeText(this, when (r.optString("err")) { "background" -> getString(R.string.err_background); "notshown" -> getString(R.string.err_notshown); else -> getString(R.string.err_offline) }, Toast.LENGTH_LONG).show()
         }
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed() }
+    override fun onBackPressed() { if (!smartBack()) @Suppress("DEPRECATION") super.onBackPressed() }
 
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 }

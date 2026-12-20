@@ -31,6 +31,7 @@ import androidx.webkit.WebViewFeature
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
 import com.mn.kurdcast.common.AdBlock
+import com.mn.kurdcast.common.NavGuard
 import com.mn.kurdcast.common.Diag
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.Site
@@ -63,6 +64,11 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     private var cx = 0f
     private var cy = 0f
     private var adBlock = true
+    // ad protection: addresses the user opened are trusted for a few seconds (their redirects)
+    private var trustedUntil = 0L
+    private var homeBase = ""
+    private var lastBlocked = ""
+    private var lastBlockedAt = 0L
 
     data class Found(val url: String, val referer: String, val kind: String)
     private val found = CopyOnWriteArrayList<Found>()
@@ -87,7 +93,15 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_browser)
+        try {
+            setContentView(R.layout.activity_browser)
+        } catch (e: Exception) {
+            // no WebView on this TV box (or it is being updated)
+            Diag.log("browser", "no WebView: $e")
+            android.widget.Toast.makeText(this, R.string.err_webview, android.widget.Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         prefs = Prefs(this)
         adBlock = prefs.adBlock
@@ -133,6 +147,8 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         web.settings.userAgentString = ua.ifBlank { if (desktop) Protocol.DESKTOP_UA else null }
         if (i.getBooleanExtra("autoplay", false)) explicitAutoUrl = url
         found.clear(); foundSubs.clear(); episodes = JSONArray()
+        trustedUntil = SystemClock.uptimeMillis() + 8000
+        homeBase = ""
         web.loadUrl(url)
     }
 
@@ -140,12 +156,14 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
     private inner class Client : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageUrl = url
+            if (NavGuard.isHomeCandidate(url, SystemClock.uptimeMillis() < trustedUntil, homeBase, TvHub.sites)) homeBase = NavGuard.baseDomain(url)
             if (UrlUtil.host(url) != UrlUtil.host(lastFoundPage)) { found.clear(); foundSubs.clear(); lastFoundPage = url }
             episodes = JSONArray()
             if (url != autoPage) {
                 autoPage = url
                 autoDone = false
-                autoArmed = url == explicitAutoUrl || TvHub.siteFor(url)?.autoPlay == true
+                // never on a site's home page: its trailers and ads are not the film
+                autoArmed = url == explicitAutoUrl || (TvHub.siteFor(url)?.autoPlay == true && !NavGuard.isHomePage(url))
                 found.clear()
             }
             progress.visibility = View.VISIBLE
@@ -167,6 +185,18 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
             if (scheme != "http" && scheme != "https") return true // intent:, market:, …: ad tricks on TV
             if (adBlock && isAd(u)) return true
             if (request.isForMainFrame && UrlUtil.isDirectMedia(u)) { playNative(u, pageUrl); return true }
+            if (!request.isForMainFrame || !adBlock) return false
+            val now = SystemClock.uptimeMillis()
+            val trusted = now < trustedUntil
+            if (!NavGuard.allowTop(pageUrl, u, trusted, TvHub.sites)) {
+                // pressed twice on the same link within 8 s: the user really wants it
+                if (u == lastBlocked && now - lastBlockedAt < 8000 && request.hasGesture()) { trustedUntil = now + 8000; return false }
+                lastBlocked = u; lastBlockedAt = now
+                Diag.log("browser", "blocked page " + UrlUtil.host(u))
+                showOsd(getString(R.string.browser_ad_blocked))
+                return true
+            }
+            if (trusted || Site.isSearchPage(pageUrl)) trustedUntil = now + 4000
             return false
         }
 
@@ -259,9 +289,9 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 
     private fun openPopup(u: String, gesture: Boolean) {
         if (!u.startsWith("http")) return
-        val same = UrlUtil.host(u).removePrefix("www.").let { host -> UrlUtil.host(pageUrl).removePrefix("www.").let { host.endsWith(it) || it.endsWith(host) } }
         if (UrlUtil.isDirectMedia(u)) { playNative(u, pageUrl); return }
-        if ((same || (!adBlock && gesture)) && !isAd(u)) web.loadUrl(u) else showOsd(getString(R.string.browser_popup_blocked))
+        if (NavGuard.allowPopup(pageUrl, u, TvHub.sites) || (!adBlock && gesture && !isAd(u))) web.loadUrl(u)
+        else { Diag.log("browser", "blocked popup " + UrlUtil.host(u)); showOsd(getString(R.string.browser_popup_blocked)) }
     }
 
     private inner class Bridge {
@@ -332,7 +362,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         Diag.log("browser", "play natively " + UrlUtil.mediaKind(u))
         TvHub.open(JSONObject().put("url", u).put("title", pageTitle.ifBlank { UrlUtil.titleOf(u) })
             .put("mode", Protocol.MODE_PLAYER).put("ua", web.settings.userAgentString)
-            .put("headers", headers).put("page", pageUrl).put("sub", bestSub()))
+            .put("headers", headers).put("page", pageUrl).put("sub", bestSub()).put("fromBrowser", true))
     }
 
     private fun showOsd(text: String) {
@@ -392,6 +422,9 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 
     private fun goBack(): Boolean {
         if (customView != null) { (web.webChromeClient as Chrome).onHideCustomView(); return true }
+        val list = web.copyBackForwardList()
+        val step = NavGuard.backSteps(List(list.size) { list.getItemAtIndex(it)?.url.orEmpty() }, list.currentIndex, homeBase)
+        if (step != null) { web.goBackOrForward(step); return true }
         if (web.canGoBack()) { web.goBack(); return true }
         finish(); return true
     }
@@ -522,7 +555,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 
     override fun onDestroy() {
         h.removeCallbacksAndMessages(null)
-        web.destroy()
+        if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
 

@@ -123,7 +123,7 @@ class RemoteActivity : AppCompatActivity() {
         lastToastErr = now
         val msg = when (err) {
             "accessibility" -> getString(R.string.err_accessibility)
-            "background" -> getString(R.string.err_background)
+            "background", "notshown" -> { tvHelp(err); return }
             "auth" -> { pickDevice.launch(Intent(this, DevicesActivity::class.java)); getString(R.string.err_auth) }
             "offline" -> getString(R.string.err_offline)
             "nodevice" -> { pickDevice.launch(Intent(this, DevicesActivity::class.java)); getString(R.string.err_nodevice) }
@@ -132,6 +132,17 @@ class RemoteActivity : AppCompatActivity() {
             else -> getString(R.string.err_generic, err)
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    }
+
+    /** The TV did not show the page: explain what to do on the TV. */
+    private fun tvHelp(err: String) {
+        if (isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.err_tv_title)
+            .setMessage(if (err == "background") R.string.err_background else R.string.err_notshown)
+            .setPositiveButton(R.string.ok, null)
+            .setNeutralButton(R.string.menu_diag) { _, _ -> startActivity(Intent(this, DiagnosticsActivity::class.java)) }
+            .show()
     }
 
     private fun bind(id: Int, o: () -> JSONObject) {

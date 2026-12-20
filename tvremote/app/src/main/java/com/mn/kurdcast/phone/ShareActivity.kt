@@ -57,6 +57,7 @@ class ShareActivity : AppCompatActivity() {
                 done(getString(R.string.share_sent, TvClient.name ?: "TV"))
             } else done(getString(when (r.optString("err")) {
                 "background" -> R.string.err_background
+                "notshown" -> R.string.err_notshown
                 "auth" -> R.string.err_auth
                 else -> R.string.err_offline
             }))

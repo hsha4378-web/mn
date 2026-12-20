@@ -110,6 +110,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         item = JSONObject()
         for (k in listOf("url", "title", "mode", "ua", "sub", "page", "referer")) item.put(k, i.getStringExtra(k).orEmpty())
         item.put("ch", i.getIntExtra("ch", -1))
+        item.put("fromBrowser", i.getBooleanExtra("fromBrowser", false))
         if (item.optString("title").isBlank()) item.put("title", UrlUtil.titleOf(url))
         headers = try { JSONObject(i.getStringExtra("headers").orEmpty().ifBlank { "{}" }) } catch (e: Exception) { JSONObject() }
         item.optString("referer").takeIf { it.isNotBlank() }?.let { if (!headers.has("Referer")) headers.put("Referer", it) }
@@ -232,12 +233,18 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         if (cls == javaClass) return
         val i = Intent(this, cls)
         for (k in listOf("url", "title", "mode", "ua", "sub", "page")) i.putExtra(k, item.optString(k))
-        i.putExtra("ch", item.optInt("ch", -1)).putExtra("headers", headers.toString()).putExtra("start", position.coerceAtLeast(1))
+        i.putExtra("ch", item.optInt("ch", -1)).putExtra("headers", headers.toString()).putExtra("start", position.coerceAtLeast(1)).putExtra("fromBrowser", item.optBoolean("fromBrowser"))
         startActivity(i)
         finish()
     }
 
     // ---- OSD ----
+    /** The video cannot be played. Opened from the TV browser: go back to the web page after a moment. */
+    protected fun failed(text: String) {
+        showOsd(text, 15000)
+        if (item.optBoolean("fromBrowser")) h.postDelayed({ if (!isFinishing) finish() }, 4000)
+    }
+
     protected fun showOsd(text: String, ms: Long = 2000) {
         osd.text = text
         osd.visibility = View.VISIBLE

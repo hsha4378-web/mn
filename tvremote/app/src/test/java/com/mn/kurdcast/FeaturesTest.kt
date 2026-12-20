@@ -67,3 +67,32 @@ class FeaturesTest {
         assertNull(null)
     }
 }
+
+class NavGuardTest {
+    private val sites = listOf(Site("a", "A", "https://kurdcinama.com"), Site("b", "B", "https://kurdsubtitle.net"))
+
+    @Test fun baseDomains() {
+        assertEquals("kurdcinama.com", com.mn.kurdcast.common.NavGuard.baseDomain("https://www.m.kurdcinama.com/x"))
+        assertEquals("site.com.iq", com.mn.kurdcast.common.NavGuard.baseDomain("https://a.site.com.iq/"))
+    }
+
+    @Test fun keepsTheSiteAndStopsAds() {
+        val g = com.mn.kurdcast.common.NavGuard
+        assertTrue(g.allowTop("https://kurdcinama.com/film/1", "https://www.kurdcinama.com/film/2", false, sites))
+        assertFalse(g.allowTop("https://kurdcinama.com/film/1", "https://win-prize.xyz/land", false, sites))
+        assertTrue(g.allowTop("https://kurdcinama.com/film/1", "https://kurdsubtitle.net/x", false, sites))
+        assertTrue(g.allowTop("https://www.google.com/search?q=x", "https://shafilm.example/", false, sites))
+        assertTrue(g.allowTop("https://kurdcinama.com/", "https://cdn.other.com/", true, sites))
+        assertFalse(g.allowTop("https://kurdcinama.com/", "https://doubleclick.net/x", true, sites))
+        assertFalse(g.allowPopup("https://kurdcinama.com/film/1", "https://ads.example/pop", sites))
+        assertTrue(g.allowPopup("https://kurdcinama.com/film/1", "https://kurdcinama.com/watch/1", sites))
+    }
+
+    @Test fun homePages() {
+        val g = com.mn.kurdcast.common.NavGuard
+        assertTrue(g.isHomePage("https://kurdcinama.com"))
+        assertTrue(g.isHomePage("https://kurdcinama.com/?ref=1"))
+        assertTrue(g.isHomePage("https://kurdcinama.com/index.php"))
+        assertFalse(g.isHomePage("https://kurdcinama.com/movie/123"))
+    }
+}

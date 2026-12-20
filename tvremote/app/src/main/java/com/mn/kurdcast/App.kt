@@ -14,11 +14,26 @@ import androidx.core.os.LocaleListCompat
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        installCrashLog()
         applyLanguage(Prefs(this).language)
         com.mn.kurdcast.tv.TvHub.init(this)
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW))
+        }
+    }
+
+    /** A crash is written to a file and shown in the diagnostics log the next time the app starts. */
+    private fun installCrashLog() {
+        val file = java.io.File(filesDir, "crash.txt")
+        if (file.exists()) {
+            try { com.mn.kurdcast.common.Diag.log("crash", "last crash:\n" + file.readText().take(4000)) } catch (e: Exception) { }
+            file.renameTo(java.io.File(filesDir, "crash_last.txt"))
+        }
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try { file.writeText(java.util.Date().toString() + " (" + t.name + ")\n" + android.util.Log.getStackTraceString(e).take(6000)) } catch (x: Exception) { }
+            prev?.uncaughtException(t, e)
         }
     }
 

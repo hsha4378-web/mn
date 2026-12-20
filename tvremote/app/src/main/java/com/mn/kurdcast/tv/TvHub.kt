@@ -156,17 +156,50 @@ object TvHub {
             .putExtra("referer", cmd.optString("referer")).putExtra("ua", cmd.optString("ua"))
             .putExtra("sub", cmd.optString("sub")).putExtra("start", cmd.optLong("start", 0))
             .putExtra("page", cmd.optString("page")).putExtra("ch", cmd.optInt("ch", -1))
-            .putExtra("autoplay", cmd.optBoolean("autoplay"))
+            .putExtra("autoplay", cmd.optBoolean("autoplay")).putExtra("fromBrowser", cmd.optBoolean("fromBrowser"))
             .putExtra("headers", cmd.optJSONObject("headers")?.toString() ?: "")
         if (cmd.optInt("ch", -1) < 0) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)
         val s = screen
         val background = s == null
+        Diag.log("open", (if (usePlayer) "player " else "browser ") + UrlUtil.host(url) + if (background) " (from background)" else "")
         main.post {
             // a player of the other engine is in front: close it so Back does not return to the old video
             if (s is BasePlayerActivity && s.javaClass != cls) s.finish()
             startActivity(i)
         }
-        return if (background && !canStartFromBackground()) err("background") else ok()
+        // From the phone (not the main thread): wait until the page or player is really on screen,
+        // so the phone can tell the user when the TV refused it or it closed at once.
+        if (Looper.myLooper() == Looper.getMainLooper()) return ok()
+        if (waitForScreen(cls, 3500)) return ok()
+        if (background) {
+            main.post { startViaPendingIntent(i) }
+            if (waitForScreen(cls, 2000)) return ok()
+        }
+        Diag.log("open", "not shown: " + cls.simpleName + if (canStartFromBackground()) "" else " (no permission to open from background)")
+        return err(if (background && !canStartFromBackground()) "background" else "notshown")
+    }
+
+    private fun waitForScreen(cls: Class<*>, ms: Long): Boolean {
+        val end = SystemClock.uptimeMillis() + ms
+        while (SystemClock.uptimeMillis() < end) {
+            if (cls.isInstance(screen)) return true
+            SystemClock.sleep(100)
+        }
+        return false
+    }
+
+    /** Second try from the background: a PendingIntent that asks for the app's own right to start activities. */
+    private fun startViaPendingIntent(i: Intent) {
+        try {
+            val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+            val pi = android.app.PendingIntent.getActivity(app, 77, i, flags)
+            val opts = android.app.ActivityOptions.makeBasic()
+            if (Build.VERSION.SDK_INT >= 34) {
+                @Suppress("DEPRECATION")
+                opts.setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            }
+            if (Build.VERSION.SDK_INT >= 23) pi.send(app, 0, null, null, null, null, opts.toBundle()) else pi.send()
+        } catch (e: Exception) { Diag.log("open", "pending intent: $e") }
     }
 
     private fun queueCmd(cmd: JSONObject): JSONObject {

@@ -125,7 +125,7 @@ class PlayerActivity : BasePlayerActivity() {
             finish()
             return
         }
-        showOsd(getString(R.string.player_error, e.errorCodeName), 15000)
+        failed(getString(R.string.player_error, e.errorCodeName))
     }
 
     override fun engineRelease() { player?.release(); player = null }
