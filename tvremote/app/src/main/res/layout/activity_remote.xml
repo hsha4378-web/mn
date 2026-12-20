@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- header: which TV -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        <LinearLayout android:id="@+id/device_box" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="?attr/selectableItemBackground" android:gravity="center_vertical">
+            <View android:id="@+id/dot" android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/dot_off" />
+            <TextView android:id="@+id/device_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="10dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+                android:text="▾" android:textColor="@color/text2" />
+        </LinearLayout>
+        <TextView android:id="@+id/btn_menu" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless" android:text="⋮" android:textColor="@color/text" android:textSize="24sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/conn_banner" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp" android:background="@drawable/bg_card" android:padding="12dp"
+        android:textColor="@color/bad" android:textSize="14sp" android:visibility="gone" />
+
+    <!-- now playing -->
+    <LinearLayout android:id="@+id/now_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp" android:layout_marginTop="4dp" android:background="@drawable/bg_card"
+        android:orientation="vertical" android:padding="12dp" android:visibility="gone">
+        <TextView android:id="@+id/now_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="16sp" android:textStyle="bold" />
+        <TextView android:id="@+id/now_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+        <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:layoutDirection="ltr" android:progressTint="@color/accent" android:thumbTint="@color/accent" />
+        <LinearLayout android:id="@+id/time_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layoutDirection="ltr" android:paddingHorizontal="12dp">
+            <TextView android:id="@+id/time_pos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:textColor="@color/text2" android:textSize="12sp" />
+            <TextView android:id="@+id/time_dur" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text2" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layoutDirection="ltr">
+            <Button android:id="@+id/b_rew30" style="@style/KeySmall" android:text="⏪30" />
+            <Button android:id="@+id/b_rew10" style="@style/KeySmall" android:text="⏪10" />
+            <Button android:id="@+id/b_play" style="@style/KeySmall" android:text="▶" android:textSize="18sp" app:backgroundTint="@color/accent_dark" />
+            <Button android:id="@+id/b_fwd10" style="@style/KeySmall" android:text="10⏩" />
+            <Button android:id="@+id/b_fwd30" style="@style/KeySmall" android:text="30⏩" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <Button android:id="@+id/b_speed" style="@style/KeySmall" android:text="1x" />
+            <Button android:id="@+id/b_audio" style="@style/KeySmall" android:text="@string/b_audio" />
+            <Button android:id="@+id/b_sub" style="@style/KeySmall" android:text="@string/b_sub" />
+            <Button android:id="@+id/b_resize" style="@style/KeySmall" android:text="⛶" />
+            <Button android:id="@+id/b_stop" style="@style/KeySmall" android:text="⏹" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:background="@color/bg" app:tabIndicatorColor="@color/accent"
+        app:tabSelectedTextColor="@color/accent" app:tabTextColor="@color/text2" app:tabMode="fixed" app:tabGravity="fill" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <include android:id="@+id/page_remote" layout="@layout/page_remote" />
+        <include android:id="@+id/page_link" layout="@layout/page_link" />
+        <include android:id="@+id/page_mouse" layout="@layout/page_mouse" />
+        <include android:id="@+id/page_apps" layout="@layout/page_apps" />
+    </FrameLayout>
+</LinearLayout>

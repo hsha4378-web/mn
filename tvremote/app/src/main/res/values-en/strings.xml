@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KurdCast</string>
+    <string name="acc_description">Lets your phone control everything on the TV box: Home and Back, moving the focus inside every app, typing into any text field and a mouse pointer over all apps. It collects and sends no data.</string>
+
+    <string name="ok">OK</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="cancel">Cancel</string>
+    <string name="connect">Connect</string>
+    <string name="open">Open</string>
+    <string name="send">Send</string>
+    <string name="stop">Stop</string>
+    <string name="clear">Clear</string>
+    <string name="delete">Delete</string>
+    <string name="loading">Please wait…</string>
+    <string name="language_switch">کوردی</string>
+    <string name="speed">Speed</string>
+    <string name="live">🔴 Live</string>
+    <string name="buffering">Loading…</string>
+
+    <string name="tv_tagline">This TV is ready. Open KurdCast on your phone, on the same Wi-Fi.</string>
+    <string name="tv_code_label">Pairing code</string>
+    <string name="tv_address_label">Network address</string>
+    <string name="tv_no_network">No network: connect the TV to Wi-Fi or a cable</string>
+    <string name="tv_server_on">● Ready for the phone</string>
+    <string name="tv_server_off">● Server is not running</string>
+    <string name="tv_web_remote">Web remote in any browser: http://%1$s</string>
+    <string name="tv_setup">Setup</string>
+    <string name="tv_acc_on">✓ Full control (Accessibility) is on</string>
+    <string name="tv_acc_off">⚠ Turn on full control (Accessibility)</string>
+    <string name="tv_acc_help">So the phone can control every app (YouTube, Netflix…) and open videos in the background: Settings → Accessibility → KurdCast → On.</string>
+    <string name="tv_overlay_on">✓ Display over other apps is allowed</string>
+    <string name="tv_overlay_off">⚠ Allow display over other apps</string>
+    <string name="tv_require_code">Ask new phones for the code</string>
+    <string name="tv_adblock">Block ads and popups</string>
+    <string name="tv_boot">Start when the TV turns on</string>
+    <string name="tv_new_code">New code</string>
+    <string name="tv_new_code_confirm">Make a new code? Every paired phone must type the code again.</string>
+    <string name="tv_phone_mode">Phone mode</string>
+    <string name="tv_open_link">Open a link</string>
+    <string name="tv_recent">Recent links</string>
+    <string name="tv_recent_empty">Nothing opened yet. Send a link from the phone.</string>
+    <string name="tv_settings_missing">This TV has no such setting screen. Look for it in the system settings.</string>
+    <string name="tv_service_running">Ready to be controlled from the phone</string>
+    <string name="tv_pair_toast">KurdCast pairing code: %1$s</string>
+
+    <string name="player_resume">Continuing from %1$s</string>
+    <string name="player_error">This video cannot be played (%1$s)</string>
+    <string name="player_one_track">Only one audio track</string>
+    <string name="player_sub_off">Subtitles off</string>
+    <string name="resize_fit">Original size</string>
+    <string name="resize_zoom">Fill screen (zoom)</string>
+    <string name="resize_fill">Stretch</string>
+    <string name="browser_found">🎬 %1$d video(s) found: press ▶ on the phone</string>
+    <string name="browser_popup_blocked">Popup blocked</string>
+    <string name="browser_desktop_on">Desktop mode</string>
+    <string name="browser_desktop_off">Mobile mode</string>
+    <string name="browser_cursor_on">Mouse pointer shown</string>
+    <string name="browser_cursor_off">Mouse pointer hidden (Menu brings it back)</string>
+
+    <string name="no_device">Choose a TV</string>
+    <string name="dev_title">TV boxes</string>
+    <string name="dev_help">Open KurdCast on the TV box. Both must be on the same Wi-Fi.</string>
+    <string name="dev_searching">Looking for TVs…</string>
+    <string name="dev_none">No TV found. Make sure KurdCast is open on the TV, or type its address.</string>
+    <string name="dev_scan">⟳ Search again</string>
+    <string name="dev_manual">✎ Type IP</string>
+    <string name="dev_not_found">KurdCast was not found at that address</string>
+    <string name="dev_code_title">Code for %1$s</string>
+    <string name="dev_code_msg">Type the 4 digits shown on the TV screen.</string>
+    <string name="dev_wrong_code">Wrong code</string>
+    <string name="dev_connected">Connected to %1$s</string>
+
+    <string name="tab_remote">Remote</string>
+    <string name="tab_link">Link</string>
+    <string name="tab_mouse">Mouse</string>
+    <string name="tab_apps">Apps</string>
+    <string name="banner_offline">Not connected to the TV. Make sure KurdCast is open on it and you are on the same Wi-Fi. (Tap to change)</string>
+    <string name="acc_hint">To control the TV\'s other apps too, turn on «Full control (Accessibility)» on the TV.</string>
+    <string name="k_back">↩ Back</string>
+    <string name="k_home">⌂ Home</string>
+    <string name="k_menu">☰ Menu</string>
+    <string name="k_recents">⧉</string>
+    <string name="k_tvapp">📺</string>
+    <string name="keyboard">Keyboard</string>
+    <string name="kb_hint">Type here, it appears on the TV</string>
+    <string name="b_audio">🔈 Audio</string>
+    <string name="b_sub">💬 Subs</string>
+
+    <string name="link_hint">Film link, website or m3u8 / mp4</string>
+    <string name="link_play_tv">▶ Show on TV</string>
+    <string name="open_player">🎬 Player</string>
+    <string name="open_browser">🌐 Browser</string>
+    <string name="link_advanced">More options (Referer, subtitles)</string>
+    <string name="link_referer">Referer (source page)</string>
+    <string name="link_sub">Subtitle link (srt / vtt)</string>
+    <string name="link_desktop">Identify as a desktop computer</string>
+    <string name="link_file">📁 Video from phone</string>
+    <string name="link_phone_browser">🔎 Browse on phone</string>
+    <string name="link_empty">No link</string>
+    <string name="link_no_clip">No link on the clipboard</string>
+    <string name="link_sent">Sent to the TV ✓</string>
+    <string name="favorites">Favourites</string>
+    <string name="fav_empty">To add a favourite site, type its link and press ⭐.</string>
+    <string name="fav_added">Added to favourites</string>
+    <string name="fav_removed">Removed from favourites</string>
+    <string name="fav_add">⭐ Add to favourites</string>
+    <string name="fav_remove">Remove from favourites</string>
+    <string name="history">History</string>
+    <string name="edit_link">✎ Edit link</string>
+    <string name="copy_link">Copy link</string>
+    <string name="file_sharing">Sending a video from the phone</string>
+    <string name="file_sharing_text">Keep the phone on Wi-Fi until it ends</string>
+    <string name="file_playing">Playing on the TV: %1$s</string>
+
+    <string name="touchpad_hint">Move a finger for the mouse\ntap = click · two fingers = scroll</string>
+    <string name="m_click">Click</string>
+    <string name="m_long">Long click</string>
+    <string name="web_controls">TV browser</string>
+    <string name="w_desktop">🖥 Desktop</string>
+    <string name="w_mobile">📱 Mobile</string>
+    <string name="w_cursor_hide">Hide pointer</string>
+    <string name="w_cursor_show">Show pointer</string>
+    <string name="w_fullscreen">⛶ Full screen</string>
+    <string name="found_title">🎬 Found videos (%1$d): tap to play in the better player</string>
+    <string name="found_none_browser">Videos found on a page appear here while the TV browser is open</string>
+
+    <string name="apps_title">TV apps: tap to open</string>
+    <string name="apps_none">No apps</string>
+
+    <string name="menu_devices">Change TV</string>
+    <string name="menu_language">کوردی</string>
+    <string name="menu_volume_keys">Phone volume keys control the TV</string>
+    <string name="menu_vibrate">Vibrate</string>
+    <string name="menu_ask_share">Ask when sharing</string>
+    <string name="menu_stop_file">Stop sending the phone video</string>
+    <string name="menu_tv_mode">Make this device the TV</string>
+    <string name="menu_tv_mode_confirm">Turn this device into the TV (receiver)? This is for the TV box.</string>
+    <string name="menu_about">About</string>
+    <string name="about_text">KurdCast %1$s\n\nControl your TV box from the phone: send film links, remote, mouse, keyboard, volume and apps.\n\nIn any app (browser, Telegram, YouTube…) tap Share → KurdCast to send straight to the TV.</string>
+
+    <string name="share_title">Send to %1$s</string>
+    <string name="share_auto">▶ Show (automatic)</string>
+    <string name="share_edit">✎ Open in the app</string>
+    <string name="share_sent">Sent to %1$s ✓</string>
+
+    <string name="pb_hint">Website address or search</string>
+    <string name="pb_page_tv">🌐 This page on TV</string>
+    <string name="pb_found">🎬 Send video (%1$d)</string>
+    <string name="pb_send_title">Which video should go to the TV?</string>
+
+    <string name="err_accessibility">This needs «Full control (Accessibility)» on the TV</string>
+    <string name="err_background">The TV does not allow opening from the background. Open KurdCast on the TV once, or turn on Accessibility</string>
+    <string name="err_auth">The pairing code is needed</string>
+    <string name="err_offline">Not connected to the TV</string>
+    <string name="err_nodevice">Choose a TV first</string>
+    <string name="err_screen">This does not work on the TV\'s current screen</string>
+    <string name="err_app_missing">App not found</string>
+    <string name="err_no_wifi">The phone is not on Wi-Fi</string>
+    <string name="err_generic">Error: %1$s</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="8dp">
+        <EditText android:id="@+id/address" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
+            android:hint="@string/pb_hint" android:imeOptions="actionGo" android:inputType="textUri" android:selectAllOnFocus="true"
+            android:singleLine="true" android:textDirection="ltr" />
+        <Button android:id="@+id/btn_go" style="@style/Primary" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="6dp" android:text="→" />
+    </LinearLayout>
+
+    <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
+        android:layout_height="3dp" android:max="100" android:progressTint="@color/accent" />
+
+    <WebView android:id="@+id/web" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/surface" android:padding="8dp">
+        <Button android:id="@+id/btn_tv_page" style="@style/Key" android:text="@string/pb_page_tv" />
+        <Button android:id="@+id/btn_found" style="@style/Primary" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" />
+    </LinearLayout>
+</LinearLayout>

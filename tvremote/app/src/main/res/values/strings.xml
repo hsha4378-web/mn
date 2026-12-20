@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">کوردکاست</string>
+    <string name="acc_description">ڕێگە بە مۆبایلەکەت دەدات هەموو شتێکی تیڤی بۆکسەکە کۆنترۆڵ بکات: دوگمەکانی Home و Back، جوڵاندنی هەڵبژاردن لە هەموو ئەپەکاندا، نووسین لە هەر خانەیەکدا، و ماوس لەسەر هەموو ئەپەکان. هیچ زانیارییەک کۆ ناکاتەوە و ناینێرێت.</string>
+
+    <!-- general -->
+    <string name="ok">باشە</string>
+    <string name="yes">بەڵێ</string>
+    <string name="no">نەخێر</string>
+    <string name="cancel">پاشگەزبوونەوە</string>
+    <string name="connect">پەیوەندی</string>
+    <string name="open">بکەرەوە</string>
+    <string name="send">بنێرە</string>
+    <string name="stop">ڕاگرتن</string>
+    <string name="clear">سڕینەوە</string>
+    <string name="delete">سڕینەوە</string>
+    <string name="loading">چاوەڕێ بکە…</string>
+    <string name="language_switch">English</string>
+    <string name="speed">خێرایی</string>
+    <string name="live">🔴 ڕاستەوخۆ</string>
+    <string name="buffering">بارکردن…</string>
+
+    <!-- TV home -->
+    <string name="tv_tagline">ئەم تیڤییە ئامادەیە. لە مۆبایلەکەت کوردکاست بکەرەوە، هەمان Wi-Fi.</string>
+    <string name="tv_code_label">کۆدی پەیوەندی</string>
+    <string name="tv_address_label">ناونیشان لە تۆڕدا</string>
+    <string name="tv_no_network">تۆڕ نییە: تیڤییەکە بە Wi-Fi یان کێبڵ ببەستە</string>
+    <string name="tv_server_on">● ئامادەیە بۆ مۆبایل</string>
+    <string name="tv_server_off">● ڕاژەکار کار ناکات</string>
+    <string name="tv_web_remote">ڕیمۆتی وێب لە هەر وێبگەڕێک: http://%1$s</string>
+    <string name="tv_setup">ڕێکخستن</string>
+    <string name="tv_acc_on">✓ کۆنترۆڵی تەواو (Accessibility) چالاکە</string>
+    <string name="tv_acc_off">⚠ کۆنترۆڵی تەواو چالاک بکە (Accessibility)</string>
+    <string name="tv_acc_help">بۆ ئەوەی مۆبایلەکەت لە ناو هەموو ئەپەکاندا (یوتیوب، نێتفلیکس…) کۆنترۆڵ بکات و ڤیدیۆ لە پشتەوە بکاتەوە: Settings ← Accessibility ← کوردکاست ← On.</string>
+    <string name="tv_overlay_on">✓ ڕێگەی پیشاندان لەسەر ئەپەکانی تر هەیە</string>
+    <string name="tv_overlay_off">⚠ ڕێگە بدە بە پیشاندان لەسەر ئەپەکانی تر</string>
+    <string name="tv_require_code">داواکردنی کۆد بۆ مۆبایلی نوێ</string>
+    <string name="tv_adblock">ڕێگری لە ڕیکلام و پۆپئەپ</string>
+    <string name="tv_boot">کارپێکردن کاتی داگیرسانی تیڤی</string>
+    <string name="tv_new_code">کۆدی نوێ</string>
+    <string name="tv_new_code_confirm">کۆدێکی نوێ دروست بکرێت؟ هەموو مۆبایلە بەستراوەکان دەبێت دووبارە کۆدەکە بنووسنەوە.</string>
+    <string name="tv_phone_mode">دۆخی مۆبایل</string>
+    <string name="tv_open_link">کردنەوەی لینک</string>
+    <string name="tv_recent">دوایین لینکەکان</string>
+    <string name="tv_recent_empty">هێشتا هیچ لینکێک نەکراوەتەوە. لە مۆبایلەوە لینکێک بنێرە.</string>
+    <string name="tv_settings_missing">ئەم ڕێکخستنە لەم تیڤییەدا نییە. لە ڕێکخستنەکانی سیستەمدا بیدۆزەرەوە.</string>
+    <string name="tv_service_running">ئامادەیە بۆ کۆنترۆڵکردن لە مۆبایلەوە</string>
+    <string name="tv_pair_toast">کۆدی پەیوەندی کوردکاست: %1$s</string>
+
+    <!-- player / browser on the TV -->
+    <string name="player_resume">بەردەوامبوون لە %1$s</string>
+    <string name="player_error">ناتوانرێت ئەم ڤیدیۆیە لێبدرێت (%1$s)</string>
+    <string name="player_one_track">تەنها یەک دەنگ هەیە</string>
+    <string name="player_sub_off">ژێرنووس کوژاوە</string>
+    <string name="resize_fit">قەبارەی ڕەسەن</string>
+    <string name="resize_zoom">پڕ بە شاشە (زووم)</string>
+    <string name="resize_fill">ڕاکێشان</string>
+    <string name="browser_found">🎬 %1$d ڤیدیۆ دۆزرایەوە: لە مۆبایل ▶ دابگرە</string>
+    <string name="browser_popup_blocked">پۆپئەپێک ڕاگیرا</string>
+    <string name="browser_desktop_on">دۆخی کۆمپیوتەر</string>
+    <string name="browser_desktop_off">دۆخی مۆبایل</string>
+    <string name="browser_cursor_on">ماوس پیشان دەدرێت</string>
+    <string name="browser_cursor_off">ماوس شاردرایەوە (Menu بۆ گەڕاندنەوە)</string>
+
+    <!-- devices -->
+    <string name="no_device">تیڤی هەڵبژێرە</string>
+    <string name="dev_title">تیڤی بۆکسەکان</string>
+    <string name="dev_help">لەسەر تیڤی بۆکسەکە کوردکاست بکەرەوە. هەردووکیان دەبێت لەسەر هەمان Wi-Fi بن.</string>
+    <string name="dev_searching">گەڕان بەدوای تیڤیدا…</string>
+    <string name="dev_none">هیچ تیڤییەک نەدۆزرایەوە. دڵنیابە کوردکاست لەسەر تیڤییەکە کراوەتەوە، یان ناونیشانەکە بە دەست بنووسە.</string>
+    <string name="dev_scan">⟳ گەڕانەوە</string>
+    <string name="dev_manual">✎ نووسینی IP</string>
+    <string name="dev_not_found">لەو ناونیشانەدا کوردکاست نەدۆزرایەوە</string>
+    <string name="dev_code_title">کۆدی %1$s</string>
+    <string name="dev_code_msg">ئەو ٤ ژمارەیە بنووسە کە لەسەر شاشەی تیڤییەکە دەردەکەوێت.</string>
+    <string name="dev_wrong_code">کۆدەکە هەڵەیە</string>
+    <string name="dev_connected">پەیوەندی کرا بە %1$s</string>
+
+    <!-- remote -->
+    <string name="tab_remote">ڕیمۆت</string>
+    <string name="tab_link">لینک</string>
+    <string name="tab_mouse">ماوس</string>
+    <string name="tab_apps">ئەپەکان</string>
+    <string name="banner_offline">پەیوەندی بە تیڤییەکەوە نییە. دڵنیابە کوردکاست لەسەری کراوەیە و هەمان Wi-Fi ـن. (دابگرە بۆ گۆڕین)</string>
+    <string name="acc_hint">بۆ کۆنترۆڵی تەواو لە ناو ئەپەکانی تری تیڤییەکەدا، لە تیڤییەکە «کۆنترۆڵی تەواو (Accessibility)» چالاک بکە.</string>
+    <string name="k_back">↩ گەڕانەوە</string>
+    <string name="k_home">⌂ سەرەکی</string>
+    <string name="k_menu">☰ مێنیو</string>
+    <string name="k_recents">⧉</string>
+    <string name="k_tvapp">📺</string>
+    <string name="keyboard">کیبۆرد</string>
+    <string name="kb_hint">بنووسە، لەسەر تیڤی دەردەکەوێت</string>
+    <string name="b_audio">🔈 دەنگ</string>
+    <string name="b_sub">💬 ژێرنووس</string>
+
+    <!-- link -->
+    <string name="link_hint">لینکی فیلم، ماڵپەڕ یان m3u8 / mp4</string>
+    <string name="link_play_tv">▶ لەسەر تیڤی پیشانی بدە</string>
+    <string name="open_player">🎬 پلەیەر</string>
+    <string name="open_browser">🌐 وێبگەڕ</string>
+    <string name="link_advanced">ڕێکخستنی زیاتر (Referer، ژێرنووس)</string>
+    <string name="link_referer">Referer (لاپەڕەی سەرچاوە)</string>
+    <string name="link_sub">لینکی ژێرنووس (srt / vtt)</string>
+    <string name="link_desktop">وەک کۆمپیوتەر خۆی بناسێنێت</string>
+    <string name="link_file">📁 ڤیدیۆ لە مۆبایل</string>
+    <string name="link_phone_browser">🔎 گەڕان لە مۆبایل</string>
+    <string name="link_empty">هیچ لینکێک نییە</string>
+    <string name="link_no_clip">لە کلیپبۆردەکەدا لینک نییە</string>
+    <string name="link_sent">نێردرا بۆ تیڤی ✓</string>
+    <string name="favorites">دڵخوازەکان</string>
+    <string name="fav_empty">بۆ زیادکردنی ماڵپەڕی دڵخواز، لینکەکە بنووسە و ⭐ دابگرە.</string>
+    <string name="fav_added">زیادکرا بۆ دڵخوازەکان</string>
+    <string name="fav_removed">لە دڵخوازەکان لابرا</string>
+    <string name="fav_add">⭐ زیادکردن بۆ دڵخواز</string>
+    <string name="fav_remove">لابردن لە دڵخواز</string>
+    <string name="history">مێژوو</string>
+    <string name="edit_link">✎ گۆڕینی لینک</string>
+    <string name="copy_link">کۆپیکردنی لینک</string>
+    <string name="file_sharing">ڤیدیۆ لە مۆبایلەوە دەنێردرێت</string>
+    <string name="file_sharing_text">تا تەواو دەبێت مۆبایلەکە لەسەر Wi-Fi بهێڵەوە</string>
+    <string name="file_playing">لەسەر تیڤی لێدەدرێت: %1$s</string>
+
+    <!-- mouse -->
+    <string name="touchpad_hint">پەنجە بجوڵێنە بۆ ماوس\nلێدان = کلیک · دوو پەنجە = سکڕۆڵ</string>
+    <string name="m_click">کلیک</string>
+    <string name="m_long">کلیکی درێژ</string>
+    <string name="web_controls">وێبگەڕی تیڤی</string>
+    <string name="w_desktop">🖥 کۆمپیوتەر</string>
+    <string name="w_mobile">📱 مۆبایل</string>
+    <string name="w_cursor_hide">شاردنەوەی ماوس</string>
+    <string name="w_cursor_show">پیشاندانی ماوس</string>
+    <string name="w_fullscreen">⛶ پڕ بە شاشە</string>
+    <string name="found_title">🎬 ڤیدیۆ دۆزراوەکان (%1$d): لێیان بدە بۆ لێدان بە پلەیەری باشتر</string>
+    <string name="found_none_browser">ڤیدیۆ دۆزراوەکان لێرە دەردەکەون کاتێک ماڵپەڕێک لە وێبگەڕی تیڤی کراوەتەوە</string>
+
+    <!-- apps -->
+    <string name="apps_title">ئەپەکانی تیڤی: دابگرە بۆ کردنەوە</string>
+    <string name="apps_none">هیچ ئەپێک نییە</string>
+
+    <!-- menu -->
+    <string name="menu_devices">گۆڕینی تیڤی</string>
+    <string name="menu_language">English</string>
+    <string name="menu_volume_keys">دوگمەی دەنگی مۆبایل بۆ دەنگی تیڤی</string>
+    <string name="menu_vibrate">لەرینەوە</string>
+    <string name="menu_ask_share">پرسیار کاتی هاوبەشکردن</string>
+    <string name="menu_stop_file">ڕاگرتنی ناردنی ڤیدیۆی مۆبایل</string>
+    <string name="menu_tv_mode">ئەم ئامێرە بکە بە تیڤی</string>
+    <string name="menu_tv_mode_confirm">ئەم ئامێرە ببێت بە تیڤی (وەرگر)؟ ئەمە بۆ تیڤی بۆکسە.</string>
+    <string name="menu_about">دەربارە</string>
+    <string name="about_text">کوردکاست %1$s\n\nتیڤی بۆکسەکەت لە مۆبایلەوە کۆنترۆڵ بکە: ناردنی لینکی فیلم، ڕیمۆت، ماوس، کیبۆرد، دەنگ و ئەپەکان.\n\nلە هەر ئەپێکدا (وێبگەڕ، تێلیگرام، یوتیوب…) Share ← کوردکاست دابگرە بۆ ناردنی ڕاستەوخۆ بۆ تیڤی.</string>
+
+    <!-- share -->
+    <string name="share_title">ناردن بۆ %1$s</string>
+    <string name="share_auto">▶ پیشاندان (خۆکار)</string>
+    <string name="share_edit">✎ کردنەوە لە ئەپ</string>
+    <string name="share_sent">نێردرا بۆ %1$s ✓</string>
+
+    <!-- phone browser -->
+    <string name="pb_hint">ناونیشانی ماڵپەڕ یان گەڕان</string>
+    <string name="pb_page_tv">🌐 ئەم لاپەڕەیە لە تیڤی</string>
+    <string name="pb_found">🎬 ناردنی ڤیدیۆ (%1$d)</string>
+    <string name="pb_send_title">کام ڤیدیۆ بنێردرێت بۆ تیڤی؟</string>
+
+    <!-- errors -->
+    <string name="err_accessibility">ئەمە پێویستی بە «کۆنترۆڵی تەواو (Accessibility)» ـە لەسەر تیڤییەکە</string>
+    <string name="err_background">تیڤییەکە ڕێگە نادات لە پشتەوە بکرێتەوە. جارێک کوردکاست لەسەر تیڤی بکەرەوە یان Accessibility چالاک بکە</string>
+    <string name="err_auth">کۆدی پەیوەندی پێویستە</string>
+    <string name="err_offline">پەیوەندی بە تیڤییەکەوە نییە</string>
+    <string name="err_nodevice">سەرەتا تیڤییەک هەڵبژێرە</string>
+    <string name="err_screen">ئەمە لەسەر ئەم شاشەیەی تیڤی کار ناکات</string>
+    <string name="err_app_missing">ئەپەکە نەدۆزرایەوە</string>
+    <string name="err_no_wifi">مۆبایلەکە بە Wi-Fi نەبەستراوە</string>
+    <string name="err_generic">هەڵە: %1$s</string>
+</resources>

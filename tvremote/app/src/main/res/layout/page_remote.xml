@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+
+        <TextView android:id="@+id/acc_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:background="@drawable/bg_card" android:padding="10dp"
+            android:text="@string/acc_hint" android:textColor="@color/text2" android:textSize="12sp" android:visibility="gone" />
+
+        <!-- D-pad: always left-to-right, even in Kurdish -->
+        <FrameLayout android:layout_width="250dp" android:layout_height="250dp" android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_dpad" android:layoutDirection="ltr">
+            <Button android:id="@+id/d_up" style="@style/Key" android:layout_width="80dp" android:layout_height="72dp" android:layout_weight="0"
+                android:layout_gravity="top|center_horizontal" android:layout_marginTop="6dp" android:text="▲" android:textSize="22sp" />
+            <Button android:id="@+id/d_down" style="@style/Key" android:layout_width="80dp" android:layout_height="72dp" android:layout_weight="0"
+                android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="6dp" android:text="▼" android:textSize="22sp" />
+            <Button android:id="@+id/d_left" style="@style/Key" android:layout_width="72dp" android:layout_height="80dp" android:layout_weight="0"
+                android:layout_gravity="left|center_vertical" android:layout_marginStart="6dp" android:text="◀" android:textSize="22sp" />
+            <Button android:id="@+id/d_right" style="@style/Key" android:layout_width="72dp" android:layout_height="80dp" android:layout_weight="0"
+                android:layout_gravity="right|center_vertical" android:layout_marginEnd="6dp" android:text="▶" android:textSize="22sp" />
+            <Button android:id="@+id/d_ok" style="@style/Primary" android:layout_width="86dp" android:layout_height="86dp"
+                android:layout_gravity="center" android:text="OK" android:textSize="20sp" android:textStyle="bold" />
+        </FrameLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+            <Button android:id="@+id/k_back" style="@style/Key" android:text="@string/k_back" />
+            <Button android:id="@+id/k_home" style="@style/Key" android:text="@string/k_home" />
+            <Button android:id="@+id/k_menu" style="@style/Key" android:text="@string/k_menu" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layoutDirection="ltr">
+            <Button android:id="@+id/v_down" style="@style/Key" android:text="🔉 −" />
+            <Button android:id="@+id/v_mute" style="@style/Key" android:text="🔇" />
+            <Button android:id="@+id/v_up" style="@style/Key" android:text="🔊 +" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+            <Button android:id="@+id/k_tvapp" style="@style/KeySmall" android:text="@string/k_tvapp" />
+            <Button android:id="@+id/k_recents" style="@style/KeySmall" android:text="@string/k_recents" />
+            <Button android:id="@+id/k_notif" style="@style/KeySmall" android:text="🔔" />
+            <Button android:id="@+id/k_settings" style="@style/KeySmall" android:text="⚙" />
+            <Button android:id="@+id/k_power" style="@style/KeySmall" android:text="⏻" />
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/keyboard" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <EditText android:id="@+id/kb_input" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
+                android:hint="@string/kb_hint" android:imeOptions="actionSend" android:inputType="text" />
+            <Button android:id="@+id/kb_send" style="@style/Primary" android:layout_width="wrap_content" android:layout_height="48dp"
+                android:layout_marginStart="6dp" android:text="@string/send" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+            <Button android:id="@+id/kb_backspace" style="@style/KeySmall" android:text="⌫" />
+            <Button android:id="@+id/kb_enter" style="@style/KeySmall" android:text="↵ Enter" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,118 @@
+package com.mn.kurdcast.tv
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import com.mn.kurdcast.App
+import com.mn.kurdcast.Prefs
+import com.mn.kurdcast.R
+import com.mn.kurdcast.common.Protocol
+
+/** Keeps the command server running on the TV box and announces it on the network (mDNS). */
+class TvService : Service() {
+    private var server: TvServer? = null
+    private var nsd: NsdManager? = null
+    private var reg: NsdManager.RegistrationListener? = null
+    private var lock: WifiManager.MulticastLock? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        TvHub.init(this)
+        val open = PendingIntent.getActivity(this, 0, Intent(this, TvHomeActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n: Notification = NotificationCompat.Builder(this, App.CHANNEL)
+            .setSmallIcon(R.drawable.ic_cast)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.tv_service_running))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .build()
+        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        ServiceCompat.startForeground(this, 1, n, type)
+        startServer()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (server?.isAlive != true) startServer()
+        return START_STICKY
+    }
+
+    private fun startServer() {
+        try { server?.stop() } catch (e: Exception) { }
+        server = try { TvServer(this, Protocol.PORT).also { it.start(5000, true) } } catch (e: Exception) { null }
+        running = server != null
+        register()
+    }
+
+    private fun register() {
+        unregister()
+        try {
+            val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            lock = wifi.createMulticastLock("kurdcast").apply { setReferenceCounted(false); acquire() }
+        } catch (e: Exception) { }
+        val info = NsdServiceInfo().apply {
+            serviceName = deviceName(this@TvService)
+            serviceType = Protocol.NSD_TYPE
+            port = Protocol.PORT
+        }
+        val l = object : NsdManager.RegistrationListener {
+            override fun onServiceRegistered(i: NsdServiceInfo) {}
+            override fun onRegistrationFailed(i: NsdServiceInfo, e: Int) {}
+            override fun onServiceUnregistered(i: NsdServiceInfo) {}
+            override fun onUnregistrationFailed(i: NsdServiceInfo, e: Int) {}
+        }
+        try {
+            nsd = getSystemService(Context.NSD_SERVICE) as NsdManager
+            nsd?.registerService(info, NsdManager.PROTOCOL_DNS_SD, l)
+            reg = l
+        } catch (e: Exception) { }
+    }
+
+    private fun unregister() {
+        reg?.let { try { nsd?.unregisterService(it) } catch (e: Exception) { } }
+        reg = null
+        try { lock?.release() } catch (e: Exception) { }
+    }
+
+    override fun onDestroy() {
+        unregister()
+        try { server?.stop() } catch (e: Exception) { }
+        running = false
+        super.onDestroy()
+    }
+
+    companion object {
+        @Volatile var running = false
+
+        fun start(ctx: Context) {
+            try { ContextCompat.startForegroundService(ctx, Intent(ctx, TvService::class.java)) } catch (e: Exception) { }
+        }
+
+        fun deviceName(ctx: Context): String {
+            val n = try { Settings.Global.getString(ctx.contentResolver, "device_name") } catch (e: Exception) { null }
+            return n?.takeIf { it.isNotBlank() } ?: (Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL)
+        }
+    }
+}
+
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val p = Prefs(context)
+        if (p.role == "tv" && p.startOnBoot) TvService.start(context)
+    }
+}

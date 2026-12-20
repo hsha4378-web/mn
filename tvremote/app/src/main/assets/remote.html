@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>KurdCast · ڕیمۆت</title>
+<style>
+:root{--bg:#080C12;--s:#0F1520;--s2:#162030;--a:#00C8F0;--t:#DDE5F0;--t2:#8A97A8;--b:#22FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:12px;max-width:520px;margin:auto}
+h1{font-size:20px;margin:6px 0 12px;color:var(--a)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:12px;margin-bottom:12px}
+button{background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:14px;font-size:18px;min-height:52px;flex:1;margin:4px;cursor:pointer}
+button:active{background:#00303C}
+.row{display:flex}
+.p{background:var(--a);color:#00222A;font-weight:bold}
+input{width:100%;background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:12px;padding:12px;font-size:15px;direction:ltr}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:280px;margin:auto}
+.dpad button{min-height:70px;margin:0}
+.muted{color:var(--t2);font-size:13px}
+#st{font-size:13px;color:var(--t2);margin-bottom:6px}
+#pair{display:none}
+</style>
+</head>
+<body>
+<h1>📺 KurdCast</h1>
+<div id="pair" class="card">
+  <div>کۆدی پەیوەندی کە لەسەر تیڤییەکەیە بنووسە:</div>
+  <div class="row"><input id="code" inputmode="numeric" placeholder="1234"><button class="p" onclick="pair()">پەیوەندی</button></div>
+</div>
+<div id="main">
+  <div id="st">…</div>
+  <div class="card">
+    <input id="url" placeholder="https://… لینکی فیلم یان ماڵپەڕ">
+    <div class="row"><button class="p" onclick="openUrl('auto')">▶ پیشاندان</button><button onclick="openUrl('player')">🎬</button><button onclick="openUrl('browser')">🌐</button></div>
+  </div>
+  <div class="card">
+    <div class="row" style="direction:ltr"><button onclick="m('rel',-30000)">⏪30</button><button onclick="m('rel',-10000)">⏪10</button><button class="p" onclick="m('toggle')">⏯</button><button onclick="m('rel',10000)">10⏩</button><button onclick="m('rel',30000)">30⏩</button></div>
+  </div>
+  <div class="card">
+    <div class="dpad">
+      <span></span><button onclick="k('up')">▲</button><span></span>
+      <button onclick="k('left')">◀</button><button class="p" onclick="k('ok')">OK</button><button onclick="k('right')">▶</button>
+      <span></span><button onclick="k('down')">▼</button><span></span>
+    </div>
+    <div class="row"><button onclick="k('back')">↩</button><button onclick="k('home')">⌂</button><button onclick="k('menu')">☰</button></div>
+    <div class="row" style="direction:ltr"><button onclick="v('down')">🔉</button><button onclick="v('mute')">🔇</button><button onclick="v('up')">🔊</button></div>
+  </div>
+  <div class="card">
+    <div class="row"><input id="txt" placeholder="نووسین بۆ تیڤی"><button onclick="typeText()">↵</button></div>
+  </div>
+  <div class="muted">بۆ هەموو تایبەتمەندییەکان ئەپی کوردکاست لەسەر مۆبایلی ئەندرۆید دابمەزرێنە.</div>
+</div>
+<script>
+var tok=localStorage.getItem('kc_token')||'';
+function api(path,body){return fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json; charset=utf-8','X-Token':tok},body:body?JSON.stringify(body):undefined}).then(function(r){if(r.status==401){show(false);throw 'auth';}return r.json();});}
+function cmd(o){return api('/api/cmd',o).catch(function(){});}
+function k(x){cmd({a:'key',k:x});}
+function m(x,val){cmd({a:'media',m:x,v:val});}
+function v(x){cmd({a:'vol',v:x});}
+function openUrl(mode){var u=document.getElementById('url').value.trim();if(u)cmd({a:'open',url:u,mode:mode});}
+function typeText(){var e=document.getElementById('txt');cmd({a:'text',t:e.value,enter:true});e.value='';}
+function show(paired){document.getElementById('pair').style.display=paired?'none':'block';document.getElementById('main').style.display=paired?'block':'none';}
+function pair(){fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({code:document.getElementById('code').value.trim()})}).then(function(r){return r.json();}).then(function(j){if(j.ok){tok=j.token;localStorage.setItem('kc_token',tok);show(true);}else alert('کۆدەکە هەڵەیە');});}
+function poll(){api('/api/status').then(function(s){show(true);var t=(s.title||'')+(s.dur>0?'  '+fmt(s.pos)+' / '+fmt(s.dur):'');document.getElementById('st').textContent='● '+s.name+(t?' — '+t:'');}).catch(function(){});}
+function fmt(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (h?h+':':'')+(mm<10&&h?'0':'')+mm+':'+(ss<10?'0':'')+ss;}
+poll();setInterval(poll,1500);
+</script>
+</body>
+</html>

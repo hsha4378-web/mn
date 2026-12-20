@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="36dp">
+
+    <!-- left: how to connect + settings -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_cast"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/accent"
+                android:text="@string/app_name"
+                android:textColor="@color/text"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/tv_tagline"
+                android:textColor="@color/text2"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/tv_code_label" android:textColor="@color/text2" android:textSize="15sp" />
+                <TextView android:id="@+id/tv_code" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:letterSpacing="0.3" android:textColor="@color/accent" android:textSize="56sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:text="@string/tv_address_label" android:textColor="@color/text2" android:textSize="15sp" />
+                <TextView android:id="@+id/tv_address" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/text" android:textSize="26sp" android:textDirection="ltr" />
+                <TextView android:id="@+id/tv_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textColor="@color/text2" android:textSize="15sp" />
+                <TextView android:id="@+id/tv_server" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textColor="@color/ok" android:textSize="15sp" />
+                <TextView android:id="@+id/tv_web" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textColor="@color/text2" android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView style="@style/Section" android:text="@string/tv_setup" />
+
+            <Button android:id="@+id/btn_accessibility" style="@style/Primary" android:layout_width="match_parent" android:layout_marginBottom="8dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+                android:text="@string/tv_acc_help" android:textColor="@color/text2" android:textSize="13sp" />
+            <Button android:id="@+id/btn_overlay" style="@style/Primary" android:layout_width="match_parent" android:layout_marginBottom="8dp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sw_code"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_require_code" android:textSize="16sp" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sw_adblock"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_adblock" android:textSize="16sp" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sw_boot"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_boot" android:textSize="16sp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+                <Button android:id="@+id/btn_new_code" style="@style/KeySmall" android:text="@string/tv_new_code" />
+                <Button android:id="@+id/btn_language" style="@style/KeySmall" android:text="@string/language_switch" />
+                <Button android:id="@+id/btn_phone_mode" style="@style/KeySmall" android:text="@string/tv_phone_mode" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <View android:layout_width="36dp" android:layout_height="match_parent" />
+
+    <!-- right: open a link + recent links -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:orientation="vertical">
+
+        <TextView style="@style/Section" android:layout_marginTop="0dp" android:text="@string/tv_open_link" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <EditText android:id="@+id/url_input" style="@style/Field" android:layout_width="0dp" android:layout_weight="1"
+                android:hint="@string/link_hint" android:imeOptions="actionGo" android:inputType="textUri" android:textDirection="ltr" />
+            <Button android:id="@+id/btn_open" style="@style/Primary" android:layout_width="wrap_content" android:layout_marginStart="8dp" android:text="@string/open" />
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/tv_recent" />
+        <TextView android:id="@+id/recent_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/tv_recent_empty" android:textColor="@color/text2" android:textSize="15sp" />
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:id="@+id/recent_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>
