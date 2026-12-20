@@ -49,12 +49,54 @@ object RemoteNotifier {
             .addAction(0, "⏩", action(ctx, "fwd", 3))
             .addAction(0, "🔉", action(ctx, "voldown", 4))
             .addAction(0, "🔊", action(ctx, "volup", 5))
-            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1, 2).also { st -> sessionToken()?.let { st.setMediaSession(it) } })
             .build()
         try { NotificationManagerCompat.from(ctx).notify(ID, n) } catch (e: SecurityException) { }
     }
 
-    fun hide(ctx: Context) { lastSig = ""; NotificationManagerCompat.from(ctx).cancel(ID) }
+    fun hide(ctx: Context) {
+        lastSig = ""
+        NotificationManagerCompat.from(ctx).cancel(ID)
+        session?.isActive = false
+    }
+
+    // ---------- phone volume keys → TV volume, also with the screen locked ----------
+    private var session: android.support.v4.media.session.MediaSessionCompat? = null
+    private var provider: androidx.media.VolumeProviderCompat? = null
+
+    /**
+     * While a film plays on the TV, the phone's volume keys and volume slider move the TV's volume
+     * (the slider shows the TV's own level). Not while the phone itself plays the film's sound.
+     */
+    fun volumeSession(ctx: Context, active: Boolean, vol: Int, max: Int) {
+        if (!active || ListenService.running || max <= 0) { session?.isActive = false; return }
+        val s = session ?: android.support.v4.media.session.MediaSessionCompat(ctx.applicationContext, "kurdcast-tv").also { ms ->
+            session = ms
+            ms.setCallback(object : android.support.v4.media.session.MediaSessionCompat.Callback() {
+                override fun onPlay() { TvClient.cmd(JSONObject().put("a", "media").put("m", "toggle")) }
+                override fun onPause() { TvClient.cmd(JSONObject().put("a", "media").put("m", "toggle")) }
+            })
+            ms.setPlaybackState(android.support.v4.media.session.PlaybackStateCompat.Builder()
+                .setState(android.support.v4.media.session.PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+                .setActions(android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_PAUSE).build())
+        }
+        val p = provider
+        if (p == null || p.maxVolume != max) {
+            provider = object : androidx.media.VolumeProviderCompat(VOLUME_CONTROL_ABSOLUTE, max, vol) {
+                override fun onAdjustVolume(direction: Int) {
+                    if (direction == 0) return
+                    TvClient.cmd(JSONObject().put("a", "vol").put("v", if (direction > 0) "up" else "down")) { r -> if (r.has("vol")) currentVolume = r.optInt("vol") }
+                }
+                override fun onSetVolumeTo(volume: Int) {
+                    currentVolume = volume
+                    TvClient.cmd(JSONObject().put("a", "vol").put("v", "set").put("level", volume))
+                }
+            }.also { s.setPlaybackToRemote(it) }
+        } else if (p.currentVolume != vol) p.currentVolume = vol
+        if (!s.isActive) s.isActive = true
+    }
+
+    fun sessionToken() = session?.sessionToken
 
     fun command(what: String): JSONObject? = when (what) {
         "toggle" -> JSONObject().put("a", "media").put("m", "toggle")

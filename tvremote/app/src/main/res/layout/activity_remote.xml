@@ -25,6 +25,9 @@
         android:layout_marginHorizontal="12dp" android:background="@drawable/bg_card" android:padding="12dp"
         android:textColor="@color/bad" android:textSize="14sp" android:visibility="gone" />
 
+    <Button android:id="@+id/b_update_tv" style="@style/Primary" android:layout_width="match_parent"
+        android:layout_marginHorizontal="12dp" android:layout_marginTop="4dp" android:visibility="gone" />
+
     <!-- now playing -->
     <LinearLayout android:id="@+id/now_card" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp" android:layout_marginTop="4dp" android:background="@drawable/bg_card"
@@ -56,12 +59,16 @@
             <Button android:id="@+id/b_audio" style="@style/KeySmall" android:text="@string/b_audio" />
             <Button android:id="@+id/b_sub" style="@style/KeySmall" android:text="@string/b_sub" />
             <Button android:id="@+id/b_resize" style="@style/KeySmall" android:text="⛶" />
-            <Button android:id="@+id/b_stop" style="@style/KeySmall" android:text="⏹" />
+
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
             <Button android:id="@+id/b_subset" style="@style/KeySmall" android:text="@string/b_subset" />
             <Button android:id="@+id/b_engine" style="@style/KeySmall" android:text="Exo" />
             <Button android:id="@+id/b_sleep" style="@style/KeySmall" android:text="⏾" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <Button android:id="@+id/b_listen" style="@style/KeySmall" android:layout_weight="2" android:text="@string/b_listen" />
+            <Button android:id="@+id/b_stop" style="@style/KeySmall" android:layout_weight="2" android:text="@string/b_stop_film" app:backgroundTint="@color/bad" />
         </LinearLayout>
     </LinearLayout>
 

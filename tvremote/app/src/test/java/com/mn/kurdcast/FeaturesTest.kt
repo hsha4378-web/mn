@@ -96,3 +96,14 @@ class NavGuardTest {
         assertFalse(g.isHomePage("https://kurdcinama.com/movie/123"))
     }
 }
+
+class AssTest {
+    @Test fun parsesAss() {
+        val text = "[Script Info]\nTitle: x\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
+            "Dialogue: 0,0:00:01.50,0:00:03.00,Default,,0,0,0,,{\\i1}Hello{\\i0}, world\\Nline two\n"
+        val cues = Subs.parse(text)
+        assertEquals(1, cues.size)
+        assertEquals(1500L, cues[0].start)
+        assertEquals("Hello, world\nline two", cues[0].text)
+    }
+}

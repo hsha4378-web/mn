@@ -88,6 +88,7 @@ class VlcPlayerActivity : BasePlayerActivity() {
         m.release()
         p.videoScale = scales[scale]
         p.play()
+        if (muted) h.postDelayed({ muteFilm(true) }, 500) // VLC applies the volume once the audio output exists
     }
 
     override fun engineRelease() {
@@ -135,6 +136,7 @@ class VlcPlayerActivity : BasePlayerActivity() {
     override fun embeddedSubDelay(ms: Long): Boolean = mp?.setSpuDelay(ms * 1000) ?: false
     /** Our bar has no buttons to move between, so keys always act directly. */
     override fun controlsVisible() = false
+    override fun muteFilm(on: Boolean) { mp?.volume = if (on) 0 else 100 }
     override fun showControls() {
         bar.visibility = View.VISIBLE; info.visibility = View.VISIBLE
         h.removeCallbacks(hideBar); h.postDelayed(hideBar, 4000)

@@ -56,7 +56,7 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
         private var server: FileServer? = null
 
         /** Starts serving [uri]; returns the address the TV should open, or null without Wi-Fi. */
-        fun share(ctx: Context, uri: Uri): Pair<String, String>? {
+        fun share(ctx: Context, uri: Uri, nameOverride: String? = null): Pair<String, String>? {
             val ip = Net.localIp() ?: return null
             var name = "video.mp4"; var size = -1L
             try {
@@ -67,6 +67,8 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
                     }
                 }
             } catch (e: Exception) { }
+            if (nameOverride != null) name = nameOverride
+            if (size <= 0 && uri.scheme == "file") size = java.io.File(uri.path.orEmpty()).length()
             if (size <= 0) size = try { ctx.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1 } catch (e: Exception) { -1 }
             val mime = ctx.contentResolver.getType(uri) ?: "video/mp4"
             val id = (files.size + 1).toString() + "x" + System.currentTimeMillis().toString(36)

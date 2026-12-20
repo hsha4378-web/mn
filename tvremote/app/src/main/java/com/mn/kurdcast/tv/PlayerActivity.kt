@@ -48,6 +48,7 @@ class PlayerActivity : BasePlayerActivity() {
     override fun engineStart(startMs: Long) {
         forceHls = false
         build(startMs)
+        if (muted) muteFilm(true)
     }
 
     private fun build(startMs: Long) {
@@ -177,6 +178,7 @@ class PlayerActivity : BasePlayerActivity() {
     }
     override fun embeddedSubDelay(ms: Long) = false
     override fun controlsVisible() = view.isControllerFullyVisible
+    override fun muteFilm(on: Boolean) { player?.volume = if (on) 0f else 1f }
     override fun showControls() = view.showController()
     override fun hideControls() = view.hideController()
 

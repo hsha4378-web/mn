@@ -69,6 +69,9 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
     /** Moves the video's own subtitles; false when the engine cannot. */
     abstract fun embeddedSubDelay(ms: Long): Boolean
     abstract fun controlsVisible(): Boolean
+    /** Silence the film only (the phone plays its sound); the TV's volume is not touched. */
+    abstract fun muteFilm(on: Boolean)
+    protected var muted = false
     abstract fun showControls()
     abstract fun hideControls()
     open fun applyEngineSubStyle() {}
@@ -126,6 +129,8 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         }
         loadExternalSub(item.optString("sub"))
         engineStart(start)
+        muted = TvHub.filmMuted
+        if (muted) muteFilm(true)
     }
 
     private fun channelPrefix(): String {
@@ -277,6 +282,11 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
                 "speed" -> { val s = cmd.optDouble("v", 1.0).toFloat().coerceIn(0.25f, 3f); speed = s; showOsd("${s}x") }
                 "audio" -> showOsd("🔈 " + cycleAudio())
                 "sub" -> showOsd("💬 " + cycleSub())
+                "subfile" -> {
+                    val u = cmd.optString("url")
+                    if (u.isNotBlank()) { item.put("sub", u); loadExternalSub(u) }
+                }
+                "mute" -> { muted = cmd.optBoolean("v"); TvHub.filmMuted = muted; muteFilm(muted); showOsd(if (muted) "🎧 " + getString(R.string.listen_on_phone_osd) else "🔊") }
                 "subdelay" -> changeSubDelay(if (cmd.has("set")) cmd.optLong("set") else subDelay + cmd.optLong("v"))
                 "resize" -> showOsd(cycleResize())
                 "next" -> next(1)
@@ -309,13 +319,23 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         return true
     }
 
+    /** What the phone needs to play the same film's sound in sync. */
+    fun listenInfo(o: JSONObject) {
+        o.put("url", url).put("ua", item.optString("ua")).put("headers", headers)
+        posInfo(o)
+    }
+
+    fun posInfo(o: JSONObject) {
+        o.put("url", url).put("pos", position).put("playing", playing && !buffering).put("speed", speed.toDouble())
+    }
+
     override fun fillStatus(o: JSONObject) {
         o.put("title", channelPrefix() + title).put("url", url).put("engine", engineName)
         o.put("playing", playing).put("buffering", buffering)
         o.put("pos", position).put("dur", duration).put("speed", speed.toDouble()).put("live", live)
         o.put("audio", audioName())
         o.put("sub", if (cues.isNotEmpty()) (if (extSubOn) getString(R.string.sub_external) else "") else embeddedSubName())
-        o.put("subDelay", subDelay)
+        o.put("subDelay", subDelay).put("filmMuted", muted)
         o.put("hasNext", TvHub.queue.isNotEmpty() || item.optInt("ch", -1) >= 0 || UrlUtil.nextEpisode(item.optString("page").ifBlank { url }) != null)
         if (countdown > 0) o.put("countdown", countdown)
         if (lastError.isNotEmpty()) o.put("error", lastError)
@@ -361,7 +381,16 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         prefs.saveProgress(item, position, duration)
     }
 
-    private val autosave = object : Runnable { override fun run() { saveProgress(); h.postDelayed(this, 15_000) } }
+    private val autosave = object : Runnable {
+        override fun run() {
+            saveProgress()
+            // the phone stopped listening without saying so (closed, left the Wi-Fi): bring the sound back
+            if (muted && android.os.SystemClock.uptimeMillis() - TvHub.lastListenAt > 30_000) {
+                muted = false; TvHub.filmMuted = false; muteFilm(false); showOsd("🔊")
+            }
+            h.postDelayed(this, 15_000)
+        }
+    }
 
     override fun onResume() { super.onResume(); TvHub.screen = this; immersive(); h.postDelayed(autosave, 15_000) }
     override fun onPause() {

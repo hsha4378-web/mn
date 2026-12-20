@@ -33,7 +33,33 @@ object Subs {
 
     private val tags = Regex("""<[^>]+>|\{\\[^}]*\}""")
 
+    private val assTime = Regex("""(\d+):(\d{2}):(\d{2})[.](\d{1,3})""")
+
+    /** ASS/SSA: "Dialogue: 0,0:00:01.00,0:00:02.50,Default,,0,0,0,,Text\Nline two". */
+    private fun parseAss(text: String): List<Cue> {
+        val out = ArrayList<Cue>()
+        var textIndex = 9; var startIndex = 1; var endIndex = 2
+        for (raw in text.lineSequence()) {
+            val line = raw.trim()
+            if (line.startsWith("Format:", true) && textIndex == 9) {
+                val f = line.substringAfter(':').split(',').map { it.trim().lowercase() }
+                f.indexOf("text").takeIf { it >= 0 }?.let { textIndex = it }
+                f.indexOf("start").takeIf { it >= 0 }?.let { startIndex = it }
+                f.indexOf("end").takeIf { it >= 0 }?.let { endIndex = it }
+            }
+            if (!line.startsWith("Dialogue:", true)) continue
+            val parts = line.substringAfter(':').split(',', limit = textIndex + 1)
+            if (parts.size <= textIndex) continue
+            val s = assTime.find(parts[startIndex].trim()) ?: continue
+            val e = assTime.find(parts[endIndex].trim()) ?: continue
+            val body = parts[textIndex].replace(tags, "").replace("\\N", "\n").replace("\\n", "\n").replace("\\h", " ").trim()
+            if (body.isNotEmpty()) out.add(Cue(ms(s), ms(e), body))
+        }
+        return out.sortedBy { it.start }
+    }
+
     fun parse(text: String): List<Cue> {
+        if (text.contains("[Events]", true) || text.contains("\nDialogue:", true)) return parseAss(text)
         val out = ArrayList<Cue>()
         val lines = text.replace("\r\n", "\n").replace('\r', '\n').split('\n')
         var i = 0

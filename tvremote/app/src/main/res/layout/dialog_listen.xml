@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView android:id="@+id/listen_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/accent" android:textSize="14sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:text="@string/listen_sync_title" android:textColor="@color/text2" />
+    <TextView android:id="@+id/listen_offset" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:padding="6dp" android:textColor="@color/accent" android:textSize="24sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="ltr">
+        <Button android:id="@+id/listen_minus" style="@style/KeySmall" android:text="−0.1" />
+        <Button android:id="@+id/listen_reset" style="@style/KeySmall" android:text="0" />
+        <Button android:id="@+id/listen_plus" style="@style/KeySmall" android:text="+0.1" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:text="@string/listen_sync_help" android:textColor="@color/text2" android:textSize="12sp" />
+    <CheckBox android:id="@+id/listen_mute_tv" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/listen_mute_tv" />
+</LinearLayout>

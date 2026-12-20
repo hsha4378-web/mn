@@ -120,17 +120,23 @@ object TvClient {
         main.post { cbs.forEach { it(JSONObject().put("ok", false).put("err", "offline")) } }
     }
 
-    fun disconnect() { ws?.close(1000, "bye"); ws = null; wsOpen = false }
+    /** While the phone plays the film's sound, the live connection stays open with the screen off too. */
+    @Volatile var hold = false
+
+    fun disconnect(force: Boolean = false) {
+        if (hold && !force) return
+        ws?.close(1000, "bye"); ws = null; wsOpen = false
+    }
 
     fun select(host: String, port: Int, name: String, id: String, token: String?) {
-        disconnect()
+        disconnect(true)
         this.host = host; this.port = port; this.name = name; this.id = id
         prefs.deviceHost = host; prefs.devicePort = port; prefs.deviceName = name
         prefs.sp.edit().putString("dev_id", id).apply()
         if (token != null) prefs.setToken(id, token)
     }
 
-    fun updateHost(newHost: String) { disconnect(); host = newHost; prefs.deviceHost = newHost }
+    fun updateHost(newHost: String) { disconnect(true); host = newHost; prefs.deviceHost = newHost }
 
     /** Fire a command; [cb] gets the TV's answer (ok/err) on the main thread. */
     fun cmd(o: JSONObject, cb: ((JSONObject) -> Unit)? = null) {

@@ -42,6 +42,9 @@ object TvHub {
     /** Videos waiting to be played after the current one (each one is an "open" command). */
     val queue = java.util.concurrent.CopyOnWriteArrayList<JSONObject>()
     @Volatile var sleepAt = 0L
+    /** The phone plays the film's sound: the TV player stays silent, also for the next video. */
+    @Volatile var filmMuted = false
+    @Volatile var lastListenAt = 0L
     @Volatile var sites: List<Site> = Site.DEFAULTS
     /** Called after every command so WebSocket clients get the new state at once. */
     @Volatile var onChanged: (() -> Unit)? = null
@@ -86,6 +89,8 @@ object TvHub {
         o.put("bg", canStartFromBackground())
         o.put("name", TvService.deviceName(app))
         o.put("queue", queue.size)
+        o.put("ver", com.mn.kurdcast.BuildConfig.VERSION_CODE).put("verName", com.mn.kurdcast.BuildConfig.VERSION_NAME)
+        Updater.state?.let { o.put("update", it) }
         if (sleepAt > 0) o.put("sleep", (sleepAt - System.currentTimeMillis()).coerceAtLeast(0))
         o.put("chHash", Channels.hash).put("ch", Channels.current)
         val pr = Prefs(app)
@@ -120,6 +125,19 @@ object TvHub {
                     Prefs(app).saveSites(sites); ok()
                 }
                 "log" -> ok().put("log", Diag.dump())
+                "update" -> {
+                    val v = cmd.optInt("ver")
+                    val abis = cmd.optJSONArray("abis")
+                    val fits = abis == null || abis.length() == 0 || (0 until abis.length()).any { abis.optString(it) in Build.SUPPORTED_ABIS }
+                    if (!fits) err("abi")
+                    else if (v in 1..com.mn.kurdcast.BuildConfig.VERSION_CODE && !cmd.optBoolean("force")) err("same_version")
+                    else Updater.start(app, cmd.optString("url"), v)
+                }
+                "listen", "pos" -> {
+                    lastListenAt = SystemClock.uptimeMillis()
+                    val p = screen as? BasePlayerActivity
+                    if (p == null) err("screen") else (onMain { ok().also { if (a == "listen") p.listenInfo(it) else p.posInfo(it) } } ?: err("screen"))
+                }
                 else -> {
                     val s = screen
                     if (s != null && onMain { s.onRemoteCommand(a, cmd) } == true) ok() else fallback(a, cmd)
@@ -129,7 +147,7 @@ object TvHub {
             Diag.log("error", a + ": " + e)
             err(e.javaClass.simpleName + ": " + (e.message ?: ""))
         }
-        if (a != "mouse") onChanged?.invoke()
+        if (a != "mouse" && a != "pos") onChanged?.invoke()
         return result
     }
 
@@ -273,7 +291,9 @@ object TvHub {
                 else am.setStreamMute(AudioManager.STREAM_MUSIC, am.getStreamVolume(AudioManager.STREAM_MUSIC) > 0)
             "set" -> am.setStreamVolume(AudioManager.STREAM_MUSIC, cmd.optInt("level").coerceIn(0, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), flags)
         }
-        return ok()
+        // the phone shows the TV's level and keeps its own volume slider in step
+        return ok().put("vol", am.getStreamVolume(AudioManager.STREAM_MUSIC)).put("volMax", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+            .put("fixed", Build.VERSION.SDK_INT >= 21 && am.isVolumeFixed)
     }
 
     private fun launch(pkg: String): JSONObject {

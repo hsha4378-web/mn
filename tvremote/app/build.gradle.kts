@@ -11,15 +11,28 @@ android {
         applicationId = "com.mn.kurdcast"
         minSdk = 21
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // raise versionCode with every release: the phone updates the TV only to a newer version
+        versionCode = 4
+        versionName = "2.2"
     }
 
+    // A fixed key (kept out of git) so a new APK installs over the old one; without it, the debug key.
+    val keyFile = file("kurdcast.keystore")
+    signingConfigs {
+        create("kurdcast") {
+            storeFile = keyFile
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+    val signing = if (keyFile.exists()) signingConfigs.getByName("kurdcast") else signingConfigs.getByName("debug")
+
     buildTypes {
+        debug { signingConfig = signing }
         release {
             isMinifyEnabled = false
-            // signed with the debug key so the APK installs directly on the phone and the TV box
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signing
         }
     }
 

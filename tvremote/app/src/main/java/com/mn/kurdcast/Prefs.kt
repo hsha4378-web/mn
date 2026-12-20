@@ -107,6 +107,14 @@ class Prefs(ctx: Context) {
     var voiceLang: String
         get() = sp.getString("voice_lang", "ckb-IQ") ?: "ckb-IQ"
         set(v) = sp.edit().putString("voice_lang", v).apply()
+    /** Listening on the phone: silence the film on the TV meanwhile. */
+    var listenMuteTv: Boolean
+        get() = sp.getBoolean("listen_mute_tv", true)
+        set(v) = sp.edit().putBoolean("listen_mute_tv", v).apply()
+    /** Listening on the phone: how far the phone's sound runs ahead (+) of the TV picture, for Bluetooth delay. */
+    var listenOffset: Long
+        get() = sp.getLong("listen_offset", 0)
+        set(v) = sp.edit().putLong("listen_offset", v).apply()
     var notifRemote: Boolean
         get() = sp.getBoolean("notif_remote", true)
         set(v) = sp.edit().putBoolean("notif_remote", v).apply()

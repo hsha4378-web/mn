@@ -113,6 +113,13 @@ class TvService : Service() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val p = Prefs(context)
-        if (p.role == "tv" && p.startOnBoot) TvService.start(context)
+        if (p.role != "tv") return
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            // just updated from the phone: start again and come back on screen
+            TvService.start(context)
+            try { context.startActivity(Intent(context, TvHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+            return
+        }
+        if (p.startOnBoot) TvService.start(context)
     }
 }

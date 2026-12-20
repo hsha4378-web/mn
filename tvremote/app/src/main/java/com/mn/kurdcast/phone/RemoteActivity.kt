@@ -18,6 +18,9 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -60,8 +63,19 @@ class RemoteActivity : AppCompatActivity() {
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) sendLocalFile(uri)
     }
+    /** A subtitle file on the phone: served to the TV, then loaded by its player or put in the link form. */
+    private var subToField = false
+    private val pickSub = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        val r = FileServer.share(this, uri)
+        if (r == null) { Toast.makeText(this, R.string.err_no_wifi, Toast.LENGTH_LONG).show(); return@registerForActivityResult }
+        if (subToField) {
+            findViewById<EditText>(R.id.sub_input).setText(r.first)
+            Toast.makeText(this, getString(R.string.sub_file_ready, r.second), Toast.LENGTH_SHORT).show()
+        } else send(media("subfile").put("url", r.first)) { Toast.makeText(this, getString(R.string.sub_file_sent, r.second), Toast.LENGTH_SHORT).show() }
+    }
     private val pickDevice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        refreshHeader(); sitesSynced = false; TvClient.disconnect(); TvClient.connect(); poll()
+        refreshHeader(); sitesSynced = false; TvClient.disconnect(true); TvClient.connect(); poll()
     }
     private var voiceTarget: ((String) -> Unit)? = null
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -129,6 +143,10 @@ class RemoteActivity : AppCompatActivity() {
             "nodevice" -> { pickDevice.launch(Intent(this, DevicesActivity::class.java)); getString(R.string.err_nodevice) }
             "screen" -> getString(R.string.err_screen)
             "notfound" -> getString(R.string.err_app_missing)
+            "install_perm" -> { tvHelpText(R.string.update_perm); return }
+            "abi" -> { tvHelpText(R.string.update_abi); return }
+            "same_version" -> getString(R.string.update_same)
+            "busy" -> getString(R.string.update_busy)
             else -> getString(R.string.err_generic, err)
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
@@ -143,6 +161,69 @@ class RemoteActivity : AppCompatActivity() {
             .setPositiveButton(R.string.ok, null)
             .setNeutralButton(R.string.menu_diag) { _, _ -> startActivity(Intent(this, DiagnosticsActivity::class.java)) }
             .show()
+    }
+
+    private fun tvHelpText(msg: Int) {
+        if (isFinishing) return
+        AlertDialog.Builder(this).setTitle(R.string.update_title).setMessage(msg).setPositiveButton(R.string.ok, null).show()
+    }
+
+    // ---------- updating the TV's KurdCast from this phone ----------
+    /** The phone's own APK goes to the TV, which installs it over its copy. */
+    private fun updateTv(force: Boolean) {
+        val apk = java.io.File(applicationInfo.sourceDir)
+        val abis = JSONArray()
+        try {
+            java.util.zip.ZipFile(apk).use { z ->
+                z.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") }.map { it.split('/')[1] }.toSet().forEach { abis.put(it) }
+            }
+        } catch (e: Exception) { }
+        val r = FileServer.share(this, Uri.fromFile(apk), "kurdcast.apk")
+        if (r == null) { Toast.makeText(this, R.string.err_no_wifi, Toast.LENGTH_LONG).show(); return }
+        send(JSONObject().put("a", "update").put("url", r.first).put("ver", BuildConfig.VERSION_CODE).put("force", force).put("abis", abis)) {
+            Toast.makeText(this, R.string.update_started, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private var lastUpdateState = ""
+
+    private fun renderUpdate(s: JSONObject) {
+        val b = findViewById<Button>(R.id.b_update_tv)
+        val tvVer = s.optInt("ver")
+        val u = s.optJSONObject("update")
+        val st = u?.optString("state").orEmpty()
+        when {
+            st == "download" -> b.text = getString(R.string.update_download, u!!.optInt("pct").coerceAtLeast(0))
+            st == "install" -> b.text = getString(R.string.update_installing)
+            st == "confirm" -> b.text = getString(R.string.update_confirm)
+            st == "error" -> b.text = getString(R.string.update_error, u!!.optString("msg"))
+            tvVer in 1 until BuildConfig.VERSION_CODE -> b.text = getString(R.string.update_available, s.optString("verName"), BuildConfig.VERSION_NAME)
+            else -> b.text = ""
+        }
+        if (st != lastUpdateState) {
+            lastUpdateState = st
+            if (st == "confirm") Toast.makeText(this, R.string.update_confirm_toast, Toast.LENGTH_LONG).show()
+        }
+        b.visibility = if (b.text.isNullOrEmpty() || (st == "" && tvVer >= BuildConfig.VERSION_CODE)) View.GONE else View.VISIBLE
+        b.setOnClickListener {
+            when (st) {
+                "confirm" -> send(key("ok"))
+                "download", "install" -> {}
+                else -> updateTv(st == "error")
+            }
+        }
+    }
+
+    private var volToast: Toast? = null
+
+    /** "🔊 TV 9 / 15" with a bar, so the phone's keys feel like the TV's own. */
+    private fun showTvVolume(r: JSONObject) {
+        if (!r.has("vol")) return
+        val v = r.optInt("vol"); val max = r.optInt("volMax").coerceAtLeast(1)
+        val bar = "▮".repeat((v * 10 + max / 2) / max) + "▯".repeat(10 - (v * 10 + max / 2) / max)
+        val text = getString(R.string.tv_volume, v, max) + "\n" + bar + if (r.optBoolean("fixed")) "\n" + getString(R.string.tv_volume_fixed) else ""
+        volToast?.cancel()
+        volToast = Toast.makeText(this, text, Toast.LENGTH_SHORT).also { it.show() }
     }
 
     private fun bind(id: Int, o: () -> JSONObject) {
@@ -197,6 +278,7 @@ class RemoteActivity : AppCompatActivity() {
         m.menu.add(0, 10, 0, R.string.menu_notif).apply { isCheckable = true; isChecked = prefs.notifRemote }
         m.menu.add(0, 11, 0, R.string.menu_voice)
         m.menu.add(0, 12, 0, R.string.menu_diag)
+        m.menu.add(0, 13, 0, R.string.menu_update_tv)
         m.menu.add(0, 7, 0, R.string.menu_tv_mode)
         m.menu.add(0, 8, 0, R.string.menu_about)
         m.setOnMenuItemClickListener {
@@ -220,6 +302,7 @@ class RemoteActivity : AppCompatActivity() {
                     }.show()
                 }
                 12 -> startActivity(Intent(this, DiagnosticsActivity::class.java))
+                13 -> updateTv(true)
                 8 -> AlertDialog.Builder(this).setTitle(R.string.app_name)
                     .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME)).setPositiveButton(R.string.ok, null).show()
             }
@@ -258,7 +341,10 @@ class RemoteActivity : AppCompatActivity() {
         bind(R.id.b_audio) { media("audio") }
         bind(R.id.b_sub) { media("sub") }
         bind(R.id.b_resize) { media("resize") }
-        bind(R.id.b_stop) { media("stop") }
+        // close the film (player) or the web page (browser) and go back to the TV's KurdCast screen
+        bind(R.id.b_stop) { if (status.optString("screen") == Protocol.SCREEN_PLAYER) media("stop") else JSONObject().put("a", "close") }
+        findViewById<View>(R.id.b_listen).setOnClickListener { if (ListenService.running) listenDialog() else startListening() }
+        findViewById<View>(R.id.btn_sub_file).setOnClickListener { subToField = true; pickSub.launch("*/*") }
         bind(R.id.b_prev) { media("prev") }
         bind(R.id.b_next) { media("next") }
         bind(R.id.b_engine) { media("engine") }
@@ -299,7 +385,7 @@ class RemoteActivity : AppCompatActivity() {
         card.visibility = if (hasMedia || screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.now_title).text = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
         val isPlayer = screen == Protocol.SCREEN_PLAYER
-        listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize, R.id.b_engine, R.id.b_subset).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }
+        listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize, R.id.b_engine, R.id.b_subset, R.id.b_listen).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }
         val extra = StringBuilder(if (isPlayer) "🎬 " else "🌐 ")
         extra.append(UrlUtil.host(s.optString("url")))
         if (s.optBoolean("buffering")) extra.append(" · ").append(getString(R.string.buffering))
@@ -370,6 +456,8 @@ class RemoteActivity : AppCompatActivity() {
         polling = true
         refreshHeader()
         TvClient.onStatus = { st -> failures = 0; renderStatus(st) }
+        ListenService.onState = { updateListenButton() }
+        updateListenButton()
         TvClient.connect()
         h.post(pollTask)
     }
@@ -379,6 +467,7 @@ class RemoteActivity : AppCompatActivity() {
         polling = false
         h.removeCallbacks(pollTask)
         TvClient.onStatus = null
+        ListenService.onState = null
         TvClient.disconnect()
     }
 
@@ -646,10 +735,11 @@ class RemoteActivity : AppCompatActivity() {
 
     // ---------- phone volume keys → TV volume ----------
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (prefs.volumeKeys && TvClient.configured && status.optBoolean("ok")) {
+        // while the phone plays the film's sound, its keys change the phone's own volume (headphones)
+        if (prefs.volumeKeys && TvClient.configured && status.optBoolean("ok") && !ListenService.running) {
             val v = when (event.keyCode) { KeyEvent.KEYCODE_VOLUME_UP -> "up"; KeyEvent.KEYCODE_VOLUME_DOWN -> "down"; else -> null }
             if (v != null) {
-                if (event.action == KeyEvent.ACTION_DOWN) TvClient.cmd(JSONObject().put("a", "vol").put("v", v))
+                if (event.action == KeyEvent.ACTION_DOWN) TvClient.cmd(JSONObject().put("a", "vol").put("v", v)) { r -> showTvVolume(r) }
                 return true
             }
         }
@@ -698,6 +788,8 @@ class RemoteActivity : AppCompatActivity() {
             sitesSynced = true
             TvClient.cmd(JSONObject().put("a", "sites_set").put("list", JSONArray(Site.toJson(prefs.sites()))))
         }
+        renderUpdate(s)
+        RemoteNotifier.volumeSession(this, media && prefs.volumeKeys, s.optInt("vol"), s.optInt("volMax"))
         if (prefs.notifRemote) {
             if (media) RemoteNotifier.show(this, s.optString("title"), s.optBoolean("playing")) else RemoteNotifier.hide(this)
         }
@@ -811,6 +903,7 @@ class RemoteActivity : AppCompatActivity() {
         val delay = v.findViewById<TextView>(R.id.sub_delay_text)
         fun show() { delay.text = String.format(java.util.Locale.ROOT, "%+.1f s", status.optLong("subDelay") / 1000.0) }
         show()
+        v.findViewById<View>(R.id.sub_file).setOnClickListener { subToField = false; pickSub.launch("*/*") }
         fun d(ms: Long) = send(media("subdelay").put("v", ms)) { h.postDelayed({ show() }, 600) }
         v.findViewById<View>(R.id.sub_minus).setOnClickListener { d(-500) }
         v.findViewById<View>(R.id.sub_plus).setOnClickListener { d(500) }
@@ -829,6 +922,39 @@ class RemoteActivity : AppCompatActivity() {
         }
         v.findViewById<CheckBox>(R.id.sub_bg).setOnCheckedChangeListener { _, c -> send(JSONObject().put("a", "prefs").put("subBg", c)) }
         AlertDialog.Builder(this).setTitle(R.string.sub_settings).setView(v).setPositiveButton(R.string.ok, null).show()
+    }
+
+    // ---------- the film's sound on the phone ----------
+    private fun startListening() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        ListenService.start(this)
+        Toast.makeText(this, R.string.listen_started, Toast.LENGTH_LONG).show()
+        updateListenButton()
+    }
+
+    private fun updateListenButton() {
+        findViewById<Button>(R.id.b_listen).text = getString(if (ListenService.running) R.string.b_listen_on else R.string.b_listen)
+    }
+
+    private fun listenDialog() {
+        val v = LayoutInflater.from(this).inflate(R.layout.dialog_listen, null)
+        val off = v.findViewById<TextView>(R.id.listen_offset)
+        val st = v.findViewById<TextView>(R.id.listen_state)
+        fun show() { off.text = String.format(java.util.Locale.ROOT, "%+.1f s", prefs.listenOffset / 1000.0); st.text = ListenService.state }
+        show()
+        fun shift(ms: Long) { prefs.listenOffset = (prefs.listenOffset + ms).coerceIn(-3000, 3000); show() }
+        v.findViewById<View>(R.id.listen_minus).setOnClickListener { shift(-100) }
+        v.findViewById<View>(R.id.listen_plus).setOnClickListener { shift(100) }
+        v.findViewById<View>(R.id.listen_reset).setOnClickListener { prefs.listenOffset = 0; show() }
+        v.findViewById<CheckBox>(R.id.listen_mute_tv).apply {
+            isChecked = prefs.listenMuteTv
+            setOnCheckedChangeListener { _, c -> prefs.listenMuteTv = c; ListenService.setTvMuted(this@RemoteActivity, c) }
+        }
+        AlertDialog.Builder(this).setTitle(R.string.listen_title).setView(v)
+            .setPositiveButton(R.string.ok, null)
+            .setNegativeButton(R.string.listen_stop) { _, _ -> ListenService.stop(this); h.postDelayed({ updateListenButton() }, 300) }
+            .show()
     }
 
     private fun playerSettings() {
