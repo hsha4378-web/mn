@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
@@ -74,6 +75,10 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_adblock" android:textSize="16sp" />
             <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sw_boot"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_boot" android:textSize="16sp" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sw_live"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tv_live_start" android:textSize="16sp" />
+            <Button android:id="@+id/btn_live" style="@style/Primary" android:layout_width="match_parent" android:layout_marginTop="8dp"
+                android:text="@string/tv_live_now" app:icon="@drawable/ic_live" />
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
                 <Button android:id="@+id/btn_new_code" style="@style/KeySmall" android:text="@string/tv_new_code" />

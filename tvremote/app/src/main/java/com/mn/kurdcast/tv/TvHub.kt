@@ -94,7 +94,7 @@ object TvHub {
         if (sleepAt > 0) o.put("sleep", (sleepAt - System.currentTimeMillis()).coerceAtLeast(0))
         o.put("chHash", Channels.hash).put("ch", Channels.current)
         val pr = Prefs(app)
-        o.put("engine", pr.engine).put("autoNext", pr.autoNext)
+        o.put("engine", pr.engine).put("autoNext", pr.autoNext).put("liveStart", pr.liveOnStart).put("channels", Channels.list.size)
         val s = screen
         o.put("screen", s?.screenKind ?: Protocol.SCREEN_OTHER)
         if (s != null) onMain { s.fillStatus(o) }
@@ -240,17 +240,33 @@ object TvHub {
         return true
     }
 
+    @Volatile var previousChannel = -1
+
     fun playChannel(i: Int): JSONObject {
         val list = Channels.list
         if (list.isEmpty()) return err("nochannels")
         val idx = ((i % list.size) + list.size) % list.size
+        if (Channels.current >= 0 && Channels.current != idx) previousChannel = Channels.current
         Channels.current = idx
+        Prefs(app).lastChannel = idx
         val c = list[idx]
         return open(JSONObject().put("url", c.url).put("title", c.name).put("mode", Protocol.MODE_PLAYER).put("ch", idx))
     }
 
+    /** Live TV mode: the box started, woke up or KurdCast was opened → the last channel, unless a film or page is in front. */
+    fun autoLive(force: Boolean = false) {
+        val p = Prefs(app)
+        if ((!p.liveOnStart && !force) || Channels.list.isEmpty()) return
+        val s = screen
+        if (s is BrowserActivity) return
+        if (s is BasePlayerActivity) { if (!s.isChannel) return; main.post { s.resumeLive() }; return }
+        Diag.log("live", "start channel " + (p.lastChannel + 1))
+        playChannel(p.lastChannel.coerceIn(0, Channels.list.size - 1))
+    }
+
     private fun prefsCmd(cmd: JSONObject): JSONObject {
         val p = Prefs(app)
+        if (cmd.has("liveStart")) { p.liveOnStart = cmd.optBoolean("liveStart"); if (p.liveOnStart) p.startOnBoot = true }
         if (cmd.has("engine")) p.engine = cmd.optString("engine")
         if (cmd.has("autoNext")) p.autoNext = cmd.optBoolean("autoNext")
         if (cmd.has("subSize")) p.subSize = cmd.optInt("subSize").coerceIn(12, 80)
@@ -258,7 +274,7 @@ object TvHub {
         if (cmd.has("subBg")) p.subBg = cmd.optBoolean("subBg")
         if (cmd.has("adblock")) p.adBlock = cmd.optBoolean("adblock")
         (screen as? BasePlayerActivity)?.let { pl -> main.post { pl.applySubStyle() } }
-        return ok().put("engine", p.engine).put("autoNext", p.autoNext).put("subSize", p.subSize)
+        return ok().put("liveStart", p.liveOnStart).put("engine", p.engine).put("autoNext", p.autoNext).put("subSize", p.subSize)
             .put("subColor", p.subColor).put("subBg", p.subBg).put("adblock", p.adBlock)
     }
 

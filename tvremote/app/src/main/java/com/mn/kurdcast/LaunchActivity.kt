@@ -12,7 +12,7 @@ class LaunchActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
         val role = prefs.role ?: (if (App.isTv(this)) ROLE_TV else ROLE_PHONE).also { prefs.role = it }
-        startActivity(Intent(this, if (role == ROLE_TV) TvHomeActivity::class.java else RemoteActivity::class.java))
+        startActivity(Intent(this, if (role == ROLE_TV) TvHomeActivity::class.java else RemoteActivity::class.java).putExtra("launch", true))
         finish()
     }
 

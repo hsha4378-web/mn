@@ -63,6 +63,14 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
         bindSwitch(R.id.sw_code, prefs.requireCode) { prefs.requireCode = it }
         bindSwitch(R.id.sw_adblock, prefs.adBlock) { prefs.adBlock = it }
         bindSwitch(R.id.sw_boot, prefs.startOnBoot) { prefs.startOnBoot = it }
+        bindSwitch(R.id.sw_live, prefs.liveOnStart) { prefs.liveOnStart = it; if (it) { prefs.startOnBoot = true; findViewById<MaterialSwitch>(R.id.sw_boot).isChecked = true } }
+        findViewById<Button>(R.id.btn_live).setOnClickListener {
+            if (Channels.list.isEmpty()) Toast.makeText(this, R.string.live_no_channels, Toast.LENGTH_LONG).show()
+            else TvHub.playChannel(prefs.lastChannel)
+        }
+        // KurdCast opened from the launcher in Live TV mode: straight to the channels
+        if (savedInstanceState == null && intent.getBooleanExtra("launch", false) && prefs.liveOnStart && Channels.list.isNotEmpty())
+            h.postDelayed({ TvHub.playChannel(prefs.lastChannel) }, 400)
 
         val input = findViewById<EditText>(R.id.url_input)
         val go = {
@@ -163,6 +171,25 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
             row.setOnClickListener { _ -> TvHub.handle(JSONObject().put("a", "open").put("url", it.optString("url")).put("mode", it.optString("mode"))) }
             box.addView(row)
         }
+    }
+
+    // number keys of the TV remote: type a channel number
+    private var digits = ""
+    private val digitRun = Runnable { val n = digits.toIntOrNull() ?: 0; digits = ""; if (n in 1..Channels.list.size) TvHub.playChannel(n - 1) }
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val d = ChannelKeys.digit(event.keyCode)
+        if (d >= 0 && Channels.list.isNotEmpty() && currentFocus !is EditText) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && digits.length < 4) {
+                digits += d
+                Toast.makeText(this, getString(R.string.live_channel_n, digits), Toast.LENGTH_SHORT).show()
+                h.removeCallbacks(digitRun); h.postDelayed(digitRun, 1800)
+            }
+            return true
+        }
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && ChannelKeys.isChannelKey(event.keyCode) && Channels.list.isNotEmpty()) {
+            TvHub.playChannel(prefs.lastChannel); return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onRemoteCommand(a: String, cmd: JSONObject): Boolean {

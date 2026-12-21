@@ -121,6 +121,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         lastError = ""
         countdown = 0
         info.text = channelPrefix() + title
+        if (isChannel) showOsd(channelPrefix() + title, 3500)
         Diag.log(engineName, "open " + UrlUtil.host(url) + " " + UrlUtil.mediaKind(url))
         var start = i.getLongExtra("start", 0)
         if (start <= 0 && item.optInt("ch", -1) < 0) {
@@ -131,6 +132,30 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         engineStart(start)
         muted = TvHub.filmMuted
         if (muted) muteFilm(true)
+    }
+
+    val isChannel get() = item.optInt("ch", -1) >= 0
+    fun resumeLive() { if (!playing) playing = true }
+
+    // ---- Live TV: number keys, channel list ----
+    private var digits = ""
+    private val digitRun = Runnable { commitDigits() }
+    private fun commitDigits() {
+        h.removeCallbacks(digitRun)
+        val n = digits.toIntOrNull() ?: 0; digits = ""
+        if (n in 1..Channels.list.size) TvHub.playChannel(n - 1) else showOsd(getString(R.string.live_no_such, n))
+    }
+
+    private fun channelList() {
+        val list = Channels.list
+        if (list.isEmpty()) return
+        val names = list.mapIndexed { i, c -> "${i + 1}.  ${c.name}" }.toTypedArray()
+        val cur = item.optInt("ch", -1)
+        val d = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(R.string.channels)
+            .setSingleChoiceItems(names, cur) { dlg, w -> dlg.dismiss(); if (w != cur) TvHub.playChannel(w) }
+            .create()
+        d.show()
+        if (cur >= 0) d.listView?.setSelection((cur - 3).coerceAtLeast(0))
     }
 
     private fun channelPrefix(): String {
@@ -343,6 +368,27 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
 
     /** The TV's own remote. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isChannel || digits.isNotEmpty()) {
+            val d = ChannelKeys.digit(event.keyCode)
+            if (d >= 0) {
+                if (event.action == KeyEvent.ACTION_DOWN && digits.length < 4) {
+                    digits += d
+                    showOsd(getString(R.string.live_channel_n, digits), 2500)
+                    h.removeCallbacks(digitRun); h.postDelayed(digitRun, 1800)
+                }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && digits.isNotEmpty() &&
+                (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER)) { commitDigits(); return true }
+        }
+        if (isChannel && event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_LAST_CHANNEL -> { if (TvHub.previousChannel >= 0) TvHub.playChannel(TvHub.previousChannel); return true }
+                KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_TV -> { channelList(); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> if (!controlsVisible()) { channelList(); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (!controlsVisible() && live) { showOsd(channelPrefix() + title, 3000); return true }
+            }
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_CHANNEL_UP -> { next(1); return true }
@@ -367,8 +413,8 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
                     KeyEvent.KEYCODE_DPAD_LEFT -> { seekRel(if (event.repeatCount > 3) -30_000 else -10_000); return true }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> { seekRel(if (event.repeatCount > 3) 30_000 else 10_000); return true }
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { toggle(); showControls(); return true }
-                    KeyEvent.KEYCODE_DPAD_UP -> if (ch) { next(-1); return true }
-                    KeyEvent.KEYCODE_DPAD_DOWN -> if (ch) { next(1); return true }
+                    KeyEvent.KEYCODE_DPAD_UP -> if (ch) { next(1); return true }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (ch) { next(-1); return true }
                 }
             }
             if (event.keyCode == KeyEvent.KEYCODE_BACK && controlsVisible()) { hideControls(); return true }

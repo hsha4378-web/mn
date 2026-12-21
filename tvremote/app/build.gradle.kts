@@ -12,8 +12,8 @@ android {
         minSdk = 21
         targetSdk = 36
         // raise versionCode with every release: the phone updates the TV only to a newer version
-        versionCode = 5
-        versionName = "2.3"
+        versionCode = 6
+        versionName = "2.4"
     }
 
     // A fixed key (kept out of git) so a new APK installs over the old one; without it, the debug key.

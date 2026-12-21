@@ -51,6 +51,13 @@ class Prefs(ctx: Context) {
     var adBlock: Boolean
         get() = sp.getBoolean("adblock", true)
         set(v) = sp.edit().putBoolean("adblock", v).apply()
+    /** TV: open the IPTV channels when the box starts or wakes up. */
+    var liveOnStart: Boolean
+        get() = sp.getBoolean("live_start", false)
+        set(v) = sp.edit().putBoolean("live_start", v).apply()
+    var lastChannel: Int
+        get() = sp.getInt("last_channel", 0)
+        set(v) = sp.edit().putInt("last_channel", v).apply()
     var startOnBoot: Boolean
         get() = sp.getBoolean("boot", true)
         set(v) = sp.edit().putBoolean("boot", v).apply()

@@ -45,10 +45,24 @@ class TvService : Service() {
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, 1, n, type)
         startServer()
+        // the box woke up from standby: back to the channels (Live TV mode)
+        val f = android.content.IntentFilter(Intent.ACTION_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOn, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(screenOn, f)
+    }
+
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    private val liveRun = Runnable { Thread { TvHub.autoLive() }.start() }
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (!Prefs(c).liveOnStart) return
+            h.removeCallbacks(liveRun); h.postDelayed(liveRun, 3000)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (server?.isAlive != true) startServer()
+        // just booted: let the launcher settle, then open the last channel
+        if (intent?.getBooleanExtra("live", false) == true) { h.removeCallbacks(liveRun); h.postDelayed(liveRun, 7000) }
         return START_STICKY
     }
 
@@ -90,6 +104,8 @@ class TvService : Service() {
     }
 
     override fun onDestroy() {
+        h.removeCallbacksAndMessages(null)
+        try { unregisterReceiver(screenOn) } catch (e: Exception) { }
         unregister()
         try { server?.stop() } catch (e: Exception) { }
         running = false
@@ -99,8 +115,8 @@ class TvService : Service() {
     companion object {
         @Volatile var running = false
 
-        fun start(ctx: Context) {
-            try { ContextCompat.startForegroundService(ctx, Intent(ctx, TvService::class.java)) } catch (e: Exception) { }
+        fun start(ctx: Context, live: Boolean = false) {
+            try { ContextCompat.startForegroundService(ctx, Intent(ctx, TvService::class.java).putExtra("live", live)) } catch (e: Exception) { }
         }
 
         fun deviceName(ctx: Context): String {
@@ -120,6 +136,6 @@ class BootReceiver : BroadcastReceiver() {
             try { context.startActivity(Intent(context, TvHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
             return
         }
-        if (p.startOnBoot) TvService.start(context)
+        if (p.startOnBoot || p.liveOnStart) TvService.start(context, live = p.liveOnStart)
     }
 }

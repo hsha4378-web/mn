@@ -323,4 +323,11 @@
     <string name="on_tv_label">ئێستا لەسەر شاشە</string>
     <string name="version_label">وەشان %1$s</string>
     <string name="site_find_short">بدۆزەرەوە</string>
+    <string name="tv_live_start">دۆخی تیڤی ڕاستەوخۆ: کاتی داگیرسان کەناڵەکان بکەرەوە</string>
+    <string name="tv_live_now">کەناڵەکان (تیڤی ڕاستەوخۆ)</string>
+    <string name="live_no_channels">هیچ کەناڵێک نییە: لە مۆبایل، بەشی تیڤی ← کەناڵەکان، لیستێک زیاد بکە</string>
+    <string name="live_channel_n">📡 کەناڵ: %1$s_</string>
+    <string name="live_no_such">کەناڵی %1$d نییە</string>
+    <string name="menu_live_start">کاتی داگیرسانی تیڤی بۆکس، کەناڵەکان بکەرەوە</string>
+    <string name="menu_live_sub">تیڤی ڕاستەوخۆ: ▲▼ و ژمارەکانی ڕیمۆت کەناڵ دەگۆڕن</string>
 </resources>

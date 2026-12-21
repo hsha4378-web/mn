@@ -415,6 +415,7 @@ class RemoteActivity : AppCompatActivity() {
             R.string.set_connection to listOf(
                 SetRow(1, R.drawable.ic_tv, R.string.menu_devices, { TvClient.name ?: getString(R.string.no_device) }),
                 SetRow(13, R.drawable.ic_update, R.string.menu_update_tv),
+                SetRow(14, R.drawable.ic_live, R.string.menu_live_start, { getString(R.string.menu_live_sub) }, switch = { status.optBoolean("liveStart") }),
                 SetRow(12, R.drawable.ic_bug, R.string.menu_diag)),
             R.string.set_controls to listOf(
                 SetRow(3, R.drawable.ic_vol_up, R.string.menu_volume_keys, switch = { prefs.volumeKeys }),
@@ -482,6 +483,13 @@ class RemoteActivity : AppCompatActivity() {
             }
             12 -> startActivity(Intent(this, DiagnosticsActivity::class.java))
             13 -> updateTv(true)
+            14 -> {
+                val on = !status.optBoolean("liveStart")
+                status.put("liveStart", on)
+                send(JSONObject().put("a", "prefs").put("liveStart", on)) {
+                    if (on && status.optInt("channels") == 0) Toast.makeText(this, R.string.live_no_channels, Toast.LENGTH_LONG).show()
+                }
+            }
             8 -> AlertDialog.Builder(this).setTitle(R.string.app_name)
                 .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME)).setPositiveButton(R.string.ok, null).show()
         }

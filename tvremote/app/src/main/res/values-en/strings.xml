@@ -311,4 +311,11 @@
     <string name="on_tv_label">On screen now</string>
     <string name="version_label">Version %1$s</string>
     <string name="site_find_short">Find it</string>
+    <string name="tv_live_start">Live TV mode: open the channels when the box starts</string>
+    <string name="tv_live_now">Channels (Live TV)</string>
+    <string name="live_no_channels">No channels: on the phone, TV → Channels, add a list</string>
+    <string name="live_channel_n">📡 Channel: %1$s_</string>
+    <string name="live_no_such">There is no channel %1$d</string>
+    <string name="menu_live_start">Open the channels when the TV box starts</string>
+    <string name="menu_live_sub">Live TV: ▲▼ and the remote\'s numbers change channel</string>
 </resources>
