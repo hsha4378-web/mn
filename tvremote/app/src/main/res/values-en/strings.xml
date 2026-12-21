@@ -318,4 +318,7 @@
     <string name="live_no_such">There is no channel %1$d</string>
     <string name="menu_live_start">Open the channels when the TV box starts</string>
     <string name="menu_live_sub">Live TV: ▲▼ and the remote\'s numbers change channel</string>
+    <string name="tv_acc_guard_on">✓ Guard on: if Android turns Accessibility off, KurdCast turns it back on.</string>
+    <string name="tv_acc_guard_off">If Accessibility keeps turning off: run this once from a computer and KurdCast will turn it back on by itself:
+adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
 </resources>

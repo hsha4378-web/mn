@@ -76,7 +76,7 @@ object TvHub {
 
     /** Activities may be started from the background only with one of these (Android 10+). */
     fun canStartFromBackground(): Boolean =
-        Build.VERSION.SDK_INT < 29 || KcAccessibilityService.instance != null ||
+        Build.VERSION.SDK_INT < 29 || AccBridge.get(app) != null ||
             (Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(app))
 
     fun status(): JSONObject {
@@ -85,7 +85,7 @@ object TvHub {
         o.put("vol", am.getStreamVolume(AudioManager.STREAM_MUSIC))
         o.put("volMax", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
         o.put("muted", Build.VERSION.SDK_INT >= 23 && am.isStreamMute(AudioManager.STREAM_MUSIC))
-        o.put("acc", KcAccessibilityService.instance != null)
+        o.put("acc", AccBridge.get(app) != null)
         o.put("bg", canStartFromBackground())
         o.put("name", TvService.deviceName(app))
         o.put("queue", queue.size)
@@ -290,7 +290,7 @@ object TvHub {
         sleepAt = 0
         val s = screen
         if (s != null) s.onRemoteCommand("media", JSONObject().put("m", "pause")) else mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
-        val acc = KcAccessibilityService.instance
+        val acc = AccBridge.get(app)
         if (acc == null || !acc.global(KcAccessibilityService.LOCK)) {
             if (acc != null) acc.global(KcAccessibilityService.HOME)
         }
@@ -335,7 +335,7 @@ object TvHub {
         val s = screen
         // 1) our own screen understands the key (player seeks, browser moves the cursor, …)
         if (s != null && k != "home" && onMain { s.onRemoteCommand("key", cmd) } == true) return ok()
-        val acc = KcAccessibilityService.instance
+        val acc = AccBridge.get(app)
         // 2) Home / recents / notifications: only the system can do them
         when (k) {
             "home" -> {
@@ -358,7 +358,7 @@ object TvHub {
 
     /** Commands the screen in front did not take. */
     private fun fallback(a: String, cmd: JSONObject): JSONObject {
-        val acc = KcAccessibilityService.instance
+        val acc = AccBridge.get(app)
         return when (a) {
             "media" -> {
                 val code = when (cmd.optString("m")) {

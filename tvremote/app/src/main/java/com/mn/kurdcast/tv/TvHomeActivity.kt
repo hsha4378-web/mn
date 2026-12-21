@@ -103,8 +103,10 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
         findViewById<TextView>(R.id.tv_web).text = getString(R.string.tv_web_remote, (ip ?: "IP") + ":" + Protocol.PORT)
         findViewById<TextView>(R.id.tv_server).text = getString(if (TvService.running) R.string.tv_server_on else R.string.tv_server_off)
 
-        val acc = KcAccessibilityService.instance != null
+        val acc = AccBridge.enabledInSettings(this)
         findViewById<Button>(R.id.btn_accessibility).text = getString(if (acc) R.string.tv_acc_on else R.string.tv_acc_off)
+        findViewById<TextView>(R.id.tv_acc_help).text = getString(R.string.tv_acc_help) + "\n" +
+            if (AccBridge.canRepair(this)) getString(R.string.tv_acc_guard_on) else getString(R.string.tv_acc_guard_off, packageName)
         val overlayOk = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)
         findViewById<Button>(R.id.btn_overlay).apply {
             text = getString(if (overlayOk) R.string.tv_overlay_on else R.string.tv_overlay_off)

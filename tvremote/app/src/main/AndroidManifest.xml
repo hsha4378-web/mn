@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- optional, granted once with adb: lets the TV turn its accessibility service back on by itself -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -90,6 +92,7 @@
 
         <service
             android:name=".tv.KcAccessibilityService"
+            android:process=":acc"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -101,6 +104,11 @@
                 android:resource="@xml/accessibility_config" />
         </service>
 
+        <provider
+            android:name=".tv.AccProvider"
+            android:authorities="${applicationId}.acc"
+            android:process=":acc"
+            android:exported="false" />
         <receiver
             android:name=".tv.UpdateReceiver"
             android:exported="false" />

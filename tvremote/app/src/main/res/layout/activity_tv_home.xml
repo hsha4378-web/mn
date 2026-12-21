@@ -65,7 +65,7 @@
             <TextView style="@style/Section" android:text="@string/tv_setup" />
 
             <Button android:id="@+id/btn_accessibility" style="@style/Primary" android:layout_width="match_parent" android:layout_marginBottom="8dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+            <TextView android:id="@+id/tv_acc_help" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
                 android:text="@string/tv_acc_help" android:textColor="@color/text2" android:textSize="13sp" />
             <Button android:id="@+id/btn_overlay" style="@style/Primary" android:layout_width="match_parent" android:layout_marginBottom="8dp" />
 

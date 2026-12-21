@@ -330,4 +330,7 @@
     <string name="live_no_such">کەناڵی %1$d نییە</string>
     <string name="menu_live_start">کاتی داگیرسانی تیڤی بۆکس، کەناڵەکان بکەرەوە</string>
     <string name="menu_live_sub">تیڤی ڕاستەوخۆ: ▲▼ و ژمارەکانی ڕیمۆت کەناڵ دەگۆڕن</string>
+    <string name="tv_acc_guard_on">✓ پاراستن چالاکە: ئەگەر ئەندرۆید Accessibility بکوژێنێتەوە، کوردکاست خۆی هەڵیدەکاتەوە.</string>
+    <string name="tv_acc_guard_off">ئەگەر Accessibility خۆی دەکوژێتەوە: جارێک لە کۆمپیوتەرەوە ئەمە بنووسە، ئیتر کوردکاست خۆی هەڵیدەکاتەوە:
+adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
 </resources>

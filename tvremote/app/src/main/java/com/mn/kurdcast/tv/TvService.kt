@@ -48,6 +48,32 @@ class TvService : Service() {
         // the box woke up from standby: back to the channels (Live TV mode)
         val f = android.content.IntentFilter(Intent.ACTION_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOn, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(screenOn, f)
+        // earlier times Android turned the accessibility service off, kept across restarts
+        accLog().takeIf { it.exists() }?.readLines()?.takeLast(10)?.forEach { com.mn.kurdcast.common.Diag.log("acc", it) }
+        java.io.File(filesDir, "crash_acc.txt").takeIf { it.exists() }?.let {
+            com.mn.kurdcast.common.Diag.log("crash", "accessibility process:\n" + it.readText().take(3000)); it.delete()
+        }
+        h.post(accWatch)
+    }
+
+    private fun accLog() = java.io.File(filesDir, "acc_events.txt")
+
+    /** Watches the accessibility service: notes when Android turns it off, and turns it back on when allowed. */
+    private val accWatch = object : Runnable {
+        override fun run() {
+            val p = Prefs(this@TvService)
+            val on = AccBridge.enabledInSettings(this@TvService)
+            if (on) p.sp.edit().putBoolean("acc_seen", true).apply()
+            else if (p.sp.getBoolean("acc_seen", false)) {
+                p.sp.edit().putBoolean("acc_seen", false).apply()
+                val line = java.util.Date().toString() + ": Accessibility was turned off" +
+                    (if (java.io.File(filesDir, "crash.txt").exists() || java.io.File(filesDir, "crash_last.txt").exists()) " (a crash is in the log)" else "")
+                try { accLog().appendText(line + "\n") } catch (e: Exception) { }
+                com.mn.kurdcast.common.Diag.log("acc", line)
+                if (AccBridge.repair(this@TvService)) p.sp.edit().putBoolean("acc_seen", true).apply()
+            }
+            h.postDelayed(this, 15_000)
+        }
     }
 
     private val h = android.os.Handler(android.os.Looper.getMainLooper())

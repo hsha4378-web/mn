@@ -16,6 +16,7 @@ class App : Application() {
         super.onCreate()
         installCrashLog()
         applyLanguage(Prefs(this).language)
+        if (isAccProcess()) return // the accessibility process stays small: no server, no players
         com.mn.kurdcast.tv.TvHub.init(this)
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
@@ -23,9 +24,15 @@ class App : Application() {
         }
     }
 
+    private fun isAccProcess(): Boolean {
+        val name = if (Build.VERSION.SDK_INT >= 28) getProcessName()
+            else try { java.io.File("/proc/self/cmdline").readText().trim('\u0000', ' ') } catch (e: Exception) { "" }
+        return name.endsWith(":acc")
+    }
+
     /** A crash is written to a file and shown in the diagnostics log the next time the app starts. */
     private fun installCrashLog() {
-        val file = java.io.File(filesDir, "crash.txt")
+        val file = java.io.File(filesDir, if (isAccProcess()) "crash_acc.txt" else "crash.txt")
         if (file.exists()) {
             try { com.mn.kurdcast.common.Diag.log("crash", "last crash:\n" + file.readText().take(4000)) } catch (e: Exception) { }
             file.renameTo(java.io.File(filesDir, "crash_last.txt"))
