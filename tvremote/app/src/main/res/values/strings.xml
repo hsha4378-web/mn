@@ -333,4 +333,5 @@
     <string name="tv_acc_guard_on">✓ پاراستن چالاکە: ئەگەر ئەندرۆید Accessibility بکوژێنێتەوە، کوردکاست خۆی هەڵیدەکاتەوە.</string>
     <string name="tv_acc_guard_off">ئەگەر Accessibility خۆی دەکوژێتەوە: جارێک لە کۆمپیوتەرەوە ئەمە بنووسە، ئیتر کوردکاست خۆی هەڵیدەکاتەوە:
 adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="err_browser">وێبگەڕی کوردکاست نەکرایەوە. لە مۆبایل «پشکنین و هەڵەکان» بنێرە.</string>
 </resources>

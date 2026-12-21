@@ -96,9 +96,11 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         try {
             setContentView(R.layout.activity_browser)
         } catch (e: Exception) {
-            // no WebView on this TV box (or it is being updated)
-            Diag.log("browser", "no WebView: $e")
-            android.widget.Toast.makeText(this, R.string.err_webview, android.widget.Toast.LENGTH_LONG).show()
+            // only blame WebView when it really is WebView (missing, or being updated)
+            var c: Throwable? = e; var webView = false
+            while (c != null) { if ((c.toString() + c.stackTrace.take(3).joinToString()).contains("webview", true)) webView = true; c = c.cause }
+            Diag.log("browser", (if (webView) "no WebView: " else "page failed to open: ") + android.util.Log.getStackTraceString(e).take(1500))
+            android.widget.Toast.makeText(this, if (webView) R.string.err_webview else R.string.err_browser, android.widget.Toast.LENGTH_LONG).show()
             finish()
             return
         }

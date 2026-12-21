@@ -5,10 +5,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.util.AttributeSet
 import android.view.View
 
 /** A mouse arrow drawn over the browser (or over any app through the accessibility overlay). */
-class CursorView(ctx: Context) : View(ctx) {
+class CursorView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
     var cx = 0f; private set
     var cy = 0f; private set
     private val d = resources.displayMetrics.density
