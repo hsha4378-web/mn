@@ -5,3 +5,8 @@ venv/
 build/
 dist/
 *.spec
+.gradle/
+local.properties
+.gradle/
+local.properties
+*.apk
