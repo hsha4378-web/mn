@@ -1,0 +1,65 @@
+#EXTM3U
+#EXTINF:-1 group-title="هەواڵ",Rudaw TV
+https://live.rudaw.net/hls/rudaw-tv/master.m3u8
+#EXTINF:-1 group-title="هەواڵ",Rudaw TV (2)
+https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8
+#EXTINF:-1 group-title="هەواڵ",Kurdistan 24
+https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8
+#EXTINF:-1 group-title="هەواڵ",Kurdsat News
+https://hlspackager.akamaized.net/live/DB/KURDSAT_NEWS/HLS/KURDSAT_NEWS.m3u8
+#EXTINF:-1 group-title="هەواڵ",NRT TV
+https://media.streambrothers.com:1936/8226/8226/playlist.m3u8
+#EXTINF:-1 group-title="هەواڵ",Al Iraqia Kurdish
+https://imn-live.esite-lab.com/hls/iraqia-kurdish.m3u8
+#EXTINF:-1 group-title="هەواڵ",Zoom TV Kurdish
+https://live.zoomnews.info/live/Zoom_playlist.m3u8
+#EXTINF:-1 group-title="گشتی",Kurdsat
+https://hlspackager.akamaized.net/live/DB/KURDSAT_HD/HLS/KURDSAT_HD.m3u8
+#EXTINF:-1 group-title="گشتی",Kurdsat (2)
+http://185.9.2.18/chid_1/index.m3u8
+#EXTINF:-1 group-title="گشتی",Kurdistan TV
+https://5a3ed7a72ed4b.streamlock.net/live/SMIL:myStream.smil/playlist.m3u8
+#EXTINF:-1 group-title="گشتی",Zagros TV
+https://hlspackager.akamaized.net/live/DB/ZAGROS_TV/HLS/ZAGROS_TV.m3u8
+#EXTINF:-1 group-title="گشتی",Zagros TV (2)
+https://5a3ed7a72ed4b.streamlock.net/zagrostv/SMIL:myStream.smil/playlist.m3u8
+#EXTINF:-1 group-title="گشتی",Waar TV
+https://hlspackager.akamaized.net/live/DB/WAAR_HD/HLS/WAAR_HD.m3u8
+#EXTINF:-1 group-title="گشتی",Waar TV (2)
+https://live.kwikmotion.com/waarmedialive/waarmedia.smil/waarmediapublish/waarmedia_source/chunks.m3u8
+#EXTINF:-1 group-title="گشتی",Payam TV
+https://hlspackager.akamaized.net/live/DB/PAYAM_TV/HLS/PAYAM_TV.m3u8
+#EXTINF:-1 group-title="گشتی",Payam TV (2)
+https://media2.streambrothers.com:1936/8218/8218/playlist.m3u8
+#EXTINF:-1 group-title="گشتی",AVA Media
+https://ava002.xyz/upload/images/1080.m3u8
+#EXTINF:-1 group-title="گشتی",AVA Media (2)
+http://hlspackager.akamaized.net/live/DB/AVA_TV/HLS/AVA_TV-avc1_2500000=10002,mp4a_128000=20000.m3u8
+#EXTINF:-1 group-title="گشتی",Channel 8 Kurdish
+https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8
+#EXTINF:-1 group-title="وەرزش",NRT Sport
+https://andam.uk/ytlive/nrtsport/index.m3u8
+#EXTINF:-1 group-title="منداڵان",Zarok TV (سۆرانی)
+https://zindisorani.zaroktv.com.tr/hls/stream.m3u8
+#EXTINF:-1 group-title="منداڵان",Zarok TV (کورمانجی)
+https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8
+#EXTINF:-1 group-title="مۆسیقا",Mixkurdy
+https://avr.host247.net/live/Mix-kurdy/playlist.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Rojava TV
+https://hlspackager.akamaized.net/live/DB/ROJAVA_HD/HLS/ROJAVA_HD.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Ronahi TV
+https://hlspackager.akamaized.net/live/DB/RONAHI_TV/HLS/RONAHI_TV.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Stêrk TV
+https://hlspackager.akamaized.net/live/DB/STERK_TV/HLS/STERK_TV.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Stêrk TV (2)
+https://muzkurd.com/sterktv/sterk/playlist.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Cira TV
+https://hlspackager.akamaized.net/live/DB/CIRA_TV/HLS/CIRA_TV.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Cira TV (2)
+https://cira-tv.akamaized.net/hls/stream_0.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Jin TV
+https://live.jintv.org/medialive/jintv.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",TRT Kurdî
+https://tv-trtkurdi.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 group-title="ڕۆژاوا و باکوور",Aryen TV
+https://aryen.tv/live/tv/playlist.m3u8
