@@ -42,6 +42,9 @@ import com.google.zxing.client.android.Intents;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
+import android.util.AtomicFile;
+import android.util.Base64;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -101,16 +104,33 @@ public class MainActivity extends Activity {
     private MediaPlayer player;
     private String playing;
 
+    private Security sec;
+    private Printer printer;
+    private long awayAt;
+    private boolean pageReady;
+    private final ArrayList<String> jsQueue = new ArrayList<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setBars("#0a0614", false);
+        setBars("#ffc800", true);
 
         mediaDir = new File(getFilesDir(), "media");
         if (!mediaDir.exists()) mediaDir.mkdirs();
 
+        sec = new Security(this);
+        printer = new Printer(this);
+        if (savedInstanceState != null) {
+            // ئەندرۆید ئەپەکەی لە کاتی کامیرادا داخستووە: ناوی فایلەکە دەگەڕێنینەوە
+            String c = savedInstanceState.getString("cam");
+            if (c != null) camFile = new File(c);
+            camCb = pickCb = "m";
+        }
+
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+            WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0a0614"));
+        web.setBackgroundColor(Color.parseColor("#ffc800"));
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -164,11 +184,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
-            web.restoreState(savedInstanceState);
-        } else {
-            web.loadUrl("file:///android_asset/index.html");
-        }
+        web.loadUrl("file:///android_asset/index.html");
     }
 
     /* ======================== یارمەتیدەرەکان ======================== */
@@ -195,21 +211,24 @@ public class MainActivity extends Activity {
             Window w = getWindow();
             int c = Color.parseColor(color);
             w.setStatusBarColor(c);
-            w.setNavigationBarColor(c);
+            // پێش ئەندرۆید 8 دوگمەکان هەمیشە سپین، بۆیە پاشبنەمای تاریکیان دەوێت
+            w.setNavigationBarColor(light && Build.VERSION.SDK_INT < 26 ? 0xFF171612 : c);
             View d = w.getDecorView();
             int f = d.getSystemUiVisibility();
             f = light ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            if (Build.VERSION.SDK_INT >= 26)
+                f = light ? (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
             d.setSystemUiVisibility(f);
         } catch (Exception ignored) {
         }
     }
 
-    private void toast(final String m) {
+    void toast(final String m) {
         runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show());
     }
 
     /** بانگکردنی فەنکشنێکی JavaScript بە ئارگیومێنتی JSON */
-    private void js(final String fn, final Object... args) {
+    void js(final String fn, final Object... args) {
         final StringBuilder b = new StringBuilder("window.").append(fn).append("&&").append(fn).append("(");
         for (int i = 0; i < args.length; i++) {
             if (i > 0) b.append(',');
@@ -219,7 +238,14 @@ public class MainActivity extends Activity {
             else b.append(a.toString());
         }
         b.append(")");
-        runOnUiThread(() -> web.evaluateJavascript(b.toString(), null));
+        runOnUiThread(() -> {
+            if (pageReady) web.evaluateJavascript(b.toString(), null);
+            else jsQueue.add(b.toString());
+        });
+    }
+
+    File media() {
+        return mediaDir;
     }
 
     /** ناوی فایلی پارێزراو (ڕێگری لە ../ و پیتی نامۆ) */
@@ -267,7 +293,7 @@ public class MainActivity extends Activity {
     /* ======================== مۆڵەتەکان ======================== */
 
     /** ئەگەر مۆڵەت هەبوو ڕاستەوخۆ کار دەکات، ئەگەر نا داوای دەکات و دواتر کار دەکات */
-    private void withPerm(String perm, String denied, Runnable r) {
+    void withPerm(String perm, String denied, Runnable r) {
         if (checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) {
             r.run();
             return;
@@ -332,7 +358,7 @@ public class MainActivity extends Activity {
         withStorage(() -> {
             try (OutputStream os = openDownload(null, name, mime, false)) {
                 os.write(data.getBytes(StandardCharsets.UTF_8));
-                toast("✅ پاشەکەوت کرا لە Download/HtaPhone\n" + name);
+                toast("پاشەکەوت کرا لە Download/HtaPhone\n" + name);
             } catch (Exception e) {
                 toast("پاشەکەوت نەکرا: " + e.getMessage());
             }
@@ -342,23 +368,9 @@ public class MainActivity extends Activity {
     /** باکئەپی تەواو: data.json + هەموو وێنە و دەنگەکان لە یەک فایلی ZIP */
     private void exportZip(String name, String json) {
         withStorage(() -> new Thread(() -> {
-            try (ZipOutputStream z = new ZipOutputStream(openDownload(null, name, "application/zip", false))) {
-                z.putNextEntry(new ZipEntry("data.json"));
-                z.write(json.getBytes(StandardCharsets.UTF_8));
-                z.closeEntry();
-                File[] fs = mediaDir.listFiles();
-                int n = 0;
-                if (fs != null) for (File f : fs) {
-                    if (!f.isFile()) continue;
-                    z.putNextEntry(new ZipEntry("media/" + f.getName()));
-                    try (InputStream in = new FileInputStream(f)) {
-                        copy(in, z);
-                    }
-                    z.closeEntry();
-                    n++;
-                }
-                z.finish();
-                toast("✅ باکئەپی تەواو پاشەکەوت کرا لە Download/HtaPhone\n" + name + "\n(" + n + " وێنە/دەنگ)");
+            try {
+                writeZip(openDownload(null, name, "application/zip", false), json);
+                toast("باکئەپی تەواو پاشەکەوت کرا لە Download/HtaPhone\n" + name);
                 js("onZipDone", true);
             } catch (Exception e) {
                 toast("باکئەپ دروست نەکرا: " + e.getMessage());
@@ -371,6 +383,10 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             String json = null;
             int n = 0;
+            File tmp = new File(getCacheDir(), "import");
+            File[] left = tmp.listFiles();
+            if (left != null) for (File f : left) f.delete();
+            tmp.mkdirs();
             try (InputStream in = getContentResolver().openInputStream(uri);
                  ZipInputStream z = new ZipInputStream(in)) {
                 ZipEntry en;
@@ -384,29 +400,72 @@ public class MainActivity extends Activity {
                     } else if (nm.startsWith("media/")) {
                         String sn = safeName(nm);
                         if (sn.isEmpty()) continue;
-                        try (OutputStream o = new FileOutputStream(new File(mediaDir, sn))) {
+                        try (OutputStream o = new FileOutputStream(new File(tmp, sn))) {
                             copy(z, o);
                         }
-                        n++;
                     }
                 }
+                if (json == null) throw new Exception("ئەمە باکئەپی HtaPhone نییە");
+                new JSONObject(json).getJSONArray("items");
+                File[] fs = tmp.listFiles();
+                if (fs != null) for (File f : fs) if (f.renameTo(new File(mediaDir, f.getName()))) n++;
             } catch (Exception e) {
-                toast("فایلی ZIP نەخوێندرایەوە: " + e.getMessage());
+                toast("باکئەپەکە نەخوێندرایەوە: " + e.getMessage());
                 return;
             }
-            if (json == null) {
-                toast("ئەم فایلە باکئەپی HtaPhone نییە");
-                return;
-            }
-            toast(n + " وێنە/دەنگ هێنرایەوە");
             js("doImp", json);
+        }).start();
+    }
+
+    private void writeZip(OutputStream out, String json) throws Exception {
+        try (ZipOutputStream z = new ZipOutputStream(out)) {
+            z.putNextEntry(new ZipEntry("data.json"));
+            z.write(json.getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+            File[] fs = mediaDir.listFiles();
+            if (fs != null) for (File f : fs) {
+                if (!f.isFile()) continue;
+                z.putNextEntry(new ZipEntry("media/" + f.getName()));
+                try (InputStream in = new FileInputStream(f)) {
+                    copy(in, z);
+                }
+                z.closeEntry();
+            }
+        }
+    }
+
+    private File shareDir() {
+        File d = new File(getCacheDir(), "share");
+        d.mkdirs();
+        return d;
+    }
+
+    /** باکئەپی تەواو ڕاستەوخۆ دەنێردرێت بۆ Drive / واتسئاپ / تێلێگرام */
+    private void shareZip(String name, String json) {
+        toast("باکئەپ ئامادە دەکرێت...");
+        new Thread(() -> {
+            try {
+                File[] old = shareDir().listFiles();
+                if (old != null) for (File f : old) f.delete();
+                File f = new File(shareDir(), safeName(name));
+                writeZip(new FileOutputStream(f), json);
+                runOnUiThread(() -> {
+                    send(java.util.Collections.singletonList(f), "application/zip", null, null);
+                    js("onZipDone", true);
+                });
+            } catch (Exception e) {
+                toast("باکئەپ دروست نەکرا: " + e.getMessage());
+            }
         }).start();
     }
 
     /** باکئەپی خۆکاری ڕۆژانە: 7 فایل (یەک بۆ هەر ڕۆژێکی هەفتە) لە Download/HtaPhone/Auto */
     private void autoBackup(String json) {
+        backupAs("htaphone-auto-" + Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + ".json", json);
+    }
+
+    private void backupAs(String name, String json) {
         new Thread(() -> {
-            String name = "htaphone-auto-" + Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + ".json";
             byte[] b = json.getBytes(StandardCharsets.UTF_8);
             try {
                 if (Build.VERSION.SDK_INT < 29
@@ -653,52 +712,62 @@ public class MainActivity extends Activity {
 
     private void share(String namesJson, String text, String phone) {
         try {
-            ArrayList<Uri> uris = new ArrayList<>();
+            ArrayList<File> fs = new ArrayList<>();
             boolean allImg = true;
             JSONArray a = new JSONArray(namesJson == null || namesJson.isEmpty() ? "[]" : namesJson);
             for (int i = 0; i < a.length(); i++) {
                 File f = new File(mediaDir, safeName(a.getString(i)));
                 if (!f.isFile()) continue;
-                uris.add(shareUri(f));
+                fs.add(f);
                 if (!mimeOf(f.getName()).startsWith("image/")) allImg = false;
             }
-            Intent i;
-            if (uris.isEmpty()) {
-                i = new Intent(Intent.ACTION_SEND);
-                i.setType("text/plain");
-            } else if (uris.size() == 1) {
-                i = new Intent(Intent.ACTION_SEND);
-                i.setType(allImg ? "image/jpeg" : "*/*");
-                i.putExtra(Intent.EXTRA_STREAM, uris.get(0));
-                i.setClipData(ClipData.newRawUri("", uris.get(0)));
-            } else {
-                i = new Intent(Intent.ACTION_SEND_MULTIPLE);
-                i.setType(allImg ? "image/*" : "*/*");
-                i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
-                ClipData cd = ClipData.newRawUri("", uris.get(0));
-                for (int k = 1; k < uris.size(); k++) cd.addItem(new ClipData.Item(uris.get(k)));
-                i.setClipData(cd);
-            }
-            if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
-            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            if (phone != null && !phone.isEmpty()) {
-                // ڕاستەوخۆ بۆ چاتی کڕیار لە واتسئاپ
-                for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
-                    try {
-                        Intent w = new Intent(i);
-                        w.setPackage(pkg);
-                        w.putExtra("jid", phone + "@s.whatsapp.net");
-                        startActivity(w);
-                        return;
-                    } catch (ActivityNotFoundException ignored) {
-                    }
-                }
-            }
-            startActivity(Intent.createChooser(i, "ناردن بە..."));
+            if (fs.isEmpty()) toast("وێنەکە نەدۆزرایەوە");
+            else send(fs, allImg ? "image/jpeg" : "*/*", text, phone);
         } catch (Exception e) {
             toast("نەنێردرا: " + e.getMessage());
         }
+    }
+
+    /** پسوڵە وەک وێنە */
+    private void shareImage(String dataUrl, String text, String phone) {
+        try {
+            File f = new File(shareDir(), "receipt_" + stamp() + ".jpg");
+            try (OutputStream o = new FileOutputStream(f)) {
+                o.write(dataBytes(dataUrl));
+            }
+            send(java.util.Collections.singletonList(f), "image/jpeg", text, phone);
+        } catch (Exception e) {
+            toast("نەنێردرا: " + e.getMessage());
+        }
+    }
+
+    static byte[] dataBytes(String dataUrl) {
+        return Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+    }
+
+    private void send(java.util.List<File> files, String mime, String text, String phone) {
+        ArrayList<Uri> uris = new ArrayList<>();
+        for (File f : files) uris.add(shareUri(f));
+        Intent i = new Intent(uris.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
+        i.setType(mime);
+        if (uris.size() == 1) i.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        else i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        ClipData cd = ClipData.newRawUri("", uris.get(0));
+        for (int k = 1; k < uris.size(); k++) cd.addItem(new ClipData.Item(uris.get(k)));
+        i.setClipData(cd);
+        if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (phone != null && !phone.isEmpty()) {
+            // ڕاستەوخۆ بۆ چاتی کڕیار لە واتسئاپ
+            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                try {
+                    startActivity(new Intent(i).setPackage(pkg).putExtra("jid", phone + "@s.whatsapp.net"));
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                }
+            }
+        }
+        startActivity(Intent.createChooser(i, "ناردن بە..."));
     }
 
     /* ======================== سکانی بارکۆد ======================== */
@@ -764,14 +833,14 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         web.evaluateJavascript("(window.appBack?appBack():false)", value -> {
-            if (!"true".equals(value)) finish();
+            if (!"true".equals(value)) moveTaskToBack(true);
         });
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (camFile != null) out.putString("cam", camFile.getAbsolutePath());
     }
 
     @Override
@@ -780,12 +849,14 @@ public class MainActivity extends Activity {
         if (rec != null) recStop();   // ئەگەر ئەپ دابخرێت، دەنگەکە ون نابێت
         stopPlay();
         web.onPause();
+        awayAt = SystemClock.elapsedRealtime();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (awayAt > 0 && SystemClock.elapsedRealtime() - awayAt > 60_000) js("onAway");
     }
 
     @Override
@@ -838,7 +909,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 5;
+            return 6;
         }
 
         @JavascriptInterface
@@ -914,6 +985,112 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void autoBackup(final String json) {
             MainActivity.this.autoBackup(json);
+        }
+
+        /* --- وەشانی 6 --- */
+
+        @JavascriptInterface
+        public void ready() {
+            runOnUiThread(() -> {
+                pageReady = true;
+                for (String q : jsQueue) web.evaluateJavascript(q, null);
+                jsQueue.clear();
+            });
+        }
+
+        @JavascriptInterface
+        public String loadData() {
+            try {
+                return new String(new AtomicFile(new File(getFilesDir(), "data.json")).readFully(), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized boolean saveData(final String json) {
+            AtomicFile f = new AtomicFile(new File(getFilesDir(), "data.json"));
+            FileOutputStream o = null;
+            try {
+                o = f.startWrite();
+                o.write(json.getBytes(StandardCharsets.UTF_8));
+                f.finishWrite(o);
+                return true;
+            } catch (Exception e) {
+                if (o != null) f.failWrite(o);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void backupAs(final String name, final String json) {
+            MainActivity.this.backupAs(safeName(name), json);
+        }
+
+        @JavascriptInterface
+        public void shareZip(final String name, final String json) {
+            runOnUiThread(() -> MainActivity.this.shareZip(name, json));
+        }
+
+        @JavascriptInterface
+        public void shareImage(final String dataUrl, final String text, final String phone) {
+            runOnUiThread(() -> MainActivity.this.shareImage(dataUrl, text, phone));
+        }
+
+        @JavascriptInterface
+        public String qr(final String text) {
+            return Printer.code(text, true);
+        }
+
+        @JavascriptInterface
+        public String barcode(final String text) {
+            return Printer.code(text, false);
+        }
+
+        @JavascriptInterface
+        public void btList() {
+            runOnUiThread(printer::list);
+        }
+
+        @JavascriptInterface
+        public void printRaster(final String type, final String addr, final String png, final int copies, final boolean cut) {
+            runOnUiThread(() -> printer.print(type, addr, png, copies, cut));
+        }
+
+        @JavascriptInterface
+        public boolean pinHas(final String role) {
+            return sec.has(role);
+        }
+
+        @JavascriptInterface
+        public void pinSet(final String role, final String pin) {
+            sec.set(role, pin);
+        }
+
+        @JavascriptInterface
+        public String pinCheck(final String pin) {
+            return sec.check(pin);
+        }
+
+        @JavascriptInterface
+        public boolean bioReady() {
+            return sec.bioReady();
+        }
+
+        @JavascriptInterface
+        public void bio() {
+            runOnUiThread(() -> sec.bio(ok -> js("onBio", ok)));
+        }
+
+        @JavascriptInterface
+        public void askNotif() {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> withPerm(Manifest.permission.POST_NOTIFICATIONS,
+                    "مۆڵەتی ئاگادارکردنەوە نەدرا", () -> { }));
+        }
+
+        @JavascriptInterface
+        public void setReminders(final String json) {
+            Reminder.store(MainActivity.this, json);
         }
 
         @JavascriptInterface

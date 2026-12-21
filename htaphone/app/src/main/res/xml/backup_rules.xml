@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- باکئەپی گووگڵ: داتاکان بەڵێ، وێنە و دەنگ نا (سنوورەکەی 25MB ـە و ئەگەر تێپەڕێت هیچ باکئەپ ناکرێت) -->
+<full-backup-content><exclude domain="file" path="media/" /><exclude domain="sharedpref" path="sec.xml" /></full-backup-content>

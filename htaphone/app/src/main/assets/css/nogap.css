@@ -1,0 +1,83 @@
+/* دروستکراوە بە tools/gap-fallback.py — دەستکاری مەکە */
+.nogap .top>*+*{margin-inline-start:10px}
+.nogap .top>svg:first-child:last-child{margin-inline-end:10px}
+.nogap .day .fx>*{margin-inline-end:22px;margin-bottom:22px}
+.nogap .bars>*+*{margin-inline-start:7px}
+.nogap .bars>svg:first-child:last-child{margin-inline-end:7px}
+.nogap .wk>*+*{margin-inline-start:7px}
+.nogap .wk>svg:first-child:last-child{margin-inline-end:7px}
+.nogap .qa button>*+*{margin-top:7px}
+.nogap .hero .hl2>*+*{margin-inline-start:6px}
+.nogap .hero .hl2>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .hchips>*{margin-inline-end:20px;margin-bottom:20px}
+.nogap .k span>*+*{margin-inline-start:6px}
+.nogap .k span>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .pipe button>*+*{margin-top:2px}
+.nogap .li>*+*{margin-inline-start:12px}
+.nogap .li>svg:first-child:last-child{margin-inline-end:12px}
+.nogap .li .end>*+*{margin-top:3px}
+.nogap .todo>*+*{margin-inline-start:12px}
+.nogap .todo>svg:first-child:last-child{margin-inline-end:12px}
+.nogap .pl>*+*{margin-inline-start:6px}
+.nogap .pl>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .chips>*+*{margin-inline-start:8px}
+.nogap .chips>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .srch>*+*{margin-inline-start:8px}
+.nogap .srch>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .row2>*+*{margin-inline-start:8px}
+.nogap .row2>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .bnr>*+*{margin-inline-start:10px}
+.nogap .bnr>svg:first-child:last-child{margin-inline-end:10px}
+.nogap .bt>*+*{margin-inline-start:8px}
+.nogap .bt>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .acts>*{margin-inline-end:8px;margin-bottom:8px}
+.nogap .seg>*+*{margin-inline-start:4px}
+.nogap .seg>svg:first-child:last-child{margin-inline-end:4px}
+.nogap .tg>*+*{margin-inline-start:12px}
+.nogap .tg>svg:first-child:last-child{margin-inline-end:12px}
+.nogap .pt>*+*{margin-top:8px}
+.nogap .pt .b2>*+*{margin-inline-start:6px}
+.nogap .pt .b2>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .cbar>*+*{margin-inline-start:14px}
+.nogap .cbar>svg:first-child:last-child{margin-inline-end:14px}
+.nogap .cbar .go>*+*{margin-inline-start:6px}
+.nogap .cbar .go>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .cl>*+*{margin-inline-start:10px}
+.nogap .cl>svg:first-child:last-child{margin-inline-end:10px}
+.nogap .stp>*+*{margin-inline-start:4px}
+.nogap .stp>svg:first-child:last-child{margin-inline-end:4px}
+.nogap .steps>*+*{margin-inline-start:4px}
+.nogap .steps>svg:first-child:last-child{margin-inline-end:4px}
+.nogap .sec>h4>*+*{margin-inline-start:8px}
+.nogap .sec>h4>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .ck>*{margin-inline-end:8px;margin-bottom:8px}
+.nogap .ck button>*+*,.nogap .ck span>*+*{margin-inline-start:6px}
+.nogap .ck button>svg:first-child:last-child,.nogap .ck span>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .tile>*+*{margin-inline-start:14px}
+.nogap .tile>svg:first-child:last-child{margin-inline-end:14px}
+.nogap .tab button>*+*{margin-top:2px}
+.nogap .shh>*+*{margin-inline-start:10px}
+.nogap .shh>svg:first-child:last-child{margin-inline-end:10px}
+.nogap .cfm>*+*{margin-top:12px}
+.nogap .rw2>*+*{margin-inline-start:10px}
+.nogap .rw2>svg:first-child:last-child{margin-inline-end:10px}
+.nogap .mbg>*{margin-inline-end:8px;margin-bottom:8px}
+.nogap .mau>*+*{margin-inline-start:6px}
+.nogap .mau>svg:first-child:last-child{margin-inline-end:6px}
+.nogap .mbb>*{margin-inline-end:8px;margin-bottom:8px}
+.nogap .mrec>*+*{margin-inline-start:10px}
+.nogap .mrec>svg:first-child:last-child{margin-inline-end:10px}
+.nogap #mv .mvt>*+*{margin-inline-start:10px}
+.nogap #mv .mvt>svg:first-child:last-child{margin-inline-end:10px}
+.nogap #mv .mvb>*+*{margin-inline-start:8px}
+.nogap #mv .mvb>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .inb>*+*{margin-inline-start:8px}
+.nogap .inb>svg:first-child:last-child{margin-inline-end:8px}
+.nogap #sg>*+*{margin-top:12px}
+.nogap #lock>*+*{margin-top:18px}
+.nogap #lock .dots>*+*{margin-inline-start:14px}
+.nogap #lock .dots>svg:first-child:last-child{margin-inline-end:14px}
+.nogap .hic>*+*{margin-inline-start:8px}
+.nogap .hic>svg:first-child:last-child{margin-inline-end:8px}
+.nogap .pl:before{margin-inline-end:6px}
+.nogap .bt.ib>svg,.nogap .ib>svg{margin:0!important}

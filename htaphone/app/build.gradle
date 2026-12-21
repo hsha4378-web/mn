@@ -10,8 +10,8 @@ android {
         applicationId "com.htaphone.pos"
         minSdk 24
         targetSdk 34
-        versionCode 5
-        versionName "5.0"
+        versionCode 6
+        versionName "6.0"
     }
 
     // یەک کلیلی واژۆ بۆ هەموو بیلدەکان، بۆ ئەوەی APK ی نوێ لەسەر کۆنەکە
