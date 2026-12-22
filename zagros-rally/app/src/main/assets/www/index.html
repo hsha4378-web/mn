@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl"><head><meta charset="utf-8"><title>ڕالی زاگرۆس</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Marhey;font-weight:700;src:url(fonts/marhey-700.ttf)}
+@font-face{font-family:Vazirmatn;font-weight:500;src:url(fonts/vazirmatn-500.ttf)}
+@font-face{font-family:Vazirmatn;font-weight:800;src:url(fonts/vazirmatn-800.ttf)}
+:root{--ink:#0b0f15;--pan:#0b0f15d9;--red:#e5262f;--yel:#ffc21a;--sl:max(18px,env(safe-area-inset-left,0px));--sr:max(18px,env(safe-area-inset-right,0px));--st:max(12px,env(safe-area-inset-top,0px));--sb:max(12px,env(safe-area-inset-bottom,0px));--u:min(1vh,1.1vw)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);touch-action:none}
+body{font:500 15px/1.4 Vazirmatn,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+em,i{font-style:normal}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lay{position:fixed;inset:0;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+h1,h2,.f{font-family:Marhey,Vazirmatn,sans-serif;font-weight:700}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* menu: details sit on the right edge, the car owns the rest */
+#menu{pointer-events:none}#menu button,#menu .side{pointer-events:auto}
+.side{position:absolute;top:0;bottom:0;right:0;width:clamp(290px,37vw,400px);padding:var(--st) var(--sr) var(--sb) 18px;background:linear-gradient(to left,#0b0f15f0 72%,#0b0f1500);display:flex;flex-direction:column;gap:8px;justify-content:space-between;padding-left:46px}
+h1{margin:0;font-size:clamp(26px,8.4vh,46px);line-height:1.15}
+.nm{display:flex;align-items:center;gap:10px}.nm h2{margin:0;font-size:clamp(22px,6.4vh,32px);line-height:1.2;flex:1;text-align:center;color:var(--yel)}
+.ar{width:46px;height:46px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center}.ar svg{width:24px;height:24px}
+#cd0{margin:0;text-align:center;font-size:14px;color:#d5dbe3}
+#dots{display:flex;gap:6px;justify-content:center}#dots i{width:18px;height:4px;border-radius:2px;background:#ffffff40}#dots .on{background:var(--yel)}
+#stats{list-style:none;margin:0;padding:0;display:grid;gap:3px}#stats li{display:grid;grid-template-columns:56px 1fr 74px;gap:8px;align-items:center;font-size:13px}
+#stats i{height:7px;border-radius:2px;background:linear-gradient(to left,#fff var(--v),#ffffff2b var(--v))}#stats em{text-align:left;color:#d5dbe3}
+#cols{display:flex;justify-content:space-between}#cols button{width:32px;height:32px;border-radius:50%;background:var(--c);border:2px solid #ffffff55}#cols [aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 3px var(--yel)}
+#ups{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#ups button{background:#ffffff17;border-radius:10px;padding:5px 4px;display:grid;justify-items:center;gap:2px;font-size:13px;min-height:44px}
+#ups b{display:flex;gap:3px}#ups s{width:9px;height:5px;background:#ffffff33;border-radius:1px}#ups .f{background:var(--yel)}#ups em{font-weight:800;color:var(--yel)}#ups .no{color:#aeb6c0}
+.cta{width:100%;min-height:54px;border-radius:14px;background:var(--red);font:700 clamp(21px,6vh,27px)/1 Marhey,Vazirmatn;box-shadow:inset 0 -5px 0 #0003}.cta:active{transform:translateY(2px)}#buy{background:var(--yel);color:#1a1200}#buy.no{background:#5d6570;color:#fff}
+.tl{position:absolute;top:var(--st);left:var(--sl);display:flex;gap:10px;align-items:center;direction:ltr}
+.pill{background:var(--pan);border-radius:12px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:800;font-size:18px}
+.co{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe48a,#f0a010 65%);box-shadow:inset 0 0 0 2px #b8730055}
+.sq{width:46px;height:46px;border-radius:12px;background:var(--pan);display:grid;place-items:center}.sq svg{width:25px;height:25px}
+#modes{position:absolute;left:var(--sl);bottom:var(--sb);right:calc(clamp(290px,37vw,400px) + 4px);display:flex;gap:8px;max-width:640px}
+#modes button{flex:1;background:var(--pan);border-radius:12px;padding:8px 10px;text-align:right;min-height:58px;line-height:1.3}#modes b{display:block;font-weight:800;font-size:15px}#modes small{font-size:13px;color:#d5dbe3}#modes [aria-pressed=true]{background:#fff;color:var(--ink)}#modes [aria-pressed=true] small{color:#3d4650}
+/* HUD */
+#hud{pointer-events:none;text-shadow:0 1px 3px #000a}#hud button{pointer-events:auto}
+.tr{position:absolute;top:var(--st);right:var(--sr);text-align:right}#sc{font:700 clamp(30px,9.5vh,50px)/1 Marhey,Vazirmatn}.tr p{margin:4px 0 0;display:flex;gap:16px;font-weight:800;font-size:16px;align-items:center}.tr .co{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-left:5px}
+.hl{width:150px;height:6px;border-radius:3px;background:#0008;margin-top:8px;overflow:hidden}.hl b{display:block;height:100%;background:linear-gradient(90deg,#e5262f,#ffc21a 45%,#7be07b);transform-origin:right}
+#bp{position:absolute;top:var(--st);left:var(--sl)}
+#tw{position:absolute;top:var(--st);left:50%;transform:translateX(-50%);background:var(--pan);border-radius:14px;padding:0 24px;font:700 clamp(32px,10vh,52px)/1.35 Marhey,Vazirmatn}#tw.low{background:var(--red)}
+.ga{position:absolute;left:calc(var(--sl) + 60px);top:calc(var(--st) - 4px);width:clamp(108px,32vh,160px);aspect-ratio:1}.ga canvas{width:100%;height:100%}.ga div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}#kmh{font:700 clamp(28px,9vh,44px)/1 Marhey,Vazirmatn}.ga small{font-size:12px;font-weight:800}.ga em{position:absolute;bottom:9%;left:0;right:0;text-align:center;font-weight:800;font-size:17px;color:var(--yel)}
+.ctl{position:absolute;bottom:var(--sb);display:flex;gap:12px;direction:ltr;align-items:flex-end}.ctl.a{left:var(--sl)}.ctl.b{right:var(--sr)}
+.ct{width:clamp(70px,23vh,108px);aspect-ratio:1;border-radius:24px;background:#0b0f1585;border:2px solid #ffffff4d;display:grid;place-items:center;touch-action:none!important;font-weight:800;font-size:14px}.ct svg{width:44%;height:44%}.ct.on{background:#ffffffc9;color:var(--ink);text-shadow:none;transform:scale(.96)}
+#bn{color:#9fdcff;border-color:#49b8ff88}#bn.full{background:#0f63a8cc;color:#fff;border-color:#8ed4ff}#bn.on{background:#8ed4ff;color:var(--ink)}
+.tilt .ctl.a{display:none}
+#pop,#toast{position:fixed;left:0;right:0;text-align:center;pointer-events:none;opacity:0;font-family:Marhey,Vazirmatn;font-weight:700;text-shadow:0 2px 8px #000b}
+#pop{top:33%;font-size:clamp(20px,6.4vh,32px);color:var(--yel)}#pop i{margin-inline-start:12px;color:#fff}#pop.a{animation:pop .95s both}
+#toast{top:16%;font-size:clamp(26px,9vh,46px)}#toast i{display:block;font:800 18px/1.4 Vazirmatn;color:#fff}#toast.a{animation:toa 2.2s both}
+@keyframes pop{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes toa{0%{opacity:0;transform:translateX(60px)}14%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-60px)}}
+#cd{position:fixed;inset:0;display:grid;place-items:center;font:700 clamp(60px,20vh,110px)/1.3 Marhey,Vazirmatn;pointer-events:none;padding-bottom:4vh}
+#tip{position:fixed;left:50%;top:36%;transform:translateX(-50%);background:var(--pan);border-radius:14px;padding:10px 22px;text-align:center;pointer-events:none;font-weight:800;line-height:1.7;width:max-content;max-width:88vw}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}#flash.on{opacity:.85;transition:none}
+/* cards */
+.ov{display:grid;place-items:center;background:#0b0f15a6;overflow:auto}.card{width:min(100%,560px);background:#10161eF2;border-radius:20px;padding:16px 24px 20px;display:grid;gap:12px;text-align:center}
+.card h2{margin:0;font-size:clamp(24px,7.5vh,34px);line-height:1.2}#rs{font:700 clamp(44px,15vh,74px)/1 Marhey,Vazirmatn;color:var(--yel)}#rb{justify-self:center;background:var(--red);border-radius:8px;padding:1px 14px;font-weight:800}
+#rl{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#rl dt{font-size:13px;color:#c3cad3}#rl dd{margin:0;font-weight:800;font-size:19px}
+.r2{display:flex;gap:10px}.r2>*{flex:1}.sec{min-height:54px;border-radius:14px;background:#ffffff21;font-weight:800;font-size:16px;padding:0 12px}#rv{background:var(--yel);color:#1a1200}
+.sg{display:grid;grid-template-columns:86px 1fr;gap:8px 12px;align-items:center;text-align:right}.sg>div{display:flex;gap:6px;flex-wrap:wrap}.sg button{min-height:42px;padding:0 13px;border-radius:10px;background:#ffffff1a;font-weight:800;font-size:14px}.sg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#set .card{max-width:760px;padding:10px 20px 14px;gap:8px}.sg{grid-template-columns:82px 1fr}.sg button{padding:0 11px}#set h2{font-size:24px}#set .sec{min-height:46px}@media(max-height:390px){.sg{gap:5px 10px}.sg button{min-height:40px}.card{padding:10px 20px 12px;gap:8px}}
+.ov{touch-action:pan-y}
+#load{position:fixed;inset:0;background:var(--ink);display:grid;place-content:center;text-align:center;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}#load h1{font-size:54px}#load p{margin:6px 0 0;color:#c3cad3}
+#load i{display:block;height:8px;margin-top:18px;background:repeating-linear-gradient(90deg,var(--yel) 0 40px,transparent 40px 70px);background-size:70px 8px;animation:rd .5s linear infinite}@keyframes rd{to{background-position:-70px 0}}
+#turn{display:none}.port #turn{position:fixed;inset:0;background:var(--ink);display:grid;place-content:center;text-align:center;font-weight:800;font-size:20px;z-index:9}
+@media(max-height:390px){#cd0{display:none}#cols button{width:28px;height:28px}.ar{height:40px}.side{gap:5px}.cta{min-height:48px}#stats{gap:1px}}
+</style></head><body>
+<canvas id="c"></canvas><div id="flash"></div>
+<section id="hud" class="lay" hidden>
+ <div class="tr"><div id="sc">٠</div><p><span id="ds"></span><span><i class="co"></i><span id="cn">٠</span></span></p><div class="hl"><b id="hb"></b></div></div>
+ <button id="bp" class="sq" aria-label="وەستاندن"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+ <div id="tw" hidden><span id="tm"></span></div>
+ <div class="ga"><canvas id="sp" width="340" height="340"></canvas><div><span id="kmh">٠</span><small>کم/ک</small></div><em id="gr">١</em></div>
+ <div class="ctl a"><button id="bl" class="ct" aria-label="چەپ"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button id="br" class="ct" aria-label="ڕاست"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+ <div class="ctl b"><button id="bb" class="ct">وەستان</button><button id="bn" class="ct">نایترۆ</button></div>
+ <div id="cd"></div>
+</section>
+<div id="pop"></div><div id="toast"></div><div id="tip" hidden>گاز خۆکارە. بە چەپ و ڕاست لێبخوڕە.<br>لە نزیک ئۆتۆمبێلەکان تێپەڕە بۆ نایترۆ و خاڵی زیاتر.</div>
+<section id="menu" class="lay" hidden>
+ <div class="tl"><button id="gear" class="sq" aria-label="ڕێکخستن"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><div class="pill"><i class="co"></i><span id="mcoin"></span></div></div>
+ <div class="side"><h1>ڕالی زاگرۆس</h1>
+  <div class="nm"><button class="ar" id="pv" aria-label="پێشوو"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><h2 id="cn0"></h2><button class="ar" id="nx" aria-label="دواتر"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button></div>
+  <div id="dots"></div><p id="cd0"></p><ul id="stats"></ul><div id="cols"></div><div id="ups"></div>
+  <button class="cta" id="go">بڕۆ</button><button class="cta" id="buy" hidden></button></div>
+ <div id="modes"></div>
+</section>
+<section id="pause" class="lay ov" hidden><div class="card" style="max-width:380px"><h2>وەستاوە</h2><button class="cta" id="res">بەردەوام بە</button><button class="sec" id="quit">گەڕانەوە بۆ گەراج</button></div></section>
+<section id="over" class="lay ov" hidden><div class="card"><h2 id="rt"></h2><div id="rs"></div><div id="rb">باشترین خاڵت تا ئێستا</div><dl id="rl"></dl><div class="r2"><button class="cta" id="again">دووبارە</button><button class="sec" id="rv">بەردەوامبوون بە ٢٠٠</button><button class="sec" id="home">گەراج</button></div></div></section>
+<section id="set" class="lay ov" hidden><div class="card st"><h2>ڕێکخستن</h2><div class="sg"><b>لێخوڕین</b><div id="s-ctl"></div><b>کوالیتی</b><div id="s-q"></div><b>کەشوهەوا</b><div id="s-th"></div><b>دەنگ</b><div id="s-snd"></div><b>مۆسیقا</b><div id="s-mus"></div></div><button class="sec" id="sx">تەواو</button></div></section>
+<div id="load"><h1>ڕالی زاگرۆس</h1><p>ڕێگاکە ئامادە دەکرێت</p><i></i></div>
+<div id="turn">مۆبایلەکەت بە لای پانیدا بگرە</div>
+<script>addEventListener('error',e=>{const p=document.querySelector('#load p');if(p)p.textContent='هەڵە: '+(e.message||'')})</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
