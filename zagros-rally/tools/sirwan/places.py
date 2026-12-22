@@ -5,7 +5,7 @@ parks and paths, name boards that stand alone, planted islands, steps."""
 import sys,json,math,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from places2 import P,PARKS,ISLES,STANDS
+from places2 import P,PARKS,ISLES,STANDS,ROWS,BUMPS
 W=sys.argv[1];M=json.load(open(W+'/map.json'));H=json.load(open(W+'/houses.json'))
 R=np.fromfile(W+'/roads.bin','<f4').reshape(-1,4);hw=np.zeros(len(R));kd=np.zeros(len(R),int);o=0
 for a,b,k,n,w,one in M['edges']:hw[o:o+n]=w;kd[o:o+n]=k;o+=n
@@ -102,6 +102,6 @@ for q in PARKS:
         if inside(q['p'],*mid(h)):drop.add(i)
 for x,z,r in ISLES:print('island',x,z,'distance to the nearest road edge',round(road(x,z)[0],1))
 pitch=[p for p in M['city']['pitch'] if p[1][0][1]<700]
-out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS])
+out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS],rows=[[k,d,s,r1(a)] for k,d,s,a in ROWS],bumps=BUMPS)
 json.dump(out,open(W+'/places.json','w'),ensure_ascii=False,separators=(',',':'));print(len(places),'places',len(drop),'houses replaced',len(add),'rows of shops',len(boards),'boards',os.path.getsize(W+'/places.json')//1024,'KB')
 for i,v in names.items():print(i,[q and q['n'] for q in v])

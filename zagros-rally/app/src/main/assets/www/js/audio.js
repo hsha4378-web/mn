@@ -1,4 +1,4 @@
-// All sound is synthesised: engine, wind, tyres, effects and a driving score in a Kurdish mode.
+// Engine, wind, tyres and a driving score in a Kurdish mode are synthesised; steps, doors, breaking glass, birds, rain and water are recordings.
 let x=null,A={};export const snd={on:true,music:true};
 const SC=[0,1,4,5,7,8,10],nt=(i,b=73.42)=>b*2**((SC[(i%7+7)%7]+12*Math.floor(i/7))/12);
 export function init(){
@@ -13,12 +13,20 @@ export function init(){
   A.e1=run(loop(56,[.35,1,.3,.75,.25,.5,.15,.35,.1,.2]),A.g1);A.e2=run(loop(56,[.1,.6,.2,1,.2,.9,.25,.8,.2,.6,.15,.5,.1,.4]),A.g2);
   const band=(f,q)=>{const b=x.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=G(0,A.fx);b.connect(g);run(nb,b);return[b,g]};
   A.wind=band(700,.5);A.tyre=band(1900,3);A.nos=band(2600,1);A.rain=band(5200,.4);
-  A.pl={};A.next=x.currentTime+.1;A.st=0;A.d=14;setInterval(mus,60);
+  A.pl={};A.next=x.currentTime+.1;A.st=0;A.d=14;setInterval(mus,60);records();
 }
+/* recordings: short ones stand one after the other in fx.ogg, the others are loops for the surroundings, heard twice so that they lie around the listener */
+let FX=null,TB=null;const LO={};
+async function records(){const get=async n=>x.decodeAudioData(await(await fetch('snd/'+n+'.ogg')).arrayBuffer());try{const t=await(await fetch('snd/snd.json')).json();FX=await get('fx');TB=t;for(const n of['wind','birds','rain','roof','stream','night']){const b=await get(n),g=x.createGain();g.gain.value=0;g.connect(A.fx);for(const s of[-1,1]){const q=x.createBufferSource(),p=x.createStereoPanner();q.buffer=b;q.loop=true;q.loopStart=t[n][0];q.loopEnd=t[n][0]+t[n][1];p.pan.value=s*.8;q.connect(p);p.connect(g);q.start(0,t[n][0]+(s>0?t[n][1]*.47:0))}LO[n]=g}}catch(e){}}
+function rec(k,v,r=1,cut=0,d=0){if(!TB||!TB[k]||v<.004)return;const[o,l]=TB[k],s=x.createBufferSource(),g=x.createGain();s.buffer=FX;s.playbackRate.value=r;g.gain.value=v;let e=s;if(cut){const b=x.createBiquadFilter();b.type='lowpass';b.frequency.value=cut;s.connect(b);e=b}e.connect(g);g.connect(A.fx);s.start(x.currentTime+d,o,l)}
+const rr=(a,b)=>a+Math.random()*(b-a);let foot_=0,thun=20;
+/* what is heard around: day, night, rain, snow 0..1, stream = nearness of water, in = inside a car, up = height in the air, v = speed 0..1 */
+export function amb(o,dt){if(!x)return;const q=o.in?.32:1,n=o.on?1:0,dry=1-o.rain;const L=(k,v,t=.6)=>{if(LO[k])set(LO[k].gain,v*n,t)};L('birds',.62*q*(1-o.night)*dry*(1-o.snow)*(o.up?0:1));L('night',.5*q*o.night*dry*(1-o.snow)*(o.up?0:1));L('wind',(.22+.5*o.snow+.55*o.up)*q+(o.in?0:.5*o.v));L('rain',1.05*o.rain*(o.in?.34:1));L('roof',o.in?.6*o.rain:0);L('stream',1.1*q*o.stream);
+  if(o.rain>.6&&n&&(thun-=dt)<0){thun=rr(16,48);rec(Math.random()<.6?'thunder':'thunder2',rr(.25,.7)*(o.in?.6:1),rr(.8,1.05),o.in?900:0)}}
 const set=(p,v,t=.06)=>p.setTargetAtTime(v,x.currentTime,t);
 export function engine(o){ // {rpm 0..1, load, v 0..1, skid, nos, rain, on}
   if(!x)return;const pt=(.62+o.rpm*2.2)*(o.p||1);set(A.e1.playbackRate,pt,.03);set(A.e2.playbackRate,pt,.03);set(A.g1.gain,.75-o.rpm*.4);set(A.g2.gain,.08+o.rpm*.55);set(A.lp.frequency,420+o.rpm*2900+o.load*900+o.tun*600);
-  set(A.eg.gain,o.on?(.13+.13*o.load+.05*o.tun):0,.1);set(A.wind[1].gain,o.on?o.v*o.v*.2:0,.15);set(A.wind[0].frequency,400+o.v*900);set(A.tyre[1].gain,o.on?o.skid*.12:0);set(A.nos[1].gain,o.on&&o.nos?.16:0,.08);set(A.rain[1].gain,o.rain?.045:0,.3)}
+  set(A.eg.gain,o.on?(.13+.13*o.load+.05*o.tun):0,.1);set(A.wind[1].gain,o.on?o.v*o.v*.2:0,.15);set(A.wind[0].frequency,400+o.v*900);set(A.tyre[1].gain,o.on?o.skid*.12:0);set(A.nos[1].gain,o.on&&o.nos?.16:0,.08);set(A.rain[1].gain,o.rain&&!LO.rain?.045:0,.3)}
 export function apply(){if(!x)return;set(A.out.gain,snd.on?.9:0);set(A.mu.gain,snd.music?.34:0)}
 export function pause(p){if(x)p?x.suspend().catch(()=>{}):x.resume().catch(()=>{})}
 function env(g,t,v,l,a=.004){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+l)}
@@ -39,12 +47,19 @@ function mus(){
 }
 export function sfx(k,n=0){
   if(!x||x.state!=='running')return;const t=x.currentTime;
+  if(k==='step'||k==='soft'){const s=k==='soft';foot_=(foot_+1+(Math.random()*3|0))%(s?6:8);rec((s?'g':'c')+foot_,(s?.52:.44)*(.35+.65*n),rr(.93,1.08))}
+  if(k==='land'){rec('c'+(Math.random()*8|0),.3*n+.1,.9);rec('thud',.55*n,1.5)}
+  if(k==='jump')rec('whoosh',.22*n,1.25);
+  if(k==='fall'){rec('thud',.75*n+.1,rr(.95,1.15));rec('whoosh',.16,.8)}
+  if(k==='open')rec('latch',.75*n,rr(1.1,1.2),3800);
+  if(k==='close'){rec('door',.9*n,rr(.88,.96),2300);rec('thud',.35*n,1.9,700)}
+  if(k==='start'){for(let i=0;i<5;i++){osc(66+i*3,t+i*.105,.1,.13,'sawtooth',88,A.fx,900);nz(t+i*.105,.08,1500,.05,'bandpass',900)}osc(58,t+.55,.5,.22,'sawtooth',96,A.fx,700)}
   if(k==='coin'){osc(1180+n*70,t,.09,.12,'triangle');osc(1770+n*105,t+.05,.2,.11,'triangle')}
   if(k==='near'){nz(t,.38,500,.5,'bandpass',2600);osc(520+n*60,t,.18,.09,'triangle',900+n*90)}
   if(k==='pass')nz(t,.3,900,.22,'bandpass',350);
   if(k==='scrape'){nz(t,.25,2600,.45,'bandpass',1200);osc(110,t,.14,.4,'square',50,A.fx,500)}
-  if(k==='hit'){nz(t,.18+n*.5,900+n*900,.25+n*.9,'lowpass',90);osc(120-n*30,t,.12+n*.3,.25+n*.6,'sine',32);nz(t+.02,.1+n*.2,3400,.1+n*.3,'bandpass',1500);if(n>.55)for(let i=0;i<6;i++)nz(t+.05+Math.random()*.5,.1,3500+Math.random()*4000,.18)}
-  if(k==='crash'){nz(t,1.5,1400,1.3,'lowpass',90);osc(95,t,.8,1,'sine',28);for(let i=0;i<9;i++)nz(t+.06+Math.random()*.9,.12,3000+Math.random()*4000,.24);osc(640,t+.02,.3,.2,'square',90,A.fx,1500)}
+  if(k==='hit'){nz(t,.18+n*.5,900+n*900,.25+n*.9,'lowpass',90);osc(120-n*30,t,.12+n*.3,.25+n*.6,'sine',32);nz(t+.02,.1+n*.2,3400,.1+n*.3,'bandpass',1500);rec('metal',.2+.65*n,rr(.72,1.12),n<.3?3000:0);if(n>.3)rec('wood',.35*n,rr(.7,.9),1800);if(n>.55)rec('glass',.6*n,rr(.95,1.2),0,.03);if(n>.75)rec('debris',.6*n,rr(.95,1.1),0,.05)}
+  if(k==='crash'){nz(t,1.5,1400,1.3,'lowpass',90);osc(95,t,.8,1,'sine',28);rec('metal',.9,.7);rec('glass',.7,1,0,.04);rec('debris',.8,.9,0,.08);osc(640,t+.02,.3,.2,'square',90,A.fx,1500)}
   if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));
   if(k==='check')[14,18,21].forEach((d,i)=>osc(nt(d),t+i*.08,.4,.13,'triangle'));

@@ -47,7 +47,7 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  else if(K==1){/* a window pane: curtains and a dark room behind it */vec3 vt=normalize(vViewPosition)*gF;vec2 px=vt.xy/max(vt.z,.25);vec2 u=vU,w=u-px*vec2(.09,.0);float s=vX.z*61.,o=h1(s)<.3?.0:.12+.3*h1(s+2.),e=abs(w.x-.5),f=smoothstep(o-.012,o+.012,e);vec3 cl=vC.rgb*vC.rgb;float fold=.62+.38*sin(w.x*75.+sin(w.x*23.+s)*2.);
   vec3 room=vec3(.012,.013,.014)+vec3(.05,.042,.033)*smoothstep(.0,1.,u.y-px.y*.45)*step(.5,h1(s+5.));vec3 c=mix(room,cl*fold*.30,f);diffuseColor.rgb=c*(1.-.4*uSnow*0.);gR=.06;gM=0.;float on=step(.46,h1(s+9.));gEm=mix(vec3(1.,.72,.40),vec3(.80,.90,1.),step(.72,h1(s+4.)))*(f>.5?cl*fold*.95:vec3(.34))*on*smoothstep(.35,.9,uNight)*1.5;}
  else if(K==2){diffuseColor.rgb=vec3(.86);gR=.3;gEm=vC.rgb*vC.rgb*9.*smoothstep(.35,.9,uNight);}
- else if(K==3){vec4 t=texture2D(tS,vU);diffuseColor.rgb=t.rgb*(1.-.2*uWet);gR=.42;gEm=t.rgb*(.03+.75*smoothstep(.35,.9,uNight));}
+ else if(K==3){vec4 t=texture2D(tS,vU);diffuseColor.rgb=t.rgb*(1.-.2*uWet);gR=.42;gEm=t.rgb*(.03+.8*vC.r*smoothstep(.35,.9,uNight));}
  else if(K==4){/* inside a shop */vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb;vec3 tint=vC.rgb*vC.rgb*2.;c*=tint;diffuseColor.rgb=c;gR=.8;gE=.55;gEm=c*vec3(1.,.95,.84)*(.12+.62*smoothstep(.35,.9,uNight));}
  else if(K==8){/* a net: threads close by, a haze of dots further away */vec2 p=vU/.115,w=fwidth(p),a=abs(fract(p)-.5),l=smoothstep(vec2(.45)-w,vec2(.47)+w,a);float c=mix(max(l.x,l.y),.2,clamp(max(w.x,w.y)*1.8-.25,0.,1.));if(c<=.02+.96*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;diffuseColor.rgb=vC.rgb*vC.rgb*1.5;gR=.8;gM=0.;}
  else if(K==7){/* clear glass over a shop front */discard;}
