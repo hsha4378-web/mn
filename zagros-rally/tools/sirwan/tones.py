@@ -23,4 +23,3 @@ for e in M['edges']:
         q=np.nanmedian(r,1);g=np.nanmedian(r) if np.isfinite(r).any() else 1.08
     q=np.where(np.isfinite(q),q,g);f=np.array([np.median(q[max(0,i-7):i+8]) for i in range(n)]);f=.45*f+.55*g;S.append(np.clip((f-1.108)/.022,0,1)*(0 if k>2 else 1) if k>1 else np.full(n,1.))
 S=np.concatenate(S);M['city']['sf']=''.join(str(int(round(v*9))) for v in S);json.dump(M,open(W+'map.json','w'),separators=(',',':'),ensure_ascii=False);print('samples',len(S),'bare',int((S>.5).sum()))
-np.save('/tmp/claude-0/s/317637451749/scratchpad/sir/sf.npy',S) if len(sys.argv)>3 else None
