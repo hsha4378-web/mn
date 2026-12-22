@@ -12,6 +12,8 @@
 ## Sources
 - Roads, places, water, boundaries: © OpenStreetMap contributors (ODbL), via Overture Maps 2026-12-16. The derived map files in `www/map` are available under the ODbL.
 - Buildings in Sirwan (`www/map/sirwan/houses.json`): derived from GlobalBuildingAtlas LoD1, Zhu et al. 2025, TUM, licensed CC BY-NC 4.0, so this file, and a build that contains it, may not be used commercially.
+- Quality has four steps; the automatic mode never picks the top one («زۆر بەرز»: live reflections, widest shadows).
+- Trees and green ground in Sirwan (`green.jpg`, `trees` in `map.json`) are read from the same picture as positions and a greenness value.
 - Houses inside the town of Sirwan are measured one by one on a satellite picture (Esri World Imagery, Vantor, April 2025) by `tools/roofs.py`, helped by the footprints above. Only the resulting positions and sizes are stored; the picture itself is not in the repository or the app. All houses there are drawn single-storey. Check Esri's terms before any commercial use.
 - Terrain: Terrain Tiles on AWS (Mapzen; SRTM and others).
 - Land cover: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium (CC BY 4.0).

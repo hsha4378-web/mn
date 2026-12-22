@@ -8,7 +8,9 @@ export const rotate=rot,unrot=(q,x,y,z,o)=>rot({x:-q.x,y:-q.y,z:-q.z,w:q.w},x,y,
 export const G_CAR=0x0001,G_GND=0x0002,G_FIX=0x0004,G_DEB=0x0008,grp=(m,f)=>(m<<16)|f;
 const DT=1/120,GR=9.81;
 /* the player's tyres hold better than real ones: the roads are twelve times shorter, so their bends are tight */
-const HOLD=1.5;
+const HOLD=1.34,LAT=13.6;
+/* most the front wheels may turn at a speed: a little more than the tyres can use, so that the nose runs wide instead of snapping round */
+export const lock=(c,wb,v)=>Math.min(.58,.035+(c.h||1)*wb*LAT/Math.max(v*v,14));
 /* what the ground does to a tyre: asphalt, gravel shoulder, open ground */
 const MU=[1.08,.8,.7],ROLL=[.012,.05,.09];
 
@@ -56,7 +58,7 @@ export class Vehicle{
     const vf=v.x*fw.x+v.y*fw.y+v.z*fw.z,vs=v.x*rt.x+v.y*rt.y+v.z*rt.z,sp=Math.hypot(v.x,v.y,v.z);this.v=sp;this.vz=vf;this.up=up.y;let Fx=0,Fy=0,Fz=0,Tx=0,Ty=0,Tz=0;
     const add=(fx,fy,fz,rx,ry,rz)=>{Fx+=fx;Fy+=fy;Fz+=fz;Tx+=ry*fz-rz*fy;Ty+=rz*fx-rx*fz;Tz+=rx*fy-ry*fx};
     /* steering: less lock at speed, and a hand that helps to catch a slide */
-    if(this.drv){const lim=Math.min(.6,.05+(c.h||1)*this.wb*17/Math.max(sp*sp,14)),slide=vf>6?clamp(Math.atan2(vs,vf),-.5,.5):0,tg=clamp(-I.st*lim+(-slide)*-.0-(slide)*(I.hb?.35:.62)*smooth(6,14,vf),-.62,.62);const rate=dt*(Math.abs(I.st)>.05?4.6:6.5)*(.42+.58*smooth(8,60,68-sp));this.st+=clamp(tg-this.st,-rate,rate)}
+    if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.62,.62);const rate=dt*4;this.st+=clamp(tg-this.st,-rate,rate)}
     /* gearbox */
     let Td=0,brk=I.br,thr=I.th,dir=1;const wd=c.dr==='a'?[1,1,1,1]:c.dr==='f'?[1,1,0,0]:[0,0,1,1],nd=c.dr==='a'?4:2;
     if(this.drv){if(I.br>.05&&I.th<.05&&vf<1.2)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6;brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}
@@ -69,19 +71,19 @@ export class Vehicle{
     const nh=map.surface(t.x,t.z,t.y+1.2).h,e=.9,ha=map.surface(t.x+e,t.z,t.y+1.2).h,hb=map.surface(t.x,t.z+e,t.y+1.2).h;let nx=nh-ha,ny=e,nz=nh-hb,nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;let on=0,sm=0,steep=0;const wt=map.water(t.x,t.z);this.deep=wt>t.y+.35;
     for(let i=0;i<4;i++){const k=this.w[i];rot(q,k.x,k.y,k.z,A);const ax=t.x+A.x,ay=t.y+A.y,az=t.z+A.z,S=map.surface(ax,az,ay+.6),h=S.h;let len=up.y>.25?(ay-h)/up.y*ny-k.R:9;const L0=this.L0;k.on=len<L0;k.px=ax;k.pz=az;k.py=h;
       if(!k.on||up.y<.25){k.len+=(L0-k.len)*Math.min(1,dt*20);k.c=0;k.fz=0;k.sl=0;k.o+=dt*(Td*wd[i]/this.wI);k.o*=1-dt*(brk||I.hb&&!k.f?20:.4);k.a+=k.o*dt;continue}
-      on++;const cp=Math.min(L0-len,L0+.12),ot=this.w[i^1],rate=(cp-k.c)/dt;k.c=cp;k.len=Math.max(len,.03);let fz=this.k*cp+clamp(rate,-3,3)*this.d*(rate>0?.8:1.15)+(cp-(ot.on?ot.c:0))*this.k*(k.f?.42:.3);if(cp>L0-.04)fz+=(cp-L0+.04)*this.k*9;fz=clamp(fz,0,m*GR*2.6);k.fz=fz;if(ny<.8)steep=1;
+      on++;const cp=Math.min(L0-len,L0+.12),ot=this.w[i^1],rate=(cp-k.c)/dt;k.c=cp;k.len=Math.max(len,.03);let fz=this.k*cp+clamp(rate,-3,3)*this.d*(rate>0?.8:1.15)+(cp-(ot.on?ot.c:0))*this.k*(k.f?.34:.22);if(cp>L0-.04)fz+=(cp-L0+.04)*this.k*9;fz=clamp(fz,0,m*GR*2.6);k.fz=fz;if(ny<.8)steep=1;
       /* tyre */
       const rx=A.x-com.x,rz=A.z-com.z,ry=h-t.y-com.y,sa=k.f&&this.drv?this.st:0,cs=Math.cos(sa+k.toe),sn=Math.sin(sa+k.toe);let dx=fw.x*cs-rt.x*sn,dy=fw.y*cs-rt.y*sn,dz=fw.z*cs-rt.z*sn,dn=dx*nx+dy*ny+dz*nz;dx-=nx*dn;dy-=ny*dn;dz-=nz*dn;const dl=Math.hypot(dx,dy,dz)||1;dx/=dl;dy/=dl;dz/=dl;const lx=ny*dz-nz*dy,ly=nz*dx-nx*dz,lz=nx*dy-ny*dx; // left of the wheel
       const cx=v.x+w.y*rz-w.z*ry,cy=v.y+w.z*rx-w.x*rz,cz=v.z+w.x*ry-w.y*rx,vx=cx*dx+cy*dy+cz*dz,vy=cx*lx+cy*ly+cz*lz;
       const sk=S.k;k.k=sk;let mu=MU[sk]*(c.gr||1)*(sk?(c.off||1):1)*(this.drv?HOLD:1);mu*=1-ph.wet*(sk?.22:.2)-ph.snow*.38;const load=clamp(1.12-.12*fz/(m*GR/4),.7,1.1);const Fm=mu*fz*load,den=Math.max(Math.abs(vx),1.6),I_=this.wI;
       let td=Td*wd[i];const ks=(k.o*k.R-vx)/den;if(td*Math.sign(vx||1)>0&&ks*Math.sign(td)>(c.tc||.12))td*=.35;let tb=(brk*(k.f?.62:.38)*m*GR*(this.drv?1.8:1.25)*k.R*.5+ROLL[sk]*fz*k.R*(1+this.dmg));if(ks*Math.sign(vx)<-.16&&Math.abs(vx)>4)tb*=.25;if(I.hb&&!k.f)tb+=m*GR*.5*k.R;
       let o=k.o+dt/I_*td;o=Math.sign(o)*Math.max(0,Math.abs(o)-tb*dt/I_);const K=17*Fm/den;let os=(I_*o/dt+K*k.R*vx)/(I_/dt+K*k.R*k.R),fl=K*(os*k.R-vx),fs=-13.5*Fm*vy/den;const rh=Math.hypot(fl,fs)/(Fm+1e-3),sat=rh<1.5?rh-rh*rh*rh*4/27:lerp(1,.8,smooth(2,7,rh));if(rh>1e-4){fl*=sat/rh;fs*=sat/rh}k.o=clamp(o-dt/I_*fl*k.R,-400,400);k.a+=k.o*dt;k.sl=smooth(1.7,5,rh)*smooth(1.5,6,Math.hypot(k.o*k.R-vx,vy));k.sg=rh;sm=Math.max(sm,k.sl);
-      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?.72:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:.1),rz)}
+      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?c.bike?.72:c.roll??.36:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:.1),rz)}
     this.belly(on<3||up.y<.8||steep>0);this.slip=sm;this.air=on?0:this.air+dt;this.onW=on;
     /* air, water, and a little help to stay straight */
     const da=.5*1.2*(c.cd||.7)*sp;Fx-=v.x*da;Fy-=v.y*da;Fz-=v.z*da;if(on&&c.df){const d=c.df*sp*sp;Fx-=up.x*d;Fy-=up.y*d;Fz-=up.z*d}
     if(this.deep){Fx-=v.x*m*1.6;Fz-=v.z*m*1.6;Fy-=v.y*m*2.4;Fy+=m*GR*.55}
-    if(this.drv&&on>2&&!I.hb&&sp>5){const want=vf*Math.tan(this.st)/this.wb/(1+sp*sp*.0011),er=clamp(want-w.y,-1.2,1.2);Ty+=er*this.I.y*8*(c.esc??1)}
+    if(this.drv&&on>2&&!I.hb&&sp>5){const want=vf*Math.tan(this.st)/this.wb/(1+sp*sp*.0011),er=clamp(want-w.y,-1.2,1.2),sd=Math.abs(Math.atan2(vs,Math.abs(vf)));/* light while the car follows, firm once it really slides */Ty+=er*this.I.y*lerp(2.4+1.6*smooth(20,45,sp),8,smooth(.09,.26,sd))*(c.esc??1)}
     if(c.bike){ // a motorcycle: the machine stays up by itself, the lean is shown on the model
       const k=Tx*fw.x+Ty*fw.y+Tz*fw.z,wr=w.x*fw.x+w.y*fw.y+w.z*fw.z,wp=w.x*rt.x+w.y*rt.y+w.z*rt.z;this.down=Math.max(0,(this.down||0)-dt);const a=this.down?0:this.I.z*(clamp(nx*rt.x+ny*rt.y+nz*rt.z,-.7,.7)*(on?95:30)-wr*15)-k,p=on>2||this.down?0:-this.I.x*wp*4;Tx+=fw.x*a+rt.x*p;Ty+=fw.y*a+rt.y*p;Tz+=fw.z*a+rt.z*p;
       const lt=this.down?0:on?clamp(Math.atan(w.y*vf/GR*.8),-.92,.92):(this.lean||0)*.9;this.lean=(this.lean||0)+(lt-(this.lean||0))*Math.min(1,dt*9)}

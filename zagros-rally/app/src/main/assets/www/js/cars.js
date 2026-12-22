@@ -146,7 +146,7 @@ const COLOR=`{
     if(uSt<0.)L=bx(vec2(ax-W*.6,p.y-ty),vec2(W*.36,.034),.02);
     if(L<.012){c=vec3(.03,.002,.002);kr=.08;km=.1;}
     if(min(L,bar)<0.){float in1=smoothstep(0.,-.012,bx(vec2(ax-W*.66,p.y-ty),vec2(W*.27,.032),.02));float strip=step(.25,fract(p.x*30.));
-      ke=vec3(1.,.025,.012)*((uSt<0.?step(L,-.008)*(.75+.25*strip):in1*strip)*(1.1+uLite*1.3+uBrake*6.)+step(bar,0.)*(.7+uLite+uBrake*3.));
+      ke=vec3(1.,.025,.012)*((uSt<0.?step(L,-.008)*(.75+.25*strip):in1*strip)*(1.1+uLite*1.3+uBrake*4.)+step(bar,0.)*(.7+uLite+uBrake*3.));
       ke+=vec3(1.,.42,.02)*6.*uInd*step(.0,p.x*uInd)*step(ax,W*.95)*step(W*.72,ax)*step(L,0.)*sign(uInd);}
     float pr=bx(vec2(p.x,p.y-mix(s0,uDim.w,.42)),vec2(.3,.085),.03);if(pr<0.){c=vec3(.012);kr=.5;kc=0.;}
     if(uSt<0.&&p.y<mix(s0,uDim.w,.24)){c=vec3(.012);kr=.45;kc=.2;}
@@ -192,8 +192,8 @@ export function carMat(g,type,col,taxi=0){
   const st=['coupe','gt','hyper'].includes(type)?-1*(type==='coupe'?.4:1):s.arch?1:0;
   const m=new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.04,roughness:.3,metalness:.4,envMapIntensity:1.15});
   const u=m.userData.u={uWh:{value:new T.Vector4(s.wf,s.wr,s.wy,s.wR)},uCab:{value:new T.Vector4(C.z0,C.z1,C.r0,C.r1)},uDim:{value:new T.Vector4(hl,s.w?Math.max(...s.w.map(q=>q[1])):1.2,s.bot?bo(0):.5,s.top?t(0):1.2)},uDim2:{value:new T.Vector4(C.bp,lerp(C.r1,C.z1,.32),C.y,s.top?lerp(bo(hl),t(hl),.42):.86)},
-    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4()},uCol:{value:new T.Color(col)},tPlate:{value:PLATE}};
-  return patch(m,{key:'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK;\n',vpos:'vK=aK;vOp=aO;vOn=aN;',head:HEAD+'uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);'});
+    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4(0,0,0,0)},uCol:{value:new T.Color(col)},tPlate:{value:PLATE}};
+  return patch(m,{key:'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK;\n',vpos:'vK=aK;vOp=aO;vOn=aN;',head:HEAD+'uniform samplerCube tRef;uniform float uRef;uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);if(uRef>0.){vec3 rv=inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix);outgoingLight+=(min(textureLod(tRef,rv,0.).rgb,vec3(9.))*Fcc-clearcoatSpecularIndirect)*material.clearcoat*uRef;}'});
 }
 /* depth pass must respect wheel cut-outs only visually; plain geometry is fine for shadows */
 /* ── motorcycle with its rider, and the aeroplane ── */

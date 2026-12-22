@@ -318,6 +318,20 @@ def build():
                 G_[b_[1]:b_[2],b_[3]:b_[4]]=-1;h=(u[0]+b_[3]*.4,u[0]+b_[4]*.4,v[0]+b_[1]*.4,v[0]+b_[2]*.4);g=affinity.rotate(shapely.box(h[0]+.2,h[2]+.2,h[1]-.2,h[3]-.2),t,origin=(0,0),use_radians=True)
                 if ST.intersects(g) or any(roof[j].intersection(g).area>2 for j in UT_.query(g)) or any(o.intersection(g).area>2 for o in roof[nroof:]):continue
                 house(t,h)
+        # gardens: how green the ground is (one byte for 2 m), and every dark crown that stands on it
+        I_=np.load(f_('img.npy')).astype('f4');gi=2*I_[...,1]-I_[...,0]-I_[...,2];lm_=I_.mean(2);gs_=ni.gaussian_filter(gi,2.2);k5=lambda a:a[:a.shape[0]//5*5,:a.shape[1]//5*5].reshape(a.shape[0]//5,5,a.shape[1]//5,5).mean((1,3))
+        GREEN=(np.clip((k5(gs_)-9)/24,0,1)*255).astype('u1');l1=ni.gaussian_filter(lm_,2.);dip=ni.gaussian_filter(lm_,9)-l1
+        M_=Im.new('L',free.shape[::-1]);dr=Dr.Draw(M_)
+        for g in roof:dr.polygon(px(g.buffer(1.1,join_style='mitre')),fill=1)
+        for l,e_ in zip(EL,out):
+            if l.intersects(seen):dr.line([((x-RF.x0)/.4,(z-RF.z0)/.4) for x,z in l.coords],fill=1,width=int(2*(e_[4]+1.1)/.4))
+        for g in getattr(BUSY,'geoms',[BUSY]):
+            if g.intersects(seen):dr.polygon(px(g),fill=1)
+        ok_=(np.asarray(M_)==0)&(gs_>8)&(l1<118)&(dip>5.5)&(l1<=ni.minimum_filter(l1,11));zz,xx=np.nonzero(ok_);TREES=[]
+        for a_,b_ in zip(xx,zz):
+            x,z=RF.x0+a_*.4,RF.z0+b_*.4
+            if seen.contains(shapely.Point(x,z)) and (dip[b_,a_]>8 or UR.contains(shapely.Point(x,z))):TREES.append([round(x),round(z),int(np.clip(45+dip[b_,a_]*2.2+rng.uniform(-10,10),45,100))])
+        print('green',round(GREEN.mean()/255,2),'trees',len(TREES))
         used.append(seen);print('from the picture: on plots',nr_-nb,'loose',len(HOU)-nr_)
     bl=shapely.make_valid(home.buffer(6).difference(seen).difference(ST).difference(BUSY));
     for blk in getattr(bl,'geoms',[bl]):
@@ -396,6 +410,7 @@ def build():
     print('large',nb,'in rows',np_,'single',len(HOU)-nb-np_)
     # ── files
     os.makedirs(OUT,exist_ok=True);lakes=[]
+    if 'img' in T:Image.fromarray(GREEN).save(OUT+'/green.jpg',quality=72)
     for (_,r),g in zip(wa.iterrows(),wG):
         if 'Polygon' in g.geom_type and 30<g.area<60000 and box.contains(g):
             q=big(g);
@@ -440,7 +455,7 @@ def build():
                         prev=i
     art=[[round(g.centroid.x,1),round(g.centroid.y,1)] for (_,r),g in zip(inf.iterrows(),iG) if r['class']=='artwork' and box.contains(g.centroid)]
     meta=dict(W=W,H=H,C=C,x0=X0,z0=Z0,nodes=[[round(float(v),2) for v in(*n,hh[i])] for i,n in enumerate(NP)],edges=[[e_[0],e_[1],e_[3],len(e_[2]),e_[4],e_[5]] for e_ in out],rivers=[[w,len(p)] for p,_,w in RP],lakes=lakes,towns=PL,region=[[X0,Z0],[-X0,Z0],[-X0,-Z0],[X0,-Z0]],
-      city=dict(k=KEY,n=T['n'],home=rl(home),urban=[rl(g) for _,g in res if box.intersects(g)],parks=[[n or '',rl(g)] for n,g in parks if g.area<9000],pitch=[[n or '',rl(g.minimum_rotated_rectangle)] for n,g in pitch],orch=[rl(g) for _,g in orch],paths=[[[round(float(v),1) for v in p] for p in shapely.get_coordinates(l)] for l in foot],
+      city=dict(**(dict(green=ib,trees=[v for t in TREES for v in t]) if 'img' in T else {}),k=KEY,n=T['n'],home=rl(home),urban=[rl(g) for _,g in res if box.intersects(g)],parks=[[n or '',rl(g)] for n,g in parks if g.area<9000],pitch=[[n or '',rl(g.minimum_rotated_rectangle)] for n,g in pitch],orch=[rl(g) for _,g in orch],paths=[[[round(float(v),1) for v in p] for p in shapely.get_coordinates(l)] for l in foot],
         parking=[[n or '',round(g.centroid.x,1),round(g.centroid.y,1)] for n,g in pk],mosque=[[round(m.x,1),round(m.y,1)] for m in mos],art=art,pylons=pyl,wires=wires,cross=cross,boards=T['boards'],farR=[3700,FAR*.98]))
     json.dump(meta,open(OUT+'/map.json','w'),ensure_ascii=False,separators=(',',':'));json.dump(HOU,open(OUT+'/houses.json','w'),separators=(',',':'))
     print({n:os.path.getsize(OUT+'/'+n)//1024 for n in sorted(os.listdir(OUT))},'KB')
