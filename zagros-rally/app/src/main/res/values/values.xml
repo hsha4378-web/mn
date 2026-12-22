@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ڕالی زاگرۆس</string>
+    <string name="app_name">گەڕانی کوردستان</string>
     <color name="ink">#0B0F15</color>
     <style name="Game" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ink</item>

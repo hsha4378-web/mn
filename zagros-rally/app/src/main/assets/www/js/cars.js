@@ -1,5 +1,5 @@
 // Every car is lofted from a few profile curves; lamps, seams, glass and grilles are drawn by the shader.
-import {T,U,patch,clamp,lerp,smooth} from './gfx.js';
+import {T,U,patch,clamp,lerp,smooth,noise2} from './gfx.js';
 
 /* geometry collector: one mesh, each part tagged with a surface kind */
 export const K={paint:0,cabin:1,trim:2,rim:5,tyre:6,plate:7,cargo:8,disc:9,chrome:10,red:11};
@@ -20,7 +20,7 @@ export class Build{
     if(g.index)for(const i of g.index.array)this.i.push(o+i);else for(let i=0;i<p.count;i++)this.i.push(o+i);return this;
   }
   box(w,h,d,x,y,z,k,rx=0,ry=0,rz=0){return this.geo(new T.BoxGeometry(w,h,d),k,new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(1,1,1)))}
-  done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('aK',new T.Float32BufferAttribute(this.k,1));g.setIndex(this.i);g.computeBoundingSphere();return g}
+  done(){const g=new T.BufferGeometry();const P=new T.Float32BufferAttribute(this.p,3),N=new T.Float32BufferAttribute(this.n,3);g.setAttribute('position',P);g.setAttribute('normal',N);if(this.car){g.setAttribute('aO',P);g.setAttribute('aN',N)}g.setAttribute('aK',new T.Float32BufferAttribute(this.k,1));g.setIndex(this.i);g.computeBoundingSphere();return g}
 }
 /* smooth curve through [x,y] knots */
 function curve(k){return x=>{let i=0;while(i<k.length-2&&x>k[i+1][0])i++;const a=k[Math.max(0,i-1)],b=k[i],c=k[i+1],d=k[Math.min(k.length-1,i+2)],h=c[0]-b[0],t=clamp((x-b[0])/h,0,1);
@@ -55,7 +55,7 @@ function wheelGeo(b,s,side,sport){ // centred on its axle; side −1 left, +1 ri
 }
 const I=new T.Matrix4();
 export function carGeo(type,detail=1,wheels=false){
-  const s=B[type],b=new Build(),w=curve(s.w),top=curve(s.top),bot=curve(s.bot),hl=s.L/2,NR=detail?116:40,NC=detail?69:29;
+  const s=B[type],b=new Build();b.car=1;const w=curve(s.w),top=curve(s.top),bot=curve(s.bot),hl=s.L/2,NR=detail?116:40,NC=detail?69:29;
   const cap=(z,d)=>{const e=clamp((hl-Math.abs(z))/d,0,1);return Math.sqrt(Math.max(0,1-(1-e)**2))};
   const rows=[];for(let r=0;r<NR;r++){const t=r/(NR-1)*2-1;rows.push(hl*Math.sign(t)*(1-(1-Math.abs(t))**1.35))}rows[0]=-hl;rows[NR-1]=hl;
   b.grid(NR,NC,(r,c)=>{
@@ -95,7 +95,7 @@ export function carGeo(type,detail=1,wheels=false){
   const g=b.done();g.userData={s,w,hl,hw:Math.max(...s.w.map(q=>q[1]))};return g;
 }
 export function truckGeo(){
-  const b=new Build(),s={wR:.5,wW:.34};
+  const b=new Build(),s={wR:.5,wW:.34};b.car=1;
   b.grid(14,29,(r,c)=>{const z=lerp(-4.6,-2.5,r/13),a=c/28*Math.PI*2-Math.PI/2,n=7,ca=Math.cos(a),sa=Math.sin(a),q=(Math.abs(ca)**n+Math.abs(sa)**n)**(-1/n),k=Math.sqrt(1-(1-clamp((z+4.6)/.25,.25,1))**2),lean=smooth(1.6,3.1,1.8+sa*q*1.25)*.34*smooth(-3.6,-4.6,z);return[ca*q*1.2*lerp(.93,1,k),1.8+sa*q*1.25*lerp(.95,1,k),z+lean]},22,true,true);
   b.box(2.3,2.4,.05,0,1.8,-4.42,22);b.box(2.5,2.75,6.9,0,2.5,1.1,K.cargo);b.box(2.2,.25,9,0,.95,0,K.trim);b.box(2.4,.5,.1,0,.75,4.5,K.trim);b.box(.46,.11,.02,0,.86,4.56,K.plate);
   for(const q of[-1,1]){b.box(.34,.14,.05,q*.95,.86,4.56,K.red);b.box(.16,.5,.12,q*1.36,2.3,-4.2,K.trim);b.box(.08,.5,3.4,q*1.18,.75,.2,K.trim)}
@@ -104,7 +104,7 @@ export function truckGeo(){
 }
 
 /* ── surface shader ── */
-const HEAD=`varying float vK;uniform vec4 uWh;uniform vec4 uCab;uniform vec4 uDim;uniform float uSt,uBrake,uTaxi,uLite,uInd,uHurt;uniform vec3 uCol;uniform sampler2D tPlate;
+const HEAD=`varying float vK;uniform vec4 uWh;uniform vec4 uCab;uniform vec4 uDim;uniform float uSt,uBrake,uTaxi,uLite,uInd,uHurt;uniform vec3 uCol;uniform vec4 uBrk;uniform sampler2D tPlate;
 float bx(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.2,abs(d));}
 float kr,km;vec3 ke;float kc;`;
@@ -163,7 +163,7 @@ const COLOR=`{
   else if(uTaxi>.5&&roof){}
   else if((pil>.5&&(front||back))||cp){}
   else if(bp||belt){c=vec3(.01);kr=.25;km=0.;}
-  else{c=vec3(.007,.009,.011);kr=.035;km=.0;kc=1.;if(back&&n.z>.1){float h=step(.86,fract(p.y*28.));c+=h*.02;}}
+  else{c=vec3(.007,.009,.011);kr=.035;km=.0;kc=1.;if(uHurt>.3){vec2 q=vec2(p.x+p.z*.8,p.y)*5.;float v=abs(texture2D(tN,q*.06).g-.5),v2=abs(texture2D(tN,q*.15).b-.5);float cr=smoothstep(.02,0.,v)+smoothstep(.03,0.,v2)*.7;cr*=smoothstep(.3,.6,uHurt);c=mix(c,vec3(.62,.68,.7),clamp(cr,0.,1.)*.8);kr=mix(kr,.5,cr);}if(back&&n.z>.1){float h=step(.86,fract(p.y*28.));c+=h*.02;}}
  }else if(k<3.){c=vec3(.012);kr=.55;km=.1;kc=.1;}
  else if(k<6.){c=vec3(.42,.43,.46);kr=.24;km=.95;kc=.4;}
  else if(k<7.){c=vec3(.014);kr=.88;km=0.;kc=0.;}
@@ -177,6 +177,7 @@ const COLOR=`{
   if(f&&p.y<1.6&&p.y>1.&&ax<.75){c=vec3(.02)*(1.+step(.5,fract(p.y*9.)));kr=.5;}
   if(f&&abs(p.y-.92)<.1&&abs(ax-.9)<.2)ke=vec3(1.,.95,.85)*(1.+uLite*7.);
  }
+ if(body){float bk=p.z<0.?(p.x<0.?uBrk.x:uBrk.y):(p.x<0.?uBrk.z:uBrk.w);if(bk>.5&&max(ke.r,ke.b)>0.){ke*=.02;c=mix(c,vec3(.1),.6);kr=.6;}}
  float sn=uSnow*step(.0,p.y)*smoothstep(.72,.95,n.y)*step(k,2.)*smoothstep(.45,.7,texture2D(tN,p.xz*.8).r)*.5;c=mix(c,vec3(.85,.88,.92),sn);kr=mix(kr,.9,sn);kc*=1.-sn;
  diffuseColor.rgb=c;}`;
 export function plateTex(){const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');k.fillStyle='#f4f4ef';k.fillRect(0,0,256,64);k.fillStyle='#15479e';k.fillRect(0,0,40,64);k.fillStyle='#fff';k.font='700 22px Vazirmatn,sans-serif';k.textAlign='center';k.fillText('KR',20,40);k.fillStyle='#111';k.font='800 42px Vazirmatn,sans-serif';k.fillText('٢١ ز ٧٠٣',148,47);k.strokeStyle='#222';k.lineWidth=4;k.strokeRect(2,2,252,60);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
@@ -186,8 +187,8 @@ export function carMat(g,type,col,taxi=0){
   const st=['coupe','gt','hyper'].includes(type)?-1*(type==='coupe'?.4:1):s.arch?1:0;
   const m=new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.04,roughness:.3,metalness:.4,envMapIntensity:1.15});
   const u=m.userData.u={uWh:{value:new T.Vector4(s.wf,s.wr,s.wy,s.wR)},uCab:{value:new T.Vector4(C.z0,C.z1,C.r0,C.r1)},uDim:{value:new T.Vector4(hl,s.w?Math.max(...s.w.map(q=>q[1])):1.2,s.bot?bo(0):.5,s.top?t(0):1.2)},uDim2:{value:new T.Vector4(C.bp,lerp(C.r1,C.z1,.32),C.y,s.top?lerp(bo(hl),t(hl),.42):.86)},
-    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uCol:{value:new T.Color(col)},tPlate:{value:PLATE}};
-  return patch(m,{key:'car',vhead:'attribute float aK;varying float vK;\n',vpos:'vK=aK;',head:HEAD+'uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);'});
+    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4()},uCol:{value:new T.Color(col)},tPlate:{value:PLATE}};
+  return patch(m,{key:'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK;\n',vpos:'vK=aK;vOp=aO;vOn=aN;',head:HEAD+'uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);'});
 }
 /* depth pass must respect wheel cut-outs only visually; plain geometry is fine for shadows */
 export class Car{ // the player's detailed car
@@ -195,11 +196,19 @@ export class Car{ // the player's detailed car
     this.type=type;this.o=new T.Group();this.body=new T.Group();this.o.add(this.body);
     const g=this.g=carGeo(type,1);this.m=carMat(g,type,col);this.u=this.m.userData.u;this.mesh=new T.Mesh(g,this.m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.body.add(this.mesh);
     const s=g.userData.s;this.w=[];
-    for(const z of[s.wf,s.wr])for(const q of[-1,1]){const b=new Build();wheelGeo(b,s,q,true);const wg=b.done(),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(q*(g.userData.w(z)+s.fb*.5-s.wW*.52),s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0});}
-    this.sh=new T.Mesh(new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
+    for(const z of[s.wf,s.wr])for(const q of[-1,1]){const b=new Build();b.car=1;wheelGeo(b,s,q,true);const wg=b.done(),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(q*(g.userData.w(z)+s.fb*.5-s.wW*.52),s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0});}
+    this.o.traverse(m=>{});this.sh=new T.Mesh(new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
   }
   color(c){this.u.uCol.value.set(c)}
-  dispose(){this.g.dispose();for(const w of this.w)w.m.geometry.dispose()}
+  fix(){if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0)}
+  dispose(){this.mesh.geometry.dispose();this.g.dispose();for(const w of this.w)w.m.geometry.dispose()}
 }
+/* push the body in around a point (p and d are in the car's own frame); the paint keeps its original coordinates */
+export function dent(mesh,p,d,depth,rad){
+  let g=mesh.geometry;if(!g.userData.own){const u=g.userData,o=g.attributes;g=new T.BufferGeometry();g.setAttribute('position',o.position.clone());g.setAttribute('normal',o.normal.clone());for(const k of['aO','aN','aK'])g.setAttribute(k,o[k]);g.setIndex(mesh.geometry.index);g.boundingSphere=mesh.geometry.boundingSphere.clone();g.boundingSphere.radius+=.4;g.userData={...u,own:true};mesh.geometry=g}
+  const P=g.attributes.position.array,O=g.attributes.aO.array,r2=rad*rad;let n=0;
+  for(let i=0;i<P.length;i+=3){const x=P[i]-p.x,y=(P[i+1]-p.y)*.8,z=P[i+2]-p.z,q=x*x+y*y+z*z;if(q>r2)continue;const k=(1-q/r2)**1.5,w=k*depth*(1+.75*noise2(O[i]*7+O[i+1]*5,O[i+2]*7-O[i+1]*4,6));let a=P[i]+d.x*w,b=P[i+1]+d.y*w-w*.12,c=P[i+2]+d.z*w,ex=a-O[i],ey=b-O[i+1],ez=c-O[i+2],l=Math.hypot(ex,ey,ez),m=.42;if(l>m){a=O[i]+ex/l*m;b=O[i+1]+ey/l*m;c=O[i+2]+ez/l*m}P[i]=a;P[i+1]=b;P[i+2]=c;n++}
+  if(n){g.attributes.position.needsUpdate=true;g.userData.dirty=true}return n}
+export function smoothBody(mesh){const g=mesh.geometry;if(g.userData.dirty){g.userData.dirty=false;g.computeVertexNormals();g.attributes.normal.needsUpdate=true}}
 /* soft contact shadow */
 export const shadowMat=(()=>{const N=64,d=new Uint8Array(N*N*4);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=Math.abs(x/(N-1)*2-1),v=Math.abs(y/(N-1)*2-1),q=(1-smooth(.35,.98,u))*(1-smooth(.5,.98,v));d[(y*N+x)*4+3]=q*215}const t=new T.DataTexture(d,N,N);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,color:0,polygonOffset:true,polygonOffsetFactor:-2})})();

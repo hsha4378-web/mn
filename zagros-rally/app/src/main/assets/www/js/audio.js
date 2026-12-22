@@ -43,6 +43,7 @@ export function sfx(k,n=0){
   if(k==='near'){nz(t,.38,500,.5,'bandpass',2600);osc(520+n*60,t,.18,.09,'triangle',900+n*90)}
   if(k==='pass')nz(t,.3,900,.22,'bandpass',350);
   if(k==='scrape'){nz(t,.25,2600,.45,'bandpass',1200);osc(110,t,.14,.4,'square',50,A.fx,500)}
+  if(k==='hit'){nz(t,.18+n*.5,900+n*900,.25+n*.9,'lowpass',90);osc(120-n*30,t,.12+n*.3,.25+n*.6,'sine',32);nz(t+.02,.1+n*.2,3400,.1+n*.3,'bandpass',1500);if(n>.55)for(let i=0;i<6;i++)nz(t+.05+Math.random()*.5,.1,3500+Math.random()*4000,.18)}
   if(k==='crash'){nz(t,1.5,1400,1.3,'lowpass',90);osc(95,t,.8,1,'sine',28);for(let i=0;i<9;i++)nz(t+.06+Math.random()*.9,.12,3000+Math.random()*4000,.24);osc(640,t+.02,.3,.2,'square',90,A.fx,1500)}
   if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));

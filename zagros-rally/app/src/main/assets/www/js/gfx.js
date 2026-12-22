@@ -25,22 +25,22 @@ export const [NOISE,NORMAL]=makeNoise();
 /* ── themes ── */
 const C=h=>new T.Color(h);
 export const THEMES=[
- {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffb066',az:.42,el:.13,sun:4.2,env:.95,fogD:.00115,night:0,wet:0,snow:0,ga:'#7d7a35',gb:'#b08a3e',leaf:'#8a7a2c',cloud:.55,cl:'#ffb08a',exp:1.4},
- {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.72,sun:4.6,env:.85,fogD:.0008,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
- {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:.5,el:.5,sun:.7,env:.85,fogD:.0013,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
- {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:.8,el:.6,sun:1.0,env:.9,fogD:.0021,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
- {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:-.5,el:.3,sun:3.4,env:.85,fogD:.0014,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
+ {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.13,sun:4.2,env:1.3,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
+ {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.72,sun:4.6,env:1.08,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
+ {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:.5,el:.5,sun:.7,env:.85,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
+ {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:.8,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
+ {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:-.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
 for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','leaf','cl'])t[k]=C(t[k]);t.dir=new T.Vector3(Math.sin(t.az)*Math.cos(t.el),Math.sin(t.el),-Math.cos(t.az)*Math.cos(t.el))}
 
 /* uniforms shared by every patched material */
-export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},
+export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
  uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1}};
 export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
       .replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWp=(modelMatrix*q).xyz;}\n'+vert);
-    s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun;uniform vec3 uGA,uGB,uLeaf;\n'+head+'\n'+s.fragmentShader
+    s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+head+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis)
       .replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
@@ -74,9 +74,9 @@ export class Gfx{
     const r=this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
     r.outputColorSpace=T.LinearSRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.info.autoReset=false;
     this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0xffffff,.001);
-    this.cam=new T.PerspectiveCamera(62,1,.3,5200);
-    this.sky=new T.Mesh(new T.SphereGeometry(4000,48,24),skyMat(0));this.sky.frustumCulled=false;this.sky.renderOrder=-10;this.scene.add(this.sky);
-    const l=this.sun=new T.DirectionalLight(0xffffff,3);l.castShadow=true;l.shadow.bias=-.0004;l.shadow.normalBias=.05;const s=l.shadow.camera;s.left=-38;s.right=38;s.top=60;s.bottom=-60;s.near=10;s.far=420;this.scene.add(l,l.target);
+    this.cam=new T.PerspectiveCamera(62,1,.35,24000);
+    this.sky=new T.Mesh(new T.SphereGeometry(9000,48,24),skyMat(0));this.sky.frustumCulled=false;this.sky.renderOrder=-10;this.scene.add(this.sky);
+    const l=this.sun=new T.DirectionalLight(0xffffff,3);l.castShadow=true;l.shadow.bias=-.0004;l.shadow.normalBias=.05;const s=l.shadow.camera;s.left=-52;s.right=52;s.top=52;s.bottom=-52;s.near=10;s.far=620;this.scene.add(l,l.target);
     const h=this.spot=new T.SpotLight(0xfff0d8,0,150,.5,.65,1.1);this.scene.add(h,h.target);
     this.scene.environmentIntensity=1;
     /* one environment map per theme, made up front so that a change never stutters */
@@ -84,8 +84,10 @@ export class Gfx{
     this.envs=THEMES.map(t=>{this.setU(t);return pm.fromScene(es,0,.1,1000).texture});
     this.q=1;this.scale=1;this.post();this.theme(0);
   }
-  setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
+  setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGreen.value=t.gr;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
   theme(i){const t=this.t=THEMES[i];this.ti=i;this.setU(t);this.scene.environment=this.envs[i];this.scene.fog.color.copy(t.fog);this.scene.fog.density=t.fogD;this.sun.color.copy(t.sunC);this.sun.intensity=t.sun;this.spot.intensity=t.night>.8?260:t.night>.3?90:0;this.cu.uExp.value=t.exp}
+  /* t in 0…1 between two themes; the reflections swap half-way */
+  blend(a,b,t){const A=THEMES[a],B=THEMES[b],m=this._m||(this._m={dir:new T.Vector3()});for(const k in A){const v=A[k];if(typeof v==='number')m[k]=lerp(v,B[k],t);else if(v.isColor)m[k]=(m[k]||new T.Color()).copy(v).lerp(B[k],t)}m.dir.copy(A.dir).lerp(B.dir,t).normalize();m.k=B.k;m.n=B.n;this.t=m;this.ti=b;this.setU(m);this.scene.environment=this.envs[t<.5?a:b];this.scene.fog.color.copy(m.fog);this.scene.fog.density=m.fogD;this.sun.color.copy(m.sunC);this.sun.intensity=m.sun;m.dip=1-.35*Math.sin(Math.PI*t)}
   post(){
     const q=new T.PlaneGeometry(2,2),v='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,toneMapped:false});
     this.oc=new T.OrthographicCamera(-1,1,1,-1,0,1);this.quad=new T.Mesh(q);this.quad.frustumCulled=false;this.qs=new T.Scene();this.qs.add(this.quad);

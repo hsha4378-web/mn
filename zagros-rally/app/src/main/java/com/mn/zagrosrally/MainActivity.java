@@ -77,7 +77,9 @@ public class MainActivity extends Activity {
         if (HOST.equals(u.getHost()) && path != null && !path.contains("..")) {
             String type = path.endsWith(".html") ? "text/html"
                     : path.endsWith(".js") ? "text/javascript"
-                    : path.endsWith(".ttf") ? "font/ttf" : "application/octet-stream";
+                    : path.endsWith(".ttf") ? "font/ttf"
+                    : path.endsWith(".jpg") ? "image/jpeg"
+                    : path.endsWith(".json") ? "application/json" : "application/octet-stream";
             try {
                 return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null,
                         getAssets().open("www" + path));
