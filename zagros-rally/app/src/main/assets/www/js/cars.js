@@ -110,7 +110,7 @@ float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.2,abs(d
 float kr,km;vec3 ke;float kc;`;
 const COLOR=`{
  vec3 p=vOp,n=normalize(vOn);float ax=abs(p.x),k=vK+.5;kr=.32;km=.35;ke=vec3(0.);kc=1.;vec3 c=uCol;float hl=uDim.x,W=uDim.y;
- bool body=k<1.;if(k>20.){k-=20.;}
+ bool body=k<1.;if(k>20.&&k<22.){k-=20.;}
  float fl=texture2D(tN,p.zy*9.+p.x*5.).b;c*=.94+.12*fl;
  if(k<1.){
   if(body){
@@ -172,6 +172,11 @@ const COLOR=`{
  else if(k<10.){c=vec3(.25);kr=.35;km=1.;kc=0.;}
  else if(k<11.){c=vec3(.6);kr=.14;km=1.;}
  else if(k<12.){c=vec3(.1,0.,0.);ke=vec3(1.,.03,.01)*(1.+uLite*1.5+uBrake*5.);}
+ else if(k<14.){c=vec3(.006,.009,.012);kr=.03;km=0.;if(uHurt>.3){float v=abs(texture2D(tN,vec2(p.x+p.z,p.y)*.3).g-.5);c=mix(c,vec3(.6),smoothstep(.02,0.,v)*.8);}}
+ else if(k<15.){c=vec3(.82,.8,.74)*(.95+.1*fl);}
+ else if(k<16.){c=vec3(.028,.03,.036)*(.7+.7*texture2D(tN,p.zy*3.).r);kr=.72;km=0.;kc=.1;}
+ else if(k<17.){c=vec3(.05,.075,.13)*(.7+.6*texture2D(tN,p.zy*5.).r);kr=.85;km=0.;kc=0.;}
+ else if(k<18.){c=vec3(.7);kr=.08;ke=vec3(1.,.96,.88)*(1.6+uLite*7.);}
  else{ /* lorry cab */
   bool f=n.z<-.6;if(f&&p.y>1.95&&p.y<2.75&&ax<1.08||sd2(n)&&p.y>1.95&&p.y<2.65&&p.z<-3.3&&p.z>-4.2){c=vec3(.008);kr=.05;km=0.;}
   if(f&&p.y<1.6&&p.y>1.&&ax<.75){c=vec3(.02)*(1.+step(.5,fract(p.y*9.)));kr=.5;}
@@ -191,17 +196,70 @@ export function carMat(g,type,col,taxi=0){
   return patch(m,{key:'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK;\n',vpos:'vK=aK;vOp=aO;vOn=aN;',head:HEAD+'uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);'});
 }
 /* depth pass must respect wheel cut-outs only visually; plain geometry is fine for shadows */
+/* ── motorcycle with its rider, and the aeroplane ── */
+const Y0=new T.Vector3(0,1,0),tube=(b,a,c,r0,r1,k,n=12)=>{const A=new T.Vector3(...a),C=new T.Vector3(...c),d=C.clone().sub(A),l=d.length();b.geo(new T.CylinderGeometry(r1,r0,l,n,1),k,new T.Matrix4().compose(A.add(C).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(Y0,d.normalize()),new T.Vector3(1,1,1)))},ball=(b,p,s,k,rx=0,n=20)=>b.geo(new T.SphereGeometry(1,n,n*.7|0),k,new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(rx,0,0)),new T.Vector3(...s)));
+/* scaled spheres need their normals put right */
+const P20=20,flat=(L,W,t)=>[[-L,W],[-L/2,W],[L/2,W],[L,W]];
+function bikeGeo(){
+  const s={L:2.15,w:[[-1.07,.36],[1.07,.36]],top:[[-1.07,.8],[-.5,.84],[0,.84],[1.07,.84]],bot:[[-1.07,.2],[-.5,.2],[1.07,.2]],cab:{z0:-.85,z1:.75,y:.9,roof:[[-.85,.95],[-.5,1.12],[0,1.4],[.75,1.2]],w:[[-1,.3],[1,.3]],tw:.8,r0:-.3,r1:.3,bp:0},wf:-.74,wr:.7,wy:.31,wR:.315,wW:.15,bike:1},b=new Build(),r=new Build();b.car=r.car=1;
+  /* engine and frame */
+  b.box(.3,.3,.42,0,.47,-.06,K.trim,.1);for(let i=0;i<5;i++)b.box(.36,.012,.3,0,.42+i*.05,-.1,K.disc,.1);b.geo(new T.CylinderGeometry(.105,.105,.38,20).rotateZ(Math.PI/2),K.disc,new T.Matrix4().makeTranslation(0,.42,.06));
+  for(const q of[-1,1]){tube(b,[q*.1,.92,-.5],[q*.15,.62,.12],.026,.026,K.chrome);tube(b,[q*.15,.62,.12],[q*.13,.34,.2],.03,.03,K.chrome);tube(b,[q*.12,.36,.18],[q*.12,.31,.7],.03,.024,K.chrome);tube(b,[q*.11,.98,-.46],[q*.11,.31,-.74],.028,.034,K.rim);tube(b,[q*.09,.8,.1],[q*.07,.86,.62],.018,.018,K.trim);tube(b,[q*.05,1.0,-.45],[q*.34,1.03,-.37],.014,.014,K.trim);tube(b,[q*.27,1.022,-.39],[q*.38,1.036,-.355],.021,.021,K.trim);tube(b,[q*.2,.33,.18],[q*.3,.33,.18],.014,.014,K.trim);
+    tube(b,[q*.24,1.06,-.5],[q*.36,1.17,-.53],.009,.009,K.trim);b.box(.11,.06,.02,q*.38,1.19,-.53,K.trim)}
+  tube(b,[0,.3,-.2],[.13,.27,.25],.035,.04,K.chrome);tube(b,[.15,.3,.25],[.2,.5,.86],.055,.062,K.chrome,18);tube(b,[.199,.497,.85],[.201,.503,.872],.048,.048,K.trim,18);
+  tube(b,[0,.38,.3],[0,.72,.36],.045,.045,K.chrome,14);
+  /* tank, fairing, tail */
+  ball(b,[0,.88,-.16],[.17,.145,.31],P20,.12,28);ball(b,[0,.93,-.62],[.155,.155,.27],P20,.22,28);ball(b,[0,.62,-.3],[.2,.24,.3],P20,.2,24);
+  b.grid(10,12,(i,j)=>{const a=(j/11-.5)*2.1,t=i/9;return[Math.sin(a)*.19*(1-t*.2),.98+t*.2-.03*Math.abs(a),-.77+t*.3+(1-Math.cos(a))*.2]},13,true);b.grid(10,12,(i,j)=>{const a=(j/11-.5)*2.1,t=i/9;return[Math.sin(a)*.188*(1-t*.2),.979+t*.2-.03*Math.abs(a),-.768+t*.3+(1-Math.cos(a))*.2]},13,false);
+  for(const q of[-1,1])ball(b,[q*.062,.885,-.845],[.05,.026,.045],17,.2,14);
+  b.grid(12,17,(i,j)=>{const t=i/11,a=j/16*Math.PI*2,W=lerp(.15,.045,t**1.3),h=lerp(.075,.035,t);return[Math.cos(a)*W,.8+t*.2+Math.sin(a)*h,.1+t*.82]},P20,true,true);b.box(.2,.05,.4,0,.885,.24,K.trim,-.16);b.box(.15,.05,.2,0,.98,.52,K.trim,-.2);
+  b.box(.1,.035,.03,0,.985,.93,K.red);b.box(.02,.16,.03,0,.92,.86,K.trim);b.box(.2,.06,.012,0,.86,.885,K.trim);
+  const mud=(z,a0,a1)=>{for(const f of[false,true])b.grid(12,5,(i,j)=>{const a=lerp(a0,a1,i/11),u=j/4*2-1,R=.35-u*u*.03;return[u*.095,.31+Math.sin(a)*R,z+Math.cos(a)*R]},P20,f)};mud(-.74,.5,2.5);mud(.7,1.1,2.4);
+  /* rider */
+  const J=15,D=16;ball(r,[0,1.13,.0],[.185,.3,.145],J,-.62,24);ball(r,[0,.95,.2],[.17,.14,.17],D,0,20);
+  for(const q of[-1,1]){ball(r,[q*.17,1.3,-.15],[.085,.085,.085],J);tube(r,[q*.18,1.3,-.15],[q*.29,1.1,-.24],.06,.05,J);ball(r,[q*.29,1.1,-.24],[.052,.052,.052],J);tube(r,[q*.29,1.1,-.24],[q*.33,1.05,-.37],.05,.036,J);ball(r,[q*.33,1.045,-.38],[.045,.04,.05],K.trim);
+    ball(r,[q*.12,.95,.18],[.1,.1,.1],D);tube(r,[q*.12,.95,.18],[q*.22,.76,-.16],.092,.068,D,14);ball(r,[q*.22,.76,-.16],[.068,.068,.068],D);tube(r,[q*.22,.76,-.16],[q*.21,.42,.14],.064,.048,D,14);ball(r,[q*.22,.35,.11],[.05,.05,.13],K.trim,.2)}
+  tube(r,[0,1.34,-.18],[0,1.43,-.23],.06,.06,J);ball(r,[0,1.53,-.25],[.128,.142,.155],P20,.1,28);ball(r,[0,1.525,-.285],[.118,.06,.135],13,.12,24);r.box(.035,.012,.2,0,1.672,-.24,14,.06);
+  const g=b.done();g.userData={s,w:()=>.3,hl:1.07,hw:.36,rider:r.done()};return g}
+function planeGeo(){
+  const s={L:7.2,w:[[-3.6,.62],[3.6,.62]],top:[[-3.6,1.6],[-2,1.7],[0,1.75],[3.6,1.6]],bot:[[-3.6,.85],[-2,.75],[3.6,.9]],cab:{z0:-1.35,z1:1.1,y:1.5,roof:[[-1.35,1.6],[-.7,1.78],[0,2.05],[1.1,1.9]],w:[[-1.4,.6],[1.1,.6]],tw:.8,r0:-.7,r1:.6,bp:-.3},wf:-2.1,wr:.45,wy:.3,wR:.29,wW:.17,wing:2.2,wz:-.35},b=new Build();b.car=1;
+  const H=curve([[-3.05,.36],[-2.6,.5],[-1.5,.58],[-.7,.62],[.6,.6],[1.6,.42],[3,.22],[3.6,.12]]),Wd=curve([[-3.05,.38],[-2.6,.52],[-1.5,.58],[.4,.6],[1.6,.4],[3,.16],[3.6,.05]]),C=curve([[-3.05,1.28],[-1.5,1.3],[.5,1.36],[1.8,1.46],[3.6,1.62]]);
+  const body=(z0,z1,n,k,x=0)=>b.grid(n,33,(r,c)=>{const z=lerp(z0,z1,r/(n-1)),a=c/32*Math.PI*2-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),q=(Math.abs(ca)**2.7+Math.abs(sa)**2.7)**(-1/2.7);return[ca*q*(Wd(z)+x),C(z)+sa*q*(H(z)+x),z]},k,true,true);
+  body(-3.05,3.6,56,14);body(-3.04,-1.5,12,P20,.006);
+  /* coloured line down the side */
+  for(const q of[-1,1])b.grid(34,3,(r,c)=>{const z=lerp(-1.5,3.3,r/33),h=C(z)-.06+(c-1)*.1*lerp(1.5,.5,r/33),a=Math.asin(clamp((h-C(z))/H(z),-1,1)),ca=Math.cos(a),sa=Math.sin(a),n=(Math.abs(ca)**2.7+Math.abs(sa)**2.7)**(-1/2.7);return[q*ca*n*(Wd(z)+.007),C(z)+sa*n*(H(z)+.007),z]},P20,q>0);
+  b.geo(new T.CircleGeometry(.36,28).rotateY(Math.PI),K.trim,new T.Matrix4().makeTranslation(0,1.28,-3.052));for(const q of[-1,1]){b.box(.2,.12,.03,q*.2,1.33,-3.06,K.trim);tube(b,[q*.22,.84,-2.6],[q*.24,.74,-2.35],.035,.035,K.chrome)}ball(b,[0,1.28,-3.14],[.13,.13,.24],K.chrome);
+  /* cabin */
+  const cb=curve([[-1.55,1.72],[-1.1,1.98],[-.85,2.14],[.5,2.15],[1.25,1.9],[1.7,1.76]]);b.grid(26,29,(r,c)=>{const z=lerp(-1.55,1.7,r/25),a=c/28*Math.PI,ca=Math.cos(a),sa=Math.sin(a),n=3.4,q=(Math.abs(ca)**n+sa**n)**(-1/n),v=sa*q;return[ca*q*Wd(z)*lerp(1.005,.86,v),1.5+v*(cb(z)-1.5),z]},13,true);
+  for(const z of[-.82,.08,.75])b.grid(3,29,(r,c)=>{const Z=z+(r-1)*.045,a=c/28*Math.PI,ca=Math.cos(a),sa=Math.sin(a),n=3.4,q=(Math.abs(ca)**n+sa**n)**(-1/n),v=sa*q;return[ca*q*(Wd(Z)*lerp(1.005,.86,v)+.008),1.5+v*(cb(Z)-1.5+.008),Z]},14,true);
+  b.box(1.0,.05,1.3,0,2.15,-.2,14);
+  /* wings: an aerofoil swept along the span */
+  const foil=(cx,cy,cz,ch,th,span,k,x0,x1,up=0,vert=0,taper=.12)=>{const n=21;b.grid(9,n*2-1,(r,c)=>{const t=lerp(x0,x1,r/8),u=Math.abs(c-(n-1))/(n-1),s_=c<n-1?1:-1,cc=ch*(1-taper*Math.abs(t)),xx=u*u*(3-2*u)*.6+u*.4,y=th*5*cc*(.2969*Math.sqrt(xx)-.126*xx-.3516*xx*xx+.2843*xx**3-.1036*xx**4),d=(xx-.3)*cc;const sw=vert?t*.5*ch*.7:0;return vert?[cx+s_*y,cy+t*span,cz+d+sw]:[cx+t*span,cy+s_*y*(s_<0?.5:1)+Math.abs(t)*up,cz+d]},k,!vert,false)};
+  foil(0,2.2,-.35,1.36,.13,4.45,14,-.8,.8,.14);for(const q of[-1,1]){foil(0,2.2,-.35,1.36,.13,4.45,P20,q<0?-1:.8,q<0?-.8:1,.14);ball(b,[q*4.45,2.34,-.42],[.07,.075,.5],P20);b.box(.05,.05,.1,q*4.53,2.34,-.7,q<0?K.red:17);tube(b,[q*.52,.98,-.3],[q*2.5,2.24,-.35],.032,.028,14,10);tube(b,[q*.52,1,.05],[q*2.4,2.24,.15],.022,.02,14,8);b.box(1.5,.012,.012,q*3.2,2.3,.45,K.trim)}
+  foil(0,1.68,3.25,.95,.1,1.6,14,-1,1,.02);foil(0,1.62,3.1,1.15,.1,1.25,P20,0,1,0,1,.35);
+  /* undercarriage */
+  for(const q of[-1,1]){tube(b,[q*.42,.86,.4],[q*1.05,.36,.45],.045,.032,14,10);ball(b,[q*1.05,.42,.42],[.14,.17,.42],P20)}tube(b,[0,.85,-2.05],[0,.36,-2.1],.04,.035,K.chrome,10);ball(b,[0,.43,-2.12],[.12,.15,.38],P20);b.box(.03,.3,.02,0,2.42,.2,K.trim,-.4);ball(b,[0,2.93,3.72],[.03,.04,.03],K.red,0,8);
+  const g=b.done(),pr=new Build();pr.car=1;for(const q of[-1,1])pr.grid(10,3,(r,c)=>{const t=r/9,w=.085*Math.sin(.5+t*2.2),tw=lerp(.95,.3,t);return[q*(.08+t*.86),(c-1)*w*Math.cos(tw)*q,(c-1)*w*Math.sin(tw)]},K.trim,false),pr.grid(10,3,(r,c)=>{const t=r/9,w=.085*Math.sin(.5+t*2.2),tw=lerp(.95,.3,t);return[q*(.08+t*.86),(c-1)*w*Math.cos(tw)*q,(c-1)*w*Math.sin(tw)]},K.trim,true);
+  g.userData={s,w:()=>1.05,hl:3.5,hw:.75,prop:pr.done()};return g}
+/* geometry is shared between visits to the garage */
+const SPECIAL={moto:bikeGeo,plane:planeGeo};
 export class Car{ // the player's detailed car
-  constructor(type,col){
+  constructor(type,col){if(SPECIAL[type]){this.special(type,col);return}
     this.type=type;this.o=new T.Group();this.body=new T.Group();this.o.add(this.body);
     const g=this.g=carGeo(type,1);this.m=carMat(g,type,col);this.u=this.m.userData.u;this.mesh=new T.Mesh(g,this.m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.body.add(this.mesh);
     const s=g.userData.s;this.w=[];
     for(const z of[s.wf,s.wr])for(const q of[-1,1]){const b=new Build();b.car=1;wheelGeo(b,s,q,true);const wg=b.done(),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(q*(g.userData.w(z)+s.fb*.5-s.wW*.52),s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0});}
     this.o.traverse(m=>{});this.sh=new T.Mesh(new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
   }
+  special(type,col){
+    this.type=type;this.o=new T.Group();this.tilt=new T.Group();this.o.add(this.tilt);const g=this.g=SPECIAL[type](),u=g.userData,s=u.s;this.m=carMat(g,type,col);this.u=this.m.userData.u;const add=(q,to=this.tilt)=>{const m=new T.Mesh(q,this.m);m.castShadow=m.receiveShadow=true;to.add(m);return m};this.mesh=add(g);this.w=[];this.xg=[];
+    const wheel=(x,z,vi,sides)=>{const b=new Build();b.car=1;for(const q of sides)wheelGeo(b,s,q,type==='moto');const h=new T.Group(),m=add(b.done(),h);h.position.set(x,s.wy,z);this.tilt.add(h);this.w.push({h,m,f:z<0,vi})};
+    if(type==='moto'){this.rider=add(u.rider);this.xg.push(u.rider);wheel(0,s.wf,0,[-1,1]);wheel(0,s.wr,2,[-1,1])}
+    else{wheel(0,s.wf,0,[1]);wheel(-1.05,s.wr,1,[-1]);wheel(1.05,s.wr,2,[1]);const p=this.prop=new T.Group();p.position.set(0,1.28,-3.2);add(u.prop,p);this.xg.push(u.prop);const d=this.disc=new T.Mesh(new T.CircleGeometry(.96,40),new T.MeshBasicMaterial({color:0x20242a,transparent:true,opacity:.0,side:T.DoubleSide,depthWrite:false}));d.position.copy(p.position);this.xg.push(d.geometry);this.tilt.add(p,d)}
+    this.sh=new T.Mesh(new T.PlaneGeometry(u.hw*(type==='moto'?2.6:3.4),u.hl*2.4).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh)}
   color(c){this.u.uCol.value.set(c)}
   fix(){if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0)}
-  dispose(){this.mesh.geometry.dispose();this.g.dispose();for(const w of this.w)w.m.geometry.dispose()}
+  dispose(){this.mesh.geometry.dispose();this.g.dispose();for(const w of this.w)w.m.geometry.dispose();for(const g of this.xg||[])g.dispose()}
 }
 /* push the body in around a point (p and d are in the car's own frame); the paint keeps its original coordinates */
 export function dent(mesh,p,d,depth,rad){

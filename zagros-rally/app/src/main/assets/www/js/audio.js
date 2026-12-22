@@ -17,7 +17,7 @@ export function init(){
 }
 const set=(p,v,t=.06)=>p.setTargetAtTime(v,x.currentTime,t);
 export function engine(o){ // {rpm 0..1, load, v 0..1, skid, nos, rain, on}
-  if(!x)return;set(A.e1.playbackRate,.62+o.rpm*2.2,.03);set(A.e2.playbackRate,.62+o.rpm*2.2,.03);set(A.g1.gain,.75-o.rpm*.4);set(A.g2.gain,.08+o.rpm*.55);set(A.lp.frequency,420+o.rpm*2900+o.load*900+o.tun*600);
+  if(!x)return;const pt=(.62+o.rpm*2.2)*(o.p||1);set(A.e1.playbackRate,pt,.03);set(A.e2.playbackRate,pt,.03);set(A.g1.gain,.75-o.rpm*.4);set(A.g2.gain,.08+o.rpm*.55);set(A.lp.frequency,420+o.rpm*2900+o.load*900+o.tun*600);
   set(A.eg.gain,o.on?(.13+.13*o.load+.05*o.tun):0,.1);set(A.wind[1].gain,o.on?o.v*o.v*.2:0,.15);set(A.wind[0].frequency,400+o.v*900);set(A.tyre[1].gain,o.on?o.skid*.12:0);set(A.nos[1].gain,o.on&&o.nos?.16:0,.08);set(A.rain[1].gain,o.rain?.045:0,.3)}
 export function apply(){if(!x)return;set(A.out.gain,snd.on?.9:0);set(A.mu.gain,snd.music?.34:0)}
 export function pause(p){if(x)p?x.suspend().catch(()=>{}):x.resume().catch(()=>{})}

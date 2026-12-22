@@ -110,7 +110,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
     this.w=w;this.h=h;this.dpr=dpr;const r=this.r;r.setPixelRatio(1);
     const W=Math.max(2,Math.round(w*dpr*this.scale)),H=Math.max(2,Math.round(h*dpr*this.scale));r.setSize(W,H,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.cu.uAsp.value=w/h;
     for(const k of['rt','a1','a2','c1','c2'])this[k]&&this[k].dispose();
-    const o={type:T.HalfFloatType,depthBuffer:false};this.rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:this.q>0?4:0});
+    const o={type:T.HalfFloatType,depthBuffer:false};this.rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:[0,2,4][this.q]});
     const a=[W>>2||1,H>>2||1],b=[W>>4||1,H>>4||1];this.a1=new T.WebGLRenderTarget(...a,o);this.a2=new T.WebGLRenderTarget(...a,o);this.c1=new T.WebGLRenderTarget(...b,o);this.c2=new T.WebGLRenderTarget(...b,o);
   }
   quality(q){this.q=q;const s=[1024,1536,2048][q],m=this.sun.shadow;if(m.mapSize.x!==s){m.mapSize.set(s,s);if(m.map){m.map.dispose();m.map=null}}this.cu.uBloom.value=1;if(this.w)this.size(this.w,this.h,this.dpr)}

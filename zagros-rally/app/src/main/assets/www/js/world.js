@@ -131,7 +131,7 @@ const TS=256,KN=['oak','pine','poplar','bush','rock'];
 
 export class World{
   parts(){return{lamp:[lampG,LAMPM],pole:[poleG,POLE]}}
-  constructor(gfx){this.g=gfx;this.sc=gfx.scene;this.root=new T.Group();this.sc.add(this.root);this.nodes=new Map();this.tiles=new Map();this.inbox=[];this.pend=new Set();this.R=1000;this.f=0;WATER.userData.u={uFogM:U.uFog}}
+  constructor(gfx){this.g=gfx;this.sc=gfx.scene;this.root=new T.Group();this.sc.add(this.root);this.nodes=new Map();this.tiles=new Map();this.inbox=[];this.pend=new Set();this.R=1000;this.dt=1;this.nr=[235,430];this.near=0;this.f=0;WATER.userData.u={uFogM:U.uFog}}
   async load(say){
     const get=async(f,k)=>{const r=await fetch('map/'+f);if(!r.ok)throw Error(f);return r[k]()};
     const[meta,h,cover,roads,rivers,src,img]=await Promise.all([get('map.json','json'),get('h.bin','arrayBuffer'),get('cover.bin','arrayBuffer'),get('roads.bin','arrayBuffer'),get('rivers.bin','arrayBuffer'),fetch('js/map.js').then(r=>r.text()),new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src='map/sat.jpg'})]);
@@ -157,7 +157,7 @@ export class World{
   ask(o){if(this.pend.has(o.key))return;const w=this.wk.length?this.wk[o.t?this.wk.length-1:0]:null;if(w){if(w.n>=(o.t?2:6))return;w.n++;this.pend.add(o.key);w.postMessage(o)}else if(!this.wk.length&&this.budget-->0){const r=o.t?this.m.tile(o.x,o.z,TS):this.m.chunk(o.x,o.z,o.s,32);r.key=o.key;this.inbox.push(r);this.pend.add(o.key)}}
   node(x,z,s){const key=s+'_'+x+'_'+z,n=this.nodes.get(key);if(n){n.f=this.f;return n}this.want.push([Math.hypot(x+s/2-this.px,z+s/2-this.pz)-s*3,{key,x,z,s}]);return null}
   pick(x,z,s){const n=this.node(x,z,s);if(!n)return false;const dx=Math.max(x-this.px,0,this.px-x-s),dz=Math.max(z-this.pz,0,this.pz-z-s),d=Math.hypot(dx,dz);
-    if(s>128&&d<s*(s>1000?1.7:1.25)){const h=s/2,c=[[x,z],[x+h,z],[x,z+h],[x+h,z+h]].map(([a,b])=>this.node(a,b,h));if(c.every(Boolean)){for(const q of c)this.pick(q.x,q.z,q.s);return true}}
+    if(s>128&&d<s*(s>1000?1.7:1.25)*this.dt){const h=s/2,c=[[x,z],[x+h,z],[x,z+h],[x+h,z+h]].map(([a,b])=>this.node(a,b,h));if(c.every(Boolean)){for(const q of c)this.pick(q.x,q.z,q.s);return true}}
     this.show.push(n);return true}
   addNode(r){const[s,x,z]=r.key.split('_').map(Number),g=new T.BufferGeometry(),ib=new T.InterleavedBuffer(r.A,4);g.setAttribute('position',new T.BufferAttribute(r.P,3));g.setAttribute('normal',new T.InterleavedBufferAttribute(ib,3,0,true));g.setAttribute('aD',new T.InterleavedBufferAttribute(ib,1,3,true));g.setIndex(this.idx||(this.idx=this.index()));const h=(r.hi-r.lo)/2;g.boundingSphere=new T.Sphere(new T.Vector3(s/2,h,s/2),Math.hypot(s*.71,h)+4);
     const m=new T.Mesh(g,LAND);m.position.set(x,r.lo,z);m.receiveShadow=s<=256;m.castShadow=s<=128;m.visible=false;m.matrixAutoUpdate=false;m.updateMatrix();this.root.add(m);this.nodes.set(r.key,{x,z,s,m,f:this.f})}
@@ -168,7 +168,7 @@ export class World{
     const add=(q,mat,name,cast,recv)=>{if(!q)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(q.p,3));g.setAttribute('normal',new T.BufferAttribute(q.n,3));if(name)g.setAttribute(name,new T.BufferAttribute(q.a,q.w));g.setIndex(new T.BufferAttribute(q.i,1));const m=new T.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=recv;G.add(m);o.geo.push(g);return m};
     add(r.r,ROAD,'aR',false,true);o.b=add(r.b,TOWN,'aW',true,true);add(r.l,METAL,'aC',true,true);add(r.w,WATER,null,false,false);
     const inst=(geo,mat,n,f,to,cast)=>{if(!n)return;const e=new T.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++){f(i);e.setMatrixAt(i,M.compose(V,Qn,S))}e.castShadow=cast;e.computeBoundingSphere();to.add(e);o.inst.push(e);return e};
-    const imp=[],ik=[];KN.forEach((k,ki)=>{const a=r.tr[k],n=a.length/5,f=i=>{V.set(a[i*5],a[i*5+1],a[i*5+2]);Qn.setFromAxisAngle(UP,a[i*5+4]);S.setScalar(a[i*5+3])};inst(VEG[k],TREE,n,f,o.near,k!=='bush');inst(VLO[k],TREE,n,f,o.mid,false);if(ki<3)for(let i=0;i<n;i++){imp.push(a[i*5],a[i*5+1],a[i*5+2],a[i*5+3]);ik.push(ki)}});
+    const imp=[],ik=[];KN.forEach((k,ki)=>{const a=r.tr[k],n=a.length/5,f=i=>{V.set(a[i*5],a[i*5+1],a[i*5+2]);Qn.setFromAxisAngle(UP,a[i*5+4]);S.setScalar(a[i*5+3])};inst(VEG[k],TREE,n,f,o.near,k!=='bush');inst(VLO[k],TREE,n,f,o.mid,k!=='bush');if(ki<3)for(let i=0;i<n;i++){imp.push(a[i*5],a[i*5+1],a[i*5+2],a[i*5+3]);ik.push(ki)}});
     if(ik.length){const g=new T.InstancedBufferGeometry();g.index=QG.index;g.setAttribute('position',QG.attributes.position);g.setAttribute('iP',new T.InstancedBufferAttribute(new Float32Array(imp),4));g.setAttribute('iK',new T.InstancedBufferAttribute(new Float32Array(ik),1));g.instanceCount=ik.length;let lo=1e9,hi=-1e9;for(let i=1;i<imp.length;i+=4){lo=Math.min(lo,imp[i]);hi=Math.max(hi,imp[i])}g.boundingSphere=new T.Sphere(new T.Vector3(TS/2,(lo+hi)/2,TS/2),TS*.75+(hi-lo)/2+14);const e=new T.Mesh(g,IMP);o.far.add(e);o.geo.push(g)}
     S.set(1,1,1);const L=r.lamps;o.lm=inst(lampG,LAMPM,L.length/4,i=>{V.set(L[i*4]-r.X,L[i*4+1],L[i*4+2]-r.Z);Qn.setFromAxisAngle(UP,L[i*4+3]-Math.PI/2)},G,true);
     const P=r.poles,np=P.length/7;o.pm=inst(poleG,POLE,np,i=>{V.set(P[i*7]-r.X,P[i*7+1],P[i*7+2]-r.Z);Qn.setFromAxisAngle(UP,P[i*7+3]+Math.PI/2*0-Math.PI/2)},G,true);
@@ -194,8 +194,8 @@ export class World{
     if(all||this.f%4===0){this.want=[];this.show=[];const me=this.meta;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const a=me.x0+i*4096,b=me.z0+j*4096;if(b<me.z0+me.H*me.C)this.pick(a,b,4096)}
       for(const q of this.nodes.values())q.m.visible=false;for(const q of this.show)q.m.visible=true;for(const[k,q]of this.nodes)if(this.f-q.f>500&&q.s<4096){this.root.remove(q.m);q.m.geometry.dispose();this.nodes.delete(k)}
       this.want.sort((a,b)=>a[0]-b[0]);for(const[,o]of this.want.slice(0,all?99:8))this.ask(o)}
-    if(all||this.f%8===2){const R=this.R,c=Math.ceil(R/TS),tx=Math.floor(x/TS),tz=Math.floor(z/TS),L=[];for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const d=Math.hypot((tx+i+.5)*TS-x,(tz+j+.5)*TS-z);if(d<R+90)L.push([d,tx+i,tz+j])}L.sort((a,b)=>a[0]-b[0]);this.left=0;for(const[,a,b]of L){const key='t'+a+'_'+b;if(!this.tiles.has(key)){this.left++;this.ask({t:1,key,x:a,z:b})}}
-      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}const l=d<235?0:d<430?1:2;if(l!==o.lod){o.lod=l;o.near.visible=l===0;o.mid.visible=l===1;o.far.visible=l===2;if(o.wire)o.wire.visible=l<2}}}
+    if(all||this.f%8===2){const R=this.R,c=Math.ceil(R/TS),tx=Math.floor(x/TS),tz=Math.floor(z/TS),L=[];for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const d=Math.hypot((tx+i+.5)*TS-x,(tz+j+.5)*TS-z);if(d<R+90)L.push([d,tx+i,tz+j])}L.sort((a,b)=>a[0]-b[0]);this.left=this.near=0;for(const[d,a,b]of L){const key='t'+a+'_'+b;if(!this.tiles.has(key)){this.left++;if(d<430)this.near++;this.ask({t:1,key,x:a,z:b})}}
+      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}const l=d<this.nr[0]?0:d<this.nr[1]?1:2;if(l!==o.lod){o.lod=l;o.near.visible=l===0;o.mid.visible=l===1;o.far.visible=l===2;if(o.wire)o.wire.visible=l<2}}}
     if(this.f%2===0||all)for(let i=0;i<(all?40:1);i++)this.grassUp();
   }
   ready(){return !this.want?.length&&!this.left&&!this.inbox.length}
