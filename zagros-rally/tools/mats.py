@@ -1,5 +1,5 @@
 """Surface materials of the town as two texture arrays: colour, and normal.xy + roughness.
-ASSETS=<package folder of com.mavrodiev.asset-library> OUT=<www/mat> python3 tools/mats.py [preview.jpg]
+ASSETS=<package folder of com.mavrodiev.asset-library> BARK=<ez-tree/src/lib/assets/bark> OUT=<www/mat> python3 tools/mats.py [preview.jpg]
 Scans are CC0 (Poly Haven, ambientCG); blocks, stone facing, bricks, pavers, corrugated sheet, render and asphalt are made here."""
 import numpy as np,os,sys,struct,json
 from PIL import Image
@@ -111,7 +111,10 @@ def cloth():
     c,n,r=acg('Fabric019');g=grey(c);g=g/g.mean();return (g*.62)[...,None]*C(1,1,1),n,np.full((N,N),.95)
 def planks():  # wooden boards and trunks
     c,n,r=acg('Wood048');c=np.rot90(c).copy();g=grey(c);g=g/g.mean();return mix(c,(g*.42)[...,None]*C(1.1,.96,.78),.35),np.stack([-np.rot90(n)[...,1],np.rot90(n)[...,0]],-1),np.full((N,N),.62)
-L=[('asphalt',lambda:asphalt(1)),('oldasphalt',lambda:asphalt(2,True)),('plaster',plaster),('paint',paint),('block',block),('stone',stone),('ybrick',ybrick),('render',render),('paving',paving),('paver',paver),('tiles',tiles),('corr',corr),('metal',metal),('rust',rust),('wood',wood),('soil',soil),('gravel',gravel),('grass',grass),('weeds',weeds),('field',field),('rock',rock),('roof',roof),('marble',marble),('ctile',ctile),('cloth',cloth),('planks',planks)]
+def bark():  # Poly Haven bark_brown_02, from the leaves folder of ez-tree
+    d=os.environ.get('BARK');f=lambda n,m='RGB':np.asarray(Image.open(d+'/oak_'+n+'_1k.jpg').convert(m).resize((N,N),Image.LANCZOS)).astype(np.float32)/255
+    return lin(f('color')),f('normal')[...,:2]*2-1,f('roughness','L')
+L=[('asphalt',lambda:asphalt(1)),('oldasphalt',lambda:asphalt(2,True)),('plaster',plaster),('paint',paint),('block',block),('stone',stone),('ybrick',ybrick),('render',render),('paving',paving),('paver',paver),('tiles',tiles),('corr',corr),('metal',metal),('rust',rust),('wood',wood),('soil',soil),('gravel',gravel),('grass',grass),('weeds',weeds),('field',field),('rock',rock),('roof',roof),('marble',marble),('ctile',ctile),('cloth',cloth),('planks',planks),('bark',bark)]
 def make(i):
     c,n,r=L[i][1]();c=np.clip(srgb(np.clip(c,0,1)),0,1);n=np.clip(n,-.98,.98);r=np.clip(r,.04,1);a=np.concatenate([c,np.ones((N,N,1))],-1);b=np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,r,np.ones((N,N))],-1);return a[::-1].astype(np.float32),b[::-1].astype(np.float32)
 def mips(a,col):

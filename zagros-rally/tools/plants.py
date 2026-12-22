@@ -52,7 +52,7 @@ class Draw:
 def grass(seed,dry=0,w=C,h=C//2):
     r=random.Random(seed);D=Draw(w,h);n=118
     for i in range(n):
-        t=i/n;x=D.w*(.5+r.gauss(0,.19));x=min(D.w*.9,max(D.w*.1,x));k=.52+.48*t;b=r.random()
+        t=i/n;x=D.w*(.5+r.gauss(0,.19));x=min(D.w*.86,max(D.w*.14,x));k=.52+.48*t;b=r.random()
         if dry*r.random()>.42:c0=(.30*k,.27*k,.12*k);c1=(.72*k,.62*k,.36*k)
         else:c0=(.10*k,.17*k,.05*k);c1=((.32+.16*b)*k,(.52+.1*b)*k,(.13+.05*b)*k)
         ln=D.h*r.uniform(.42,.93)*(1-.35*abs(x/D.w-.5)*2);e=D.blade(x,D.h+4,ln,r.gauss(0,.16)+(x/D.w-.5)*.75,r.gauss(0,.65),r.uniform(3.2,6.6),c0,c1)
@@ -88,12 +88,13 @@ def bleed(a):
     return np.dstack([np.clip(B[...,:3],0,1),a[...,3]])
 def half(a):return (a[::2,::2]+a[1::2,::2]+a[::2,1::2]+a[1::2,1::2])/4
 def build():
-    green=lambda c:np.stack([(c@[.3,.6,.1])**1.1*q for q in(.62,.92,.24)],-1);dusk=lambda c:c*[.66,.78,.80]
+    green=lambda c:np.stack([(c@[.3,.6,.1])**1.1*q for q in(.66,.90,.33)],-1);dusk=lambda c:c*[.66,.78,.80]
     ash,asp,oak,pine=src('ash',lambda c:c*[1.08,1.0,.9]),src('aspen',green),src('oak',lambda c:c*[.82,.86,.8]),src('pine')
     T=np.zeros((2*C*S,4*C*S,4),np.float32);put=lambda i,j,a:T.__setitem__((slice(j*C*S//2,j*C*S//2+a.shape[0]),slice(i*C*S,i*C*S+a.shape[1])),a)
     put(0,0,fan(ash,10,3,1.0,(.66,.88)));put(1,0,fan(asp,9,5,1.05,(.62,.84)));put(2,0,fan(oak,6,7,1.0,(.7,.92)));put(3,0,fan(pine,5,9,.95,(.75,.98),.5))
     put(0,2,grass(11));put(0,3,grass(12,1));put(1,2,flowers(13));put(1,3,grass(14,.45));put(2,2,pile([(src('pine',dusk),.5+x,.0+y,a,s,b) for x,y,a,s,b in[(-.05,.0,-.42,.62,.5),(.05,.0,.42,.62,.5),(0,.05,0,.95,.55),(-.04,.12,-.32,.62,.72),(.04,.12,.32,.62,.72),(0,.0,.1,.8,.9),(-.02,.3,-.16,.62,.95),(.02,.35,.16,.6,1.0)]],1));put(3,2,oleander(17))
-    a=half(T);a=bleed(a);a[...,3]=np.clip(a[...,3]*1.15-.05,0,1);return a
+    a=half(T);a=bleed(a);a[...,3]=np.clip(a[...,3]*1.15-.05,0,1);a[C+1:C+11,1:11]=1  # a solid spot that trunks point to when they cast a shadow
+    return a
 def levels(a):
     """smaller copies that keep as much leaf as the first"""
     P=[np.dstack([a[...,:3],a[...,3]])];q=np.dstack([lin(a[...,:3]),a[...,3]]);n=C//2;cov=[[(a[j*n:(j+1)*n,i*n:(i+1)*n,3]>.42).mean() for i in range(8)] for j in range(4)]

@@ -2,7 +2,7 @@
 export function makeHomes(K){
   const {ground,G,h2,clamp,lerp}=K,H1=3.15;
   /* layers of the material pictures (see mats.js) with the grey they have on average */
-  const L={asphalt:0,oldasphalt:1,plaster:2,paint:3,block:4,stone:5,ybrick:6,render:7,paving:8,paver:9,tiles:10,corr:11,metal:12,rust:13,wood:14,soil:15,gravel:16,grass:17,weeds:18,field:19,rock:20,roof:21,marble:22,ctile:23,cloth:24,planks:25},AV={3:.62,11:.53,12:.6,24:.62,10:.38,14:.37,7:.29,2:.27,9:.25,4:.23,21:.3};
+  const L={asphalt:0,oldasphalt:1,plaster:2,paint:3,block:4,stone:5,ybrick:6,render:7,paving:8,paver:9,tiles:10,corr:11,metal:12,rust:13,wood:14,soil:15,gravel:16,grass:17,weeds:18,field:19,rock:20,roof:21,marble:22,ctile:23,cloth:24,planks:25,bark:26},AV={3:.62,11:.53,12:.6,24:.62,10:.38,14:.37,7:.29,2:.27,9:.25,4:.23,21:.3};
   const mesh2=()=>{const I=[[],[],[],[]];return{v2:1,p:[],n:[],u:[],c:[],x:[],I,i:I[0]}};
   /* material: layer, wished colour (linear), kind, dirt, seed, takes the colour of the instance */
   const MT=(l,rgb,kind=0,dirt=0,seed=0,inst=0)=>{const a=rgb?AV[l]||.3:1,e=v=>Math.round(255*Math.sqrt(clamp(v,0,2)/2)),q=rgb||[1,1,1];return[e(q[0]/a),e(q[1]/a),e(q[2]/a),l,kind,Math.round(clamp(dirt,0,1)*255),Math.floor(seed*255.9)&255,Math.round(inst*255)]};

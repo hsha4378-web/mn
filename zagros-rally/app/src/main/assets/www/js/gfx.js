@@ -26,7 +26,7 @@ export const [NOISE,NORMAL]=makeNoise();
 const C=h=>new T.Color(h);
 export const THEMES=[
  {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.13,sun:4.2,env:1.3,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
- {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.72,sun:4.6,env:1.08,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
+ {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.80,sun:4.6,env:1.08,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
  {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:.5,el:.5,sun:.7,env:.85,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
  {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:.8,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
  {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:-.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
@@ -34,7 +34,9 @@ for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','
 
 /* uniforms shared by every patched material */
 export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
- uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0}};
+ uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0}};
+/* clouds taken from a photograph of the sky; every theme gives them its own colours */
+export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}
 /* the first directional light takes its shadow from a sharp map near the player and, past its edge, from a wide one that belongs to the second */
 {const k='lights_fragment_begin',a=T.ShaderChunk[k],b=a.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/,m=>`
 		#if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 1
@@ -46,7 +48,7 @@ export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{val
 		#elif UNROLLED_LOOP_INDEX == 0
 		${m}
 		#endif`);if(a===b)console.warn('shadow chunk');T.ShaderChunk[k]=b}
-export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',out='',vhead='',vpos='',key}){
+export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
@@ -54,20 +56,22 @@ export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',out
     s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+head+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis)
-      .replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey=()=>key;return m;
 }
 
 /* ── sky ── */
-const SKYF=`varying vec3 vD;uniform sampler2D tN;uniform vec3 uTop,uMid,uHor,uFog,uSunC,uSunD,uCl;uniform float uCloud,uTime,uNight,uSunS,uEnv;
+const SKYF=`varying vec3 vD;uniform sampler2D tN;uniform vec3 uTop,uMid,uHor,uFog,uSunC,uSunD,uCl;uniform float uCloud,uTime,uNight,uSunS,uEnv,uSk,uSkR,uWet;uniform sampler2D tSky;
 float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
  vec3 c=mix(uHor,uMid,smoothstep(0.,.22,y));c=mix(c,uTop,smoothstep(.12,.75,y));
  float sd=max(dot(d,uSunD),0.);
  c+=uSunC*(pow(sd,6.)*.16+pow(sd,48.)*.38)*uSunS;
  float st=0.;if(uNight>.8&&uEnv<.5){vec3 q=floor(d*230.);float r=hs(q);st=smoothstep(.996,1.,r)*smoothstep(.42,.05,length(fract(d*230.)-.5))*2.*(.6+.4*sin(uTime*2.+r*900.))*smoothstep(.05,.3,y);c+=st*vec3(1.4,1.5,1.8);}
- if(d.y>0.){vec2 p=d.xz/(d.y+.12);float a=texture2D(tN,p*.055+uTime*.0012).r,b=texture2D(tN,p*.16-uTime*.001).r,e=texture2D(tN,p*.4).g;
+ if(d.y>0.&&uSk>.5&&uEnv<.5&&uWet<.75){/* photographed clouds */vec2 q=vec2(atan(d.x,-d.z)*.1591549+uSkR+uTime*.00012,1.-asin(min(d.y,1.))*.6366198);vec3 s=texture2D(tSky,q).rgb;float e=texture2D(tN,q*vec2(46.,14.)).b-.5;
+  float k=clamp(s.r+e*.34*s.r*(1.-s.r)*4.*.6,0.,1.)*clamp(.45+uCloud,0.,1.);float lit=clamp((s.g-.18)*1.32+(s.b-.5)*.42+e*.05,0.,1.25);vec3 cc=mix(uTop*.42+uMid*.22+uHor*.26,uCl*1.04,lit)+uSunC*pow(sd,10.)*.5*uSunS*(1.25-k)*lit;c=mix(c,cc,k*.97);}
+ else if(d.y>0.){vec2 p=d.xz/(d.y+.12);float a=texture2D(tN,p*.055+uTime*.0012).r,b=texture2D(tN,p*.16-uTime*.001).r,e=texture2D(tN,p*.4).g;
   float f=a*.6+b*.3+e*.16;float k=smoothstep(.86-uCloud*.5,1.12-uCloud*.42,f)*smoothstep(.015,.16,d.y);
   float a2=texture2D(tN,p*.055+uTime*.0012+uSunD.xz*.02).r;float lit=clamp(.62+(a-a2)*3.2,0.,1.3);
   vec3 cc=mix(uTop*.55+uHor*.28,uCl,lit)+uSunC*pow(sd,10.)*.55*uSunS*(1.2-k);c=mix(c,cc,k*.92);}
@@ -97,7 +101,7 @@ export class Gfx{
     this.envs=THEMES.map(t=>{this.setU(t);return pm.fromScene(es,0,.1,1000).texture});
     this.q=1;this.scale=1;this.post();this.theme(0);
   }
-  setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGreen.value=t.gr;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
+  setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uSkR.value=.5949-Math.atan2(t.dir.x,-t.dir.z)*.1591549;U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGreen.value=t.gr;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
   theme(i){const t=this.t=THEMES[i];this.ti=i;this.setU(t);this.scene.environment=this.envs[i];this.scene.fog.color.copy(t.fog);this.scene.fog.density=t.fogD;this.sun.color.copy(t.sunC);this.sun.intensity=t.sun;this.spot.intensity=t.night>.8?260:t.night>.3?90:0;this.cu.uExp.value=t.exp}
   /* t in 0…1 between two themes; the reflections swap half-way */
   blend(a,b,t){const A=THEMES[a],B=THEMES[b],m=this._m||(this._m={dir:new T.Vector3()});for(const k in A){const v=A[k];if(typeof v==='number')m[k]=lerp(v,B[k],t);else if(v.isColor)m[k]=(m[k]||new T.Color()).copy(v).lerp(B[k],t)}m.dir.copy(A.dir).lerp(B.dir,t).normalize();m.k=B.k;m.n=B.n;this.t=m;this.ti=b;this.setU(m);this.scene.environment=this.envs[t<.5?a:b];this.scene.fog.color.copy(m.fog);this.scene.fog.density=m.fogD;this.sun.color.copy(m.sunC);this.sun.intensity=m.sun;m.dip=1-.35*Math.sin(Math.PI*t)}
