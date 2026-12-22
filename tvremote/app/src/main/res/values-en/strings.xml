@@ -322,4 +322,5 @@
     <string name="tv_acc_guard_off">If Accessibility keeps turning off: run this once from a computer and KurdCast will turn it back on by itself:
 adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="err_browser">The KurdCast browser could not open. Send «Diagnostics» from the phone.</string>
+    <string name="err_youtube">YouTube could not open on this TV</string>
 </resources>

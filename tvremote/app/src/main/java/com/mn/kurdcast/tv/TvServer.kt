@@ -12,6 +12,7 @@ import com.mn.kurdcast.BuildConfig
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.Diag
+import com.mn.kurdcast.common.Dial
 import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoWSD
 import java.io.IOException
@@ -102,7 +103,53 @@ class TvServer(private val ctx: Context, port: Int) : NanoWSD(port) {
         return t in prefs.tvTokens()
     }
 
+    // ---- DIAL: the YouTube app's Cast button (see Dial). It has no pairing by design, so it can only open YouTube. ----
+    private fun dial(s: IHTTPSession): Response? {
+        val path = s.uri.replace(Regex("/{2,}"), "/").trimEnd('/')
+        if (path != "/dial/dd.xml" && path != "/apps" && !path.startsWith("/apps/")) return null
+        val origin = s.headers["origin"]
+        fun reply(st: Response.Status, type: String = "text/plain", text: String = "") = newFixedLengthResponse(st, type, text).also {
+            if (origin != null && Dial.originAllowed(origin)) {
+                it.addHeader("Access-Control-Allow-Origin", origin)
+                it.addHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+                it.addHeader("Access-Control-Allow-Headers", s.headers["access-control-request-headers"] ?: "Content-Type")
+                it.addHeader("Access-Control-Allow-Private-Network", "true")
+                it.addHeader("Access-Control-Expose-Headers", "Location, Application-URL")
+            }
+        }
+        val xml = "text/xml; charset=\"utf-8\""
+        val base = "http://" + (com.mn.kurdcast.common.Net.localIp() ?: "127.0.0.1") + ":" + Protocol.PORT
+        if (path == "/dial/dd.xml") return reply(Response.Status.OK, xml,
+            Dial.description("KurdCast · " + TvService.deviceName(ctx), Build.MANUFACTURER, Build.MODEL, prefs.dialUuid)).also { it.addHeader("Application-URL", "$base/apps") }
+        if (!Dial.originAllowed(origin)) return reply(Response.Status.FORBIDDEN)
+        if (s.method == Method.OPTIONS) return reply(Response.Status.NO_CONTENT)
+        val app = "/apps/" + Dial.APP
+        return when {
+            path == app && s.method == Method.GET -> reply(Response.Status.OK, xml, Dial.appInfo(YouTubeActivity.alive != null, YouTubeActivity.dialData))
+            path == app && s.method == Method.POST -> {
+                if ((s.headers["content-length"]?.toIntOrNull() ?: 0) > Dial.MAX_PAYLOAD) return reply(Response.Status.PAYLOAD_TOO_LARGE).also { it.closeConnection(true) }
+                val payload = body(s).trim()
+                if (!Dial.validPayload(payload)) return reply(Response.Status.BAD_REQUEST)
+                Diag.log("dial", "YouTube started from a phone")
+                // answer at once; opening can take a few seconds
+                Thread {
+                    val r = TvHub.open(JSONObject().put("url", Dial.launchUrl(payload, Protocol.PORT)).put("title", "YouTube").put("mode", Protocol.MODE_BROWSER).put("dial", true))
+                    if (!r.optBoolean("ok")) Diag.log("dial", "YouTube did not open: " + r.optString("err"))
+                }.start()
+                reply(Response.Status.CREATED).also { it.addHeader("Location", "$base$app/run") }
+            }
+            path == "$app/dial_data" && (s.method == Method.POST || s.method == Method.GET) -> { // the page uses both
+                if (s.remoteIpAddress != "127.0.0.1" && s.remoteIpAddress != "::1") return reply(Response.Status.FORBIDDEN)
+                Dial.form(if (s.method == Method.POST) body(s) else s.queryParameterString.orEmpty()).let { if (it.isNotEmpty()) YouTubeActivity.dialData = it }
+                reply(Response.Status.OK)
+            }
+            path == "$app/run" && s.method == Method.DELETE -> { TvHub.stopYouTube(); reply(Response.Status.OK) }
+            else -> reply(Response.Status.NOT_FOUND)
+        }
+    }
+
     override fun serveHttp(s: IHTTPSession): Response {
+        dial(s)?.let { return it }
         if (s.method == Method.OPTIONS) return json(JSONObject()).also {
             it.addHeader("Access-Control-Allow-Headers", "Content-Type, X-Token")
             it.addHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS")

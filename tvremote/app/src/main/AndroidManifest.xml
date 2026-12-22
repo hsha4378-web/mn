@@ -28,6 +28,8 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.google.android.youtube" />
     </queries>
 
     <application
@@ -74,6 +76,13 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.KurdCast.Fullscreen" />
 
+        <!-- YouTube's TV page: links from the phone and the YouTube app's Cast button (DIAL) -->
+        <activity
+            android:name=".tv.YouTubeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.KurdCast.Fullscreen" />
         <activity
             android:name=".tv.VlcPlayerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"

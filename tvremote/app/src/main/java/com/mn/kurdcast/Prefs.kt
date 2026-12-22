@@ -130,7 +130,18 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putBoolean("swipe_pad", v).apply()
 
     // ---- sites (both sides) ----
-    fun sites(): List<com.mn.kurdcast.common.Site> = com.mn.kurdcast.common.Site.listFrom(sp.getString("sites", null))
+    fun sites(): List<com.mn.kurdcast.common.Site> {
+        val list = com.mn.kurdcast.common.Site.listFrom(sp.getString("sites", null))
+        if (sp.getBoolean("sites_video", false)) return list
+        // once: YouTube and the other video sites join a list saved by an older version
+        val all = com.mn.kurdcast.common.Site.withVideoSites(list)
+        sp.edit().putBoolean("sites_video", true).putString("sites", com.mn.kurdcast.common.Site.toJson(all)).apply()
+        return all
+    }
+
+    /** TV: its name tag in the YouTube app's Cast list, always the same so the phone remembers it. */
+    val dialUuid: String
+        get() = sp.getString("dial_uuid", null) ?: java.util.UUID.randomUUID().toString().also { sp.edit().putString("dial_uuid", it).apply() }
     fun saveSites(list: List<com.mn.kurdcast.common.Site>) = sp.edit().putString("sites", com.mn.kurdcast.common.Site.toJson(list)).apply()
 
     // ---- continue watching: {url,title,pos,dur,page,mode,headers,ua,sub,ch,t} ----

@@ -19,6 +19,7 @@ import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.Diag
 import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.UrlUtil
+import com.mn.kurdcast.common.YouTube
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
@@ -151,6 +152,8 @@ object TvHub {
         return result
     }
 
+    fun stopYouTube() = main.post { YouTubeActivity.alive?.finish() }
+
     private fun startActivity(i: Intent): Boolean {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try { app.startActivity(i); true } catch (e: ActivityNotFoundException) { false }
@@ -161,28 +164,31 @@ object TvHub {
         val url = UrlUtil.normalize(cmd.optString("url"))
         if (url.isEmpty()) return err("empty")
         val mode = cmd.optString("mode", Protocol.MODE_AUTO)
+        val youtube = YouTube.tvUrl(url)
         val title = cmd.optString("title").ifBlank { UrlUtil.titleOf(url) }
-        val usePlayer = mode == Protocol.MODE_PLAYER || (mode == Protocol.MODE_AUTO && UrlUtil.isDirectMedia(url))
+        val usePlayer = youtube == null && (mode == Protocol.MODE_PLAYER || mode == Protocol.MODE_AUTO && UrlUtil.isDirectMedia(url))
         val engine = cmd.optString("engine").ifBlank { Prefs(app).engine }
         val cls = when {
+            youtube != null -> YouTubeActivity::class.java
             !usePlayer -> BrowserActivity::class.java
             engine == "vlc" -> VlcPlayerActivity::class.java
             else -> PlayerActivity::class.java
         }
         val i = Intent(app, cls)
-        i.putExtra("url", url).putExtra("title", title).putExtra("mode", mode)
+        i.putExtra("url", youtube ?: url).putExtra("title", title).putExtra("mode", mode)
             .putExtra("referer", cmd.optString("referer")).putExtra("ua", cmd.optString("ua"))
             .putExtra("sub", cmd.optString("sub")).putExtra("start", cmd.optLong("start", 0))
             .putExtra("page", cmd.optString("page")).putExtra("ch", cmd.optInt("ch", -1))
             .putExtra("autoplay", cmd.optBoolean("autoplay")).putExtra("fromBrowser", cmd.optBoolean("fromBrowser"))
             .putExtra("headers", cmd.optJSONObject("headers")?.toString() ?: "")
-        if (cmd.optInt("ch", -1) < 0) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)
+        if (cmd.optInt("ch", -1) < 0 && !cmd.optBoolean("dial")) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)
         val s = screen
         val background = s == null
         Diag.log("open", (if (usePlayer) "player " else "browser ") + UrlUtil.host(url) + if (background) " (from background)" else "")
         main.post {
             // a player of the other engine is in front: close it so Back does not return to the old video
             if (s is BasePlayerActivity && s.javaClass != cls) s.finish()
+            if (s is YouTubeActivity && s.javaClass != cls) s.finish()
             startActivity(i)
         }
         // From the phone (not the main thread): wait until the page or player is really on screen,
@@ -258,7 +264,7 @@ object TvHub {
         val p = Prefs(app)
         if ((!p.liveOnStart && !force) || Channels.list.isEmpty()) return
         val s = screen
-        if (s is BrowserActivity) return
+        if (s is BrowserActivity || s is YouTubeActivity) return
         if (s is BasePlayerActivity) { if (!s.isChannel) return; main.post { s.resumeLive() }; return }
         Diag.log("live", "start channel " + (p.lastChannel + 1))
         playChannel(p.lastChannel.coerceIn(0, Channels.list.size - 1))

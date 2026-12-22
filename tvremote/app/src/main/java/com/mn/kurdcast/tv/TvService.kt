@@ -24,6 +24,7 @@ import com.mn.kurdcast.common.Protocol
 /** Keeps the command server running on the TV box and announces it on the network (mDNS). */
 class TvService : Service() {
     private var server: TvServer? = null
+    private var dial: DialDiscovery? = null
     private var nsd: NsdManager? = null
     private var reg: NsdManager.RegistrationListener? = null
     private var lock: WifiManager.MulticastLock? = null
@@ -97,6 +98,8 @@ class TvService : Service() {
         server = try { TvServer(this, Protocol.PORT).also { it.start(20_000, true) } } catch (e: Exception) { com.mn.kurdcast.common.Diag.log("server", "start failed: $e"); null }
         running = server != null
         register()
+        dial?.stop()
+        dial = if (running) DialDiscovery(this).also { it.start() } else null
     }
 
     private fun register() {
@@ -131,6 +134,7 @@ class TvService : Service() {
 
     override fun onDestroy() {
         h.removeCallbacksAndMessages(null)
+        dial?.stop()
         try { unregisterReceiver(screenOn) } catch (e: Exception) { }
         unregister()
         try { server?.stop() } catch (e: Exception) { }

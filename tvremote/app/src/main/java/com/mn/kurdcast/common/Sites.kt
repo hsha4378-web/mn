@@ -33,6 +33,19 @@ data class Site(
             Site("kurdbin", "کورد بین · Kurd Bin", ""),
         )
 
+        /** Not film sites, but full of video. YouTube opens as YouTube's own TV page. */
+        val VIDEO = listOf(
+            Site("youtube", "یوتیوب · YouTube", "https://www.youtube.com"),
+            Site("facebook", "فەیسبووک · Facebook", "https://www.facebook.com/watch"),
+            Site("tiktok", "تیکتۆک · TikTok", "https://www.tiktok.com"),
+            Site("dailymotion", "دەیلیمۆشن · Dailymotion", "https://www.dailymotion.com"),
+        )
+
+        fun withVideoSites(list: List<Site>): List<Site> {
+            val new = VIDEO.filter { v -> list.none { it.id == v.id || it.matches(v.url) } }
+            return new.filter { it.id == "youtube" } + list + new.filter { it.id != "youtube" }
+        }
+
         fun listFrom(json: String?): List<Site> = try {
             val a = JSONArray(json ?: return DEFAULTS)
             List(a.length()) { fromJson(a.getJSONObject(it)) }

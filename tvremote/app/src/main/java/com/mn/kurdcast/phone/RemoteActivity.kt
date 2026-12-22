@@ -553,7 +553,7 @@ class RemoteActivity : AppCompatActivity() {
         val card = findViewById<View>(R.id.now_card)
         card.visibility = if (hasMedia || screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
         findViewById<View>(R.id.player_empty).visibility = if (card.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.browser_box).visibility = if (screen == Protocol.SCREEN_BROWSER) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.browser_box).visibility = if (screen == Protocol.SCREEN_BROWSER && !s.optBoolean("youtube")) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.now_title).text = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
         val isPlayer = screen == Protocol.SCREEN_PLAYER
         listOf(R.id.b_audio, R.id.b_sub, R.id.b_resize, R.id.b_engine, R.id.b_subset, R.id.b_listen).forEach { findViewById<View>(it).visibility = if (isPlayer) View.VISIBLE else View.GONE }

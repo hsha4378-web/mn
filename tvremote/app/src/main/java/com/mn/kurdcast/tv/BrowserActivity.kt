@@ -148,6 +148,12 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         desktop = site?.desktop == true
         web.settings.userAgentString = ua.ifBlank { if (desktop) Protocol.DESKTOP_UA else null }
         if (i.getBooleanExtra("autoplay", false)) explicitAutoUrl = url
+        // a shared link to one video page of any site: play it, also after its redirects
+        shareUntil = 0
+        if (i.getStringExtra("mode") == Protocol.MODE_AUTO && site == null && !NavGuard.isHomePage(url)) {
+            explicitAutoUrl = url; shareUntil = SystemClock.uptimeMillis() + 10_000
+        }
+        if (filled) { filled = false; cursorOn = true; cursor.visibility = View.VISIBLE }
         found.clear(); foundSubs.clear(); episodes = JSONArray()
         trustedUntil = SystemClock.uptimeMillis() + 8000
         homeBase = ""
@@ -165,8 +171,9 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                 autoPage = url
                 autoDone = false
                 // never on a site's home page: its trailers and ads are not the film
-                autoArmed = url == explicitAutoUrl || (TvHub.siteFor(url)?.autoPlay == true && !NavGuard.isHomePage(url))
+                autoArmed = url == explicitAutoUrl || (SystemClock.uptimeMillis() < shareUntil && !NavGuard.isHomePage(url)) || (TvHub.siteFor(url)?.autoPlay == true && !NavGuard.isHomePage(url))
                 found.clear()
+                h.removeCallbacks(fillRun); fillPending = false; filled = false
             }
             progress.visibility = View.VISIBLE
         }
@@ -226,6 +233,25 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                 h.postDelayed(autoRun, 1800) // wait a little: the master playlist often comes with others
             } else showOsd(getString(R.string.browser_found, found.size))
         }
+    }
+
+    private var shareUntil = 0L
+    private var filled = false
+    private var fillPending = false
+    /** The site streams in pieces only its own player understands: play there, over the whole screen. */
+    private val fillRun = Runnable {
+        fillPending = false
+        if (autoDone || isFinishing || !autoArmed || found.any { UrlUtil.mediaScore(it.url) > 0 }) return@Runnable
+        autoDone = true; filled = true
+        Diag.log("browser", "video fills the screen in the page")
+        cursor.visibility = View.GONE; cursorOn = false
+        js(JSONObject().put("m", "fill"))
+    }
+    /** A long video is in the page (short ones are ads). */
+    private fun maybeFill(durMs: Long, live: Boolean) {
+        if (!autoArmed || autoDone || fillPending || !(durMs > 60_000 || live)) return
+        fillPending = true
+        h.postDelayed(fillRun, 4000)
     }
 
     private fun tryAutoPlay() {
@@ -308,6 +334,8 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                     vPaused = paused
                     vAt = SystemClock.uptimeMillis()
                 }
+                val d = o.optDouble("d", -1.0).toLong(); val live = d < 0 && !paused && o.optDouble("t") > 3000
+                h.post { maybeFill(d, live) }
                 val src = o.optString("s")
                 if (src.startsWith("http") && UrlUtil.isSniffableMedia(src)) addFound(src, o.optString("f", pageUrl))
             } catch (e: Exception) { }
@@ -424,6 +452,10 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 
     private fun goBack(): Boolean {
         if (customView != null) { (web.webChromeClient as Chrome).onHideCustomView(); return true }
+        if (filled) {
+            filled = false; cursorOn = true; cursor.visibility = View.VISIBLE
+            js(JSONObject().put("m", "unfill")); return true
+        }
         val list = web.copyBackForwardList()
         val step = NavGuard.backSteps(List(list.size) { list.getItemAtIndex(it)?.url.orEmpty() }, list.currentIndex, homeBase)
         if (step != null) { web.goBackOrForward(step); return true }
@@ -462,7 +494,10 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                     val f = found.getOrNull(cmd.optInt("i", found.size - 1)) ?: return false
                     playNative(f.url, f.referer)
                 }
-                "fullscreen" -> js(JSONObject().put("m", "fs"))
+                "fullscreen" -> if (filled || customView != null) goBack() else {
+                    filled = true; cursorOn = false; cursor.visibility = View.GONE
+                    js(JSONObject().put("m", "fill"))
+                }
                 "next" -> episode(1)
                 "prev" -> episode(-1)
                 "open" -> { val u = cmd.optString("url"); if (u.startsWith("http")) { explicitAutoUrl = if (cmd.optBoolean("autoplay")) u else explicitAutoUrl; web.loadUrl(u) } }
@@ -567,17 +602,24 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
 if(window.__kcInit)return;window.__kcInit=1;
 function vids(){return Array.prototype.slice.call(document.querySelectorAll('video'));}
 function best(){var v=vids(),b=null;for(var i=0;i<v.length;i++){var x=v[i];if(!b||(!x.paused&&b.paused)||((x.paused==b.paused)&&(x.duration||0)>(b.duration||0)))b=x;}return b;}
-function apply(c){var v=best();if(!v)return;try{
+function apply(c){if(c.m=='unfill'){unfill();return;}var v=best();if(!v)return;try{
 if(c.m=='toggle'){if(v.paused)v.play();else v.pause();}
 else if(c.m=='play')v.play();else if(c.m=='pause')v.pause();
 else if(c.m=='rel')v.currentTime=Math.max(0,v.currentTime+c.v/1000);
 else if(c.m=='seek')v.currentTime=c.v/1000;
 else if(c.m=='speed')v.playbackRate=c.v;
-else if(c.m=='fs'){var f=v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen;if(f)f.call(v);}
+else if(c.m=='fill'){if(v.duration>60||!isFinite(v.duration)||vids().length==1){if(v.paused)v.play();fill(v);}}
 }catch(e){}}
+var saved=[];
+function set(e,k,x){saved.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,x,'important');}
+function fill(e){unfill();
+for(var p=e.parentElement;p&&p!==document.documentElement;p=p.parentElement){set(p,'transform','none');set(p,'filter','none');set(p,'perspective','none');set(p,'contain','none');set(p,'will-change','auto');set(p,'clip-path','none');set(p,'overflow','visible');set(p,'z-index','2147483646');set(p,'opacity','1');}
+var r={position:'fixed',top:'0',left:'0',right:'0',bottom:'0',width:'100vw',height:'100vh','max-width':'none','max-height':'none',margin:'0',transform:'none','object-fit':'contain',background:'#000','z-index':'2147483647'};for(var k in r)set(e,k,r[k]);
+if(window.parent!==window)window.parent.postMessage({__kcUp:1},'*');}
+function unfill(){for(var i=saved.length-1;i>=0;i--){var s=saved[i];if(s[2])s[0].style.setProperty(s[1],s[2],s[3]);else s[0].style.removeProperty(s[1]);}saved=[];}
 function relay(c){for(var i=0;i<window.frames.length;i++){try{window.frames[i].postMessage({__kc:c},'*');}catch(e){}}}
 window.__kc=function(c){apply(c);relay(c);};
-window.addEventListener('message',function(e){if(e.data&&e.data.__kc){apply(e.data.__kc);relay(e.data.__kc);}});
+window.addEventListener('message',function(e){if(e.data&&e.data.__kcUp){var fr=document.querySelectorAll('iframe');for(var i=0;i<fr.length;i++)if(fr[i].contentWindow===e.source)fill(fr[i]);return;}if(e.data&&e.data.__kc){apply(e.data.__kc);relay(e.data.__kc);}});
 function scan(){if(!window.KCBridge)return;try{var out=[],i;
 var tr=document.querySelectorAll('track[src]');for(i=0;i<tr.length;i++)out.push({k:'sub',u:tr[i].src});
 var html=document.documentElement.innerHTML;if(html.length<3000000){var re=/https?:(?:\\?\/){2}[^"'\s<>()]+?\.(?:m3u8|mp4|mkv|vtt|srt)(?:\?[^"'\s<>()]*)?/gi,m,n=0;while((m=re.exec(html))&&n<40){out.push({k:'url',u:m[0].replace(/\\\//g,'/'),f:location.href});n++;}}
