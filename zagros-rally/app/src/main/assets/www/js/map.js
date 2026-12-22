@@ -72,7 +72,7 @@ export function makeMap(D){
   function lathe(m,x,y,z,pr,id,kd,n=12){for(let k=0;k<pr.length-1;k++){const[r0,y0]=pr[k],[r1,y1]=pr[k+1],l=Math.hypot(y1-y0,r1-r0)||1,nr=(y1-y0)/l,ny=(r0-r1)/l;for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,o=m.p.length/3;for(const[r,q,g]of[[r0,y0,a],[r0,y0,b],[r1,y1,b],[r1,y1,a]]){m.p.push(x+Math.sin(g)*r,y+q,z+Math.cos(g)*r);m.n.push(Math.sin(g)*nr,ny,Math.cos(g)*nr);m.a.push(g*2,q,id,kd)}m.i.push(o,o+1,o+2,o,o+2,o+3)}}}
   function house(B,cl,x,z,w,d,c,s,U,id,tank){
     let lo=1e9,hi=-1e9;for(const a of[-1,1])for(const b of[-1,1]){const h=ground(x+c*a*w/2+s*b*d/2,z-s*a*w/2+c*b*d/2);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>5.5)return false;
-    const tw=townAt(x,z),rk=tw?tw.t[3]:0,big=U>.72&&rk>1&&h2(id,3,1)<(rk>2?.36:.2),fl=big?3+Math.floor(h2(id,1,1)**3*(rk>2?(U>.93?12:5):3)):1+(h2(id,2,1)<.62?1:0)+(U>.6&&h2(id,5,1)<.4?1:0),h=fl*3.2+.5,y=hi+.05,q=(id%997)/997,shop=U>.5&&h2(id,7,1)<.7?.5:0,bay=Math.max(2,Math.round(w/2.7));
+    const tw=townAt(x,z),rk=tw?tw.t[3]:0,big=U>.72&&rk>1&&h2(id,3,1)<(rk>2?.36:.2),fl=tw&&tw.t[0]==='سیروان'?1:big?3+Math.floor(h2(id,1,1)**3*(rk>2?(U>.93?12:5):3)):1+(h2(id,2,1)<.62?1:0)+(U>.6&&h2(id,5,1)<.4?1:0),h=fl*3.2+.5,y=hi+.05,q=(id%997)/997,shop=U>.5&&h2(id,7,1)<.7?.5:0,bay=Math.max(2,Math.round(w/2.7));
     if(hi-lo>.15)box(B,x,lo-.4,z,w+.1,hi-lo+.5,d+.1,c,s,q,3,1,1,0);
     box(B,x,y,z,w,h,d,c,s,q,shop+(fl>8&&h2(id,4,1)<.5?10:0),bay,fl+.156);
     /* parapet, stair house, water tank */
@@ -188,17 +188,17 @@ export function makeMap(D){
   function bench(m,x,y,z,c,s){box(m,x,y+.42,z,1.6,.06,.45,c,s,.5,17,1,1,17);box(m,x+s*-.22,y+.5,z+c*-.22,1.6,.4,.05,c,s,.5,17,1,1,17);for(const a of[-.65,.65])box(m,x+c*a,y,z-s*a,.07,.44,.4,c,s,.5,25,1,1,0)}
   const FH=3.15;
   /* one plot: walls and gate, the house, and the small things that make it a home */
-  function plot(h,id,o){const[x,z,t,pw,pd,w,d,dz,fl,kind]=h,{B,DT,cl,tr,X,Z}=o,c=Math.cos(t),s=-Math.sin(t),q=(id*37%997)/997,r=k=>h2(id,k,61),L=(a,b)=>[x+c*a+s*b,z-s*a+c*b];
-    const hx=x+s*dz,hz=z+c*dz;let lo=1e9,hi=-1e9;for(const a of[-1,0,1])for(const b of[-1,1]){const g=ground(hx+c*a*w/2+s*b*d/2,hz-s*a*w/2+c*b*d/2);lo=Math.min(lo,g);hi=Math.max(hi,g)}
-    const y=hi+(kind===1?.12:.3),shop=kind===1,H=fl*FH,bay=shop?Math.max(1,Math.round(w/3.7)):Math.max(2,Math.round(w/(kind===2?3.2:3.4))),f=d/2,P=(a,b,e)=>{const p=[hx+c*a+s*b,y+e,hz-s*a+c*b];return p},row=pw>0,kf=shop?.5:0,wall=(a0,b0,a1,b1,k,n)=>{const l=Math.hypot(a1-a0,b1-b0),nx=(b1-b0)/l,nz=-(a1-a0)/l;quad(B,P(a0,b0,0),P(a1,b1,0),P(a1,b1,H),P(a0,b0,H),c*-nx+s*-nz,0,-s*-nx+c*-nz,[[0,0,q,k],[n,0,q,k],[n,fl,q,k],[0,fl,q,k]])};
-    const X2=w/2;wall(-X2,f,X2,f,kf,bay);const nb=Math.max(1,Math.round(d/3.6));wall(X2,-f,-X2,-f,0,bay);wall(X2,f,X2,-f,row?3:0,nb);wall(-X2,-f,-X2,f,row?3:0,nb);
+  function plot(h,id,o){const[x,z,t,pw,pd,w,d,dz,fl,kind,dx=0]=h,{B,DT,cl,tr,X,Z}=o,c=Math.cos(t),s=-Math.sin(t),q=(id*37%997)/997,r=k=>h2(id,k,61),L=(a,b)=>[x+c*a+s*b,z-s*a+c*b];
+    const hx=x+s*dz+c*dx,hz=z+c*dz-s*dx;let lo=1e9,hi=-1e9;for(const a of[-1,0,1])for(const b of[-1,1]){const g=ground(hx+c*a*w/2+s*b*d/2,hz-s*a*w/2+c*b*d/2);lo=Math.min(lo,g);hi=Math.max(hi,g)}
+    const y=hi+(kind===1?.12:.25+r(80)*.4),shop=kind===1,H=fl*FH,bay=shop?Math.max(1,Math.round(w/3.7)):Math.max(2,Math.round(w/(kind===2?3.2:3.4))),f=d/2,P=(a,b,e)=>{const p=[hx+c*a+s*b,y+e,hz-s*a+c*b];return p},row=pw>0,side=row&&pw-w>.8,kf=shop?.5:0,wall=(a0,b0,a1,b1,k,n)=>{const l=Math.hypot(a1-a0,b1-b0),nx=(b1-b0)/l,nz=-(a1-a0)/l;quad(B,P(a0,b0,0),P(a1,b1,0),P(a1,b1,H),P(a0,b0,H),c*-nx+s*-nz,0,-s*-nx+c*-nz,[[0,0,q,k],[n,0,q,k],[n,fl,q,k],[0,fl,q,k]])};
+    const X2=w/2;wall(-X2,f,X2,f,kf,bay);const nb=Math.max(1,Math.round(d/3.6));wall(X2,-f,-X2,-f,0,bay);wall(X2,f,X2,-f,row&&pw/2-dx-w/2<1?3:0,nb);wall(-X2,-f,-X2,f,row&&pw/2+dx-w/2<1?3:0,nb);
     quad(B,P(-X2,f,H),P(X2,f,H),P(X2,-f,H),P(-X2,-f,H),0,1,0,[[0,0,q,1],[w,0,q,1],[w,d,q,1],[0,d,q,1]]);
     box(B,hx,lo-.4,hz,w+.06,y-lo+.4,d+.06,c,s,q,19,1,1,0);
     /* parapet */
     const ph=.55+r(1)*.45,T_=.17,rim=(a,b,ww,dd)=>{const p=P(a,b,0);box(B,p[0],y+H,p[2],ww,ph,dd,c,s,q,3,1,1,3)};rim(0,f-T_/2,w,T_);rim(0,-f+T_/2,w,T_);rim(X2-T_/2,0,T_,d-2*T_);rim(-X2+T_/2,0,T_,d-2*T_);
     cl.push([hx,y+H/2,hz,X2,H/2+1,f,c,s,0]);
     /* roof: stair house, tank, dish */
-    if(w>6&&d>6&&r(2)<.8){const p=P(X2-1.7,-f+1.9,0);box(B,p[0],y+H,p[2],2.8,2.35,3.1,c,s,q,3,1,1,1);const e=P(X2-1.7,-f+3.47,0);box(DT,e[0],y+H,e[2],.95,2,.05,c,s,q,17,1,1,0)}
+    if(w>6&&d>6&&r(2)<(fl>1?.8:.3)){const p=P(X2-1.7,-f+1.9,0);box(B,p[0],y+H,p[2],2.8,2.35,3.1,c,s,q,3,1,1,1);const e=P(X2-1.7,-f+3.47,0);box(DT,e[0],y+H,e[2],.95,2,.05,c,s,q,17,1,1,0)}
     for(let k=0;k<(kind===2?3:r(3)<.35?2:1);k++){const p=P(-X2+1.3+k*1.7,-f+1.4,0),cu=r(4)<.45,tk=r(5)<.4?31:r(5)<.7?32:26;for(const a of[-.45,.45])for(const b of[-.45,.45])box(DT,p[0]+c*a+s*b,y+H,p[2]-s*a+c*b,.06,.75,.06,c,s,q,25,1,1,0);if(cu)box(DT,p[0],y+H+.75,p[2],1.25,1.15,1.25,c,s,q,tk,2,2,tk);else lathe(DT,p[0],y+H+.75,p[2],[[.01,0],[.62,0],[.62,1.15],[.4,1.35],[.22,1.38],[.2,1.5],[.01,1.5]],q,tk,12)}
     if(r(6)<.7){const p=P(X2-1.1-r(7)*2,f-1.2,H+1.15);bar(DT,[p[0],p[1]-1.15,p[2]],p,.03,[0,0,q,25]);const u=[.55,0,.0],v=[0,.42,-.36],e=(a,b)=>[p[0]+u[0]*a+v[0]*b,p[1]+v[1]*b,p[2]+v[2]*b],at=[[-1,-1,q,33],[1,-1,q,33],[1,1,q,33],[-1,1,q,33]];quad(DT,e(-1,-1),e(1,-1),e(1,1),e(-1,1),0,.65,.75,at);quad(DT,e(1,-1),e(-1,-1),e(-1,1),e(1,1),0,-.65,-.75,[at[1],at[0],at[3],at[2]])}
     /* split air conditioners */
@@ -216,14 +216,15 @@ export function makeMap(D){
     if(!row)return;
     /* yard */
     const W2=pw/2-.12,D2=pd/2-.12,WH=1.9+r(11)*.55;let g0=-1e9,g1=1e9;for(const a of[-1,1])for(const b of[-1,1]){const g=ground(...L(a*W2,b*D2));g0=Math.max(g0,g);g1=Math.min(g1,g)}
-    const back=dz<0,yb=back?dz+f:-D2,yf=back?D2:dz-f,yl=yf-yb;if(yl<1.2)return;const yc=(yb+yf)/2,yy=Math.max(g0,back?hi:g0)+.05;{const p=L(0,yc);box(B,p[0],g1-.5,p[1],pw-.1,yy-g1+.5,yl,c,s,q,20,1,1,20)}
+    /* the yard is whatever the house leaves free; a gate where there is room in front, otherwise the wall closes the gaps beside the house */
+    const fg=pd/2-dz-f,rg=pd/2+dz-f,back=fg>1.3,yl=Math.max(fg,rg);if(yl<1.2&&!side)return;const yc=fg>=rg?pd/2-fg/2:-pd/2+rg/2,yy=Math.max(g0,back?hi:g0)+.05;{const p=L(0,0);box(B,p[0],g1-.5,p[1],pw-.1,yy-g1+.5,pd-.1,c,s,q,20,1,1,20)}
     const wl=(a,b,ww,dd)=>{const p=L(a,b),g=ground(p[0],p[1]);box(B,p[0],g-.6,p[1],ww,WH+.6+(yy-g),dd,c,s,q,16,ww,WH,26);cl.push([p[0],yy+WH/2,p[1],ww/2,WH/2+.4,dd/2,c,s,0])};
-    wl(-W2,yc,.2,yl);wl(W2,yc,.2,yl);const gs=r(12)<.5?-1:1;
+    wl(-W2,0,.2,pd-.24);wl(W2,0,.2,pd-.24);if(rg>.7)wl(0,-D2,pw-.24,.2);const gs=r(12)<.5?-1:1;
     if(back){const gw=3.3,ga=gs*(W2-gw/2-.55),l0=-W2,l1=ga-gw/2,r0=ga+gw/2,r1=W2;if(l1-l0>.3)wl((l0+l1)/2,D2,l1-l0,.2);if(r1-r0>.3)wl((r0+r1)/2,D2,r1-r0,.2);const p=L(ga,D2);box(B,p[0],yy-.05,p[1],gw-.1,WH+.25,.08,c,s,q,15,2,1,25);cl.push([p[0],yy+WH/2,p[1],gw/2,WH/2+.2,.1,c,s,0]);for(const e of[-1,1]){const k=L(ga+e*(gw/2+.12),D2);box(DT,k[0],yy-.5,k[1],.36,WH+1,.36,c,s,q,36,1,2,26);lathe(DT,k[0],yy+WH+.5,k[1],[[.02,0],[.17,.05],[.2,.2],[.13,.34],[.01,.38]],q,r(13)<.5?26:28,10)}
       /* step down to the street */const e=L(ga,pd/2+.3),ge=ground(e[0],e[1]);box(DT,e[0],ge-.3,e[1],gw,Math.max(.32,yy-ge+.2),.8,c,s,q,19,1,1,19)}
-    else wl(0,-D2,pw-.24,.2);
+    else for(const[a,b]of[[-W2,dx-X2],[dx+X2,W2]])if(b-a>.5)wl((a+b)/2,Math.min(D2,dz+f-.12),b-a,.2);
     /* something green */
-    if(yl>4&&r(14)<.62){const p=L(-gs*(W2-1.3),yc+(back?.6:-.4)),k=r(15)<.7?'oak':r(15)<.85?'poplar':'bush',sc=k==='oak'?.42+r(16)*.22:.6;tr[k].push(p[0]-X,yy-.05,p[1]-Z,sc,r(17)*6.28)}
+    if(yl>4&&r(14)<.62){const p=L(-gs*(W2-1.3),yc),k=r(15)<.7?'oak':r(15)<.85?'poplar':'bush',sc=k==='oak'?.42+r(16)*.22:.6;tr[k].push(p[0]-X,yy-.05,p[1]-Z,sc,r(17)*6.28)}
     if(r(18)<.3&&yl>4){const p=L(gs*(W2-2.2)*.2,yc);box(DT,p[0],yy,p[1],.5,.5,.5,c,s,q,36,1,1,35)}
   }
   /* take a house out again when a mosque needs the plot */

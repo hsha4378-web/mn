@@ -4,7 +4,7 @@
   python3 tools/city.py sirwan fetch     download the source rows into $CITY_TMP (default ./build/city/<town>)
   python3 tools/city.py sirwan build     write app/src/main/assets/www/map/<town>/
 
-Needs: numpy scipy shapely pandas pyarrow requests pillow rasterio
+Needs: numpy scipy shapely pandas pyarrow requests pillow rasterio scikit-learn
 """
 import sys,os,re,io,json,math,threading,concurrent.futures as cf
 import numpy as np,pandas as pd,shapely,requests
@@ -14,9 +14,12 @@ from scipy.spatial import cKDTree
 from scipy.sparse.linalg import spsolve
 
 TOWNS={
- 'sirwan':dict(n='سیروان',lon=45.940,lat=35.254,mosque=True,center=(-40,-60),
+ 'sirwan':dict(floors=1, # the houses here are single-storey
+   n='سیروان',lon=45.940,lat=35.254,mosque=True,center=(-40,-60),
    fix={'یارگای تاتان':'یاریگای تاتان','گەراجی سیروان_هەلەبجە':'گەراجی سیروان - هەڵەبجە','نوسینگەی چوار وەرز':'نووسینگەی چوار وەرز','بەکراوە':'بەکراوا','Baxi Haji Mosab':'باخی حاجی موسعەب','مشتل دروازة في حلبجة/Mashtal darwaza/نەمامگەی دەروازەلەهەڵەبجە':'نەمامگەی دەروازە'},
-   boards={'n':['سەیدسادق','سلێمانی'],'s':['هەڵەبجە']},far=(61,33)),
+   boards={'n':['سەیدسادق','سلێمانی'],'s':['هەڵەبجە']},far=(61,33),
+   # satellite picture for the houses: its area, how far it is moved to lie on the streets, and the same for the public footprints
+   img=dict(box=(-1000,-1300,1100,1500),shift=(.6,-5.9)),foot=(-2.4,-4.8)),
 }
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY,CMD=sys.argv[1],sys.argv[2];T=TOWNS[KEY];TMP=os.environ.get('CITY_TMP',os.path.join(ROOT,'build/city',KEY));os.makedirs(TMP,exist_ok=True)
@@ -91,6 +94,9 @@ def fetch():
     J=[(overture,('buildings','building',['geometry','height','num_floors','subtype','class','names'])),(overture,('transportation','segment',['geometry','subtype','class','subclass','names','access_restrictions'])),(overture,('base','water',['geometry','subtype','class','names'])),(overture,('base','land_use',['geometry','subtype','class','names'])),
        (overture,('base','infrastructure',['geometry','subtype','class','names'])),(overture,('places','place',['geometry','names'])),(overture,('divisions','division',['geometry','subtype','class','names'])),(footprints,()),(terrain,(15,BB,'ele.npz')),(terrain,(10,(LON0-FAR/KX*1.05,LAT0-FAR/KY*1.05,LON0+FAR/KX*1.05,LAT0+FAR/KY*1.05),'far.npz')),
        (raster,(s2(HALF),1024,8,HALF,3,'s2.npy',False)),(raster,(wc,1024,8,HALF,1,'wc.npy',True)),(raster,(s2(FAR),600,200,FAR,3,'s2far.npy',False))]
+    def picture():
+        import roofs;roofs.fetch(S,T['img'],LON0,LAT0,KX,KY,f_('img.npy'));print('picture',flush=True)
+    if 'img' in T:J.append((picture,()))
     with cf.ThreadPoolExecutor(5) as ex:
         for q in[ex.submit(f,*a) for f,a in J if len(sys.argv)<4 or any(k in str(a)+f.__name__ for k in sys.argv[3:])]:q.result()
 
@@ -103,7 +109,7 @@ big=lambda g:max(getattr(g,'geoms',[g]),key=lambda q:q.area)
 def build():
     from PIL import Image
     rd=lambda n:(lambda d:(d.reset_index(drop=True),proj(shapely.from_wkb(d.geometry.values))))(pd.read_pickle(f_(n+'.pkl')))
-    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');gb,gG=rd('gba');bd,bG=rd('building');box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
+    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');gb,gG=rd('gba');bd,bG=rd('building');gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
     # ground
     e=np.load(f_('ele.npz'));gx,gz=np.meshgrid(X0+(np.arange(W)+.5)*C,Z0+(np.arange(H)+.5)*C);B=ni.gaussian_filter(height(e,gx,gz),2.6);OFF=float(ni.map_coordinates(B,[[H/2],[W/2]])[0])-42;B-=OFF
     samp=lambda A,x,z:ni.map_coordinates(A,[(np.asarray(z)-Z0)/C-.5,(np.asarray(x)-X0)/C-.5],order=1,mode='nearest')
@@ -217,16 +223,17 @@ def build():
         p=shapely.get_coordinates(r)
         if len(p)<4:return 0,0,0
         a,b=p[1]-p[0],p[2]-p[1];la,lb=np.hypot(*a),np.hypot(*b);v=a if la>=lb else b;return max(la,lb),min(la,lb),math.atan2(v[1],v[0])
-    fl=lambda h:1 if h<3.5 else 2 if h<6.2 else 3 if h<9.2 else 4
+    fl=lambda h:T['floors'] if 'floors' in T else 1 if h<3.5 else 2 if h<6.2 else 3 if h<9.2 else 4
     HOU=[];used=[];rng=np.random.default_rng(7)
     # record: x z angle | plot w,d (0 = none) | house w,d and its shift towards the street | floors | kind 0 house 1 shops 2 large | street side is +local z
-    def put(x,z,ang,pw,pd_,w,d,dz,f,k):HOU.append([round(float(x),1),round(float(z),1),round(float(ang),3),round(pw,1),round(pd_,1),round(w,1),round(d,1),round(dz,1),int(f),k])
+    # last: the house's shift sideways inside its plot, which leaves a passage to the yard behind
+    def put(x,z,ang,pw,pd_,w,d,dz,f,k,dx=0):HOU.append([round(float(v),q) for v,q in((x,1),(z,1),(ang,3),(pw,1),(pd_,1),(w,1),(d,1),(dz,1))]+[int(f),k,round(float(dx),1)])
     rect=lambda x,z,w,d,ang:affinity.translate(affinity.rotate(shapely.box(-w/2,-d/2,w/2,d/2),ang,origin=(0,0),use_radians=True),x,z)
     # (angle here turns x towards z, the way atan2(dz,dx) does)
     def front(x,z,ang):
         """turn so that local +z points at the closest street"""
         l=EL[int(ET.nearest(shapely.Point(x,z)))];q=l.interpolate(l.project(shapely.Point(x,z)));vx,vz=q.x-x,q.y-z;b=[(vx*-math.sin(a)+vz*math.cos(a),a) for a in(ang,ang+math.pi/2,ang+math.pi,ang-math.pi/2)];return max(b)[1]
-    for i in np.where(A>480)[0]:
+    for i in(np.where(A>480)[0] if T.get('large') else []):
         a,b,t=dims(mr[i])
         if not b or A[i]/(a*b)<.68 or a/b>2.4 or not home.buffer(150).contains(gG[i].centroid):continue
         c=mr[i].centroid;t=front(c.x,c.y,t);k=math.sqrt(A[i]/(a*b));sw=abs(math.sin(t-dims(mr[i])[2]))>.7;w,d=(b*k,a*k) if sw else (a*k,b*k)
@@ -237,7 +244,82 @@ def build():
         else:continue
         put(c.x,c.y,t,0,0,w,d,0,max(1,min(3,fl(hs[i]))),2);used.append(r.buffer(3))
     nb=len(HOU);BUSY=shapely.union_all([busy]+used)
-    bl=shapely.make_valid(home.buffer(6).difference(ST).difference(BUSY));
+    TW=T.get('plot',12.)
+    seen=shapely.Polygon()
+    if 'img' in T:
+        import roofs
+        ib=T['img']['box'];S_,D_=roofs.score(np.load(f_('img.npy')),[g for g in gG if g.intersects(shapely.box(*ib))],[(l,e_[4]+.3) for l,e_ in zip(EL,out) if l.intersects(shapely.box(*ib))],ib[0],ib[1]);RF=roofs.Roofs(S_,D_,ib[0]+.2,ib[1]+.2);seen=shapely.box(ib[0]+8,ib[1]+8,ib[2]-8,ib[3]-8);roof=[]
+        def street(x,z):
+            """distance to the edge of the nearest street, and its class"""
+            q=shapely.Point(x,z);return min(((EL[j].distance(q)-out[j][4]-side(out[j])-(1.5 if out[j][3]>2 else 0),out[j][3]) for j in ET.query(q.buffer(30))),default=(99,1))
+        IM_=ni.gaussian_filter(np.load(f_('img.npy')).mean(2).astype('f4'),1);gB=np.array([g.buffer(1.2) for g in gG]);at=lambda x,z:ni.map_coordinates(IM_,[(np.asarray(z)-RF.z0)/.4,(np.asarray(x)-RF.x0)/.4],order=1,mode='nearest')
+        def real(t,h):
+            """pale ground looks like a roof: ask for a public footprint there, or for the shadow that only a building throws (the sun is in the south)"""
+            g=affinity.rotate(shapely.box(h[0],h[2],h[1],h[3]),t,origin=(0,0),use_radians=True);cov=sum(gB[j].intersection(g).area for j in tree.query(g.buffer(2)))/g.area
+            if cov>.3:return True
+            c=g.centroid
+            if min((EL[j].distance(g)-out[j][4] for j in ET.query(g.buffer(9)) if out[j][3]>2),default=99)<7:return False
+            q=shapely.get_coordinates(g.exterior)[:-1];b=[]
+            for a_,b_ in zip(q,np.roll(q,-1,0)):
+                m=(a_+b_)/2;n=m-[c.x,c.y];n/=np.hypot(*n)
+                if n[1]<-.3:k=np.linspace(.15,.85,8)[:,None];e=a_+(b_-a_)*k;b.append(min(at(*(e+n*d).T).mean() for d in(1.5,2.5)))
+            return bool(b) and at([c.x],[c.y])[0]-min(b)>(35 if cov<.1 else 22)
+        wait=[]
+        def house(t,h,plot=None,late=False):
+            if not real(t,h):
+                # half of a wider building: no shadow of its own, but it leans on a roof that is certain
+                g=affinity.rotate(shapely.box(h[0],h[2],h[1],h[3]),t,origin=(0,0),use_radians=True)
+                if not late:wait.append((t,h,plot));return
+                if min(h[1]-h[0],h[3]-h[2])<7.4 or not any(o.distance(g)<1.3 and o.buffer(1.3).intersection(g).area>6.5 and abs(at([o.centroid.x],[o.centroid.y])[0]-at([g.centroid.x],[g.centroid.y])[0])<26 for o in roof):return
+                if any(o.intersection(g).area>2 for o in roof):return
+            """h: roof, plot: its walls, both (u0,u1,v0,v1) in the frame turned by t"""
+            p_=plot or h;uc,vc,hu,hv=(p_[0]+p_[1])/2,(p_[2]+p_[3])/2,(h[0]+h[1])/2,(h[2]+h[3])/2;W_=lambda u,v:(u*math.cos(t)-v*math.sin(t),u*math.sin(t)+v*math.cos(t));B_=[]
+            for a,u,v in((0,uc,p_[3]),(math.pi,uc,p_[2]),(-math.pi/2,p_[1],vc),(math.pi/2,p_[0],vc)):
+                d_,k_=street(*W_(u,v));B_.append((d_,a,k_))
+            d_,a,k_=min(B_,key=lambda b:b[0]-(8 if b[2]>2 and b[0]<9 else 0));sw=abs(math.sin(a))>.5;w,d=h[1]-h[0]-.1,h[3]-h[2]-.1;pw,pd_=p_[1]-p_[0],p_[3]-p_[2]
+            if sw:w,d,pw,pd_=d,w,pd_,pw
+            du,dv=hu-uc,hv-vc;dx,dz=du*math.cos(a)+dv*math.sin(a),-du*math.sin(a)+dv*math.cos(a);x,z=W_(uc,vc);gap=pd_/2-dz-d/2
+            put(x,z,t+a,pw if plot else 0,pd_ if plot else 0,w,d,dz,T.get('floors',1),1 if k_>2 and d_<9 and gap<4 and w>3.4 else 0,dx)
+            hr=affinity.rotate(shapely.box(h[0],h[2],h[1],h[3]),t,origin=(0,0),use_radians=True);roof.append(hr);used.append(affinity.rotate(shapely.box(p_[0],p_[2],p_[1],p_[3]),t,origin=(0,0),use_radians=True) if plot else hr)
+        home2=shapely.union_all([home.buffer(6)]+[g.centroid.buffer(24) for g in gG if seen.contains(g.centroid)]).buffer(6).buffer(-6)
+        for blk in shapely.make_valid(home2.intersection(seen).difference(ST).difference(BUSY)).geoms:
+            if blk.geom_type!='Polygon' or blk.area<90 or blk.area>40000:continue
+            blk=blk.buffer(-.1)
+            if blk.is_empty:continue
+            blk=big(blk);p=shapely.get_coordinates(blk.simplify(1.5).exterior);v=np.diff(p,axis=0);l=np.hypot(*v.T)
+            if len(l)<3:continue
+            o=np.arctan2(v[:,1],v[:,0]);t=.5*math.atan2((l*l*np.sin(4*o)).sum(),(l*l*np.cos(4*o)).sum())/2;tm=dims(blk.minimum_rotated_rectangle)[2];t=min((t+k*math.pi/2 for k in range(-4,5)),key=lambda q:abs(math.sin(q-tm)))
+            for c in roofs.block(RF,blk,t):
+                if c[4]:house(t,c[4],c[:4] if c[5]>.93 else None)
+        for _ in range(2):
+            for q in wait[:]:
+                n_=len(HOU);house(*q,late=True)
+                if len(HOU)>n_:wait.remove(q)
+        nr_=len(HOU)
+        # roofs that are left: off the plots, on open ground, or a second house on a plot
+        X_,Z_=np.meshgrid(np.arange(S_.shape[1])*.4+RF.x0,np.arange(S_.shape[0])*.4+RF.z0);free=S_.copy();free[~shapely.contains_xy(seen,X_,Z_)]=-1
+        from PIL import Image as Im,ImageDraw as Dr
+        M_=Im.new('L',free.shape[::-1]);dr=Dr.Draw(M_);px=lambda g:[((x-RF.x0)/.4,(z-RF.z0)/.4) for x,z in g.exterior.coords]
+        for g in roof:dr.polygon(px(g.buffer(.4,join_style='mitre')),fill=1)
+        for l,e_ in zip(EL,out):
+            if l.intersects(seen):dr.polygon(px(l.buffer(e_[4]+side(e_)+.3,cap_style='flat')),fill=1) if l.length<400 and not l.is_ring else None
+        for g in getattr(BUSY,'geoms',[BUSY]):
+            if g.intersects(seen):dr.polygon(px(g),fill=1)
+        free[np.asarray(M_)>0]=-1;lab,n_=ni.label(ni.uniform_filter(free,3)>.12);UT_=shapely.STRtree(roof);nroof=len(roof)
+        for i,q in enumerate(ni.find_objects(lab)):
+            if (lab[q]==i+1).sum()*.16<30:continue
+            zz,xx=np.nonzero(lab[q]==i+1);cx,cz=RF.x0+.4*(q[1].start+xx.mean()),RF.z0+.4*(q[0].start+zz.mean());l=EL[int(ET.nearest(shapely.Point(cx,cz)))];s=l.project(shapely.Point(cx,cz));a_,b_=l.interpolate(max(0,s-3)),l.interpolate(min(l.length,s+3));t=math.atan2(b_.y-a_.y,b_.x-a_.x)
+            X,Z=q[1].start*.4+xx*.4+RF.x0,q[0].start*.4+zz*.4+RF.z0;U,V=X*math.cos(t)+Z*math.sin(t),-X*math.sin(t)+Z*math.cos(t);u=np.arange(U.min()-1,U.max()+1,.4);v=np.arange(V.min()-1,V.max()+1,.4)
+            if len(u)*len(v)>90000:continue
+            G_=RF.grid(free,u,v,t,-1)
+            for _ in range(12):
+                b_=roofs.best(G_-.05,13,39,13,44)
+                if b_[0]<=0 or (b_[2]-b_[1])*(b_[4]-b_[3])*.16<26 or G_[b_[1]:b_[2],b_[3]:b_[4]].mean()<.2:break
+                G_[b_[1]:b_[2],b_[3]:b_[4]]=-1;h=(u[0]+b_[3]*.4,u[0]+b_[4]*.4,v[0]+b_[1]*.4,v[0]+b_[2]*.4);g=affinity.rotate(shapely.box(h[0]+.2,h[2]+.2,h[1]-.2,h[3]-.2),t,origin=(0,0),use_radians=True)
+                if ST.intersects(g) or any(roof[j].intersection(g).area>2 for j in UT_.query(g)) or any(o.intersection(g).area>2 for o in roof[nroof:]):continue
+                house(t,h)
+        used.append(seen);print('from the picture: on plots',nr_-nb,'loose',len(HOU)-nr_)
+    bl=shapely.make_valid(home.buffer(6).difference(seen).difference(ST).difference(BUSY));
     for blk in getattr(bl,'geoms',[bl]):
         if blk.geom_type!='Polygon' or blk.area<90 or blk.area>26000:continue
         blk=blk.buffer(-.1);
@@ -253,7 +335,7 @@ def build():
             va,vb=v0+r*dp,v0+(r+1)*dp
             strip=R_.intersection(shapely.box(u0-1,va+.3*dp,u1+1,va+.7*dp))
             if strip.is_empty:continue
-            ua,_,ub,_=strip.bounds;nc=max(1,round((ub-ua)/12.));wp=(ub-ua)/nc
+            ua,_,ub,_=strip.bounds;nc=max(1,round((ub-ua)/TW));wp=(ub-ua)/nc
             for q in range(nc):
                 a,b=ua+q*wp,ua+(q+1)*wp;cell=shapely.box(a+.05,va+.05,b-.05,vb-.05);inn=R_.intersection(cell)
                 if inn.area<cell.area*.55 or wp<6:continue
@@ -284,7 +366,10 @@ def build():
                 else:ang=t if f1>0 else t+math.pi;ce=(ec-vc)*f1
                 if sh:hd=float(np.clip(ea/w*1.1,7,d));put(*P0,ang,w,d,w-.1,hd,(d-hd)/2,max(1,fl(hh_)),1)
                 else:
-                    hd=float(np.clip(ea/w*1.35,min(8,d-2.5),min(d-3.2,13.5))) if d>11 else max(5.5,d-3);dz=(d-hd)/2*(1 if ce>1.2 else -1);put(*P0,ang,w,d,w-.12,hd,dz,fl(hh_),0)
+                    # as much house as the footprint shows; the rest of the plot is yard, on one side and in front or behind
+                    wide=min(1,ea/(w*d*.62));gap=float(np.clip((1-wide)*w*.45+rng.uniform(.9,2.1),1.1,w*.36)) if w>8.5 else 0.;ww=w-.3-gap;hd=float(np.clip(ea/ww*1.12,min(7.5,d-3),min(d-3.4,14))) if d>11 else max(5.5,d-3);dz=(d-hd)/2*(1 if ce>1.2 else -1)
+                    if dz<0:dz+=rng.uniform(.2,.9)
+                    put(*P0,ang,w,d,ww,hd,dz,fl(hh_),0,(gap/2)*(1 if (q+r)%2 else -1))
                 used.append(rect(*P0,b-a,vb2-va2,t))
     np_=len(HOU)-nb
     # footprints that stand outside those rows
@@ -299,9 +384,9 @@ def build():
         l=EL[int(ET.nearest(c))]
         if l.distance(c)<30:
             s=l.project(c);p,q=l.interpolate(max(0,s-2)),l.interpolate(min(l.length,s+2));ts=math.atan2(q.y-p.y,q.x-p.x);t=min((ts+k*math.pi/2 for k in range(-3,4)),key=lambda q:abs(math.sin(q-t)))
-        k=math.sqrt(left.area/(a*b));w,d=max(5,a*k*1.08),max(4.6,b*k*1.12);n=max(1,round(w/14)) if w>19 else 1
-        for q in range(n):
-            u=(q+.5)*w/n-w/2;x,z=c.x+u*math.cos(t),c.y+u*math.sin(t);ang=front(x,z,t);sw=abs(math.sin(ang-t))>.7;ww,dd=w/n-.1,d;ok=False
+        k=math.sqrt(left.area/(a*b));w,d=max(5,a*k*1.08),max(4.6,b*k*1.12);n=max(1,round(w/14)) if w>19 else 1;m=max(1,round(d/14)) if d>19 else 1
+        for q in range(n*m):
+            u,v=(q%n+.5)*w/n-w/2,(q//n+.5)*d/m-d/2;x,z=c.x+u*math.cos(t)-v*math.sin(t),c.y+u*math.sin(t)+v*math.cos(t);ang=front(x,z,t);sw=abs(math.sin(ang-t))>.7;ww,dd=w/n-(1.6 if n>1 else .1),d/m-(2.2 if m>1 else 0);ok=False
             for _ in range(7):
                 r=rect(x,z,ww,dd,t)
                 if not ST.intersects(r) and not any(o.intersection(r).area>1.5 for o in[used[j] for j in UT.query(r)]+used[len(UT.geometries):]):ok=True;break
@@ -365,9 +450,9 @@ def build():
         cx,cz,hf,px=[float(v) for v in sys.argv[3].split(',')];s=px/2/hf;im=Image.new('RGB',(int(px),int(px)),'#efe9dc');dr=ImageDraw.Draw(im);Q=lambda p:[((x-cx+hf)*s,(z-cz+hf)*s) for x,z in p]
         for l,e_ in zip(EL,out):
             for g in[l.buffer(e_[4],cap_style='flat')]:dr.polygon(Q(shapely.get_coordinates(g.exterior)),fill='#99a' if e_[3]<3 else '#e93')
-        for x,z,t,pw,pd_,w,d,dz,f_n,k in HOU:
+        for x,z,t,pw,pd_,w,d,dz,f_n,k,dx in HOU:
             if pw:dr.polygon(Q(shapely.get_coordinates(rect(x,z,pw,pd_,t).exterior)),fill='#d8cba8',outline='#777')
-            dr.polygon(Q(shapely.get_coordinates(rect(x-dz*math.sin(t),z+dz*math.cos(t),w,d,t).exterior)),fill=['#a0522d','#26c','#808'][k],outline='#000')
+            dr.polygon(Q(shapely.get_coordinates(rect(x-dz*math.sin(t)+dx*math.cos(t),z+dz*math.cos(t)+dx*math.sin(t),w,d,t).exterior)),fill=['#a0522d','#26c','#808'][k],outline='#000')
         for g in gG:dr.line(Q(shapely.get_coordinates(big(g).exterior)),fill='#f00')
         for l,_ in st:dr.line(Q(shapely.get_coordinates(l)),fill='#06f',width=4)
         im.save(f_('check.png'))
