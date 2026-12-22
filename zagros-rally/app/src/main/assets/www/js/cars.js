@@ -46,8 +46,8 @@ B.hyper=JSON.parse(JSON.stringify(B.gt));Object.assign(B.hyper,{top:[[-2.3,.46],
 B.pick=JSON.parse(JSON.stringify(B.suv));Object.assign(B.pick,{L:5.3,w:B.suv.w.map(([z,w])=>[z*1.128,w]),top:[[-2.65,.98],[-2.38,1.08],[-1.5,1.14],[-.9,1.17],[.5,1.18],[2.65,1.18]],bot:[[-2.65,.42],[2.65,.46]],wf:-1.65,wr:1.65,pick:1});
 Object.assign(B.pick.cab,{z0:-1.15,z1:.95,roof:[[-1.15,1.12],[-.8,1.36],[-.45,1.66],[0,1.75],[.6,1.74],[.82,1.61],[.95,1.2]],r1:.72,bp:.2,w:[[-1.15,.85],[0,.89],[.95,.88]]});
 
-function wheelGeo(b,s,side,sport){ // centred on its axle; side −1 left, +1 right
-  const R=s.wR,W=s.wW,rot=new T.Matrix4().makeRotationZ(-Math.PI/2),L=(P,k,n=40)=>{let g=new T.LatheGeometry(P.map(([r,x])=>new T.Vector2(r*R,x*W)),n);b.geo(g,k,rot)};
+function wheelGeo(b,s,side,sport,n0=40){ // centred on its axle; side −1 left, +1 right
+  const R=s.wR,W=s.wW,rot=new T.Matrix4().makeRotationZ(-Math.PI/2),L=(P,k,n=n0)=>{let g=new T.LatheGeometry(P.map(([r,x])=>new T.Vector2(r*R,x*W)),n);b.geo(g,k,rot)};
   L([[.66,-.5],[.7,-.505],[.8,-.515],[.92,-.49],[.965,-.44],[.99,-.37],[1,-.24],[1,-.235],[.985,-.225],[.985,-.205],[1,-.195],[1,-.03],[.985,-.02],[.985,.02],[1,.03],[1,.195],[.985,.205],[.985,.225],[1,.235],[1,.24],[.99,.37],[.965,.44],[.92,.49],[.8,.515],[.7,.505],[.66,.5]],K.tyre);
   const q=side;L((q>0?[[.725,.5],[.7,.525],[.675,.52],[.655,.47],[.64,.2],[.6,-.42]]:[[.6,.42],[.64,-.2],[.655,-.47],[.675,-.52],[.7,-.525],[.725,-.5]]),K.rim);
   /* spokes: tapered, dished, with a rounded back */
@@ -319,25 +319,31 @@ function planeGeo(){
   for(const q of[-1,1]){tube(b,[q*.42,.86,.4],[q*1.05,.36,.45],.045,.032,14,10);ball(b,[q*1.05,.42,.42],[.14,.17,.42],P20)}tube(b,[0,.85,-2.05],[0,.36,-2.1],.04,.035,K.chrome,10);ball(b,[0,.43,-2.12],[.12,.15,.38],P20);b.box(.03,.3,.02,0,2.42,.2,K.trim,-.4);ball(b,[0,2.93,3.72],[.03,.04,.03],K.red,0,8);
   const g=b.done(),pr=new Build();pr.car=1;for(const q of[-1,1])pr.grid(10,3,(r,c)=>{const t=r/9,w=.085*Math.sin(.5+t*2.2),tw=lerp(.95,.3,t);return[q*(.08+t*.86),(c-1)*w*Math.cos(tw)*q,(c-1)*w*Math.sin(tw)]},K.trim,false),pr.grid(10,3,(r,c)=>{const t=r/9,w=.085*Math.sin(.5+t*2.2),tw=lerp(.95,.3,t);return[q*(.08+t*.86),(c-1)*w*Math.cos(tw)*q,(c-1)*w*Math.sin(tw)]},K.trim,true);
   g.userData={s,w:()=>1.05,hl:3.5,hw:.75,prop:pr.done()};return g}
-/* geometry is shared between visits to the garage */
 const SPECIAL={moto:bikeGeo,plane:planeGeo};
-export class Car{ // the player's detailed car
-  constructor(type,col,taxi=0){this.type=type;this.taxi=taxi;this.open=0;if(SPECIAL[type]){this.special(type,col);return}
+/* every shape is made once and used by all cars of its kind; dents are made on a copy */
+const SHAPES={},shape=(k,f)=>{let g=SHAPES[k];if(!g){g=SHAPES[k]=f();g.userData.shared=1}return g};
+/* only those triangles of the skin that can hold glass, for the see-through pass */
+function glassIndex(g){const K_=g.attributes.aK.array,I_=g.index.array,o=[],is=k=>k>.5&&k<1.5||k>12.5&&k<13.5||k>21.5&&k<22.5;for(let i=0;i<I_.length;i+=3)if(is(K_[I_[i]])||is(K_[I_[i+1]])||is(K_[I_[i+2]]))o.push(I_[i],I_[i+1],I_[i+2]);return new T.BufferAttribute(g.attributes.position.count>65535?new Uint32Array(o):new Uint16Array(o),1)}
+function glassGeo(q,ix,to=new T.BufferGeometry()){for(const k of['position','normal','aO','aN','aK'])to.setAttribute(k,q.attributes[k]);to.setIndex(ix);to.boundingSphere=q.boundingSphere||(q.computeBoundingSphere(),q.boundingSphere);return to}
+/* get the shapes of a car ready before they are needed */
+export function warm(type,lite=0){new Car(type,'#888',0,lite).dispose()}
+export class Car{ // a complete car with an inside; lite = 1: fewer triangles, for those that stand or drive close by
+  constructor(type,col,taxi=0,lite=0){this.type=type;this.taxi=taxi;this.open=0;this.lite=lite;if(SPECIAL[type]){this.special(type,col);return}
     this.o=new T.Group();this.body=new T.Group();this.o.add(this.body);const L=this.L=layout(type),truck=type==='truck';
-    const g=this.g=truck?truckGeo(true):carGeo(type,1,false,L);this.m=carMat(g,type,col,taxi);this.m.side=T.DoubleSide;const u=this.u=this.m.userData.u;u.uGl.value=1;u.uIn.value.set(L.x,truck?2.02:g.userData.s.cab.y+.033,L.fl);
+    const T_=type+(lite?'~':''),g=this.g=shape(T_,()=>truck?truckGeo(true):carGeo(type,lite?0:1,false,L));this.m=carMat(g,type,col,taxi);this.m.side=T.DoubleSide;const u=this.u=this.m.userData.u;u.uGl.value=1;u.uIn.value.set(L.x,truck?2.02:g.userData.s.cab.y+.033,L.fl);
     /* the same skin once more: glass you can see through, the door, and the door's glass */
     const skin=(part,gl)=>{const m=carMat(g,type,col,taxi);m.userData.u={...u,uPart:{value:part},uGl:{value:gl}};if(gl>1){m.transparent=true;m.depthWrite=false;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor}else m.side=T.DoubleSide;const e=new T.Mesh(g,m);e.castShadow=gl<2;e.receiveShadow=true;if(gl>1)e.renderOrder=3;return e},plain=q=>{const e=new T.Mesh(q,this.m);e.receiveShadow=true;return e};
-    this.mesh=new T.Mesh(g,this.m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.glass=skin(0,2);this.in=plain(insideGeo(type,L));this.body.add(this.mesh,this.in,this.glass);
-    const S_=this.sw=new T.Group();S_.position.set(L.x,L.wy,L.wz);S_.rotation.x=-L.tilt;S_.add(this.st=plain(steerGeo(L.wr)));this.body.add(S_);
-    const D=u.uDr.value,H=this.dr=new T.Group(),hx=this.hx=truck?-1.19:-g.userData.w(D.x)-.0;H.position.set(hx,0,D.x);this.dm=[skin(1,1),skin(1,2)];const cd=plain(cardGeo(type,L));for(const e of[...this.dm,cd]){e.position.set(-hx,0,-D.x);H.add(e)}this.card=cd;cd.castShadow=true;for(const e of this.dm){e.visible=false;e.castShadow=false}this.body.add(H);
-    const s=g.userData.s;this.w=[];const wheel=(q,x,z,vi)=>{const b=new Build();b.car=1;wheelGeo(b,s,q,!truck);const wg=b.done(),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(x,s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0,vi})};
+    this.mesh=new T.Mesh(g,this.m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.glass=skin(0,2);this.gl=this.glass.geometry=shape(T_+'g',()=>glassGeo(g,glassIndex(g)));this.in=plain(shape(type+'i',()=>insideGeo(type,L)));this.body.add(this.mesh,this.in,this.glass);
+    const S_=this.sw=new T.Group();S_.position.set(L.x,L.wy,L.wz);S_.rotation.x=-L.tilt;S_.add(this.st=plain(shape(type+'s',()=>steerGeo(L.wr))));this.body.add(S_);
+    const D=u.uDr.value,H=this.dr=new T.Group(),hx=this.hx=truck?-1.19:-g.userData.w(D.x)-.0;H.position.set(hx,0,D.x);this.dm=[skin(1,1),skin(1,2)];const cd=plain(shape(type+'c',()=>cardGeo(type,L)));for(const e of[...this.dm,cd]){e.position.set(-hx,0,-D.x);H.add(e)}this.card=cd;cd.castShadow=true;for(const e of this.dm){e.visible=false;e.castShadow=false}this.body.add(H);
+    const s=g.userData.s;this.w=[];const wheel=(q,x,z,vi)=>{const wg=shape(T_+'w'+q,()=>{const b=new Build();b.car=1;wheelGeo(b,s,q,!truck&&!lite,lite?24:40);return b.done()}),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(x,s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0,vi})};
     if(truck)for(const[z,v]of[[-3.6,0],[2.1,2],[3.3,2]])for(const q of[-1,1])wheel(q,q*1.05,z,v+(q>0?1:0));else for(const z of[s.wf,s.wr])for(const q of[-1,1])wheel(q,q*(g.userData.w(z)+s.fb*.5-s.wW*.52),z);
-    this.sh=new T.Mesh(new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
+    this.sh=new T.Mesh(shape(type+'h',()=>new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2)),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
   }
   /* 0 closed … 1 wide open */
   door(v){if(!this.dr)return;this.open=v;const o=v>.002;this.u.uDoor.value=o?1:0;this.dr.rotation.y=-v*1.12;for(const e of this.dm)e.visible=o}
   /* dents live in the body's own copy of the shape: the door and the glass share it */
-  sync(st=0){if(!this.dr)return;const q=this.mesh.geometry;if(this.glass.geometry!==q){this.glass.geometry=q;for(const e of this.dm)e.geometry=q}this.st.rotation.z=st}
+  sync(st=0){if(!this.dr)return;const q=this.mesh.geometry;if(this.src!==q){this.src=q;this.glass.geometry=q===this.g?this.gl:glassGeo(q,this.gl.index,this.gd=this.gd||new T.BufferGeometry());for(const e of this.dm)e.geometry=q}this.st.rotation.z=st}
   special(type,col){
     this.o=new T.Group();this.tilt=new T.Group();this.o.add(this.tilt);const g=this.g=SPECIAL[type](),u=g.userData,s=u.s;this.m=carMat(g,type,col);this.u=this.m.userData.u;const add=(q,to=this.tilt)=>{const m=new T.Mesh(q,this.m);m.castShadow=m.receiveShadow=true;to.add(m);return m};this.mesh=add(g);this.w=[];this.xg=[];
     const wheel=(x,z,vi,sides)=>{const b=new Build();b.car=1;for(const q of sides)wheelGeo(b,s,q,type==='moto');const h=new T.Group(),m=add(b.done(),h);h.position.set(x,s.wy,z);this.tilt.add(h);this.w.push({h,m,f:z<0,vi})};
@@ -346,11 +352,11 @@ export class Car{ // the player's detailed car
     this.sh=new T.Mesh(new T.PlaneGeometry(u.hw*(type==='moto'?2.6:3.4),u.hl*2.4).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh)}
   color(c){this.u.uCol.value.set(c)}
   fix(){if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0)}
-  dispose(){this.o.traverse(e=>{if(e.isMesh){e.geometry.dispose();if(e.material!==shadowMat)e.material.dispose()}});this.g.dispose();for(const g of this.xg||[])g.dispose()}
+  dispose(){this.o.traverse(e=>{if(e.isMesh){if(!e.geometry.userData.shared)e.geometry.dispose();if(e.material!==shadowMat)e.material.dispose()}});if(!this.g.userData.shared)this.g.dispose();if(this.gd)this.gd.dispose();for(const g of this.xg||[])g.dispose()}
 }
 /* push the body in around a point (p and d are in the car's own frame); the paint keeps its original coordinates */
 export function dent(mesh,p,d,depth,rad){
-  let g=mesh.geometry;if(!g.userData.own){const u=g.userData,o=g.attributes;g=new T.BufferGeometry();g.setAttribute('position',o.position.clone());g.setAttribute('normal',o.normal.clone());for(const k of['aO','aN','aK'])g.setAttribute(k,o[k]);g.setIndex(mesh.geometry.index);g.boundingSphere=mesh.geometry.boundingSphere.clone();g.boundingSphere.radius+=.4;g.userData={...u,own:true};mesh.geometry=g}
+  let g=mesh.geometry;if(!g.userData.own){const u=g.userData,o=g.attributes;g=new T.BufferGeometry();g.setAttribute('position',o.position.clone());g.setAttribute('normal',o.normal.clone());for(const k of['aO','aN','aK'])g.setAttribute(k,o[k]);g.setIndex(mesh.geometry.index);g.boundingSphere=mesh.geometry.boundingSphere.clone();g.boundingSphere.radius+=.4;g.userData={...u,own:true,shared:0};mesh.geometry=g}
   const P=g.attributes.position.array,O=g.attributes.aO.array,r2=rad*rad;let n=0;
   for(let i=0;i<P.length;i+=3){const x=P[i]-p.x,y=(P[i+1]-p.y)*.8,z=P[i+2]-p.z,q=x*x+y*y+z*z;if(q>r2)continue;const k=(1-q/r2)**1.5,w=k*depth*(1+.75*noise2(O[i]*7+O[i+1]*5,O[i+2]*7-O[i+1]*4,6));let a=P[i]+d.x*w,b=P[i+1]+d.y*w-w*.12,c=P[i+2]+d.z*w,ex=a-O[i],ey=b-O[i+1],ez=c-O[i+2],l=Math.hypot(ex,ey,ez),m=.42;if(l>m){a=O[i]+ex/l*m;b=O[i+1]+ey/l*m;c=O[i+2]+ez/l*m}P[i]=a;P[i+1]=b;P[i+2]=c;n++}
   if(n){g.attributes.position.needsUpdate=true;g.userData.dirty=true}return n}

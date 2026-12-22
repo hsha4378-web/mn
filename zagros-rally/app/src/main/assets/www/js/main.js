@@ -1,7 +1,7 @@
 // Free driving across the map of Kurdistan: garage, driving, traffic, navigation, money and menus.
 import {T,Gfx,THEMES,U,clamp,lerp,smooth} from './gfx.js';
 import {World,shopNames} from './world.js';
-import {Car,carGeo,truckGeo,carMat,shadowMat,dent,smoothBody,GPS} from './cars.js';
+import {Car,carGeo,truckGeo,carMat,shadowMat,dent,smoothBody,GPS,warm as shapes} from './cars.js';
 import {Phys,Vehicle,Plane,lock,rotate,unrot,R as RP} from './phys.js';
 import {People} from './people.js';
 import {Rider,spots} from './rider.js';
@@ -77,7 +77,7 @@ const inside=(x,z,e)=>[clamp(x,m.X0+e,m.X1-e),clamp(z,m.Z0+e,m.Z1-e)];
 /* aeroplanes start in the air, high enough above everything in front of them */
 function skyAt(x,z,yaw){[x,z]=inside(x,z,900);let h=-1e9;for(let i=0;i<9;i++)h=Math.max(h,m.base(x-Math.sin(yaw)*i*70,z-Math.cos(yaw)*i*70));putAt(x,h+105,z,yaw,true);veh.launch(50);veh.dead=0}
 const toRoad=()=>foot?footTo(P.x,P.z):P.c.plane?skyAt(P.x,P.z,P.x<m.X0+900?-Math.PI/2:P.x>m.X1-900?Math.PI/2:P.z<m.Z0+900?Math.PI:P.z>m.Z1-900?0:P.yaw):putAt(...lane(P.x,P.z,P.yaw));
-function repair(free){const c=free||S.test?0:Math.min(S.coins,Math.ceil(veh.dmg*160));S.coins-=c;veh.dmg=0;car.fix();save();au.sfx('buy');if(c)toast('چاک کرایەوە','−'+ku(c))}
+function repair(free){veh.dl=null;const c=free||S.test?0:Math.min(S.coins,Math.ceil(veh.dmg*160));S.coins-=c;veh.dmg=0;car.fix();save();au.sfx('buy');if(c)toast('چاک کرایەوە','−'+ku(c))}
 
 /* ── crashes ── */
 const deb=[],dG=new T.BoxGeometry(1,1,1),dM={};
@@ -88,7 +88,7 @@ function onHit(c,J,p,n,other){
   const me=c===veh&&!foot,gnd=other.t==='ground';if(me&&time<safe)return;const dv=Math.min(J/c.M,(c.v+(other.car?other.car.v:0))*1.4);/* leaning on a wall is not a crash */if(dv<.12)return;const t=c.b.translation(),q=c.b.rotation(),v=c.b.linvel(),sp=Math.hypot(v.x,v.y,v.z);
   let s=-1;if(-n.x*(t.x-p.x)-n.y*(t.y+.6-p.y)-n.z*(t.z-p.z)<0)s=1;unrot(q,p.x-t.x,p.y-t.y,p.z-t.z,Lp);unrot(q,n.x*s,n.y*s,n.z*s,Ld);
   if(me&&S.test&&!S.tst.dmg){P.sh=Math.min(1.5,P.sh+dv*.16);c.imp=(c.imp||0)+dv;c.at={x:p.x,y:p.y,z:p.z};return}const mesh=c===veh?car.mesh:c.t&&c.t.mesh,far=Math.hypot(p.x-P.x,p.z-P.z);
-  if(dv>.28&&mesh){dent(mesh,Lp,Ld,clamp(dv*.05*(gnd?.45:1)*(1-(c.c.tough||0)*.5),0,.26),clamp(.34+dv*.09,.3,1.05));c.dmg=Math.min(1,c.dmg+dv*(gnd?.006:.017)*(1-(c.c.tough||0)));
+  if(dv>.28&&mesh){const D_=[clamp(dv*.05*(gnd?.45:1)*(1-(c.c.tough||0)*.5),0,.26),clamp(.34+dv*.09,.3,1.05)],kt=c.t&&c.t.kit;dent(mesh,Lp,Ld,...D_);if(kt)dent(kt.mesh,Lp,Ld,...D_);(c.dl=c.dl||[]).push([{...Lp},{...Ld},...D_]);if(c.dl.length>26)c.dl.shift();c.dmg=Math.min(1,c.dmg+dv*(gnd?.006:.017)*(1-(c.c.tough||0)));
     const u=(c===veh?car.u:c.t.u);u.uHurt.value=clamp(c.dmg*1.25-.05,0,1);if(dv>(gnd?2.4:.7)&&Math.abs(Lp.z)>c.hl*.62){const b=u.uBrk.value,k=Lp.z<0?(Lp.x<0?'x':'y'):(Lp.x<0?'z':'w');b[k]=1;if(Math.abs(Lp.x)<.35){if(Lp.z<0)b.x=b.y=1;else b.z=b.w=1}}}
   c.imp=(c.imp||0)+dv;if(far<70){const k=Math.min(6,1+sp*dv*.4);if(!gnd||sp>6)for(let i=0;i<k;i++)sparks.add(p.x,p.y+.05,p.z,v.x*rnd(.4,.9)+rnd(-3,3),rnd(.5,5),v.z*rnd(.4,.9)+rnd(-3,3),rnd(.2,.6),rnd(.03,.09),0,[4,rnd(1.4,2.4),.5],1,14);c.at={x:p.x,y:p.y,z:p.z}}
   if(me&&veh.plane&&!veh.dead&&(veh.dmg>.8||dv>9)){veh.dead=3.2;veh.dmg=1;toast('فڕۆکەکە تێکشکا');for(let i=0;i<26;i++)smoke.add(p.x+rnd(-1,1),p.y+rnd(0,1),p.z+rnd(-1,1),rnd(-3,3),rnd(1,5),rnd(-3,3),rnd(1.2,3),1,5,i%2?[.9,.42,.1]:[.12,.12,.12],.6)}
@@ -99,7 +99,7 @@ function onHit(c,J,p,n,other){
 function fallOff(v){if(foot||act)return;act={k:'fly'};const o=car.o.position,q=[o.x,o.y+.5,o.z,P.yaw+Math.PI],a={x:v.x,z:v.z,s:Math.hypot(v.x,v.z)};later.push(()=>{rd.stand();act=null;foot=true;const t=leaveBehind(true);t.wreck=.01;veh.down=1e9;wk.put(...q);wk.y=q[1];wk.knock(a.x*.72,a.z*.72,2.4+a.s*.09,false);wk.hp-=clamp((a.s-9)*.022,0,.7);afoot()})}
 const later=[];
 /* once per frame: one sound and one burst for everything that happened */
-function impacts(){while(later.length)later.pop()();for(const c of ph.cars){if(!c.imp)continue;const dv=c.imp,me=c===veh&&!foot;c.imp=0;const mesh=c===veh?car.mesh:c.t&&c.t.mesh;if(mesh)smoothBody(mesh);const d=Math.hypot(c.b.translation().x-P.x,c.b.translation().z-P.z);if(d>80)continue;
+function impacts(){while(later.length)later.pop()();for(const c of ph.cars){if(!c.imp)continue;const dv=c.imp,me=c===veh&&!foot;c.imp=0;const mesh=c===veh?car.mesh:c.t&&c.t.mesh;if(mesh)smoothBody(mesh);if(c.t&&c.t.kit){smoothBody(c.t.kit.mesh);c.t.kit.sync()}const d=Math.hypot(c.b.translation().x-P.x,c.b.translation().z-P.z);if(d>80)continue;
     if(time-(c.sn||-1)>.13&&dv>.25){c.sn=time;au.sfx('hit',clamp((dv-.2)/6,0,1)*(me?1:clamp(1-d/80,0,1)));if(me)buzz(clamp(dv*30,15,250))}
     if(dv>2.2&&c.at&&time-(c.sc||-9)>.5){c.sc=time;const v=c.b.linvel();scrap(c.at,v,'#'+(c===veh?car.u:c.t.u).uCol.value.getHexString(),Math.min(7,2+dv|0));for(let i=0;i<16;i++)sparks.add(c.at.x,c.at.y+.4,c.at.z,v.x*.5+rnd(-5,5),rnd(1,6),v.z*.5+rnd(-5,5),rnd(.5,1.1),rnd(.03,.07),0,[1.3,1.5,1.7],.9,14);for(let i=0;i<7;i++)smoke.add(c.at.x,c.at.y+.3,c.at.z,rnd(-2,2),rnd(.4,1.6),rnd(-2,2),rnd(.6,1.4),.6,2.4,[.42,.4,.37],.35)}}}
 /* lamp posts, poles and boards give way when hit hard enough */
@@ -116,17 +116,19 @@ function bits(dt){for(const L of[deb,falls])for(let i=L.length-1;i>=0;i--){const
 const TT=['sedan','hatch','suv','pick','van','truck','taxi','sedan','hatch','taxi','pick','suv','sedan','truck','hatch','van'],TG={},TC=['#d8dade','#9aa0a6','#20242a','#7a1420','#1f3f77','#e6e1d3','#4c5a4a','#b9b4a8'],TM={sedan:1450,hatch:1150,suv:2000,pick:2050,van:2100,truck:7500,taxi:1450};
 const tgeo=k=>TG[k]||(TG[k]=k==='truck'?truckGeo():carGeo(k,0,true)),tr=[];
 function makeTraffic(){[...TT,'sedan','hatch','taxi','pick','sedan','suv','hatch','van','taxi','sedan'].forEach((k,n)=>{const t=k==='taxi'?'sedan':k,G=tgeo(t),mt=carMat(G,t,k==='taxi'?'#f2a80c':pick(TC),k==='taxi'?1:0),o=new T.Group(),mesh=new T.Mesh(G,mt);mesh.castShadow=mesh.receiveShadow=true;o.add(mesh);const s=new T.Mesh(new T.PlaneGeometry(G.userData.hw*2.8,G.userData.hl*2.4).rotateX(-Math.PI/2),shadowMat);s.position.y=.03;s.renderOrder=2;o.add(s);o.visible=false;g.scene.add(o);tr.push({k,o,mesh,G,m:mt,u:mt.userData.u,hw:G.userData.hw,hl:G.userData.hl,on:false,x:0,z:0,y:0});if(n>=TT.length){tr[n].pk=true;PK.push(tr[n])}})}
-function freeT(t){t.on=false;if(t.car){t.gone=true;t.v.t=null;scrapCar(t.car,t.v);return}t.hold=0;t.o.visible=false;if(t.v){ph.del(t.v);t.v=null}if(t.mesh.geometry!==t.G){t.mesh.geometry.dispose();t.mesh.geometry=t.G}t.u.uHurt.value=0;t.u.uBrk.value.set(0,0,0,0)}
+function freeT(t){t.on=false;kitOff(t);if(t.car){t.gone=true;t.v.t=null;scrapCar(t.car,t.v);return}t.hold=0;t.o.visible=false;if(t.v){ph.del(t.v);t.v=null}if(t.mesh.geometry!==t.G){t.mesh.geometry.dispose();t.mesh.geometry=t.G}t.u.uHurt.value=0;t.u.uBrk.value.set(0,0,0,0)}
 const A={},B={},C_={};
 /* is the player about to touch this car? */
 function touch(t,dx,dz,pt,pv,pfx,pfz){const rv=Math.hypot(pv.x-dx*t.sp,pv.z-dz*t.sp),pad=.3+rv*.035;if(rv<=.7||Math.abs(pt.y-t.y)>=2.5)return false;for(const a of[-1,-.5,0,.5,1])for(const b of[-1,1]){const x=pt.x+pfx*a*veh.hl-pfz*b*veh.hw-t.x,z=pt.z+pfz*a*veh.hl+pfx*b*veh.hw-t.z,f=x*dx+z*dz,s=-x*dz+z*dx;if(Math.abs(f)<t.hl+pad&&Math.abs(s)<t.hw+pad)return true}return false}
 /* do two vehicles overlap? (outline of each against the box of the other) */
 function hits(t,dx,dz,o){for(const[a,ax,az,b,bx,bz]of[[t,dx,dz,o,o.hx,o.hz],[o,o.hx,o.hz,t,dx,dz]])for(const i of[-1,-.5,0,.5,1])for(const j of[-1,1]){const x=b.x+bx*i*b.hl-bz*j*b.hw-a.x,z=b.z+bz*i*b.hl+bx*j*b.hw-a.z;if(Math.abs(x*ax+z*az)<a.hl+.12&&Math.abs(-x*az+z*ax)<a.hw+.12)return true}return false}
 /* cars that stand at the kerb: the closest places get a real car */
-const PK=[],pkGone=new Map();let pkT=0;
+const PK=[],pkGone=new Map(),pkAt=new Map(),TRY=[[0,0],[.5,0],[-.5,0],[0,-.7],[0,-1.4],[.5,-.7],[-.5,-.7],[0,-2.1],[.5,-1.4],[-.5,-1.4],[0,.7],[0,-2.8]];let pkT=0;
+/* the place itself or one a step aside, where the car touches no wall, gate, post or tree; null = no room */
+function pkRoom(id,x,z,yaw){let r=pkAt.get(id);if(r!==undefined)return r;r=null;const y=m.surface(x,z,1e4).h,c=Math.cos(yaw),s=Math.sin(yaw),cs=FT.cars;FT.cars=[];for(const[a,b]of TRY){const X=x+c*a-s*b,Z=z-s*a-c*b;if(FT.room(X,Z,yaw,.98,2.38,y)){r=[X,Z];break}}FT.cars=cs;let all=true;for(const a of[-4,4])for(const b of[-4,4])if(!w.tiles.has('t'+Math.floor((x+a)/256)+'_'+Math.floor((z+b)/256)))all=false;if(all)pkAt.set(id,r);return r}
 function standAt(t,x,z,yaw){const dx=-Math.sin(yaw),dz=-Math.cos(yaw);t.x=x;t.z=z;t.y=m.surface(x,z,1e4).h;t.sp=0;t.on=true;t.wreck=0;t.c=null;t.nextE=null;t.e=null;t.o.visible=true;t.u.uInd.value=0;t.v=new Vehicle(ph,t.G.userData.s,t.hw,t.hl,{m:TM[t.k],stiff:90,gr:.95},x,t.y+.05,z,0,false);t.v.t=t;placeT(t,dx,dz)}
-function parked(dt){if((pkT-=dt)>0)return;pkT=.4;const L=[],R=[70,95,130][qual];for(const o of w.tiles.values()){const p=o.r.park;if(!p||!p.length||P.x<o.r.X-R||P.z<o.r.Z-R||P.x>o.r.X+256+R||P.z>o.r.Z+256+R)continue;for(let i=0;i<p.length;i+=5){const d=Math.hypot(p[i]-P.x,p[i+2]-P.z),id=o.r.key+'_'+i;if(d<R&&time-(pkGone.get(id)??-1e3)>150)L.push([d,id,p[i],p[i+2],p[i+3],p[i+4]])}}
-  const have=new Set(PK.filter(t=>t.on).map(t=>t.id));L.sort((a,b)=>a[0]-b[0]);for(const[d,id,x,z,yaw,k]of L.slice(0,PK.length)){if(have.has(id))continue;let t=PK.find(t=>!t.on&&(t.k==='taxi')===!!k)||PK.find(t=>!t.on);if(!t){t=PK.filter(t=>t.on&&!t.wreck).sort((a,b)=>Math.hypot(b.x-P.x,b.z-P.z)-Math.hypot(a.x-P.x,a.z-P.z))[0];if(!t||Math.hypot(t.x-P.x,t.z-P.z)<d+12)break;freeT(t)}if(d<7||tr.some(o=>o.on&&Math.hypot(o.x-x,o.z-z)<4.6))continue;t.id=id;if(t.k!=='taxi')t.u.uCol.value.set(TC[Math.floor(m.h2(x|0,z|0,9)*TC.length)]);standAt(t,x,z,yaw)}
+function parked(dt){if((pkT-=dt)>0)return;pkT=.4;const L=[],R=[70,95,130,150][qual];for(const o of w.tiles.values()){const p=o.r.park;if(!p||!p.length||P.x<o.r.X-R||P.z<o.r.Z-R||P.x>o.r.X+256+R||P.z>o.r.Z+256+R)continue;for(let i=0;i<p.length;i+=5){const d=Math.hypot(p[i]-P.x,p[i+2]-P.z),id=o.r.key+'_'+i;if(d<R&&time-(pkGone.get(id)??-1e3)>150)L.push([d,id,p[i],p[i+2],p[i+3],p[i+4]])}}
+  const have=new Set(PK.filter(t=>t.on).map(t=>t.id));L.sort((a,b)=>a[0]-b[0]);let n=0;for(const[d,id,x0,z0,yaw,k]of L){if(n>=PK.length)break;const at=pkRoom(id,x0,z0,yaw);if(!at)continue;n++;if(have.has(id))continue;const[x,z]=at;let t=PK.find(t=>!t.on&&(t.k==='taxi')===!!k)||PK.find(t=>!t.on);if(!t){t=PK.filter(t=>t.on&&!t.wreck).sort((a,b)=>Math.hypot(b.x-P.x,b.z-P.z)-Math.hypot(a.x-P.x,a.z-P.z))[0];if(!t||Math.hypot(t.x-P.x,t.z-P.z)<d+12)break;freeT(t)}if(d<7||tr.some(o=>o.on&&Math.hypot(o.x-x,o.z-z)<4.6))continue;t.id=id;if(t.k!=='taxi')t.u.uCol.value.set(TC[Math.floor(m.h2(x|0,z|0,9)*TC.length)]);standAt(t,x,z,yaw)}
   for(const t of PK)if(t.on&&t.wreck)pkGone.set(t.id,time)}
 const laneO=(e,l)=>m.city?e.hw*(e.one?(l?.46:-.46):e.k>2?.47:.36):e.k===4?(l?5.5:2.1):e.hw*.47;
 function pose(t,s,out){m.along(t.e,s,out);const dx=out.tx*t.dir,dz=out.tz*t.dir,o=t.lo;out.X=out.x-dz*o;out.Z=out.z+dx*o;out.dx=dx;out.dz=dz;return out}
@@ -164,7 +166,7 @@ function traffic(dt){
     if(D<22&&(!foot||t.sp>.5)&&touch(t,dx,dz,pt,pv,pfx,pfz)){wreckT(t);if(foot&&veh.t&&!veh.t.wreck)wreckT(veh.t,{x:0,y:0,z:0})}
     for(const o of tr)if(!t.wreck&&o!==t&&o.on&&(o.wreck||o.car)&&Math.abs(o.x-t.x)+Math.abs(o.z-t.z)<16&&(o.v.v>1.5&&Math.hypot(o.x-t.x,o.z-t.z)<t.hl+o.hl*.8||t.sp>.3&&Math.abs(o.y-t.y)<2.5&&hits(t,dx,dz,o)))wreckT(t);
   }
-  const N=S.test?[0,6,[9,13,16][qual],16][S.tst.tr]:[9,13,16][qual];let n=0;for(const t of tr)if(t.on&&!t.pk)n++;if(m.city)parked(dt);if(n<N&&Math.random()<dt*9)spawnT(false)
+  const n_=[9,13,16,16][qual],N=S.test?[0,6,n_,16][S.tst.tr]:n_;let n=0;for(const t of tr)if(t.on&&!t.pk)n++;if(m.city)parked(dt);if(n<N&&Math.random()<dt*9)spawnT(false)
 }
 
 /* ── money on the road, towns, trips ── */
@@ -246,8 +248,17 @@ function boxes(skip){const L=[];for(const t of tr)if(t.on&&t.car!==skip&&Math.ab
 let near_=null,nearT=0;
 function nearCar(){let b=null,bd=1.9;for(const t of tr){if(!t.on||Math.abs(t.y-P.y)>1.7||Math.abs(t.x-P.x)+Math.abs(t.z-P.z)>15||t.wreck&&t.v.up<.55&&!t.v.c.bike)continue;const dx=P.x-t.x,dz=P.z-t.z,f=dx*t.hx+dz*t.hz,s=-dx*t.hz+dz*t.hx,d=Math.hypot(Math.max(0,Math.abs(f)-t.hl),Math.max(0,Math.abs(s)-t.hw))-(t.sp>.5?1.9:0);if(d<bd){bd=d;b=t}}return b}
 function getIn(){const t=near_;if(!foot||act||mode!=='run'||wk.st!=='foot'||wk.air||!t||!t.on)return;act={k:'go',T:t,t:0,st:0};t.hold=time+30}
+/* the nearest cars are complete ones: seats, clear glass, turning wheels and somebody at the wheel */
+const KF={},redent=(a,L)=>{if(!L||!L.length)return;for(const d of L)dent(a.mesh,...d);smoothBody(a.mesh);if(a.sync)a.sync()};let kT=0;
+function kitOn(t){let a=(KF[t.k]=KF[t.k]||[]).pop();if(!a){a=new Car(t.k==='taxi'?'sedan':t.k,'#888',t.k==='taxi'?1:0,1);a.k=t.k;g.scene.add(a.o)}t.kit=a;a.o.visible=true;t.o.visible=false;a.u.uCol.value.copy(t.u.uCol.value);a.rot=0;a.st_=0;a.py=null;redent(a,t.v.dl);if(!t.pk&&!t.empty){const p=TOWN.body(null,t.x,t.y,t.z,0);if(p){t.dr=new Rider(PP,p);t.dr.sit(a)}}kitPose(t,0)}
+function kitOff(t){const a=t.kit;if(!a)return;t.kit=null;if(t.dr){PP.del(t.dr.p);t.dr=null}a.fix();a.sync();a.o.visible=false;KF[a.k].push(a);t.o.visible=t.on&&!t.car}
+function kitPose(t,dt){const a=t.kit,u=a.u,q=t.u;a.o.position.copy(t.o.position);a.o.quaternion.copy(t.o.quaternion);for(const k of['uLite','uBrake','uInd','uHurt'])u[k].value=q[k].value;u.uBrk.value.copy(q.uBrk.value);t.o.visible=false;
+  if(t.wreck)wheels(a,t.v,0,dt);else{const s=a.g.userData.s,y=Math.atan2(-t.hx,-t.hz),w=a.py===null||dt<=0?0:angD(y-a.py)/dt;a.py=y;a.st_=lerp(a.st_,t.sp>.4?clamp(Math.atan(w*2.7/Math.max(t.sp,1.5)),-.6,.6):0,Math.min(1,dt*7));a.rot=(a.rot+t.sp*dt/s.wR)%6.2832;for(const k of a.w){k.h.position.y=s.wy;k.m.rotation.x=-a.rot;k.h.rotation.y=k.f?a.st_:0}}
+  u.uGa.value.set(t.sp/66.7,t.pk||t.empty?0:.1+t.sp/60);a.sync(clamp(a.st_*4,-2.4,2.4));a.o.updateMatrixWorld(true);if(t.dr){t.dr.rot=clamp(a.st_*4,-2.4,2.4);t.dr.thr=t.sp>1?.4:0;t.dr.brk=q.uBrake.value;t.dr.update(dt)}}
+function kits(dt){if((kT-=dt)<0){kT=.18;const R=[0,14,20,27][qual],M=[0,2,4,7][qual],L=[];if(M)for(const t of tr)if(t.on&&!t.car){const d=Math.hypot(t.x-P.x,t.z-P.z)-t.hl*.6;if(d<(t.kit?R+7:R))L.push([d-(t.kit?3:0),t])}L.sort((a,b)=>a[0]-b[0]);const W=new Set(L.slice(0,M).map(a=>a[1]));for(const t of tr)if(t.kit&&!W.has(t))kitOff(t);for(const t of W)if(!t.kit){kitOn(t);break}}
+  for(const t of tr)if(t.kit)kitPose(t,dt)}
 /* somebody else's car becomes a full one with a door, an inside and an engine; its driver gets out first */
-function real(t){const k=t.k,a=new Car(k==='taxi'?'sedan':k,'#'+t.u.uCol.value.getHexString(),k==='taxi'?1:0);a.k=k;g.scene.add(a.o);const p=t.o.position,q=t.o.quaternion;a.o.position.copy(p);a.o.quaternion.copy(q);a.o.updateMatrixWorld(true);const G=a.g.userData,b=new Vehicle(ph,G.s,G.hw,G.hl,specOf(k,G),p.x,p.y,p.z,0,false);b.b.setTranslation({x:p.x,y:p.y,z:p.z},false);b.b.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);b.dmg=t.v.dmg;a.u.uHurt.value=t.u.uHurt.value;a.u.uBrk.value.copy(t.u.uBrk.value);wheels(a,b,0,1);const n=asT(a,b),who=!t.pk&&!t.empty;if(t.pk)pkGone.set(t.id,time+1e5);freeT(t);tr.push(n);if(who)n.crew=TOWN.leave(a,null,()=>{n.crew=null});return n}
+function real(t){const k=t.k,a=new Car(k==='taxi'?'sedan':k,'#'+t.u.uCol.value.getHexString(),k==='taxi'?1:0);a.k=k;g.scene.add(a.o);const p=t.o.position,q=t.o.quaternion;a.o.position.copy(p);a.o.quaternion.copy(q);a.o.updateMatrixWorld(true);const G=a.g.userData,b=new Vehicle(ph,G.s,G.hw,G.hl,specOf(k,G),p.x,p.y,p.z,0,false);b.b.setTranslation({x:p.x,y:p.y,z:p.z},false);b.b.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);b.dmg=t.v.dmg;a.u.uHurt.value=t.u.uHurt.value;a.u.uBrk.value.copy(t.u.uBrk.value);redent(a,b.dl=t.v.dl);wheels(a,b,0,1);const n=asT(a,b),who=!t.pk&&!t.empty,dr=t.dr;t.dr=null;if(t.pk)pkGone.set(t.id,time+1e5);freeT(t);tr.push(n);if(who)n.crew=TOWN.leave(a,null,()=>{n.crew=null},dr);else if(dr)PP.del(dr.p);return n}
 function goIn(dt){const A=act;let t=A.T;A.t+=dt;const stand=()=>{const e=Math.atan2(t.x-wk.x,t.z-wk.z),f=angD(e-wk.yaw);wk.yaw=angD(wk.yaw+clamp(f,-6*dt,6*dt));wk.step(dt,0,0,0,false)};if(!t.on||A.t>16){act=null;return}
   if(Math.hypot(inp.sx,inp.sy)>.5&&A.t>.6||inp.j){t.hold=0;act=null;return}
   if(!t.car){if(t.sp>.25||t.wreck&&t.v.v>.6){if(Math.hypot(t.x-P.x,t.z-P.z)>24){act=null;t.hold=0;return}stand();return}t=A.T=real(t);A.t=0}
@@ -364,7 +375,7 @@ $('mj').onclick=()=>{const t=sel;if(!t)return;nav=null;$('nav').hidden=true;cons
 let busyMap=false;
 async function switchMap(k,at){if(busyMap)return;busyMap=true;const go=mode==='run'||mapFrom==='run'&&mode==='map';$('veil').textContent=k?`بەرەو ${MAPS[k].n}…`:'نەخشەی کوردستان…';$('veil').className='on';mode='load';keep();nav=null;$('nav').hidden=true;sel=null;await new Promise(y=>setTimeout(y,60));
   try{for(const q of tr)if(q.on)freeT(q);TOWN.clear();for(const L of[deb,falls])while(L.length)kill(L.pop());await w.load(()=>{},k?k+'/':'')}catch(e){$('veil').textContent='نەخشەکە نەکرایەوە';busyMap=false;throw e}
-  for(const c of ph.fix.values()){ph.own.delete(c.handle);ph.w.removeCollider(c,false)}ph.fix.clear();m=w.m;ph.m=m;TOWN.fresh=1;act=null;S.map=k;edgeBox();got.clear();hg.clear();pkGone.clear();inTown=null;for(const i in L)delete L[i];cityUI();
+  for(const c of ph.fix.values()){ph.own.delete(c.handle);ph.w.removeCollider(c,false)}ph.fix.clear();m=w.m;ph.m=m;TOWN.fresh=1;act=null;S.map=k;edgeBox();got.clear();hg.clear();pkGone.clear();pkAt.clear();inTown=null;for(const i in L)delete L[i];cityUI();
   const p=at||start0();mount(S.car,...lane(p[0],p[1],p[2]));if(P.c.plane&&go)skyAt(P.x,P.z,P.yaw);w.near=1;hold_=1;keep();busyMap=false;au.pause(false);if(go){mode='run';screen('hud')}else if(mapFrom==='menu'&&at!==undefined)start();else toMenu();P.fresh=1}
 const start0=()=>{const p=m.city?S.cpos[S.map]:S.pos;if(p&&p[0]>m.X0+150&&p[0]<m.X1-150&&p[1]>m.Z0+150&&p[1]<m.Z1-150)return p;return m.city?[m.towns[0][1],m.towns[0][2]]:[m.CIT.x+60,m.CIT.z]};
 const enter=k=>switchMap(k,ENTER[k]),ENTER={sirwan:[-215,-385,2.65]};
@@ -437,7 +448,7 @@ function tick(dt){
   if(mode==='pause'||mode==='map'||mode==='load'||busyMap)return;time+=dt;U.uTime.value=time%2000;weather(dt);
   if(hold_){w.update(P.x,P.z,true);hold_+=dt;if(hold_>1.5&&!w.near&&w.want.length<14||hold_>8){hold_=0;$('veil').className='';for(let i=0;i<30;i++)spawnT(true)}else{if(!veh.plane&&!foot)ph.step(dt);place(dt);camera(dt);lights(dt);PP.update(dt,cam,qual);return}}
   if(mode==='run')foot?stroll(dt):drive(dt);else{veh.in.hb=1;veh.in.th=veh.in.br=veh.in.st=0;ph.patch(P.x,P.z);ph.step(dt)}
-  place(dt);traffic(dt);folk(dt);impacts();bits(dt);coins();
+  place(dt);traffic(dt);folk(dt);impacts();kits(dt);bits(dt);coins();
   if(mode==='run'){if(!foot)trails(dt);places();navUp(dt);camera(dt);hud(dt);if((sv+=dt)>12){sv=0;keep()}
     if(foot)au.engine({rpm:0,load:0,v:0,skid:0,nos:0,rain:U.uWet.value>.5&&U.uSnow.value<.5,tun:0,on:0});else au.engine({rpm:clamp((veh.rpm-600)/6700,0,1),load:veh.thr||0,v:clamp(veh.v/85,0,1),skid:clamp(veh.slip*(veh.w[2].k?.5:1)+(P.rough||0)*.25,0,1),nos:veh.nosOn,rain:U.uWet.value>.5&&U.uSnow.value<.5,tun:0,on:1,p:P.c.bike?1.35:P.c.plane?.72:car.k==='truck'?.58:car.k==='van'||car.k==='pick'?.8:1});const gw=(m.ground(P.x,P.z),m.G.riv);au.amb({on:1,in:!foot&&!P.c.bike,day:1-U.uNight.value,night:clamp(U.uNight.value*1.4-.4,0,1),rain:clamp(U.uWet.value*1.6-.6,0,1)*(1-U.uSnow.value),snow:U.uSnow.value,up:!foot&&veh.plane?clamp(veh.alt/60,0,1):0,v:foot?0:clamp(veh.v/40,0,1),stream:gw<60&&!(veh.plane&&!foot&&veh.alt>40)?(1-Math.max(0,gw)/60)**2:0},dt);if(P.c.plane)hoops();else hoopM.visible=false}else{menuCam(dt);hoopM.visible=false;au.amb({on:0,in:0,night:0,rain:0,snow:0,up:0,v:0,stream:0},0)}
   lights(dt);smoke.up(dt);sparks.up(dt);w.update(P.x,P.z,false);PP.update(dt,cam,qual)}
@@ -449,7 +460,8 @@ function loop(t){requestAnimationFrame(loop);const ms=t-last;last=t;const dt=Mat
   try{const f=Promise.all(['700 20px Marhey','500 20px Vazirmatn','800 20px Vazirmatn'].map(f=>document.fonts.load(f,'ڕێگا'))).catch(()=>{});
     if(!S.v3){S.v3=1;S.map='sirwan'}await Promise.all([w.load(v=>bar(v*.45),S.map?S.map+'/':''),PP.load(['m1'])]);m=w.m;me=PP.add('m1');me.me=1;rd=new Rider(PP,me);wk=new Walker(PP,me,rd,FT);rd.gy=(x,z,y)=>{FT.at(x,z);return FT.floor(x,z,y,.7)};wk.snd=(k,n)=>snd3(k,n);ph=await Phys.make(m);ph.onHit=onHit;await f;shopNames();bar(.55);edgeBox();makeTraffic();setTheme(S.theme>=0?S.theme:[1,0,1][Math.random()*3|0]);
     cityUI();const p=start0();if(!own(S.car))S.car='coupe';mount(S.car,...lane(p[0],p[1],p[2]));quality();
-    for(let i=0;i<260;i++){w.update(P.x,P.z,true);const n=w.left||0;bar(.55+.4*clamp(1-n/60,0,1));if(i>4&&w.ready()&&!w.pend.size)break;await new Promise(r=>setTimeout(r,25))}w.gr.visible=qual>0;
+    const SH=['sedan','hatch','suv','pick','van','truck'].flatMap(k=>[[k,0],[k,1]]);
+    for(let i=0;i<260;i++){if(SH.length)shapes(...SH.shift());w.update(P.x,P.z,true);const n=w.left||0;bar(.55+.4*clamp(1-n/60,0,1));if(i>4&&w.ready()&&!w.pend.size)break;await new Promise(r=>setTimeout(r,25))}for(const q of SH)shapes(...q);w.gr.visible=qual>0;
     toMenu();tick(.016);for(const t of tr)t.o.visible=true;rain.visible=snow.visible=true;g.render();for(const t of tr)t.o.visible=t.on;$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);crowd();if(!window.NOLOOP)requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)})}
   catch(e){const q=$('load').querySelector('p');q.textContent='هەڵە: '+(e&&e.message||e);throw e}})();
-window.Z={get P(){return P},get veh(){return veh},get car(){return car},get mode(){return mode},get nav(){return nav},get ph(){return ph},get m(){return m},get sel(){return sel},get qual(){return qual},g,w,S,tick,start,toMenu,view,setTheme,setNav,travel,putAt,lane,mapOpen,mapDraw,mv,pickTown,U,THEMES,inp,tr,cam,deb,falls,marks,smoke,th,resize,repair,save,skyAt,toRoad,helper,setQ(q){qual=q;quality();resize()},get fps(){return[ft,qual,autoS]},get me(){return me},get wk(){return wk},get rd(){return rd},get foot(){return foot},get act(){return act},get near(){return near_},get fy(){return fy},set fy(v){fy=v},get fp(){return fp},set fp(v){fp=v},PP,FT,TOWN,getIn,getOut,footTo,crowd,mount,perf,wreckT,spawnT,switchMap,enter,leave,testOpen,dummy,PK,mirror,get busy(){return busyMap||hold_}};
+window.Z={get P(){return P},get veh(){return veh},get car(){return car},get mode(){return mode},get nav(){return nav},get ph(){return ph},get m(){return m},get sel(){return sel},get qual(){return qual},g,w,S,tick,start,toMenu,view,setTheme,setNav,travel,putAt,lane,mapOpen,mapDraw,mv,pickTown,U,THEMES,inp,tr,cam,deb,falls,marks,smoke,th,resize,repair,save,skyAt,toRoad,helper,setQ(q){qual=q;quality();resize()},get fps(){return[ft,qual,autoS]},get me(){return me},get wk(){return wk},get rd(){return rd},get foot(){return foot},get act(){return act},get near(){return near_},get fy(){return fy},set fy(v){fy=v},get fp(){return fp},set fp(v){fp=v},PP,FT,TOWN,getIn,getOut,footTo,crowd,mount,perf,kits,wreckT,spawnT,switchMap,enter,leave,testOpen,dummy,PK,mirror,get busy(){return busyMap||hold_}};

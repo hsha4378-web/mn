@@ -10,6 +10,10 @@ export class Feet{
   at(x,z){const q=this.q;let n=0;const k=key(Math.floor(x/CELL),Math.floor(z/CELL));for(const o of this.w.tiles.values()){const r=o.r;if(!r.fs||x<r.X-34||z<r.Z-34||x>r.X+290||z>r.Z+290)continue;const l=this.grid(o).get(k),F=r.fs;if(l)for(const i of l){if(n>=250)break;q.set(F.subarray(i,i+8),n*8);n++}}
     for(const c of this.cars){if(Math.abs(c[0]-x)>7||Math.abs(c[1]-z)>7||n>=258)continue;q.set(c,n*8);n++}this.n=n}
   in(i,x,z,m){const q=this.q,dx=x-q[i],dz=z-q[i+1],c=q[i+4],s=q[i+5];if(c>1.5)return Math.hypot(dx,dz)<q[i+2]+m;return Math.abs(c*dx-s*dz)<q[i+2]+m&&Math.abs(s*dx+c*dz)<q[i+3]+m}
+  /* is there room for a car on this spot? (its box against everything solid that is higher than a kerb) */
+  room(x,z,yaw,hw,hl,y){const c=Math.cos(yaw),s=Math.sin(yaw),q=this.q;for(const e of[-.9,0,.9]){this.at(x+s*e*hl,z+c*e*hl);for(let k=0;k<this.n;k++){const i=k*8;if(q[i+7]<y+.13||q[i+6]>y+1.6)continue;const dx=q[i]-x,dz=q[i+1]-z,u=c*dx-s*dz,v=s*dx+c*dz;
+      if(q[i+4]>1.5){if(Math.hypot(u-clamp(u,-hw,hw),v-clamp(v,-hl,hl))<q[i+2])return false;continue}
+      const C=q[i+4],S=q[i+5],a=Math.abs(c*C+s*S),b=Math.abs(c*S-s*C),X=q[i+2],Z=q[i+3];if(Math.abs(u)<hw+a*X+b*Z&&Math.abs(v)<hl+b*X+a*Z&&Math.abs(C*dx-S*dz)<X+a*hw+b*hl&&Math.abs(S*dx+C*dz)<Z+b*hw+a*hl)return false}}return true}
   /* highest thing under a point that can be stood on */
   floor(x,z,y,up=STEP){let h=this.w.m.foot(x,z,y+1);const q=this.q;for(let k=0;k<this.n;k++){const i=k*8;if(q[i+7]<=y+up&&q[i+7]>h&&this.in(i,x,z,.1))h=q[i+7]}return h}
   /* lowest thing above the head */
