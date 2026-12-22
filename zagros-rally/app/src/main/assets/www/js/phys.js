@@ -19,7 +19,7 @@ export class Phys{
   constructor(map){this.m=map;const w=this.w=new R.World({x:0,y:-GR,z:0});w.timestep=DT;w.integrationParameters.numSolverIterations=6;this.eq=new R.EventQueue(true);this.cars=new Set();this.own=new Map();this.acc=0;this.wet=0;this.snow=0;this.fix=new Map();this.hits=[];
     this.pt={x:1e9,z:1e9,c:null};this.gb=w.createRigidBody(R.RigidBodyDesc.fixed())}
   /* solid ground under the car, for bodies that roll over or leave the road */
-  patch(x,z){const p=this.pt;if(Math.hypot(x-p.x,z-p.z)<26)return;const st=4,n=30,X=Math.round(x/st)*st,Z=Math.round(z/st)*st,h=new Float32Array((n+1)*(n+1));for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const a=X+(i-n/2)*st,b=Z+(j-n/2)*st;h[i*(n+1)+j]=this.m.surface(a,b,1e4).h-.04}
+  patch(x,z){const p=this.pt;if(Math.hypot(x-p.x,z-p.z)<26)return;const st=4,n=30,X=Math.round(x/st)*st,Z=Math.round(z/st)*st,h=new Float32Array((n+1)*(n+1));for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const a=X+(i-n/2)*st,b=Z+(j-n/2)*st;h[i*(n+1)+j]=this.m.surface(a,b,1e4,1).h-.04}
     if(p.c)this.w.removeCollider(p.c,false);p.c=this.w.createCollider(R.ColliderDesc.heightfield(n,n,h,{x:n*st,y:1,z:n*st}).setTranslation(X,0,Z).setFriction(.7).setCollisionGroups(grp(G_GND,0xffff)),this.gb);p.x=X;p.z=Z;this.own.set(p.c.handle,{t:'ground'})}
   /* walls, rails, trees and rocks near the car */
   solids(tiles,x,z){const RR=70;for(const[k,c]of this.fix)if(Math.hypot(k[0]-x,k[2]-z)>RR+35||k.gone){this.own.delete(c.handle);this.w.removeCollider(c,false);this.fix.delete(k)}
@@ -68,7 +68,7 @@ export class Vehicle{
       this.nosOn=!!(I.n&&this.nos>0&&thr>.2&&!this.rev);if(this.nosOn)this.nos=Math.max(0,this.nos-dt*.17/(c.nos||1));else this.nos=Math.min(1,this.nos+dt*.022);
       if(this.sh<=0&&n<7700&&this.on)Td=this.Tm*this.tc(fr)*thr*rt_*dir*hurt*(this.nosOn?1.55:1)*.92/nd*(I.hb||this.rev?1:1-.8*smooth(.07,.3,Math.abs(vf>5?Math.atan2(vs,vf):0)));if(thr<.03&&!brk&&Math.abs(vf)>1)Td=-Math.sign(vf)*this.Tm*.09*rt_/nd;this.thr=thr;this.brk=brk}
     /* wheels */
-    const nh=map.surface(t.x,t.z,t.y+1.2).h,e=.9,ha=map.surface(t.x+e,t.z,t.y+1.2).h,hb=map.surface(t.x,t.z+e,t.y+1.2).h;let nx=nh-ha,ny=e,nz=nh-hb,nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;let on=0,sm=0,steep=0;const wt=map.water(t.x,t.z);this.deep=wt>t.y+.35;
+    /* the slope of the ground without its kerbs: those are felt by each wheel */const nh=map.surface(t.x,t.z,t.y+1.2,1).h,e=.9,ha=map.surface(t.x+e,t.z,t.y+1.2,1).h,hb=map.surface(t.x,t.z+e,t.y+1.2,1).h;let nx=nh-ha,ny=e,nz=nh-hb,nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;let on=0,sm=0,steep=0;const wt=map.water(t.x,t.z);this.deep=wt>t.y+.35;
     for(let i=0;i<4;i++){const k=this.w[i];rot(q,k.x,k.y,k.z,A);const ax=t.x+A.x,ay=t.y+A.y,az=t.z+A.z,S=map.surface(ax,az,ay+.6),h=S.h;let len=up.y>.25?(ay-h)/up.y*ny-k.R:9;const L0=this.L0;k.on=len<L0;k.px=ax;k.pz=az;k.py=h;
       if(!k.on||up.y<.25){k.len+=(L0-k.len)*Math.min(1,dt*20);k.c=0;k.fz=0;k.sl=0;k.o+=dt*(Td*wd[i]/this.wI);k.o*=1-dt*(brk||I.hb&&!k.f?20:.4);k.a+=k.o*dt;continue}
       on++;const cp=Math.min(L0-len,L0+.12),ot=this.w[i^1],rate=(cp-k.c)/dt;k.c=cp;k.len=Math.max(len,.03);let fz=this.k*cp+clamp(rate,-3,3)*this.d*(rate>0?.8:1.15)+(cp-(ot.on?ot.c:0))*this.k*(k.f?.34:.22);if(cp>L0-.04)fz+=(cp-L0+.04)*this.k*9;fz=clamp(fz,0,m*GR*2.6);k.fz=fz;if(ny<.8)steep=1;

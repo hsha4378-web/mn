@@ -49,6 +49,7 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  else if(K==2){diffuseColor.rgb=vec3(.86);gR=.3;gEm=vC.rgb*vC.rgb*9.*smoothstep(.35,.9,uNight);}
  else if(K==3){vec4 t=texture2D(tS,vU);diffuseColor.rgb=t.rgb*(1.-.2*uWet);gR=.42;gEm=t.rgb*(.03+.75*smoothstep(.35,.9,uNight));}
  else if(K==4){/* inside a shop */vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb;vec3 tint=vC.rgb*vC.rgb*2.;c*=tint;diffuseColor.rgb=c;gR=.8;gE=.55;gEm=c*vec3(1.,.95,.84)*(.12+.62*smoothstep(.35,.9,uNight));}
+ else if(K==8){/* a net: threads close by, a haze of dots further away */vec2 p=vU/.115,w=fwidth(p),a=abs(fract(p)-.5),l=smoothstep(vec2(.45)-w,vec2(.47)+w,a);float c=mix(max(l.x,l.y),.2,clamp(max(w.x,w.y)*1.8-.25,0.,1.));if(c<=.02+.96*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;diffuseColor.rgb=vC.rgb*vC.rgb*1.5;gR=.8;gM=0.;}
  else if(K==7){/* clear glass over a shop front */discard;}
  }`,
  rough:'roughnessFactor=gR;metalnessFactor=gM;',
