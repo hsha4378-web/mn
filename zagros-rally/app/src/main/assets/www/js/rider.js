@@ -73,6 +73,6 @@ export class Rider{
   ride(w){const s=spots(this.car),p=this.p;if(s.k==='car'){this.wheel(this.L,-1,w);this.wheel(this.R,1,w);this.feet(w,w);p.hy+=(clamp(this.rot*.16,-.4,.4)-p.hy)*.12;p.hp=0}
     else if(s.k==='moto'){this.grips(w);const f=this.stop=lerp(this.stop,this.slow?1:0,.12),g=s.peg;this.put(this.G,...g,w);this.D(.35,1,-.7,this.G.d);this.sole(this.G,.05);this.put(this.F,lerp(-g[0],-.4,f),lerp(g[1],.09,f),lerp(g[2],-.02,f),w);this.D(-.35,1,-.7,this.F.d);if(f<.5)this.sole(this.F,.05);p.hy+=((this.steer||0)*.3-p.hy)*.12}}
   /* eyes, for the view from inside */
-  eye(o){const s=spots(this.car),r=s.k==='moto'?-.42:s.rec*.55;this.W(s.hip[0],s.hip[1]+Math.cos(r)*.69,s.hip[2]+Math.sin(r)*.69-.13,o);return o}
+  eye(o){const s=spots(this.car),r=s.k==='moto'?-.42:s.rec*.55,c=this.car.type,lo=c==='gt'||c==='hyper'?1:c==='coupe'?.6:0;/* under a low roof one leans forward a little to see out */this.W(s.hip[0],s.hip[1]+Math.cos(r)*.69-.07*lo,s.hip[2]+Math.sin(r)*.69-.13-.12*lo,o);return o}
 }
 const tc=[0,0,0,1],V3=[0,0,0],S1=[0,0,0],S2=[0,0,0],rotv=new T.Vector3();

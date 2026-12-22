@@ -34,7 +34,7 @@ for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','
 
 /* uniforms shared by every patched material */
 export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
- uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0}};
+ uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0}};
 /* clouds taken from a photograph of the sky; every theme gives them its own colours */
 export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}
 /* the first directional light takes its shadow from a sharp map near the player and, past its edge, from a wide one that belongs to the second */
@@ -84,6 +84,7 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
 const skyMat=env=>new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:{...U,uEnv:{value:env}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKYF});
 
 /* ── renderer ── */
+const BACK=new T.Quaternion().setFromEuler(new T.Euler(-.045,Math.PI,0,'YXZ'));
 export class Gfx{
   constructor(canvas){
     const r=this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
@@ -140,6 +141,8 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
   /* wide shadow map: drawn again only after some travel, or when the sun has moved */
   farShadow(x,y,z,dir,t){const f=this.far;if(!f.visible)return;const p=this.fp,s=f.shadow;if(Math.hypot(p.x-x,p.z-z)<18&&t-p.w<2.5&&t>=p.w&&this.fd.dot(dir)>.99995)return;p.set(x,y,z,t);this.fd.copy(dir);f.target.position.set(x,y,z);f.position.copy(f.target.position).addScaledVector(dir,450);s.needsUpdate=true}
   /* what the car paint mirrors: one side of a small cube each frame */
+  /* what the mirrors show: one wide picture to the back, taken from the tail of the car */
+  rear(car,hl,h,...hide){const r=this.r;if(!this.mt){this.mt=new T.WebGLRenderTarget(512,160,{type:T.HalfFloatType,samples:2});this.mi=new T.PerspectiveCamera(20,3.2,.25,6000)}const c=this.mi,on=hide.map(h=>h&&h.visible);c.position.set(0,h,hl+.12).applyQuaternion(car.quaternion).add(car.position);c.quaternion.copy(car.quaternion).multiply(BACK);c.updateMatrixWorld();U.uMir.value=0;U.tMir.value=null;car.visible=false;for(const h of hide)if(h)h.visible=false;const a=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;this.sky.position.copy(c.position);r.setRenderTarget(this.mt);r.render(this.scene,c);r.shadowMap.autoUpdate=a;car.visible=true;hide.forEach((h,k)=>{if(h)h.visible=on[k]});U.tMir.value=this.mt.texture;U.uMir.value=1}
   reflect(car,...hide){const r=this.r,c=this.cc,on=hide.map(h=>h&&h.visible),i=this.cf%6;c.position.copy(car.position);c.position.y+=.9;c.updateMatrixWorld();/* a picture cannot be read while it is drawn */U.tRef.value=this.cr0.texture;car.visible=false;for(const h of hide)if(h)h.visible=false;const a=r.shadowMap.autoUpdate;r.shadowMap.autoUpdate=false;this.sky.position.copy(c.position);r.setRenderTarget(this.cr,i);r.render(this.scene,c.children[i]);r.shadowMap.autoUpdate=a;U.tRef.value=this.cr.texture;car.visible=true;hide.forEach((h,k)=>{if(h)h.visible=on[k]});if(++this.cf>=6)U.uRef.value=1}
   size(w,h,dpr){
     this.w=w;this.h=h;this.dpr=dpr;const r=this.r;r.setPixelRatio(1);
