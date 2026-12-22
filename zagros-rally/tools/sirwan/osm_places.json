@@ -1,0 +1,418 @@
+[
+{
+"id": 8440366435,
+"x": -185.7,
+"z": -243.6,
+"date": "2021-10-15",
+"tags": {
+"amenity": "townhall",
+"name": "هۆڵی حاجی عەلی"
+}
+},
+{
+"id": 2489390167,
+"x": -1583.6,
+"z": -60.7,
+"date": "2024-07-15",
+"tags": {
+"alt_name": "كلرش",
+"int_name": "Kularash, Kularash",
+"is_in": "Iraq , جمهورية العراق",
+"name": "دوانزەئیمام",
+"name:ar": "دوانزةامام",
+"name:ar1": "كلرش;دوازدة إمام",
+"name:de": "Duwanza Imam",
+"name:en": "Duwanza Imam",
+"name:fr": "Duwanza Imam",
+"place": "village",
+"wikidata": "Q61380469",
+"wikipedia": "ckb:دوانزەئیمام"
+}
+},
+{
+"id": 8440366443,
+"x": -173.3,
+"z": 97.3,
+"date": "2021-10-15",
+"tags": {
+"amenity": "library",
+"name": "کتێبخانەی گشتی سیروان"
+}
+},
+{
+"id": 2489389314,
+"x": 1106.1,
+"z": -863.1,
+"date": "2024-07-14",
+"tags": {
+"name": "بەشارەتی خواروو",
+"name:ar": "بشاراتي السفلى",
+"name:ckb": "بەشارەتی خواروو",
+"name:de": "Lower Basharati",
+"name:en": "Lower Basharati",
+"name:fr": "Lower Basharati",
+"place": "village",
+"wikidata": "Q61380231",
+"wikipedia": "ckb:بەشارەتی خواروو"
+}
+},
+{
+"id": 7235651597,
+"x": -98.7,
+"z": 31.5,
+"date": "2021-10-15",
+"tags": {
+"description": "kargay nany Hamsa2",
+"name": "kargay nany Hamsa2",
+"shop": "bakery"
+}
+},
+{
+"id": 5766082653,
+"x": -523.9,
+"z": 102.8,
+"date": "2021-10-15",
+"tags": {
+"amenity": "police",
+"name:en": "police station"
+}
+},
+{
+"id": 5849345185,
+"x": 572.6,
+"z": 739.0,
+"date": "2018-08-22",
+"tags": {
+"amenity": "hospital",
+"name": "شەھید ئەمجەد"
+}
+},
+{
+"id": 11656213502,
+"x": -222.8,
+"z": -133.4,
+"date": "2024-03-02",
+"tags": {
+"addr:city": "حلبجة",
+"addr:country": "IQ",
+"addr:full": "Al-Sulaymaniyah, Sirwan, Chwaryani sirwan",
+"addr:state": "محافظة السليمانية",
+"name": "Hafta Bazary Sirwan",
+"shop": "convenience"
+}
+},
+{
+"id": 5766082654,
+"x": -726.2,
+"z": -565.5,
+"date": "2021-10-15",
+"tags": {
+"name": "xawna tazakan",
+"tourism": "hotel"
+}
+},
+{
+"id": 11656213649,
+"x": 287.6,
+"z": 75.3,
+"date": "2024-03-02",
+"tags": {
+"addr:city": "حلبجة",
+"addr:country": "IQ",
+"addr:full": "Al-Sulaymaniyah, Sirwan, Barambar mzgawti salahadin",
+"addr:state": "محافظة السليمانية",
+"name": "Harzan Bazary Baran",
+"shop": "convenience"
+}
+},
+{
+"id": 9135456718,
+"x": -477.7,
+"z": -719.2,
+"date": "2021-10-15",
+"tags": {
+"amenity": "school",
+"name": "قوتابخانەی ڕەنگینی بنەڕەتی"
+}
+},
+{
+"id": 7285039286,
+"x": -251.1,
+"z": -302.2,
+"date": "2020-03-11",
+"tags": {
+"name": "نوسینگەی کێلەسپی بۆ پێداویستی کشتوکاڵی",
+"tourism": "attraction"
+}
+},
+{
+"id": 7285083685,
+"x": -266.0,
+"z": -179.8,
+"date": "2021-10-15",
+"tags": {
+"name": "نوسینگەی کێلەسپی بۆ دابین کردنی پێداویستی کشتوکاڵی",
+"phone": "07701596915",
+"shop": "agrarian"
+}
+},
+{
+"id": 2267760082,
+"x": -5.5,
+"z": -18.3,
+"date": "2020-08-02",
+"tags": {
+"capital": "7",
+"int_name": "Sirwan, سيروان",
+"name": "سیروان",
+"name:ar": "سيروان",
+"name:ckb": "سیروان",
+"name:en": "Sirwan",
+"name:ku": "Sîrwan",
+"place": "town",
+"wikidata": "Q61380724",
+"wikipedia": "ckb:سیروان، ھەڵەبجە"
+}
+},
+{
+"id": 7297634985,
+"x": -1360.4,
+"z": -1200.3,
+"date": "2020-03-15",
+"tags": {
+"name": "گردی چراخ",
+"tourism": "attraction"
+}
+},
+{
+"id": 7285039385,
+"x": -228.2,
+"z": -519.5,
+"date": "2020-03-11",
+"tags": {
+"name": "نوسینگەی کێلەسپی بۆ پێداویستی کشتووکاڵی",
+"shop": "beauty"
+}
+},
+{
+"id": 9135561417,
+"x": -135.7,
+"z": 86.9,
+"date": "2021-09-30",
+"tags": {
+"name": "باخچەی گەنجان",
+"tourism": "viewpoint"
+}
+},
+{
+"id": 5436375025,
+"x": 461.1,
+"z": 503.7,
+"date": "2018-02-26",
+"tags": {
+"addr:street": "serwan",
+"internet_access": "wlan",
+"name": "سه رتاشخانه ى كارزان",
+"name:en": "Karzan barber",
+"opening_hours": "We-Mo 09:00-13:00, 14:00-18:00",
+"phone": "+9647510277831",
+"shop": "beauty"
+}
+},
+{
+"id": 11366788869,
+"x": 412.7,
+"z": 518.2,
+"date": "2023-11-21",
+"tags": {
+"name": "محل سردار",
+"name:en": "Sardar galary",
+"name:ku": "پێشانگای سەردار",
+"shop": "mobile_phone"
+}
+},
+{
+"id": 9135470918,
+"x": 252.1,
+"z": 748.7,
+"date": "2021-09-30",
+"tags": {
+"name:en": "U-turn",
+"tourism": "viewpoint"
+}
+},
+{
+"id": 7235651595,
+"x": -273.0,
+"z": 46.2,
+"date": "2021-10-15",
+"tags": {
+"amenity": "school",
+"description": "قوتابخانی رەنگینی کجان",
+"name": "قوتابخانی رەنگینی کجان"
+}
+},
+{
+"id": 7235651599,
+"x": -241.1,
+"z": -94.8,
+"date": "2021-10-15",
+"tags": {
+"amenity": "parking",
+"description": "گەراجی سیروان_هەلەبجە",
+"name": "گەراجی سیروان_هەلەبجە"
+}
+},
+{
+"id": 7235651596,
+"x": 73.6,
+"z": -246.8,
+"date": "2021-10-15",
+"tags": {
+"amenity": "school",
+"description": "qwtabxanay sharay kchan \nqwtabxanay swreny koran",
+"name": "qwtabxanay sharay kchan"
+}
+},
+{
+"id": 7285083585,
+"x": -944.4,
+"z": -790.8,
+"date": "2020-03-11",
+"tags": {
+"name": "باخی وەرزێر",
+"tourism": "attraction"
+}
+},
+{
+"id": 2489389751,
+"x": -265.4,
+"z": -438.7,
+"date": "2023-01-24",
+"tags": {
+"name": "سیروان",
+"name:ar": "سیروان",
+"name:ckb": "سیروان",
+"name:de": "Sirwan",
+"name:en": "Sirwan",
+"name:fr": "Sirwan",
+"place": "town"
+}
+},
+{
+"id": 11656213875,
+"x": 569.6,
+"z": 593.1,
+"date": "2024-03-02",
+"tags": {
+"addr:city": "حلبجة",
+"addr:country": "IQ",
+"addr:full": "Al-Sulaymaniyah, Sirwan, barambar mzgawti gawray sirwan",
+"addr:state": "محافظة السليمانية",
+"name": "Hafta Bazary Awin",
+"shop": "convenience"
+}
+},
+{
+"id": 7308172085,
+"x": -1348.8,
+"z": -1453.3,
+"date": "2020-03-19",
+"tags": {
+"name": "گردی چراغ",
+"name:en": "grdi chrakh",
+"tourism": "attraction"
+}
+},
+{
+"id": 8440366437,
+"x": -322.8,
+"z": 197.4,
+"date": "2021-02-20",
+"tags": {
+"club": "sport",
+"name": "یارگای شەهید والی",
+"sport": "FOOTBALL"
+}
+},
+{
+"id": 5436375026,
+"x": -540.0,
+"z": -550.5,
+"date": "2021-10-15",
+"tags": {
+"amenity": "fuel",
+"name": "به نزينخانه ى سيروان",
+"name:en": "serwan ptrol station"
+}
+},
+{
+"id": 11656208494,
+"x": -182.6,
+"z": -144.0,
+"date": "2024-03-02",
+"tags": {
+"addr:city": "حلبجة",
+"addr:country": "IQ",
+"addr:full": "Al-Sulaymaniyah, Sirwan, chwaryani bazar regay basharat",
+"addr:state": "محافظة السليمانية",
+"name": "Peshangay Sara",
+"shop": "convenience"
+}
+},
+{
+"id": 5849345186,
+"x": 518.7,
+"z": 637.7,
+"date": "2018-08-22",
+"tags": {
+"amenity": "school",
+"name": "قوتابخانەی ھەرێز",
+"name:en": "harez",
+"opening_hours": "Sa-Th 00:00-24:00"
+}
+},
+{
+"id": 8440366434,
+"x": -27.7,
+"z": -166.7,
+"date": "2021-02-20",
+"tags": {
+"amenity": "place_of_worship",
+"name": "مزگەوتی فیردەوس",
+"religion": "muslim"
+}
+},
+{
+"id": 7235651603,
+"x": -247.9,
+"z": -122.6,
+"date": "2020-02-22",
+"tags": {
+"amenity": "cafe",
+"name": "چایخانە",
+"name:ku": "چایخانە"
+}
+},
+{
+"id": 7035445787,
+"x": -183.4,
+"z": 7.7,
+"date": "2019-12-05",
+"tags": {
+"addr:street": "رێگای سلێمانی-سەیدسادق-هەلەبجە",
+"name": "کارتی نیشتیمانی سیروان",
+"name:en": "karte neshtimane serwan",
+"office": "government"
+}
+},
+{
+"id": 6438307286,
+"x": -434.5,
+"z": -613.0,
+"date": "2019-04-30",
+"tags": {
+"tourism": "artwork"
+}
+}
+]
