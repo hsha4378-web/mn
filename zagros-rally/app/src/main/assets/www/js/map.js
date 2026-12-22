@@ -1,5 +1,6 @@
 // The map itself: real elevation, roads, rivers and towns of Kurdistan at 1:12. No three.js here,
 // because the same code also runs inside a worker that builds terrain and scenery in the background.
+import {makeHomes} from './homes.js';
 export function makeMap(D){
   const {W,H,C,x0,z0,nodes,edges,rivers,lakes,towns}=D.meta,Q=D.h,CV=D.cover,R=D.roads,RV=D.rivers;
   const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -48,7 +49,7 @@ export function makeMap(D){
   function surface(x,z,y){const h=ground(x,z);S.h=h;S.k=G.i>=0&&G.d<=.05&&!(G.deck>-1e8&&y<G.deck-2.2)?0:G.i>=0&&G.d<3?1:2;if(S.k===0)S.h=G.deck>-1e8?Math.max(h,G.deck)+.05:h+.05;return S}
   /* what a shoe rests on: also pavements, lawns and garden paths */
   const PV=new Uint8Array(NS),paved=i=>{if(!PV[i]){const e=E[EI[i]],a=N[e.a].e.length>1?RS[i]-N[e.a].hw-1.6:99,b=N[e.b].e.length>1?e.len-RS[i]-N[e.b].hw-1.6:99;PV[i]=urban(R[i*4],R[i*4+1])>.42&&Math.min(a,b)>-1?2:1}return PV[i]>1};
-  function foot(x,z,y=1e4){const h=ground(x,z),i=G.i;if(i>=0&&G.d<=.05&&!(G.deck>-1e8&&y<G.deck-2.2))return G.deck>-1e8?Math.max(h,G.deck)+.05:h+.05;if(!CITY)return h;if(i>=0&&G.d<2.4&&G.d<walk(E[EI[i]])&&paved(i))return h+.21;
+  function foot(x,z,y=1e4){const h=ground(x,z),i=G.i;if(i>=0&&G.d<=.05&&!(G.deck>-1e8&&y<G.deck-2.2))return G.deck>-1e8?Math.max(h,G.deck)+.05:h+.05;if(!CITY)return h;if(i>=0&&G.d<2.4&&G.d<(SF[i]>.5?.17:walk(E[EI[i]]))&&paved(i))return h+.21;
     for(const q of PARK)if(inP(q,x,z)){for(const p of CITY.paths)for(let k=0;k<p.length-1;k++)if(segD(x,z,p[k],p[k+1])<1.12)return h+.11;return h+.07}for(const q of PITCH)if(inP(q,x,z))return h+.07;return h}
   const pip=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
   for(const l of lakes){l.b=[1e9,1e9,-1e9,-1e9];for(const[x,z]of l.r){l.b[0]=Math.min(l.b[0],x);l.b[1]=Math.min(l.b[1],z);l.b[2]=Math.max(l.b[2],x);l.b[3]=Math.max(l.b[3],z)}}
@@ -57,6 +58,9 @@ export function makeMap(D){
   /* how built-up a place is, 0…1 */
   const UB=CITY?CITY.urban.map(p=>{const b=[1e9,1e9,-1e9,-1e9];for(const[x,z]of p){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],z);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],z)}return{p,b}}):null,inP=(q,x,z)=>x>q.b[0]&&x<q.b[2]&&z>q.b[1]&&z<q.b[3]&&pip(q.p,x,z);
   const urban=(x,z)=>{if(CITY){for(const q of UB)if(inP(q,x,z))return .9;return cover(x,z,1)*.35}const b=cover(x,z,1),t=townAt(x,z);return clamp(b*1.25+(t?(1-t.d)*.55*(t.t[3]>1?.8:1.1):0),0,1)};
+
+  /* 0 paved … 1 bare soil, for every sample of the roads */
+  const SF=new Float32Array(NS);if(CITY&&CITY.sf)for(let i=0;i<NS;i++)SF[i]=(CITY.sf.charCodeAt(i)-48)/9;else if(!CITY)for(let i=0;i<NS;i++)SF[i]=0;
 
   /* ── terrain chunk: n×n cells, with a skirt that hides the cracks between levels ── */
   function chunk(cx,cz,size,n){
@@ -68,12 +72,12 @@ export function makeMap(D){
 
   /* ── scenery tile ── */
   function mesh(w){return{p:[],n:[],a:[],i:[],w}}
-  const quad=(m,A,B,C_,D_,nx,ny,nz,a)=>{const o=m.p.length/3;m.p.push(...A,...B,...C_,...D_);for(let k=0;k<4;k++){m.n.push(nx,ny,nz);m.a.push(...a[k])}m.i.push(o,o+1,o+2,o,o+2,o+3)};
+  const quad=(m,A,B,C_,D_,nx,ny,nz,a)=>{if(m.v2)return HB.quad(m,A,B,C_,D_,nx,ny,nz,a);const o=m.p.length/3;m.p.push(...A,...B,...C_,...D_);for(let k=0;k<4;k++){m.n.push(nx,ny,nz);m.a.push(...a[k])}m.i.push(o,o+1,o+2,o,o+2,o+3)};
   /* box turned by (c,s): front looks along +f. ab = bays and floors for windows, kd = kind of surface */
-  function box(m,x,y,z,w,h,d,c,s,id,kd,bays,floors,top=1){
+  function box(m,x,y,z,w,h,d,c,s,id,kd,bays,floors,top=1){if(m.v2)return HB.box(m,x,y,z,w,h,d,c,s,id,kd,bays,floors,top);
     const P=(a,b,e)=>[x+c*a+s*b,y+e,z-s*a+c*b],X=w/2,Z=d/2,b2=Math.max(1,Math.round(bays*d/w)),f=(p,q,nx,nz,b)=>quad(m,[...P(...p,0)],[...P(...q,0)],[...P(...q,h)],[...P(...p,h)],c*nx+s*nz,0,-s*nx+c*nz,[[0,0,id,kd],[b,0,id,kd],[b,floors,id,kd],[0,floors,id,kd]]);
     f([-X,Z],[X,Z],0,1,bays);f([X,-Z],[-X,-Z],0,-1,bays);f([X,Z],[X,-Z],1,0,b2);f([-X,-Z],[-X,Z],-1,0,b2);if(top)quad(m,P(-X,Z,h),P(X,Z,h),P(X,-Z,h),P(-X,-Z,h),0,1,0,[[0,0,id,top===1?1:top],[w,0,id,top===1?1:top],[w,d,id,top===1?1:top],[0,d,id,top===1?1:top]])}
-  function lathe(m,x,y,z,pr,id,kd,n=12){for(let k=0;k<pr.length-1;k++){const[r0,y0]=pr[k],[r1,y1]=pr[k+1],l=Math.hypot(y1-y0,r1-r0)||1,nr=(y1-y0)/l,ny=(r0-r1)/l;for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,o=m.p.length/3;for(const[r,q,g]of[[r0,y0,a],[r0,y0,b],[r1,y1,b],[r1,y1,a]]){m.p.push(x+Math.sin(g)*r,y+q,z+Math.cos(g)*r);m.n.push(Math.sin(g)*nr,ny,Math.cos(g)*nr);m.a.push(g*2,q,id,kd)}m.i.push(o,o+1,o+2,o,o+2,o+3)}}}
+  function lathe(m,x,y,z,pr,id,kd,n=12){if(m.v2)return HB.lathe(m,x,y,z,pr,id,kd,n);for(let k=0;k<pr.length-1;k++){const[r0,y0]=pr[k],[r1,y1]=pr[k+1],l=Math.hypot(y1-y0,r1-r0)||1,nr=(y1-y0)/l,ny=(r0-r1)/l;for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,o=m.p.length/3;for(const[r,q,g]of[[r0,y0,a],[r0,y0,b],[r1,y1,b],[r1,y1,a]]){m.p.push(x+Math.sin(g)*r,y+q,z+Math.cos(g)*r);m.n.push(Math.sin(g)*nr,ny,Math.cos(g)*nr);m.a.push(g*2,q,id,kd)}m.i.push(o,o+1,o+2,o,o+2,o+3)}}}
   function house(B,cl,x,z,w,d,c,s,U,id,tank){
     let lo=1e9,hi=-1e9;for(const a of[-1,1])for(const b of[-1,1]){const h=ground(x+c*a*w/2+s*b*d/2,z-s*a*w/2+c*b*d/2);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>5.5)return false;
     const tw=townAt(x,z),rk=tw?tw.t[3]:0,big=U>.72&&rk>1&&h2(id,3,1)<(rk>2?.36:.2),fl=tw&&tw.t[0]==='سیروان'?1:big?3+Math.floor(h2(id,1,1)**3*(rk>2?(U>.93?12:5):3)):1+(h2(id,2,1)<.62?1:0)+(U>.6&&h2(id,5,1)<.4?1:0),h=fl*3.2+.5,y=hi+.05,q=(id%997)/997,shop=U>.5&&h2(id,7,1)<.7?.5:0,bay=Math.max(2,Math.round(w/2.7));
@@ -89,7 +93,7 @@ export function makeMap(D){
     lathe(B,x,y+6.6,z,[[4.6,0],[4.6,1.6],[4.75,1.7],[4.7,2.8],[4.1,4.4],[2.9,5.7],[1.4,6.6],[.2,7.1],[.12,8.4],[.01,8.6]],id,5,24);const mx=x+c*9.6+s*6,mz=z-s*9.6+c*6,g=ground(mx,mz);
     box(B,mx,g-1,mz,2.6,6,2.6,c,s,q,12,1,1,12);lathe(B,mx,g+5,mz,[[1.05,0],[.95,12],[1.6,12.6],[1.6,13.6],[.8,13.7],[.75,16.5],[1,16.7],[.5,18.6],[.08,20],[.05,21.4],[.01,21.5]],id,7,14);cl.push([x,y+3,z,7.6,5,7.6,c,s,0],[mx,g+8,mz,1.2,9,1.2,c,s,0])}
   function tile(tx,tz,T){
-    const X=tx*T,Z=tz*T,DT=mesh(4),park=[],wires=[],B=mesh(4),RD=mesh(4),WT=mesh(1),RL=mesh(3),cl=[],FS=[],tr={},lamps=[],signs=[],coins=[],poles=[],inT=(x,z)=>x>=X&&x<X+T&&z>=Z&&z<Z+T,seen=[],kinds=['oak','pine','poplar','bush','rock'];for(const k of kinds)tr[k]=[];
+    const X=tx*T,Z=tz*T,DT=CITY?HB.mesh2():mesh(4),park=[],wires=[],B=CITY?HB.mesh2():mesh(4),BN=CITY?HB.mesh2():null,BF=CITY?HB.mesh2():null,pr=[],names=[],sp=[],RS_=[],RD=mesh(4),WT=mesh(1),RL=mesh(3),cl=[],FS=[],tr={},lamps=[],signs=[],coins=[],poles=[],inT=(x,z)=>x>=X&&x<X+T&&z>=Z&&z<Z+T,seen=[],kinds=['oak','pine','poplar','bush','rock'];for(const k of kinds)tr[k]=[];
     /* roads whose samples start in this tile */
     const ids=new Set();for(let z=Z-32;z<=Z+T+32;z+=64)for(let x=X-32;x<=X+T+32;x+=64){const c=cell(clamp(x,X,X+T-1),clamp(z,Z,Z+T-1));if(c>=0)for(let q=RI.s[c];q<RI.s[c+1];q++)ids.add(RI.L[q])}
     const list=[...ids].filter(i=>inT(R[i*4],R[i*4+1])).sort((a,b)=>a-b);
@@ -97,12 +101,13 @@ export function makeMap(D){
       const jr=CITY?1.6:4.5,a=N[e.a].e.length>1?RS[i]-N[e.a].hw-jr:99,b=N[e.b].e.length>1?e.len-RS[i]-N[e.b].hw-jr:99;return cache[i]={x,z,nx,nz,ys,br,U,dn:clamp(Math.min(a,b),-20,60),city:urban(x,z)}};
     for(const i of list){
       const e=E[EI[i]],A=row(i),Bb=row(i+1),s0=RS[i],s1=RS[i+1],hw=e.hw,sl=(Bb.ys[2]-A.ys[2])/(s1-s0),nl=Math.hypot(1,sl),o=RD.p.length/3,dx=-TX[i]*sl/nl,dz=-TZ[i]*sl/nl;
-      for(const[r,s]of[[A,s0],[Bb,s1]])r.U.forEach((u,k)=>{RD.p.push(r.x+r.nx*u*hw,r.ys[k],r.z+r.nz*u*hw);RD.n.push(dx,1/nl,dz);RD.a.push(u*hw,s,hw+(r.city>.42?100:0)+(CITY?400+(e.k<3?200:0):0),r.dn)});for(let k=0;k<4;k++)RD.i.push(o+k,o+k+1,o+k+5,o+k+1,o+k+6,o+k+5);
+      for(const[r,s]of[[A,s0],[Bb,s1]])r.U.forEach((u,k)=>{RD.p.push(r.x+r.nx*u*hw,r.ys[k],r.z+r.nz*u*hw);RD.n.push(dx,1/nl,dz);RD.a.push(u*hw,s,hw+(r.city>.42?100:0)+(CITY?400+(e.k<3?200:0):0),r.dn);RS_.push(SF[s===s0?i:i+1])});for(let k=0;k<4;k++)RD.i.push(o+k,o+k+1,o+k+5,o+k+1,o+k+6,o+k+5);
       const br=A.br>.3||Bb.br>.3;
       for(const q of[-1,1]){const P=(r,u,dy)=>{const k=q>0?4:0;return[r.x+r.nx*q*(hw+u),r.ys[k]+dy,r.z+r.nz*q*(hw+u)]},nX=A.nx*q,nZ=A.nz*q;
         const side=(u0,y0,u1,y1,col,m=RL)=>{const l=Math.hypot(u1-u0,y1-y0)||1,nu=(y1-y0)/l,ny=-(u1-u0)/l,p=[P(A,u0,y0),P(Bb,u0,y0),P(Bb,u1,y1),P(A,u1,y1)];q>0?quad(m,p[0],p[1],p[2],p[3],nX*-nu,-ny,nZ*-nu,[col,col,col,col]):quad(m,p[1],p[0],p[3],p[2],nX*-nu,-ny,nZ*-nu,[col,col,col,col])};
         if(br&&A.dn<0){const cc=[-.55,.52,.47];side(.02,-.03,.02,-1.3,cc);side(.02,-1.3,-hw*.9,-2.1,cc)}else if(br){const cc=[-.55,.52,.47];side(-.05,0,-.05,.55,cc);side(-.05,.55,.35,.55,cc);side(.35,.55,.35,-1.3,cc);side(.35,-1.3,-hw*.9,-2.1,cc);side(-.05,.55,-.05,0,cc);const st=[.6,.63,.66];side(.15,.85,.15,1.05,st);side(.15,1.05,.15,.85,st)}
-        else if(A.city>.42&&A.dn>-1&&Bb.dn>-1){const cc=[-.6,.57,.52],w=CITY?walk(e):2.3;side(0,-.05,0,.16,[-.75,.73,.68]);side(0,.16,w,.16,cc);side(w,.16,w,-.5,cc)}
+        else if(CITY&&A.city>.42&&A.dn>-1&&Bb.dn>-1){/* kerbstones, and a pavement where there is room for one */const w=SF[i]>.5?.16:walk(e),K=(u0,y0,u1,y1,t)=>{const l=Math.hypot(u1-u0,y1-y0)||1,nu=(y1-y0)/l,ny=-(u1-u0)/l,p=[P(A,u0,y0),P(Bb,u0,y0),P(Bb,u1,y1),P(A,u1,y1)],uv=[[s0,0],[s1,0],[s1,l],[s0,l]];q>0?HB.quad2(B,p[0],p[1],p[2],p[3],nX*-nu,-ny,nZ*-nu,...uv,t):HB.quad2(B,p[1],p[0],p[3],p[2],nX*-nu,-ny,nZ*-nu,uv[1],uv[0],uv[3],uv[2],t)},id=h2(e.i,3,5),kb=HB.MT(2,e.k>2?[.60,.585,.54]:[.42,.40,.35],0,.75,id),pv=w<.5?kb:e.k>2||e.hw>3.3?HB.MT(8,null,0,.45,id):HB.MT(2,[.36,.34,.29],0,.7,id);K(0,-.05,.015,.16,kb);K(.015,.16,Math.min(w,.17),.16,kb);if(w>.2)K(.17,.16,w,.16,pv);K(w,.16,w,-.5,kb)}
+        else if(!CITY&&A.city>.42&&A.dn>-1&&Bb.dn>-1){const cc=[-.6,.57,.52],w=CITY?walk(e):2.3;side(0,-.05,0,.16,[-.75,.73,.68]);side(0,.16,w,.16,cc);side(w,.16,w,-.5,cc)}
         /* guard rail where the ground falls away */
         const gx=A.x+A.nx*q*(hw+11),gz=A.z+A.nz*q*(hw+11),drop=A.ys[2]-ground(gx,gz);let rail=br&&A.dn>=0;
         if(!br&&drop>2.6&&A.city<.42&&A.dn>4&&Bb.dn>4&&G.d>2){rail=true;const st=[.6,.63,.66];for(const[a,b,c_,d]of[[1,.4,.93,.5],[.93,.5,.99,.58],[.99,.58,.93,.68],[.93,.68,1,.78]]){side(a,b,c_,d,st);side(c_,d,a,b,st)}const p=P(A,1.06,-.3);box(RL,p[0],p[1],p[2],.12,1,.12,1,0,.5,.52,1,1,0);RL.a.length=RL.p.length;for(let k=RL.p.length-48;k<RL.p.length;k++)RL.a[k]=.5}
@@ -122,7 +127,7 @@ export function makeMap(D){
     /* junction pads */
     for(const n of N)if(n.e.length>1&&inT(n.x,n.z)){const o=RD.p.length/3,r=n.hw*1.12,h0=ground(n.x,n.z);RD.p.push(n.x,Math.max(h0,G.deck)+.045,n.z);RD.n.push(0,1,0);const cd=CITY?600:0;RD.a.push(0,0,n.hw+cd,-20);for(let k=0;k<=18;k++){const a=k/18*6.28319,x=n.x+Math.cos(a)*r,z=n.z+Math.sin(a)*r;const h=ground(x,z);RD.p.push(x,Math.max(h,G.deck)+.045,z);RD.n.push(0,1,0);RD.a.push(0,0,n.hw+cd,-20);if(k)RD.i.push(o,o+k+1,o+k)}}
     /* towns: mosque and name board */
-    if(CITY)cityTileOf({tx,tz,T,X,Z,B,DT,RD,RL,cl,FS,tr,lamps,signs,park,wires,list,inT});else for(const t of towns){if(Math.abs(t[1]-X-T/2)<T+400&&Math.abs(t[2]-Z-T/2)<T+400){for(let k=0;k<26;k++){const a=k*2.4,r=30+k*7,x=t[1]+Math.cos(a)*r,z=t[2]+Math.sin(a)*r;ground(x,z);if(G.i>=0&&G.d>13&&G.riv>26&&water(x,z)<-1e8&&Math.abs(base(x+8,z)-base(x-8,z))+Math.abs(base(x,z+8)-base(x,z-8))<4){if(inT(x,z)){const i=G.i,s=TX[i],c=TZ[i];for(let q=cl.length-1;q>=0;q--)if(cl[q][8]===0&&Math.hypot(cl[q][0]-x,cl[q][2]-z)<19){const h=cl[q];cl.splice(q,1);h.dead=1;cut(B,h[0],h[2],Math.hypot(h[3],h[5])+.4)}mosque(B,cl,x,z,c,s,h2(k,t[1]|0,3))}break}}}}
+    if(CITY)cityTileOf({tx,tz,T,X,Z,B,BN,BF,DT,RD,RL,cl,FS,tr,lamps,signs,park,wires,list,inT,pr,names,sp,RS_});else for(const t of towns){if(Math.abs(t[1]-X-T/2)<T+400&&Math.abs(t[2]-Z-T/2)<T+400){for(let k=0;k<26;k++){const a=k*2.4,r=30+k*7,x=t[1]+Math.cos(a)*r,z=t[2]+Math.sin(a)*r;ground(x,z);if(G.i>=0&&G.d>13&&G.riv>26&&water(x,z)<-1e8&&Math.abs(base(x+8,z)-base(x-8,z))+Math.abs(base(x,z+8)-base(x,z-8))<4){if(inT(x,z)){const i=G.i,s=TX[i],c=TZ[i];for(let q=cl.length-1;q>=0;q--)if(cl[q][8]===0&&Math.hypot(cl[q][0]-x,cl[q][2]-z)<19){const h=cl[q];cl.splice(q,1);h.dead=1;cut(B,h[0],h[2],Math.hypot(h[3],h[5])+.4)}mosque(B,cl,x,z,c,s,h2(k,t[1]|0,3))}break}}}}
     if(CIT.x>=X-60&&CIT.x<X+T+60&&CIT.z>=Z-60&&CIT.z<Z+T+60){for(let k=0;k<30;k++){const a=k/30*6.28319,r=CIT.r-10,x=CIT.x+Math.cos(a)*r,z=CIT.z+Math.sin(a)*r/1.1;if(!inT(x,z))continue;const c=Math.sin(a),s=Math.cos(a),h=6+h2(k,1,4)*2.6,y=ground(x,z);box(B,x,y-2.5,z,7.6,h+2.5,6,c,s,.31,11,3,2,1);box(B,x+s*2.9,y+h,z+c*2.9,7.6,.8,.3,c,s,.31,3,1,1,3);cl.push([x,y+h/2,z,3.8,h/2,3,c,s,0])}
       for(let k=0;k<9;k++){const a=k*2.4,r=4+k*2.1,x=CIT.x+Math.cos(a)*r,z=CIT.z+Math.sin(a)*r;if(inT(x,z)&&k!==4){const y=ground(x,z);box(B,x,y-.5,z,6,4.6+h2(k,2,4)*2,5.5,Math.cos(k),Math.sin(k),.33,11,2,1,1)}}}
     /* welcome boards where the road enters a town */
@@ -144,18 +149,24 @@ export function makeMap(D){
     for(const k of kinds)tr[k]=new Float32Array(tr[k]);
     /* the same solid things for people on foot: [x,z,half x,half z,c,s,bottom,top]; c = 2 means round */
     for(const k of cl){if(k.own||k.dead)continue;const rd=k[8]>2||k[8]===2&&k[3]<.4;FS.push(k[0],k[2],rd?Math.max(k[3],.1):k[3],rd?0:k[8]===2?k[5]:k[5],rd?2:k[6],rd?0:k[7],k[1]-k[4],k[1]+k[4])}
-    return{tx,tz,X,Z,d:split(pk(DT)),park:new Float32Array(park),pw:new Float32Array(wires),b:pk(B),r:pk(RD),w:pk(WT),l:pk(RL),tr,cl,fs:new Float32Array(FS),lamps:new Float32Array(lamps),poles:new Float32Array(poles),signs,coins}}
+    return{tx,tz,X,Z,d:CITY?null:split(pk(DT)),park:new Float32Array(park),pw:new Float32Array(wires),b:CITY?null:pk(B),...(CITY?{c0:pk2(B,X,Z,T),d0:pk2(DT,X,Z,T,1),f0:pk2(BF,X,Z,T),names,sp:new Float32Array(sp)}:{}),r:pk(RD),rs:new Float32Array(RS_),w:pk(WT),l:pk(RL),tr,cl,fs:new Float32Array(FS),lamps:new Float32Array(lamps),poles:new Float32Array(poles),signs,coins}}
 
   /* ── towns at full size: every plot comes from the town's own list ── */
   const walk=e=>e.one||e.hw>3.9?2.3:e.hw>2.7?1:.35,poly=p=>{const b=[1e9,1e9,-1e9,-1e9];for(const[x,z]of p){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],z);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],z)}return{p,b}};
   const ORCH=CITY?CITY.orch.map(poly):[],PARK=CITY?CITY.parks.map(q=>poly(q[1])):[],PITCH=CITY?CITY.pitch.map(q=>poly(q[1])):[],busy=(x,z)=>ORCH.some(q=>inP(q,x,z))||PARK.some(q=>inP(q,x,z))||PITCH.some(q=>inP(q,x,z)),HT=new Map();
   if(CITY)D.houses.forEach((h,i)=>{const k=Math.floor(h[0]/256)+'_'+Math.floor(h[1]/256);HT.has(k)?HT.get(k).push(i):HT.set(k,[i])});
   const GB=CITY&&CITY.green,inG=(x,z)=>!!GB&&x>GB[0]&&x<GB[2]&&z>GB[1]&&z<GB[3],TRM=new Map();if(GB)for(let i=0;i<CITY.trees.length;i+=3){const k=Math.floor(CITY.trees[i]/256)+'_'+Math.floor(CITY.trees[i+1]/256);TRM.has(k)?TRM.get(k).push(i):TRM.set(k,[i])}
+  const HB=CITY?makeHomes({ground,G,h2,clamp,lerp,inG}):null;
   /* a straight bar between two points */
-  function bar(m,a,b,r,at){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;d[0]/=l;d[1]/=l;d[2]/=l;const u=Math.abs(d[1])>.9?[1,0,0]:[-d[2],0,d[0]],k=u[0]*d[0]+u[1]*d[1]+u[2]*d[2];for(let i=0;i<3;i++)u[i]-=d[i]*k;const n=Math.hypot(...u);for(let i=0;i<3;i++)u[i]/=n;const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],P=(e,p,q)=>[e[0]+(u[0]*p+v[0]*q)*r,e[1]+(u[1]*p+v[1]*q)*r,e[2]+(u[2]*p+v[2]*q)*r];
+  function bar(m,a,b,r,at){if(m.v2)return HB.bar(m,a,b,r,at);const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1;d[0]/=l;d[1]/=l;d[2]/=l;const u=Math.abs(d[1])>.9?[1,0,0]:[-d[2],0,d[0]],k=u[0]*d[0]+u[1]*d[1]+u[2]*d[2];for(let i=0;i<3;i++)u[i]-=d[i]*k;const n=Math.hypot(...u);for(let i=0;i<3;i++)u[i]/=n;const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],P=(e,p,q)=>[e[0]+(u[0]*p+v[0]*q)*r,e[1]+(u[1]*p+v[1]*q)*r,e[2]+(u[2]*p+v[2]*q)*r];
     for(const[p,q,s,t,nx]of[[1,-1,1,1,u],[1,1,-1,1,v],[-1,1,-1,-1,u.map(q=>-q)],[-1,-1,1,-1,v.map(q=>-q)]])quad(m,P(a,p,q),P(a,s,t),P(b,s,t),P(b,p,q),...nx,[at,at,at,at])}
-  function cityTileOf(o){const{tx,tz,T,X,Z,B,DT,RD,RL,cl,tr,lamps,park,wires,list,inT}=o;
-    for(const i of HT.get(tx+'_'+tz)||[])plot(D.houses[i],i,o);
+  /* the town's own meshes: small whole numbers, 160 to the metre, counted from the middle of the tile, in four quarters */
+  const pk2=(m,X,Z,T,sp)=>{const n=m.p.length/3;if(!n)return null;let lo=1e9;for(let i=1;i<m.p.length;i+=3)lo=Math.min(lo,m.p[i]);lo=Math.floor(lo);const P=new Int16Array(n*4),N=new Int8Array(n*4);for(let i=0;i<n;i++){P[i*4]=Math.round((m.p[i*3]-X-T/2)*160);P[i*4+1]=Math.round((m.p[i*3+1]-lo-100)*160);P[i*4+2]=Math.round((m.p[i*3+2]-Z-T/2)*160);N[i*4]=m.n[i*3]*127;N[i*4+1]=m.n[i*3+1]*127;N[i*4+2]=m.n[i*3+2]*127}
+    let I=m.I;if(sp){I=[[],[],[],[]];const a=m.I[0];for(let k=0;k<a.length;k+=3){const v=a[k]*3;I[(m.p[v]>X+T/2?1:0)+(m.p[v+2]>Z+T/2?2:0)].push(a[k],a[k+1],a[k+2])}}const L=I.reduce((s,a)=>s+a.length,0),i=n>65535?new Uint32Array(L):new Uint16Array(L),y=[];let o=0;for(const a of I){i.set(a,o);o+=a.length;let l=1e9,h=-1e9;for(const v of a){const q=m.p[v*3+1];if(q<l)l=q;if(q>h)h=q}y.push(l,h)}return{p:P,n:N,u:new Float32Array(m.u),c:new Uint8Array(m.c),x:new Uint8Array(m.x),i,q:I.map(a=>a.length),y,lo}};
+  const homesOf=(tx,tz,T,o)=>{for(const i of HT.get(tx+'_'+tz)||[]){const h=D.houses[i],q=(h[0]>tx*T+T/2?1:0)+(h[1]>tz*T+T/2?2:0);o.B.i=o.B.I[q];o.BF.i=o.BF.I[q];HB.home(h,i,o)}};
+  /* what only matters from close by: walls with their openings, and the list of loose things */
+  function near2(tx,tz,T){const X=tx*T,Z=tz*T,o={B:HB.mesh2(),BF:HB.mesh2(),X,Z,pr:[],cl:[],FS:[],park:[],names:[],sp:[],tr:{oak:[],poplar:[],bush:[]}};homesOf(tx,tz,T,o);return{tx,tz,n0:pk2(o.B,X,Z,T),pr:new Float32Array(o.pr)}}
+  function cityTileOf(o){const{tx,tz,T,X,Z,B,BN,BF,DT,RD,RL,cl,tr,lamps,park,wires,list,inT}=o,oh={...o,B:BN};homesOf(tx,tz,T,oh);
     /* trees where the picture shows them */
     for(const i of TRM.get(tx+'_'+tz)||[]){const x=CITY.trees[i]+h2(i,1,9)*.8-.4,z=CITY.trees[i+1]+h2(i,2,9)*.8-.4,s=CITY.trees[i+2]/100,q=h2(i,3,9);if(!inT(x,z)||PITCH.some(p=>inP(p,x,z)))continue;const y=ground(x,z);if(G.d<1||G.riv<1.5||water(x,z)>-1e8)continue;const k=s<.6&&q<.75?'bush':q<.66?'oak':q<.9?'poplar':'pine',sc=k==='bush'?.6+s*.75:k==='oak'?.28+s*.42:k==='poplar'?.3+s*.36:.3+s*.42;tr[k].push(x-X,y-.06,z-Z,sc,h2(i,4,9)*6.283);if(k!=='bush')cl.push([x,y+1.2,z,.2*sc+.04,1.5,.2*sc+.04,1,0,4])}
     /* lawns: small squares laid over the ground inside the outline */
@@ -179,7 +190,7 @@ export function makeMap(D){
     for(const[x,z]of CITY.mosque)if(inT(x,z)){const r=nearestRoad(x,z);mosque(B,cl,x,z,TZ[r.i],TX[r.i],.4)}
     for(let[x,z]of CITY.art)if(inT(x,z)){let y=ground(x,z);if(G.d<3){const r=nearestRoad(x,z),nx=-TZ[r.i],nz=TX[r.i],q=(x-R[r.i*4])*nx+(z-R[r.i*4+1])*nz<0?-1:1,o=(r.e.hw+4)*q;x=R[r.i*4]+nx*o;z=R[r.i*4+1]+nz*o;y=ground(x,z)}box(B,x,y-.3,z,3.4,.6,3.4,1,0,.3,20,2,1,20);box(B,x,y+.3,z,2.2,.5,2.2,1,0,.3,26,1,1,26);lathe(B,x,y+.8,z,[[.62,0],[.5,.3],[.42,3.6],[.62,3.9],[.62,4.1],[.05,4.2]],.3,26,16);lathe(B,x,y+4.9,z,[[.05,-.75],[.5,-.55],[.75,0],[.5,.55],[.05,.75]],.3,30,18);cl.push([x,y+1,z,1.7,1.3,1.7,1,0,0])}
     /* zebra crossings where they really are */
-    for(const[ei,s]of CITY.cross){const e=E[ei],q={};along(e,s,q);if(!inT(q.x,q.z))continue;const nx=-q.tz,nz=q.tx,K=RD.p.length/3,U=[-1,-.5,0,.5,1];for(const[ds,dn]of[[-1.5,-3.55],[1.5,-.85]])for(const u of U){const x=q.x+q.tx*ds+nx*u*(e.hw-.2),z=q.z+q.tz*ds+nz*u*(e.hw-.2),sf=surface(x,z,1e4).h;RD.p.push(x,sf+.022,z);RD.n.push(0,1,0);RD.a.push(u*e.hw,s+ds,e.hw+100,dn)}for(let k=0;k<4;k++)RD.i.push(K+k,K+k+1,K+k+5,K+k+1,K+k+6,K+k+5)}
+    for(const[ei,s]of CITY.cross){const e=E[ei],q={};along(e,s,q);if(!inT(q.x,q.z))continue;const nx=-q.tz,nz=q.tx,K=RD.p.length/3,U=[-1,-.5,0,.5,1];for(const[ds,dn]of[[-1.5,-3.55],[1.5,-.85]])for(const u of U){const x=q.x+q.tx*ds+nx*u*(e.hw-.2),z=q.z+q.tz*ds+nz*u*(e.hw-.2),sf=surface(x,z,1e4).h;RD.p.push(x,sf+.022,z);RD.n.push(0,1,0);RD.a.push(u*e.hw,s+ds,e.hw+100,dn);o.RS_.push(0)}for(let k=0;k<4;k++)RD.i.push(K+k,K+k+1,K+k+5,K+k+1,K+k+6,K+k+5)}
     /* orchards: rows of young trees */
     for(const q of ORCH){if(q.b[2]<X||q.b[0]>X+T||q.b[3]<Z||q.b[1]>Z+T)continue;const st=7.6;for(let z=Math.ceil(Math.max(q.b[1],Z)/st)*st;z<Math.min(q.b[3],Z+T);z+=st)for(let x=Math.ceil(Math.max(q.b[0],X)/st)*st;x<Math.min(q.b[2],X+T);x+=st){const id=(x*31+z*17)|0,a=x+h2(id,1,6)*1.3,b=z+h2(id,2,6)*1.3;if(!inT(a,b)||!inP(q,a,b)||h2(id,3,6)<.1||inG(a,b))continue;const y=ground(a,b);if(G.d<2.5||G.riv<2.5)continue;const sc=.42+h2(id,4,6)*.2;tr.oak.push(a-X,y-.06,b-Z,sc,h2(id,5,6)*6.283);cl.push([a,y+1,b,.12,1.4,.12,1,0,4])}}
     /* water basins get a rim */
@@ -247,5 +258,5 @@ export function makeMap(D){
     const cost=(e,n)=>e.len*[0,1.4,1.2,1.05,1][e.k]*(e.one&&e.b===n?9:1);for(const[n,s]of[[A.e.a,A.s],[A.e.b,A.e.len-A.s]])if(s<D_[n]){D_[n]=s;push(s,n)}
     while(Hq.length){const[d,n]=pop();if(d>D_[n])continue;for(const i of N[n].e){const e=E[i],m=e.a===n?e.b:e.a,q=d+cost(e,n);if(q<D_[m]){D_[m]=q;P[m]=i;push(q,m)}}}
     let n=D_[B.e.a]+B.s<D_[B.e.b]+B.e.len-B.s?B.e.a:B.e.b;if(D_[n]>1e11)return null;const L=[{e:B.e,f:n===B.e.a?0:B.e.len,t:B.s}];while(P[n]>=0){const e=E[P[n]],m=e.a===n?e.b:e.a;L.unshift({e,f:m===e.a?0:e.len,t:n===e.a?0:e.len});n=m}L.unshift({e:A.e,f:A.s,t:n===A.e.a?0:A.e.len});return{len:L.reduce((s,q)=>s+Math.abs(q.t-q.f),0),p:L}}
-  return{city:CITY,trim:(x,z)=>PARK.some(q=>inP(q,x,z))||PITCH.some(q=>inP(q,x,z))||CITY.parking.some(p=>Math.abs(p[1]-x)<16&&Math.abs(p[2]-z)<16),ground,surface,foot,paved,walk,water,base,G,E,N,R,RS,TX,TZ,EI,towns,lakes,CIT,X0:x0,Z0:z0,X1,Z1,W,H,C,Q,cover,urban,townAt,chunk,tile,along,nearestRoad,route,hash,h2,near}
+  return{city:CITY,trim:(x,z)=>PARK.some(q=>inP(q,x,z))||PITCH.some(q=>inP(q,x,z))||CITY.parking.some(p=>Math.abs(p[1]-x)<16&&Math.abs(p[2]-z)<16),ground,surface,foot,paved,walk,water,base,G,E,N,R,RS,TX,TZ,EI,towns,lakes,CIT,X0:x0,Z0:z0,X1,Z1,W,H,C,Q,cover,urban,townAt,chunk,tile,near2,along,nearestRoad,route,hash,h2,near}
 }

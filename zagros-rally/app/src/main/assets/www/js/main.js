@@ -32,7 +32,7 @@ const g=new Gfx($('c')),w=new World(g),cam=g.cam,V=new T.Vector3(),V2=new T.Vect
 let qual=S.q>=0?S.q:S.aq,autoS=S.as,ph,m,car,veh,P,mode='load',time=0,expo=1;
 /* the player as a person: me = body, rd = getting in and out, wk = walking; foot = not in a vehicle, act = in between */
 const PP=new People(g),FT=new Feet(w);let me,rd,wk,foot=false,act=null;
-function quality(){g.quality(qual);w.R=[600,820,1080,1350][qual];w.dt=[.52,.72,1,1.3][qual];w.nr=[[0,330],[150,400],[235,430],[300,560]][qual];w.dr=[105,150,210,290][qual];if(w.gr)w.gr.visible=qual>0}
+function quality(){g.quality(qual);w.R=[600,820,1080,1350][qual];w.dt=[.52,.72,1,1.3][qual];w.nr=[[0,330],[150,400],[235,430],[300,560]][qual];w.dr=[105,150,210,290][qual];w.hn=[45,80,125,180][qual];w.pf=[.5,.75,1,1.25][qual];if(w.props){w.props.f=w.pf;w.props.x=1e9}if(w.gr)w.gr.visible=qual>0}
 function resize(){const W=innerWidth||1,H=innerHeight||1,cap=[620,860,1080,1440][qual];g.scale=S.q<0?autoS:1;g.size(W,H,Math.min(devicePixelRatio||1,cap/Math.min(W,H)));document.body.classList.toggle('port',H>W)}
 addEventListener('resize',resize);quality();resize();
 

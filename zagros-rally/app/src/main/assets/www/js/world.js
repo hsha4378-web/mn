@@ -2,11 +2,13 @@
 import {T,U,patch,clamp,lerp,smooth,hash,noise2} from './gfx.js';
 import {Build} from './cars.js';
 import {makeMap} from './map.js';
+import {BUILT,loadMats,ARR} from './mats.js';
+import {Props} from './props.js';
 const std=(o,p)=>patch(new T.MeshStandardMaterial(o),p),UP=new T.Vector3(0,1,0);
 const MU={tSat:{value:null},tNm:{value:null},tCov:{value:null},tGrn:{value:null},uGrn:{value:new T.Vector4(0,0,0,0)},uMap:{value:new T.Vector4()}};
 
 /* ── ground ── */
-const LAND=std({roughness:.95,metalness:0},{key:'land2',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:'varying float vD;uniform sampler2D tSat,tNm,tCov,tGrn;uniform vec4 uMap,uGrn;float gS,gR,gF;vec2 gU;',
+const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:ARR+'varying float vD;uniform sampler2D tSat,tNm,tCov,tGrn;uniform vec4 uMap,uGrn;float gS,gR,gF,gRg;vec2 gU;vec3 gD;',
  color:`{vec3 p=vWp;gU=(p.xz-uMap.xy)*uMap.zw;float ds=length(cameraPosition-p),nr=smoothstep(900.,40.,ds);vec4 nm=texture2D(tNm,gU);vec3 cv=texture2D(tCov,gU).rgb;gF=smoothstep(160.,520.,ds);
  vec3 nt=vec3(nm.r*2.-1.,0.,nm.g*2.-1.);nt.y=sqrt(max(1.-dot(nt.xz,nt.xz),.05));vec3 N=normalize(mix(normalize(vOn),nt,gF*.75));
  float a=texture2D(tN,p.xz*.0053).r,b=texture2D(tN,p.xz*.037).g,e=texture2D(tN,p.xz*.31).b,e2=texture2D(tN,p.zx*1.3).b;
@@ -19,32 +21,44 @@ const LAND=std({roughness:.95,metalness:0},{key:'land2',vhead:'attribute float a
  /* fields */
  if(cv.b>.2&&ds<2600.){vec2 q=mat2(.86,.5,-.5,.86)*p.xz/vec2(74.,46.);q.x+=.37*floor(q.y);vec2 id=floor(q),f=fract(q);float r=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5),k=smoothstep(.2,.55,cv.b)*(1.-smoothstep(1700.,2600.,ds));vec3 fc=r<.4?mix(uGA,g,.35)*1.1:r<.75?vec3(.42,.33,.17)*(.7+.5*b):vec3(.2,.135,.085)*(.8+.5*b);
   float ln=.5+.5*sin((r<.5?q.x*74.:q.y*46.)*3.6);fc*=1.-.22*ln*smoothstep(110.,25.,ds);float bd=min(min(f.x,1.-f.x)*74.,min(f.y,1.-f.y)*46.);fc=mix(mix(uGA,vec3(.25,.2,.13),.5),fc,smoothstep(.5,2.2,bd+b));g=mix(g,fc,k*.8);}
- g*=mix(1.,.52+.62*e+.34*e2,nr)*(.86+.28*b);
+ float nk=smoothstep(170.,60.,ds);g*=mix(1.,.52+.62*e+.34*e2,nr*(1.-nk*.8))*(.86+.28*b);
  vec2 r2=abs(N.x)>abs(N.z)?p.zy:p.xy;float ra=texture2D(tN,r2*vec2(.016,.035)).g,rb=texture2D(tN,r2*vec2(.12,.21)).b;
  vec3 rk=mix(sat*.8,mix(vec3(.21,.175,.15),vec3(.46,.4,.335),ra),.62)*(.5+.8*rb);rk*=.9+.1*sin(p.y*1.1+ra*15.+b*6.);
  float sl=N.y+(b-.5)*.16;gR=smoothstep(.86,.7,sl);vec3 c=mix(g,rk,gR);
- c=mix(c,vec3(.3,.275,.245)*(.6+.7*e),smoothstep(.25,.7,cv.g)*.72*(1.-gR)*(1.-gG));
- vec3 grv=mix(sat,vec3(.25,.21,.165),.6)*(.55+.55*e+.4*e2);c=mix(grv,c,smoothstep(.6,4.6,vD+b*3.-1.));
+ c=mix(c,vec3(.3,.262,.212)*(.72+.42*e+.14*a),smoothstep(.25,.7,cv.g)*.72*(1.-gR)*(1.-gG));
+ float gv=1.-smoothstep(.6,4.6,vD+b*3.-1.);vec3 grv=mix(sat,vec3(.25,.21,.165),.6)*mix(.55+.55*e+.4*e2,.86+.3*e,nk);c=mix(c,grv,gv);
+ /* what lies on the ground, from close by */
+ gRg=.95;gD=vec3(0.);vec2 px=dFdx(p.xz),py=dFdy(p.xz);vec2 rx=dFdx(r2),ry=dFdy(r2);if(nk>0.){float gn=max(gG,gk*.9)*(1.-gv*.85)*(1.-gR),lA=gR>.5+(e-.5)*.5?20.:gv+(1.-smoothstep(.1,.5,a))*.35>.5+(e-.5)*.7?16.:cv.b>.42?19.:15.,lB=gn>.58+(b-.5)*.5?17.:18.;vec2 qa=lA>19.5?r2:p.xz,ax=lA>19.5?rx:px,ay=lA>19.5?ry:py;float sA=uL[int(lA)].x,sB=uL[int(lB)].x;
+  vec3 A=pat(lA,qa*sA,ax*sA,ay*sA),A2=pat(lA,qa.yx*sA*.29+.37,ax.yx*sA*.29,ay.yx*sA*.29);A=mix(A,A2,.3+.4*smoothstep(12.,60.,ds));vec3 nA=textureGrad(tB,vec3(qa*sA,lA),ax*sA,ay*sA).rgb;float w=0.;
+  if(gn>.04){vec3 B=pat(lB,p.xz*sB,px*sB,py*sB),B2=pat(lB,p.zx*sB*.31+.21,px.yx*sB*.31,py.yx*sB*.31);B=mix(B,B2,.25+.4*smoothstep(12.,60.,ds));w=smoothstep(.32,.62,gn+(dot(B,vec3(.33))-1.)*.22-(dot(A,vec3(.33))-1.)*.3+(e2-.5)*.16);vec3 nB=textureGrad(tB,vec3(p.xz*sB,lB),px*sB,py*sB).rgb;A=mix(A,B,w);nA=mix(nA,nB,w);}
+  c*=mix(vec3(1.),clamp(A,.25,2.4),nk);gRg=mix(.95,clamp(nA.b*1.05,.5,1.),nk);gD=vec3((nA.rg*2.-1.)*nk*smoothstep(80.,14.,ds),lA>19.5?1.:0.);}
  float line=mix(395.,330.,uSnow);gS=smoothstep(line-55.,line+35.,p.y+(a-.5)*90.+N.z*-30.)*smoothstep(.5,.78,sl+(e-.5)*.1);
  gS=max(gS,uSnow*smoothstep(.55,.8,sl+(e-.5)*.15)*smoothstep(-.1,.4,b+e*.4+smoothstep(0.,7.,vD)*.35-.35+(p.y-80.)*.003));
  c=mix(c,vec3(.8,.84,.92)*(.9+.12*e),gS);c*=1.-.3*uWet*(1.-gS);diffuseColor.rgb=c;}`,
- rough:'roughnessFactor=mix(mix(.96,.62,uWet*.6),.65,gS);',
+ rough:'roughnessFactor=mix(mix(gRg,.62,uWet*.6),.65,gS);',
  normal:`{vec3 p=vWp;vec2 q=abs(vOn.y)>.6?p.xz:(abs(vOn.x)>abs(vOn.z)?p.zy:p.xy);float a=texture2D(tN,q*.08).g,b=texture2D(tN,q*.08+vec2(.012,0.)).g,c=texture2D(tN,q*.08+vec2(0.,.012)).g,a2=texture2D(tN,q*.47).b,b2=texture2D(tN,q*.47+vec2(.01,0.)).b,c2=texture2D(tN,q*.47+vec2(0.,.01)).b;
  vec4 nm=texture2D(tNm,gU);vec3 nt=vec3(nm.r*2.-1.,0.,nm.g*2.-1.);nt.y=sqrt(max(1.-dot(nt.xz,nt.xz),.05));vec3 wn=normalize(mix(normalize(vOn),nt,gF*.8));
- float k=mix(mix(.9,1.9,gR),.35,gS)*(1.-gF);wn+=vec3((a-b)*1.3+(a2-b2)*.5,0.,(a-c)*1.3+(a2-c2)*.5)*k;normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`});
+ float k=mix(mix(.9,1.9,gR),.35,gS)*(1.-gF);wn+=vec3((a-b)*1.3+(a2-b2)*.5,0.,(a-c)*1.3+(a2-c2)*.5)*k;if(gD.z<.5)wn+=vec3(gD.x,0.,gD.y)*(1.-gS*.7);else{vec2 g=abs(vOn.x)>abs(vOn.z)?vec2(0.,1.):vec2(1.,0.);wn+=vec3(gD.x*g.x,gD.y,gD.x*g.y)*(1.-gS*.7);}normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`});
 LAND.userData.u=MU;
 
 /* ── roads: u across, s along, hw half width (+100 in town), dn distance to the next junction ── */
-const ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},{key:'road2',vhead:'attribute vec4 aR;varying vec4 vR;varying float vC;varying vec2 vF;\n',vpos:'{float z=aR.z;vF=vec2(0.);if(z>350.){z-=400.;vF.x=1.;}if(z>150.){z-=200.;vF.y=1.;}vC=z>50.?1.:0.;vR=vec4(aR.xy,z>50.?z-100.:z,aR.w);}',head:`varying vec4 vR;varying float vC;varying vec2 vF;float rr;
+const ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},{key:'road3',vhead:'attribute vec4 aR;attribute float aS;varying float vS;varying vec4 vR;varying float vC;varying vec2 vF;\n',vpos:'{vS=aS;float z=aR.z;vF=vec2(0.);if(z>350.){z-=400.;vF.x=1.;}if(z>150.){z-=200.;vF.y=1.;}vC=z>50.?1.:0.;vR=vec4(aR.xy,z>50.?z-100.:z,aR.w);}',head:ARR+`varying vec4 vR;varying float vC;varying vec2 vF;varying float vS;float rr;vec2 rN;
 float bar(float d,float w){float f=fwidth(d);return (1.-smoothstep(w-f*.5,w+f,abs(d)))*min(1.,w*2.5/max(f,.0001));}`,
  color:`{float u=vR.x,s=vR.y,hw=vR.z,dn=vR.w,au=abs(u);vec2 q=vWp.xz;float ds=length(cameraPosition-vWp);float n=texture2D(tN,q*.021).r,g=texture2D(tN,q*.9).b,g2=texture2D(tN,q*3.1).b,n2=texture2D(tN,q*.075).g;
  bool big=hw>7.;float mk=smoothstep(0.,1.5,dn),pl=1.-step(.5,vF.y);
- vec3 c=vec3(.088,.087,.088)*(.74+.42*n)*mix(1.,.62+.42*g+.36*g2,smoothstep(120.,8.,ds));
+ float nk=smoothstep(150.,50.,ds);vec2 px=dFdx(q),py=dFdy(q);
+ /* paved, or trodden soil: broken edges between the two */
+ float so=smoothstep(.42,.58,vS+(n2-.5)*.5+(g-.5)*.22);float dirt=0.;
+ vec3 c=mix(vec3(.088,.087,.088),vec3(.150,.140,.124),vF.y*.85)*(.78+.40*n);rN=vec2(0.);float rg0=.9;
+ {vec3 sc=vec3(.285,.205,.135)*(.80+.34*n+.12*n2);c=mix(c,sc,so);}
+ if(nk>0.){float lA=so>.5?(g*.6+n2*.55>.62?16.:15.):(vF.y>.5||n2>.66?1.:0.),sA=uL[int(lA)].x;vec3 A=pat(lA,q*sA,px*sA,py*sA),A2=pat(lA,q.yx*sA*.27+.4,px.yx*sA*.27,py.yx*sA*.27);A=mix(A,A2,.3+.35*smoothstep(10.,60.,ds));c*=mix(vec3(1.),clamp(A,.3,2.2),nk);vec3 nA=textureGrad(tB,vec3(q*sA,lA),px*sA,py*sA).rgb;rN=(nA.rg*2.-1.)*nk*smoothstep(70.,12.,ds)*(so>.5?1.:.8);rg0=mix(.9,clamp(nA.b*1.04,.55,1.),nk);}
+ else c*=mix(1.,.62+.42*g+.36*g2,smoothstep(120.,8.,ds));
  /* wheel tracks, patches, cracks */
- float lw=big?3.6:hw*.5+.5;float lane=abs(fract(u/lw+(big?0.:.0))-.5)*lw;float tr=smoothstep(.5,.0,abs(lane-.8))*mk;c*=1.-.2*tr;c*=1.-.22*smoothstep(.25,0.,lane)*n2*mk;
- vec2 pc=floor(vec2(u*.55,s*.12));float pr=fract(sin(dot(pc,vec2(41.3,17.7)))*4375.5);c*=1.-.24*step(.93,pr)*mk;
- float cr=smoothstep(.022,.0,abs(texture2D(tN,q*.034).g-.52))*step(.5,n2)+smoothstep(.02,0.,abs(texture2D(tN,q*.11).r-.5))*step(.7,n2)*.7;c*=1.-.3*cr*smoothstep(.35,.7,g);
- float wear=.62+.38*smoothstep(.2,.55,g+n*.35);vec3 wh=vec3(.7),ye=vec3(.72,.42,.045);
+ float lw=big?3.6:hw*.5+.5;float lane=abs(fract(u/lw+(big?0.:.0))-.5)*lw;float tr=smoothstep(.5,.0,abs(lane-.8))*mk;c*=1.-.2*tr*(1.-so);c*=1.-.22*smoothstep(.25,0.,lane)*n2*mk;c=mix(c,vec3(.25,.18,.12)*(.8+.3*g),tr*so*.35);
+ vec2 pc=floor(vec2(u*.55,s*.12));float pr=fract(sin(dot(pc,vec2(41.3,17.7)))*4375.5);c*=1.-.24*step(.93,pr)*mk*(1.-so);
+ /* dust gathers along the kerb */dirt=vC*smoothstep(1.5,.0,hw-au+(n2-.5)*1.2+(g-.5)*.6)*(1.-so);c=mix(c,vec3(.27,.22,.165)*(.72+.4*g),dirt*.62);
+ float cr=smoothstep(.022,.0,abs(texture2D(tN,q*.034).g-.52))*step(.5,n2)+smoothstep(.02,0.,abs(texture2D(tN,q*.11).r-.5))*step(.7,n2)*.7;c*=1.-.36*cr*smoothstep(.35,.7,g)*(1.-so);
+ float wear=(.55+.45*smoothstep(.2,.55,g+n*.35))*(1.-dirt*.7)*(1.-so);vec3 wh=vec3(.7),ye=vec3(.72,.42,.045);
  float ed=bar(au-hw+.55,.07);float ctr=big?max(bar(au-.16,.06),0.):bar(u,.065)*smoothstep(0.,.08,.33-abs(fract(s/12.)-.5));float ln=big?bar(au-3.95,.06)*smoothstep(0.,.08,.33-abs(fract(s/14.)-.5)):0.;
  ed*=pl;ctr*=pl;float paint=max(ed*mk,ln*mk);c=mix(c,wh,paint*wear);c=mix(c,big?ye:wh,ctr*mk*wear);
  float zb=vC*step(-3.6,dn)*step(dn,-.8)*step(au,hw-.7)*(1.-vF.x)*smoothstep(.02,.1,abs(fract(u/1.1)-.5)-.22);c=mix(c,wh,zb*wear);
@@ -52,9 +66,9 @@ float bar(float d,float w){float f=fwidth(d);return (1.-smoothstep(w-f*.5,w+f,ab
  /* crumbling edge */
  float sh=smoothstep(hw-.55,hw+.05,au+(n2-.5)*.7)*(1.-vC);c=mix(c,vec3(.22,.185,.14)*(.6+.6*g),sh*.85);
  float ice=uSnow*smoothstep(.42,.72,n2*.55+n*.35+smoothstep(hw*.45,hw,au)*.5-tr*.3);c=mix(c,vec3(.62,.67,.74),ice*.85);
- float pud=uWet*smoothstep(.36,.6,n*.7+n2*.4);rr=mix(.9-.1*tr,.62,uWet*.8);rr=mix(rr,.06,pud*(1.-uSnow*.6));rr=mix(rr,.5,max(paint,zb)*.4);c*=1.-.25*uWet*(1.-ice);diffuseColor.rgb=c;}`,
+ float pud=uWet*smoothstep(.36,.6,n*.7+n2*.4);rr=mix(rg0-.1*tr*(1.-so),.62,uWet*.8);rr=mix(rr,.06,pud*(1.-uSnow*.6));rr=mix(rr,.5,max(paint,zb)*.4);c*=1.-.25*uWet*(1.-ice);diffuseColor.rgb=c;}`,
  rough:'roughnessFactor=rr;',
- normal:`{vec2 q=vWp.xz;float a=texture2D(tN,q*.9).b,b=texture2D(tN,q*.9+vec2(.006,0.)).b,c=texture2D(tN,q*.9+vec2(0.,.006)).b;float k=.4*(1.-uWet*.85);normal=normalize(normal+(viewMatrix*vec4((a-b)*k,0.,(a-c)*k,0.)).xyz);}`,
+ normal:`{vec2 q=vWp.xz;float a=texture2D(tN,q*.9).b,b=texture2D(tN,q*.9+vec2(.006,0.)).b,c=texture2D(tN,q*.9+vec2(0.,.006)).b;float k=.4*(1.-uWet*.85);normal=normalize(normal+(viewMatrix*vec4((a-b)*k+rN.x*(1.-uWet*.6),0.,(a-c)*k+rN.y*(1.-uWet*.6),0.)).xyz);}`,
  emis:`if(vC>.5&&vF.y<.5&&uNight>.3){float z=mod(vR.y,68.),a=z-34.,b=min(z,68.-z);float sd=vR.x;float l=exp(-(a*a)/80.-pow(sd+vR.z-2.5,2.)/40.)+exp(-(b*b)/80.-pow(sd-vR.z+2.5,2.)/40.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.42)*l*5.*smoothstep(.3,.9,uNight);}`});
 
 /* ── buildings: aW = bays, floors, id, kind ── */
@@ -165,11 +179,11 @@ const TS=256,KN=['oak','pine','poplar','bush','rock'];
 
 export class World{
   parts(){return{lamp:[lampG,LAMPM],pole:[poleG,POLE]}}
-  constructor(gfx){this.g=gfx;this.sc=gfx.scene;this.root=new T.Group();this.sc.add(this.root);this.nodes=new Map();this.tiles=new Map();this.inbox=[];this.pend=new Set();this.R=1000;this.dt=1;this.nr=[235,430];this.near=0;this.dr=190;this.f=0;WATER.userData.u={uFogM:U.uFog}}
+  constructor(gfx){this.g=gfx;this.sc=gfx.scene;this.root=new T.Group();this.sc.add(this.root);this.nodes=new Map();this.tiles=new Map();this.inbox=[];this.pend=new Set();this.R=1000;this.dt=1;this.nr=[235,430];this.near=0;this.dr=190;this.hn=110;this.f=0;WATER.userData.u={uFogM:U.uFog}}
   async load(say,dir=''){
     const get=async(f,k)=>{const r=await fetch('map/'+dir+f);if(!r.ok)throw Error(f);return r[k]()};
-    const[meta,h,cover,roads,rivers,src,img]=await Promise.all([get('map.json','json'),get('h.bin','arrayBuffer'),get('cover.bin','arrayBuffer'),get('roads.bin','arrayBuffer'),get('rivers.bin','arrayBuffer'),fetch('js/map.js').then(r=>r.text()),new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src='map/'+dir+'sat.jpg'})]);const houses=meta.city?await get('houses.json','json'):null,far=meta.city?await get('far.bin','arrayBuffer'):null;this.clear();const gi=meta.city&&meta.city.green?await new Promise(y=>{const i=new Image();i.onload=()=>y(i);i.onerror=()=>y(null);i.src='map/'+dir+'green.jpg'}):null;
-    const Q=new Int16Array(h),{W,H,C}=meta;for(let j=0;j<H;j++){let v=0;for(let i=0;i<W;i++)Q[j*W+i]=v+=Q[j*W+i]}say(.4);
+    const[meta,h,cover,roads,rivers,src,img]=await Promise.all([get('map.json','json'),get('h.bin','arrayBuffer'),get('cover.bin','arrayBuffer'),get('roads.bin','arrayBuffer'),get('rivers.bin','arrayBuffer'),Promise.all(['js/homes.js','js/map.js'].map(f=>fetch(f).then(r=>r.text()))).then(a=>a.join('\n').replace(/^import .*$/gm,'').replace(/export function/g,'function')),new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src='map/'+dir+'sat.jpg'})]);const houses=meta.city?await get('houses.json','json'):null,far=meta.city?await get('far.bin','arrayBuffer'):null;this.clear();const gi=meta.city&&meta.city.green?await new Promise(y=>{const i=new Image();i.onload=()=>y(i);i.onerror=()=>y(null);i.src='map/'+dir+'green.jpg'}):null;
+    this.city=!!meta.city;const Q=new Int16Array(h),{W,H,C}=meta;for(let j=0;j<H;j++){let v=0;for(let i=0;i<W;i++)Q[j*W+i]=v+=Q[j*W+i]}say(.4);
     const D={meta,h:Q,cover:new Uint8Array(cover),roads:new Float32Array(roads),rivers:new Float32Array(rivers),houses};this.houses=houses;this.meta=meta;this.m=makeMap(D);this.img=img;say(.6);
     /* the satellite picture, with the roads drawn in for the far view */
     const cv=document.createElement('canvas'),up=meta.city?4:1;cv.width=W*up;cv.height=H*up;const k=cv.getContext('2d');k.scale(up,up);k.drawImage(img,0,0,W,H);if(houses){for(const h of houses){k.save();k.translate((h[0]-meta.x0)/C,(h[1]-meta.z0)/C);k.rotate(h[2]);k.fillStyle='#8c8274';k.fillRect((h[10]-h[5]/2)/C,(h[7]-h[6]/2)/C,h[5]/C,h[6]/C);k.restore()}}k.lineJoin='round';const R=D.roads;for(const e of this.m.E){k.strokeStyle='rgba(74,72,72,.75)';k.lineWidth=e.hw*2/C;k.beginPath();for(let i=e.o;i<e.o+e.n;i++)k.lineTo((R[i*4]-meta.x0)/C,(R[i*4+1]-meta.z0)/C);k.stroke()}
@@ -178,13 +192,13 @@ export class World{
     const cc=new Uint8Array(W/2*H/2*4);for(let i=0;i<W*H/4;i++){cc[i*4]=D.cover[i*3];cc[i*4+1]=D.cover[i*3+1];cc[i*4+2]=D.cover[i*3+2];cc[i*4+3]=255}
     const dt=(a,w,h)=>{const t=new T.DataTexture(a,w,h);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};MU.tNm.value=dt(nm,W,H);MU.tCov.value=dt(cc,W/2,H/2);this.gn=null;MU.uGrn.value.set(0,0,0,0);if(gi){const B=meta.city.green,c=document.createElement('canvas');c.width=gi.width;c.height=gi.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(gi,0,0);this.gn={d:k.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,b:B};const t=MU.tGrn.value=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;MU.uGrn.value.set(B[0],B[1],1/(B[2]-B[0]),1/(B[3]-B[1]))}MU.uMap.value.set(meta.x0,meta.z0,1/(W*C),1/(H*C));say(.8);
     /* background workers */
-    this.wk=[];try{const url=URL.createObjectURL(new Blob([src.replace('export function','function')+';let M;onmessage=e=>{const d=e.data;if(d.D){M=makeMap(d.D);return}const r=d.t?M.tile(d.x,d.z,'+TS+'):M.chunk(d.x,d.z,d.s,32);r.key=d.key;const L=[];for(const o of[r,r.b,r.r,r.w,r.l,r.tr])if(o)for(const k in o)if(ArrayBuffer.isView(o[k]))L.push(o[k].buffer);postMessage(r,L)}'],{type:'text/javascript'}));
+    this.wk=[];try{const url=URL.createObjectURL(new Blob([src+';let M;onmessage=e=>{const d=e.data;if(d.D){M=makeMap(d.D);return}const r=d.t===2?M.near2(d.x,d.z,'+TS+'):d.t?M.tile(d.x,d.z,'+TS+'):M.chunk(d.x,d.z,d.s,32);r.key=d.key;const L=[];for(const o of[r,r.b,r.r,r.w,r.l,r.tr,r.c0,r.d0,r.f0,r.n0])if(o)for(const k in o)if(ArrayBuffer.isView(o[k])&&o[k].length)L.push(o[k].buffer);postMessage(r,L)}'],{type:'text/javascript'}));
       for(let i=0;i<2;i++){const w=new Worker(url);w.n=0;w.onmessage=e=>{w.n--;this.inbox.push(e.data)};w.onerror=()=>{this.wk=[];this.pend.clear()};w.postMessage({D});this.wk.push(w)}}catch(e){this.wk=[]}
     for(const l of this.m.lakes){const v=a=>a.map(([x,z])=>new T.Vector2(x-l.b[0],z-l.b[1])),s=v(l.r),hs=l.i.map(v),f=T.ShapeUtils.triangulateShape(s,hs),all=[...s,...hs.flat()],g=new T.BufferGeometry(),p=[],n=[];for(const q of all){p.push(q.x,0,q.y);n.push(0,1,0)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));const ix=[];for(const[a,b,c]of f){const A=all[a],B=all[b],C_=all[c],cr=(B.x-A.x)*(C_.y-A.y)-(B.y-A.y)*(C_.x-A.x);cr>0?ix.push(a,c,b):ix.push(a,b,c)}g.setIndex(ix);const e=new T.Mesh(g,WATER);e.position.set(l.b[0],l.h,l.b[1]);this.sc.add(e);this.lk.push(e)}
-    if(far)this.mountains(far,meta.city.farR);if(!this.gr){this.bake();this.grassInit()}this.grassMap();say(1);
+    if(far)this.mountains(far,meta.city.farR);if(!this.gr){this.bake();this.grassInit()}this.grassMap();if(!this.props){await loadMats(this.g);this.props=new Props(this.sc);this.props.f=this.pf||1}say(1);
   }
   /* forget the map that is loaded now */
-  clear(){for(const[k,o]of[...this.tiles])this.drop(k,o);for(const q of this.nodes.values()){this.root.remove(q.m);q.m.geometry.dispose()}this.nodes.clear();for(const l of this.lk||[]){this.sc.remove(l);l.geometry.dispose()}this.lk=[];for(const w of this.wk||[])w.terminate();this.wk=[];this.inbox=[];this.pend.clear();this.want=null;if(this.fm){this.sc.remove(this.fm);this.fm.geometry.dispose();this.fm=null}for(const k of['tSat','tNm','tCov','tGrn'])if(MU[k].value){MU[k].value.dispose();MU[k].value=null}if(this.gk)this.gk.fill(1e9)}
+  clear(){if(this.props)this.props.clear();for(const[k,o]of[...this.tiles])this.drop(k,o);for(const q of this.nodes.values()){this.root.remove(q.m);q.m.geometry.dispose()}this.nodes.clear();for(const l of this.lk||[]){this.sc.remove(l);l.geometry.dispose()}this.lk=[];for(const w of this.wk||[])w.terminate();this.wk=[];this.inbox=[];this.pend.clear();this.want=null;if(this.fm){this.sc.remove(this.fm);this.fm.geometry.dispose();this.fm=null}for(const k of['tSat','tNm','tCov','tGrn'])if(MU[k].value){MU[k].value.dispose();MU[k].value=null}if(this.gk)this.gk.fill(1e9)}
   mountains(buf,[r0,r1]){const A=256,B=30,H=new Int16Array(buf,0,A*B),C=new Uint8Array(buf,A*B*2),p=[],c=[],I=[];for(let i=0;i<A;i++)for(let j=0;j<B;j++){const r=r0*(r1/r0)**(j/(B-1)),a=i/A*Math.PI*2,k=i*B+j;p.push(Math.sin(a)*r,H[k],-Math.cos(a)*r);c.push(C[k*3]/255,C[k*3+1]/255,C[k*3+2]/255)}for(let j=B-2;j>=0;j--)for(let i=0;i<A;i++){const a=i*B+j,b=((i+1)%A)*B+j;I.push(a,b,a+1,b,b+1,a+1)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aC',new T.Float32BufferAttribute(c,3));g.setIndex(I);g.computeVertexNormals();FAR.side=T.DoubleSide;this.fm=new T.Mesh(g,FAR);this.fm.frustumCulled=false;this.fm.renderOrder=-9;this.sc.add(this.fm)}
   /* photograph each tree once, for use as a flat picture far away */
@@ -192,7 +206,7 @@ export class World{
     const sv=[U.uLeaf.value.clone(),U.uGB.value.clone(),U.uSnow.value];U.uLeaf.value.set(.5,.5,.5);U.uGB.value.set(.5,.5,.5);U.uSnow.value=0;r.setRenderTarget(rt);r.setClearColor(0,0);r.clear();r.autoClear=false;rt.scissorTest=true;
     KN.slice(0,4).forEach((k,i)=>{const e=new T.Mesh(VEG[k],TREE);sc.add(e);rt.viewport.set(i*S,0,S,S);rt.scissor.set(i*S,0,S,S);r.setRenderTarget(rt);r.render(sc,cam);sc.remove(e)});r.autoClear=true;r.setRenderTarget(null);U.uLeaf.value.copy(sv[0]);U.uGB.value.copy(sv[1]);U.uSnow.value=sv[2];IMP.uniforms.t.value=rt.texture}
   /* ── terrain quadtree ── */
-  ask(o){if(this.pend.has(o.key))return;const w=this.wk.length?this.wk[o.t?this.wk.length-1:0]:null;if(w){if(w.n>=(o.t?2:6))return;w.n++;this.pend.add(o.key);w.postMessage(o)}else if(!this.wk.length&&this.budget-->0){const r=o.t?this.m.tile(o.x,o.z,TS):this.m.chunk(o.x,o.z,o.s,32);r.key=o.key;this.inbox.push(r);this.pend.add(o.key)}}
+  ask(o){if(this.pend.has(o.key))return;const w=this.wk.length?this.wk[o.t?this.wk.length-1:0]:null;if(w){if(w.n>=(o.t?2:6))return;w.n++;this.pend.add(o.key);w.postMessage(o)}else if(!this.wk.length&&this.budget-->0){const r=o.t===2?this.m.near2(o.x,o.z,TS):o.t?this.m.tile(o.x,o.z,TS):this.m.chunk(o.x,o.z,o.s,32);r.key=o.key;this.inbox.push(r);this.pend.add(o.key)}}
   node(x,z,s){const key=s+'_'+x+'_'+z,n=this.nodes.get(key);if(n){n.f=this.f;return n}this.want.push([Math.hypot(x+s/2-this.px,z+s/2-this.pz)-s*3,{key,x,z,s}]);return null}
   pick(x,z,s){const n=this.node(x,z,s);if(!n)return false;const dx=Math.max(x-this.px,0,this.px-x-s),dz=Math.max(z-this.pz,0,this.pz-z-s),d=Math.hypot(dx,dz);
     if(s>128&&d<s*(s>1000?1.7:1.25)*this.dt){const h=s/2,c=[[x,z],[x+h,z],[x,z+h],[x+h,z+h]].map(([a,b])=>this.node(a,b,h));if(c.every(Boolean)){for(const q of c)this.pick(q.x,q.z,q.s);return true}}
@@ -201,10 +215,14 @@ export class World{
     const m=new T.Mesh(g,LAND);m.position.set(x,r.lo,z);m.receiveShadow=s<=256;m.castShadow=s<=128;m.visible=false;m.matrixAutoUpdate=false;m.updateMatrix();this.root.add(m);this.nodes.set(r.key,{x,z,s,m,f:this.f})}
   index(){const n=32,w=n+1,I=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*w+i;(i+j)%2?I.push(a,a+w,a+1,a+1,a+w,a+w+1):I.push(a,a+w,a+w+1,a,a+w+1,a+1)}let b=w*w;const e=[i=>i,i=>n*w+i,i=>i*w,i=>i*w+n];e.forEach((f,k)=>{for(let i=0;i<n;i++){const a=f(i),c=f(i+1),p=b+i,q=b+i+1;(k===0||k===3)?I.push(a,c,p,c,q,p):I.push(a,p,c,c,p,q)}b+=w});return new T.Uint16BufferAttribute(I,1)}
   /* ── scenery tiles ── */
+  /* a mesh of the town, cut into the quarters of its tile */
+  bm(q,o,cast){if(!q)return[];const at={position:new T.BufferAttribute(q.p,4),normal:new T.BufferAttribute(q.n,4,true),aU:new T.BufferAttribute(q.u,2),aC:new T.BufferAttribute(q.c,4,true),aX:new T.BufferAttribute(q.x,4,true)},ix=new T.BufferAttribute(q.i,1),L=[],one=!q.q[1]&&!q.q[2]&&!q.q[3];let s=0;q.q.forEach((n,k)=>{if(n){const e=new T.BufferGeometry();for(const a in at)e.setAttribute(a,at[a]);e.setIndex(ix);e.setDrawRange(s,n);const X=one?0:(k&1?.25:-.25)*TS,Z=one?0:(k&2?.25:-.25)*TS,a=q.y[k*2]-q.lo-100,b=q.y[k*2+1]-q.lo-100;e.boundingSphere=new T.Sphere(new T.Vector3(X*160,(a+b)*80,Z*160),((one?TS*.71:TS*.36)+22+(b-a)/2)*160);const m=new T.Mesh(e,BUILT);m.position.set(TS/2,q.lo+100,TS/2);m.scale.setScalar(1/160);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;m.updateMatrix();o.g.add(m);o.geo.push(e);L[k]=m}s+=n});return L}
+  addNear(r){const[a,b]=r.key.slice(1).split('_'),o=this.tiles.get('t'+a+'_'+b);if(!o||o.near2)return;o.near2=this.bm(r.n0,o,true);for(const m of o.near2)if(m)m.visible=false;o.r.pr=r.pr;this.lodN=1;this.props.x=1e9}
+  dropNear(o){if(!o.near2)return;for(const m of o.near2)if(m){o.g.remove(m);m.geometry.dispose();o.geo.splice(o.geo.indexOf(m.geometry),1)}o.near2=null;o.r.pr=null;this.props.x=1e9}
   addTile(r){
     const o={r,g:new T.Group(),geo:[],inst:[],lod:-1,f:this.f,near:new T.Group(),mid:new T.Group(),far:new T.Group()},G=o.g;G.position.set(r.X,0,r.Z);G.add(o.near,o.mid,o.far);const M=new T.Matrix4(),Qn=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
-    const add=(q,mat,name,cast,recv)=>{if(!q)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(q.p,3));g.setAttribute('normal',new T.BufferAttribute(q.n,3));if(name)g.setAttribute(name,new T.BufferAttribute(q.a,q.w));g.setIndex(new T.BufferAttribute(q.i,1));const m=new T.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=recv;G.add(m);o.geo.push(g);return m};
-    add(r.r,ROAD,'aR',false,true);o.b=add(r.b,TOWN,'aW',true,true);o.det=[];if(r.d){const q=r.d,at={position:new T.BufferAttribute(q.p,3),normal:new T.BufferAttribute(q.n,3),aW:new T.BufferAttribute(q.a,4)},ix=new T.BufferAttribute(q.i,1);let s=0;q.q.forEach((n,k)=>{if(n){const e=new T.BufferGeometry();for(const a in at)e.setAttribute(a,at[a]);e.setIndex(ix);e.setDrawRange(s,n);const X=(k&1?.75:.25)*TS,Z=(k&2?.75:.25)*TS,y=q.p[q.i[s]*3+1];e.boundingSphere=new T.Sphere(new T.Vector3(X,y,Z),TS*.36+22);const m=new T.Mesh(e,DETAIL);m.receiveShadow=true;m.castShadow=true;m.visible=false;G.add(m);o.geo.push(e);o.det.push({m,x:r.X+X,z:r.Z+Z})}s+=n})}add(r.l,METAL,'aC',true,true);add(r.w,WATER,null,false,false);
+    const add=(q,mat,name,cast,recv)=>{if(!q)return;const g=new T.BufferGeometry();if(mat===ROAD)g.setAttribute('aS',new T.BufferAttribute(r.rs||new Float32Array(q.p.length/3),1));g.setAttribute('position',new T.BufferAttribute(q.p,3));g.setAttribute('normal',new T.BufferAttribute(q.n,3));if(name)g.setAttribute(name,new T.BufferAttribute(q.a,q.w));g.setIndex(new T.BufferAttribute(q.i,1));const m=new T.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=recv;G.add(m);o.geo.push(g);return m};
+    add(r.r,ROAD,'aR',false,true);o.b=add(r.b,TOWN,'aW',true,true);o.det=[];if(r.d){const q=r.d,at={position:new T.BufferAttribute(q.p,3),normal:new T.BufferAttribute(q.n,3),aW:new T.BufferAttribute(q.a,4)},ix=new T.BufferAttribute(q.i,1);let s=0;q.q.forEach((n,k)=>{if(n){const e=new T.BufferGeometry();for(const a in at)e.setAttribute(a,at[a]);e.setIndex(ix);e.setDrawRange(s,n);const X=(k&1?.75:.25)*TS,Z=(k&2?.75:.25)*TS,y=q.p[q.i[s]*3+1];e.boundingSphere=new T.Sphere(new T.Vector3(X,y,Z),TS*.36+22);const m=new T.Mesh(e,DETAIL);m.receiveShadow=true;m.castShadow=true;m.visible=false;G.add(m);o.geo.push(e);o.det.push({m,x:r.X+X,z:r.Z+Z})}s+=n})}add(r.l,METAL,'aC',true,true);add(r.w,WATER,null,false,false);if(r.f0||r.c0||r.d0){this.bm(r.c0,o,true);o.f0=this.bm(r.f0,o,true);this.bm(r.d0,o,true).forEach((m,k)=>{m.visible=false;o.det.push({m,x:r.X+(k&1?.75:.25)*TS,z:r.Z+(k&2?.75:.25)*TS})})}
     const inst=(geo,mat,n,f,to,cast)=>{if(!n)return;const e=new T.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++){f(i);e.setMatrixAt(i,M.compose(V,Qn,S))}e.castShadow=cast;e.computeBoundingSphere();to.add(e);o.inst.push(e);return e};
     const imp=[],ik=[];KN.forEach((k,ki)=>{const a=r.tr[k],n=a.length/5,f=i=>{V.set(a[i*5],a[i*5+1],a[i*5+2]);Qn.setFromAxisAngle(UP,a[i*5+4]);S.setScalar(a[i*5+3])};inst(VEG[k],TREE,n,f,o.near,k!=='bush');inst(VLO[k],TREE,n,f,o.mid,k!=='bush');if(ki<3)for(let i=0;i<n;i++){imp.push(a[i*5],a[i*5+1],a[i*5+2],a[i*5+3]);ik.push(ki)}});
     if(ik.length){const g=new T.InstancedBufferGeometry();g.index=QG.index;g.setAttribute('position',QG.attributes.position);g.setAttribute('iP',new T.InstancedBufferAttribute(new Float32Array(imp),4));g.setAttribute('iK',new T.InstancedBufferAttribute(new Float32Array(ik),1));g.instanceCount=ik.length;let lo=1e9,hi=-1e9;for(let i=1;i<imp.length;i+=4){lo=Math.min(lo,imp[i]);hi=Math.max(hi,imp[i])}g.boundingSphere=new T.Sphere(new T.Vector3(TS/2,(lo+hi)/2,TS/2),TS*.75+(hi-lo)/2+14);const e=new T.Mesh(g,IMP);o.far.add(e);o.geo.push(g)}
@@ -231,14 +249,17 @@ export class World{
   /* ── every frame ── */
   update(x,z,all){
     this.f++;this.px=x;this.pz=z;const far=this.g.sun.intensity;IMP.uniforms.uSunI.value=far;IMP.uniforms.uAmb.value=this.g.scene.environmentIntensity;IMP.uniforms.fogColor.value=this.sc.fog.color;IMP.uniforms.fogDensity.value=this.sc.fog.density;FAR.uniforms.uDen.value=this.sc.fog.density;FAR.uniforms.uSunI.value=far;FAR.uniforms.uAmb.value=this.g.scene.environmentIntensity;
-    this.budget=all?999:1;let n=all?999:2;while(this.inbox.length&&n-->0){const r=this.inbox.shift();this.pend.delete(r.key);if(r.P)this.addNode(r);else{r.key='t'+r.tx+'_'+r.tz;if(!this.tiles.has(r.key))this.addTile(r)}}
+    this.budget=all?999:1;let n=all?999:2;while(this.inbox.length&&n-->0){const r=this.inbox.shift();this.pend.delete(r.key);if(r.P)this.addNode(r);else if(r.key[0]==='n')this.addNear(r);else{r.key='t'+r.tx+'_'+r.tz;if(!this.tiles.has(r.key))this.addTile(r)}}
     if(all||this.f%4===0){this.want=[];this.show=[];const me=this.meta;const nx=Math.round(me.W*me.C/4096);for(let j=0;j<8;j++)for(let i=0;i<nx;i++){const a=me.x0+i*4096,b=me.z0+j*4096;if(b<me.z0+me.H*me.C)this.pick(a,b,4096)}
       for(const q of this.nodes.values())q.m.visible=false;for(const q of this.show)q.m.visible=true;for(const[k,q]of this.nodes)if(this.f-q.f>500&&q.s<4096){this.root.remove(q.m);q.m.geometry.dispose();this.nodes.delete(k)}
       this.want.sort((a,b)=>a[0]-b[0]);for(const[,o]of this.want.slice(0,all?99:8))this.ask(o)}
     if(all||this.f%8===2){const R=this.R,c=Math.ceil(R/TS),tx=Math.floor(x/TS),tz=Math.floor(z/TS),L=[];for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const d=Math.hypot((tx+i+.5)*TS-x,(tz+j+.5)*TS-z);if(d<R+90)L.push([d,tx+i,tz+j])}L.sort((a,b)=>a[0]-b[0]);this.left=this.near=0;for(const[d,a,b]of L){const key='t'+a+'_'+b;if(!this.tiles.has(key)){this.left++;if(d<430)this.near++;this.ask({t:1,key,x:a,z:b})}}
-      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}const hv=o.nt>(this.m.city?45:110),l=d<this.nr[0]*(hv?.0:1)?0:d<this.nr[1]*(hv?.55:1)?1:2;if(l!==o.lod){o.lod=l;o.near.visible=l===0;o.mid.visible=l===1;o.far.visible=l===2;if(o.wire)o.wire.visible=l<2}for(const e of o.det)e.m.visible=Math.hypot(e.x-x,e.z-z)<this.dr}}
+      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}const hv=o.nt>(this.m.city?45:110),l=d<this.nr[0]*(hv?.0:1)?0:d<this.nr[1]*(hv?.55:1)?1:2;if(l!==o.lod){o.lod=l;o.near.visible=l===0;o.mid.visible=l===1;o.far.visible=l===2;if(o.wire)o.wire.visible=l<2}for(const e of o.det)e.m.visible=Math.hypot(e.x-x,e.z-z)<this.dr;if(this.city)this.homes(o,x,z)}if(this.city&&this.props)this.props.update(x,z,this.tiles)}
     if(this.f%2===0||all)for(let i=0;i<(all?40:1);i++)this.grassUp();
   }
+  /* houses: whole walls near by, plain ones further away */
+  homes(o,x,z){const r=o.r,dx=Math.max(r.X-x,0,x-r.X-TS),dz=Math.max(r.Z-z,0,z-r.Z-TS),d=Math.hypot(dx,dz);if(!o.near2&&d<this.hn+130){const key='n'+r.tx+'_'+r.tz;this.ask({t:2,key,x:r.tx,z:r.tz});if(d<this.hn)this.left++}else if(o.near2&&d>this.hn+230)this.dropNear(o);
+    if(o.f0)for(let k=0;k<4;k++){const f=o.f0[k];if(!f)continue;const X=r.X+(k&1?TS/2:0),Z=r.Z+(k&2?TS/2:0),q=Math.hypot(Math.max(X-x,0,x-X-TS/2),Math.max(Z-z,0,z-Z-TS/2)),n=!!(o.near2&&o.near2[k])&&q<this.hn;f.visible=!n;if(o.near2&&o.near2[k])o.near2[k].visible=n}}
   ready(){return this.want&&!this.want.length&&!this.left&&!this.inbox.length}
 }
 const QG=new T.PlaneGeometry(1,1).translate(0,.5,0);
