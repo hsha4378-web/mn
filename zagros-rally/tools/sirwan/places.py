@@ -11,6 +11,12 @@ def corners(x,z,w,d,t):c,s=math.cos(t),math.sin(t);return [(x+c*a*w/2-s*b*d/2,z+
 def farm(p,h,s,r):P.append(dict(k='farm',name='',at=tuple(round(sum(q[i] for q in p)/len(p),1) for i in(0,1)),parts=[dict(p=p,h=h,s=s,r=r)],wall=None,wh=2))
 for q in OUT.FARM:farm(*q)
 for x,z,w,d,t,r in OUT.SHED:farm(corners(x,z,w,d,t),2.7,'l',r)
+for q,h,s,L in OUT.ROOMS:          # walls without a roof; the walls inside are given as shares of the first side and of the fourth
+    farm(q,h,s,0);f=lambda u,v:[round((1-v)*((1-u)*q[0][k]+u*q[1][k])+v*((1-u)*q[3][k]+u*q[2][k]),2) for k in(0,1)];P[-1]['parts'][0]['n']=[f(a,b)+f(c,d) for a,b,c,d in L]
+# halls, greenhouses and fields under low arches around the town, found in the big picture (around.py)
+AR=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'around.json')))
+for x,z,t,w,d,h,r in AR['halls']:farm(corners(x,z,w,d,t),h,'g',r)
+OUT.TUNNEL+=[(*q,1) for q in AR['tun']];OUT.LOW+=[tuple(q) for q in AR['low']]
 for q in OUT.LOW:P.append(dict(k='field',name='',at=tuple(round(sum(e[i] for e in q[0])/len(q[0]),1) for i in(0,1)),parts=[],wall=None,wh=2,pave=[dict(p=list(q[0]),k='s')]))
 next(q for q in P if q['k']=='nursery')['pave']=[dict(p=list(q[0]),k='s') for q in OUT.SEED]
 import bazaar as BZ
@@ -18,7 +24,7 @@ W=sys.argv[1];M=json.load(open(W+'/map.json'));H=json.load(open(W+'/houses.json'
 R=np.fromfile(W+'/roads.bin','<f4').reshape(-1,4);hw=np.zeros(len(R));kd=np.zeros(len(R),int);o=0
 for a,b,k,n,w,one in M['edges']:hw[o:o+n]=w;kd[o:o+n]=k;o+=n
 # points of OpenStreetMap do not lie exactly on the picture everything was traced from: streets.json says how far to move them (as in city.py)
-FIT={k:np.array(v,float) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'streets.json'))).items() if k!='main'}
+FIT={k:np.array(v,float) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'streets.json'))).items() if k not in('main','hold')}
 def moved(x,z):
     q,f=FIT['shift'],FIT['fine'];w=np.exp(-((q[:,0]-x)**2+(q[:,1]-z)**2)/2/170**2);far=(w@q[:,2:]+1e-3*np.median(q[:,2:],0))/(w.sum()+1e-3)
     d=np.hypot(f[:,0]-x,f[:,1]-z);i=np.argsort(d)[:10];w=np.exp(-d[i]**2/2/14**2);d=((w[:,None]*f[i,2:]/10).sum(0)+.02*far)/(w.sum()+.02);return x+float(d[0]),z+float(d[1])
@@ -84,7 +90,7 @@ def clear_of(p,gap=.4,far=3.2):
     return p if math.dist(p[0],o[0])<far else o
 places=[];add=[];drop=set();names={}
 for n,q in enumerate(P):
-    s=dict(q);wall=s.get('wall');parts=[dict(p=r1(clear_of(trim(a['p'])[0]) if s['k']=='farm' else trim(a['p'])[0]),h=a['h'],s=a['s'],r=a['r']) for a in s['parts'] if a['s']!='x']
+    s=dict(q);wall=s.get('wall');parts=[dict(p=r1(clear_of(trim(a['p'])[0]) if s['k']=='farm' and 'n' not in a else trim(a['p'])[0]),h=a['h'],s=a['s'],r=a['r'],**({'n':a['n']} if 'n' in a else {})) for a in s['parts'] if a['s']!='x']
     if wall:
         new,S=trim(wall);G=[]
         for x,z in s.get('gate') or []:          # a gate stays in its wall
@@ -241,7 +247,7 @@ for x,z,l,w,t,k,col in OUT.SHEET:
             A=sum(q[n][0]*q[(n+1)%4][1]-q[(n+1)%4][0]*q[n][1] for n in range(4));q=q if A<0 else q[::-1]
             e=rnd.random()*.12;col_=[round(min(.6,.55*b+.85*a),2) for a,b in zip(col,(.07,.13,.34))] if col[2]>col[0]*1.3 else list(col);sheets.append([k,r1(q),round(h+e,2),round(h+e+.12+.05*w/nw,2),col_,15])
 print('sheets over yards',len(sheets),'left out',skipped)
-outer=dict(sheet=sheets,tun=[[list(a),list(b),w,h,k] for a,b,w,h,k in OUT.TUNNEL+OUT.ARCH],low=[[r1(p),a,d] for p,a,d in OUT.LOW],seed=[[r1(p),st,w,k] for p,_,_,w,st,k in OUT.SEED],blk=[[r1(p),list(d)] for p,d in OUT.BLOCKS],heap=[list(q) for q in OUT.HEAPS])
+outer=dict(sheet=sheets,tun=[[list(a),list(b),*o] for a,b,*o in OUT.TUNNEL+OUT.ARCH],low=[[r1(p),a,d] for p,a,d in OUT.LOW],seed=[[r1(p),st,w,k] for p,_,_,w,st,k in OUT.SEED],blk=[[r1(p),list(d)] for p,d in OUT.BLOCKS],heap=[list(q) for q in OUT.HEAPS],kerb=[[r1(p),h,w] for p,h,w in OUT.KERB])
 out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS],rows=[[k,d,s,r1(a)] for k,d,s,a in ROWS],bumps=BUMPS,bazaar=bz,outer=outer)
 json.dump(out,open(W+'/places.json','w'),ensure_ascii=False,separators=(',',':'));print(len(places),'places',len(drop),'houses replaced',len(add),'rows of shops',len(boards),'boards',os.path.getsize(W+'/places.json')//1024,'KB')
 for i,v in names.items():print(i,[q and q['n'] for q in v])

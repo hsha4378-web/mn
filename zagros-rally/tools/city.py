@@ -64,8 +64,53 @@ def lanes(sg,sG):
             if any(tuple(v) in N for v in p):sG[i]=shapely.set_coordinates(g,np.array([N.get(tuple(v),v) for v in p]))
     return np.array(sG)
 
-def more(L,HWC):
-    """lanes the public map does not have, read from the picture (tracks.json): tied to the streets they meet; pieces of street that are drawn wrong there go out"""
+def settle(L,HWC):
+    """every street goes where the picture shows it (lanes.py). The main road was traced by hand already; streets.json hold: [x,z] the street at this spot stays, [x,z,r] all in
+    this circle stay"""
+    f=f_('img.npy')
+    if not FIT or 'img' not in T or not os.path.exists(f):return L
+    import lanes as LN
+    b=T['img']['box'];g=f_('roadq.npy')
+    if not os.path.exists(g):np.save(g,LN.likeness(np.load(f),[(p,HWC[c][1]) for p,c,*_ in L],b[0],b[1]))
+    cnt={}
+    for p,*_ in L:
+        for i,v in enumerate(map(tuple,p)):cnt[v]=cnt.get(v,0)+(2 if i in(0,len(p)-1) else 1)
+    P,ends,own=[],[],[]
+    for j,(p,c,*_) in enumerate(L):
+        a=0
+        for i in range(1,len(p)):
+            if i==len(p)-1 or cnt[tuple(p[i])]>1:P.append((p[a:i+1],HWC[c][1]));ends.append((tuple(p[a]),tuple(p[i])));own.append(j);a=i
+    V=sorted({q for e in ends for q in e});par=list(range(len(V)));ix={q:i for i,q in enumerate(V)}
+    def root(i):
+        while par[i]!=i:i=par[i]
+        return i
+    for a,c in cKDTree(V).query_pairs(3):par[root(a)]=root(c)          # they become one crossing later on
+    ends=[(root(ix[a]),root(ix[c])) for a,c in ends];LS=[shapely.LineString(p) for p,_ in P];tr=shapely.STRtree(LS);hold=set()
+    for q in FIT.get('hold',[]):
+        c=shapely.Point(q[:2])
+        if len(q)>2:hold|={i for i,l in enumerate(LS) if l.interpolate(.5,normalized=True).distance(c)<q[2]}
+        else:
+            i=int(tr.nearest(c));d=LS[i].distance(c);hold.add(i)
+            if d>4:print('  hold: no street at',q,round(d,1))
+    inside=lambda p:b[0]+15<p[:,0].min() and p[:,0].max()<b[2]-15 and b[1]+15<p[:,1].min() and p[:,1].max()<b[3]-15
+    hold|={i for i,(p,_) in enumerate(P) if not inside(p) or L[own[i]][1]=='trunk'}
+    new,D,off=LN.refine(P,ends,np.load(g),b[0],b[1],hold);m=np.array([np.median(np.abs(o)) for o in off]);at=np.searchsorted(own,np.arange(len(L)+1));out=[]
+    g=f_('road8.npy')
+    if os.path.exists(g):           # and those around the town by the picture of the whole map (around.py see)
+        far={i for i,(p,_) in enumerate(P) if not inside(p) and len(p)>1};stay=set(range(len(P)))-far;P=[(new[i],hw) for i,(_,hw) in enumerate(P)];new,D,o2=LN.refine(P,ends,np.load(g,mmap_mode='r').astype('f4')/255,X0,Z0,stay);m2=np.array([np.median(np.abs(o2[i])) for i in far])
+        print('around the town:',len(far),'moved more than 1 m',int((m2>1).sum()),'more than 3 m',int((m2>3).sum()),'more than 6 m',int((m2>6).sum()))
+    for j,(p,*r) in enumerate(L):out.append((np.round(np.concatenate([unknot(new[i])[0 if i==at[j] else 1:] for i in range(at[j],at[j+1])]),2),*r))
+    print('streets put where the picture shows them:',int((m>1).sum()),'moved more than 1 m,',int((m>3).sum()),'more than 3 m, held',len(hold));return out
+def unknot(p):
+    """without the points at which a street would turn back on itself"""
+    p=np.asarray(p,float)
+    while len(p)>2:
+        d=np.diff(p,axis=0);l=np.hypot(*d.T)+1e-9;c=(d[1:]*d[:-1]).sum(1)/l[1:]/l[:-1];i=int(c.argmin())
+        if c[i]>-.25:break
+        p=np.delete(p,i+1,0)
+    return p
+def cuts(L):
+    """pieces of street that the public map draws wrong go out (tracks.json)"""
     f=os.path.join(ROOT,'tools',KEY,'tracks.json')
     if not os.path.exists(f):return L
     T=json.load(open(f));out=[]
@@ -73,7 +118,12 @@ def more(L,HWC):
         l=shapely.LineString(p)
         for q in T['cut']:l=l.difference(shapely.Polygon(q))
         out+=[(np.round(shapely.get_coordinates(g),2),*r) for g in getattr(l,'geoms',[l]) if g.geom_type=='LineString' and g.length>2]
-    L=out;P=[p for p,*_ in L];n0=len(P)
+    return out
+def more(L,HWC):
+    """lanes the public map does not have, read from the picture (tracks.json): tied to the streets they meet"""
+    f=os.path.join(ROOT,'tools',KEY,'tracks.json')
+    if not os.path.exists(f):return L
+    T=json.load(open(f));P=[p for p,*_ in L];n0=len(P)
     def tie(x,z,far,skip):          # the nearest point on a street; becomes a corner of it
         b=None;c=shapely.Point(x,z)
         for i,p in enumerate(P):
@@ -86,9 +136,13 @@ def more(L,HWC):
         s=l.project(c);at=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];j=int(np.abs(at-s).argmin())
         if abs(at[j]-s)<3:return p[j]
         q=l.interpolate(s);q=np.round([q.x,q.y],2);P[i]=np.insert(p,int(np.searchsorted(at,s)),q,axis=0);return q
-    for k,hw,p in T['add']:c=f'{k}:{hw}';HWC[c]=(k,hw);P.append(np.round(np.array(p,float),2));L.append((p,c,False,'',False))
+    blind=set()                     # ends that lead nowhere: a fourth value 1 for the first, 2 for the last point
+    for k,hw,p,*o in T['add']:
+        if o:blind|={(len(P),e) for e,b in((0,1),(-1,2)) if o[0]&b}
+        c=f'{k}:{hw}';HWC[c]=(k,hw);P.append(np.round(np.array(p,float),2));L.append((p,c,len(o)>1 and o[1]>0,'',False))     # a fifth value 1: one way only
     for me in range(n0,len(P)):
         for e in(0,-1):
+            if (me,e) in blind:continue
             p=P[me];v=tie(*p[e],16,me)
             if v is None:continue
             p=P[me]
@@ -102,7 +156,49 @@ def more(L,HWC):
                     r=P[m];s=shapely.LineString(r).project(shapely.Point(q));at=np.r_[0,np.cumsum(np.hypot(*np.diff(r,axis=0).T))];j=int(np.abs(at-s).argmin())
                     if abs(at[j]-s)<.05:r[j]=np.round(q,2)
                     else:P[m]=np.insert(r,int(np.searchsorted(at,s)),np.round(q,2),axis=0)
+    n={}                            # a street that ends just before one of them reaches it
+    for p in P:
+        for q in map(tuple,p):n[q]=n.get(q,0)+1
+    for i in range(n0):
+        for e in(0,-1):
+            q=P[i][e]
+            if n[tuple(q)]>1:continue
+            d,m=min(((shapely.LineString(P[m]).distance(shapely.Point(q)),m) for m in range(n0,len(P))),default=(9,0))
+            if .01<d<6:
+                r=P[m];l=shapely.LineString(r);s=l.project(shapely.Point(q));at=np.r_[0,np.cumsum(np.hypot(*np.diff(r,axis=0).T))];j=int(np.abs(at-s).argmin())
+                if abs(at[j]-s)<2.5:v=r[j]
+                else:v=l.interpolate(s);v=np.round([v.x,v.y],2);P[m]=np.insert(r,int(np.searchsorted(at,s)),v,axis=0)
+                P[i]=np.insert(P[i],0 if e==0 else len(P[i]),v,axis=0)
     print('lanes from the picture',len(P)-n0);return [(np.array(p),*q[1:]) for p,q in zip(P,L)]
+
+def own(L,HWC):
+    """the own ways of the houses around the town, found in the big picture (around.json): each begins before a house and ends at a street or at another of these ways"""
+    f=os.path.join(ROOT,'tools',KEY,'around.json')
+    if not os.path.exists(f) or os.environ.get('NOOWN'):return L
+    P=[np.asarray(p,float) for p,*_ in L];R=[q[1:] for q in L];n0=len(P);B=np.array([(*p.min(0),*p.max(0)) for p in P]);occ={};short=0
+    for hw,p in json.load(open(f))['ways']:
+        p=np.array(p,float);l=shapely.LineString(p);n=int(l.length)+1;t=np.linspace(0,l.length,n+1);q=np.array([l.interpolate(v).coords[0] for v in t]);end=None
+        for i,(x,z) in enumerate(q):   # where it comes upon another way it ends
+            c=(int(x//2),int(z//2));near=[o for a in(-1,0,1) for b in(-1,0,1) for o in occ.get((c[0]+a,c[1]+b),())]
+            if any((o[0]-x)**2+(o[1]-z)**2<1.7 for o in near):end=i;break
+        if end is not None:
+            if t[end]<7:short+=1;continue
+            at=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];p=np.r_[p[at<t[end]-1.5],q[end:end+1]];q=q[:end+1]
+        x,z=p[-1];b=None;c=shapely.Point(x,z)
+        for i in np.flatnonzero((B[:,0]<x+8)&(B[:,2]>x-8)&(B[:,1]<z+8)&(B[:,3]>z-8)):
+            l=shapely.LineString(P[i]);d=l.distance(c)
+            if d<8 and (b is None or d<b[0]):b=(d,i,l)
+        p=np.round(p,2)
+        if b:
+            _,i,l=b;r=P[i];s=l.project(c);at=np.r_[0,np.cumsum(np.hypot(*np.diff(r,axis=0).T))];j=int(np.abs(at-s).argmin())
+            if abs(at[j]-s)<3:v=r[j]
+            else:v=l.interpolate(s);v=np.round([v.x,v.y],2);P[i]=np.insert(r,int(np.searchsorted(at,s)),v,axis=0)
+            if len(p)>2 and np.hypot(*(p[-1]-v))<5:p[-1]=v
+            elif np.hypot(*(p[-1]-v))>.01:p=np.r_[p,[v]]
+        if len(p)<2 or shapely.LineString(p).length<5:short+=1;continue
+        k=f'1:{hw}';HWC[k]=(1,hw);P.append(p);R.append((k,False,'',False));B=np.r_[B,[(*p.min(0),*p.max(0))]]
+        for x,z in q:occ.setdefault((int(x//2),int(z//2)),[]).append((x,z))
+    print('own ways of houses',len(P)-n0,'km',round(sum(shapely.LineString(p).length for p in P[n0:])/1000,1),'left out',short);return [(np.array(p),*r) for p,r in zip(P,R)]
 
 # ───────────────────────── download ─────────────────────────
 OV='https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/';REL='2026-12-16.0'
@@ -213,7 +309,7 @@ def build():
             if l.geom_type!='LineString' or l.length<2:continue
             if c in HWC:L.append((np.round(shapely.get_coordinates(l),2),c,'backward' in str(r.access_restrictions) and 'denied' in str(r.access_restrictions),fixn(nm(r['names'])),str(r.subclass)=='link'))
             elif str(r.subclass)!='crosswalk':foot.append(l)
-    L=more(L,HWC)
+    L=own(more(settle(cuts(L),HWC),HWC),HWC)
     cnt={}
     for p,*_ in L:
         for i,v in enumerate(map(tuple,p)):cnt[v]=cnt.get(v,0)+(2 if i in(0,len(p)-1) else 1)

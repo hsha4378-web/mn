@@ -8,7 +8,7 @@ def at(x,z):
 H=json.load(open(W+'houses.json'));cnt=[0]*7
 for h in H:
     x,z,t,pw,pd,w,d,dz=h[:8];dx=h[10] if len(h)>10 else 0;c,s=np.cos(t),-np.sin(t);hx=x+s*dz+c*dx;hz=z+c*dz-s*dx
-    a,b=np.meshgrid(np.linspace(-.34,.34,9)*w,np.linspace(-.34,.34,9)*d);v=at(hx+c*a+s*b,hz-s*a+c*b).reshape(-1,3);k,l=0,.5
+    a,b=np.meshgrid(np.linspace(-.34,.34,9)*w,np.linspace(-.34,.34,9)*d);v=at(hx+c*a+s*b,hz-s*a+c*b).reshape(-1,3);k,l=h[11:13] if len(h)>12 else(0,.5)     # outside the picture what is there stays
     if np.isfinite(v).all():
         L=v.mean(1);u=v[L>np.percentile(L,35)];m=np.median(u,0);lum=m.mean();rg=m[0]/m[1];bl=m[2]/m[0]
         k=4 if bl>1.03 else 5 if bl>.955 and lum<222 else 2 if lum>209 else 3 if rg>1.112 else 6 if lum<169 else 1 if rg>1.078 else 0
