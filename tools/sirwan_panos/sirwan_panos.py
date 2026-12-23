@@ -4,19 +4,22 @@
     python sirwan_panos.py crawl            # follow the links from the known pano
     python sirwan_panos.py scan             # also search the whole area for separate groups
     python sirwan_panos.py images           # download the pictures (see --width)
+    python sirwan_panos.py pack             # small set for an AI: one zip (needs pillow)
     python sirwan_panos.py export           # rewrite the CSV/JSON from saved data
 
-Only needs `requests`. Every command can be stopped (Ctrl+C) and run again: it
+Only needs `requests` (`pack` also needs `pillow`). Every command can be stopped (Ctrl+C) and run again: it
 continues where it stopped.
 """
 import argparse
 import csv
+import io
 import json
 import math
 import os
 import random
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import requests
@@ -26,6 +29,7 @@ START_ID = "CIHM0ogKEICAgICxrMvukQE"
 RPC = "https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/"
 IMAGE_URL = "https://lh3.ggpht.com/jsapi2/a/b/c/w{w}-h{h}/{id}"
 THIRD_PARTY = 10  # 2 would be Google's own cars, which have not been to Sirwan
+TOWN = (35.243, 45.927, 35.267, 45.952)  # south, west, north, east of Sirwan town
 FIELDS = [1, 2, 3, 4, 6, 8, 12]  # sizes, date, uploader, neighbours, ...
 BATCH = 25
 
@@ -321,15 +325,96 @@ def images(client, store, width, limit):
     print(f"\ndone, {failed} failed")
 
 
+def thin_out(panos, spacing):
+    """Newest first, drop every panorama closer than `spacing` metres to one that is kept."""
+    kx = 111_000 * math.cos(math.radians(35.26))
+    cells, kept = {}, []
+    for p in sorted(panos, key=lambda p: (p["date"], p["id"]), reverse=True):
+        x, y = p["lon"] * kx, p["lat"] * 111_000
+        cx, cy = int(x // spacing), int(y // spacing)
+        if all(math.hypot(x - a, y - b) >= spacing
+               for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in cells.get((cx + i, cy + j), ())):
+            cells.setdefault((cx, cy), []).append((x, y))
+            kept.append(p)
+    # number them block by block (150 m), so that pictures next to each other show the same place
+    def block(p):
+        row, col = int(p["lat"] * 111_000 // 150), int(p["lon"] * kx // 150)
+        return -row, col if row % 2 else -col, p["lat"], p["lon"]
+    return sorted(kept, key=block)
+
+
+PACK_NOTE = """These are 360-degree street pictures of Sirwan (Halabja, Iraq), uploaded to Google Maps
+by the people named in index.csv. Each JPEG is one spot. The sky and the car are cut off.
+Top half: 180 degrees to the left of heading_deg. Bottom half: 180 degrees to the right.
+Compass direction of a point x pixels from the left edge, in a picture W pixels wide:
+  top half:     heading_deg - 180 + 180 * x / W
+  bottom half:  heading_deg       + 180 * x / W        (modulo 360; 0 = north, 90 = east)
+index.csv gives the position and direction of every picture. Pictures with numbers close to
+each other were taken close to each other, so the same building shows in several of them.
+"""
+
+
+def pack(client, store, box, spacing, limit):
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("pack needs Pillow: pip install pillow")
+    south, west, north, east = box
+    chosen = thin_out([p for p in store.inside if p["sizes"]
+                       and south <= p["lat"] <= north and west <= p["lon"] <= east], spacing)[:limit]
+    folder = store.out / "pack_parts"
+    folder.mkdir(exist_ok=True)
+    ready, failed = [], 0
+    for n, p in enumerate(chosen, 1):
+        name = folder / f"{p['id']}.jpg"
+        if not name.exists():
+            w, h = max((s for s in p["sizes"] if s[0] <= 3840), default=p["sizes"][0])
+            r = client.request("GET", IMAGE_URL.format(w=w, h=h, id=p["id"]))
+            if r.status_code != 200 or r.content[:2] != b"\xff\xd8":
+                failed += 1
+                print(f"\n{p['id']}: HTTP {r.status_code}, not a JPEG")
+                if failed == n == 5:
+                    raise RuntimeError("the first 5 all failed, so the image address has probably changed")
+                continue
+            im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            w, h = im.size
+            top, bottom, half = int(h * 0.30), int(h * 0.66), w // 2  # 36 deg up to 29 deg down
+            view = Image.new("RGB", (half, 2 * (bottom - top) + 8))
+            view.paste(im.crop((0, top, half, bottom)), (0, 0))
+            view.paste(im.crop((half, top, w, bottom)), (0, bottom - top + 8))
+            part = folder / f"{p['id']}.part"
+            view.save(part, "JPEG", quality=70, optimize=True)
+            part.replace(name)
+        ready.append(p)
+        print(f"\r{n}/{len(chosen)}   ", end="", flush=True)
+    index = io.StringIO()
+    rows = csv.writer(index)
+    rows.writerow(["picture", "lat", "lon", "heading_deg", "date", "uploader", "pano_id", "google_maps_link"])
+    target = store.out / "sirwan_for_ai.zip"
+    part = store.out / "sirwan_for_ai.part"
+    with zipfile.ZipFile(part, "w", zipfile.ZIP_STORED) as z:
+        for n, p in enumerate(ready, 1):
+            z.write(folder / f"{p['id']}.jpg", f"{n:04d}.jpg")
+            rows.writerow([f"{n:04d}.jpg", p["lat"], p["lon"], round(p["heading"] or 0, 2), p["date"],
+                           p["uploader"], p["id"], maps_link(p)])
+        z.writestr("index.csv", index.getvalue())
+        z.writestr("README.txt", PACK_NOTE)
+    part.replace(target)
+    print(f"\n{len(ready)} pictures, {failed} failed, {target.stat().st_size / 1e6:.0f} MB -> {target}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["crawl", "scan", "images", "export"])
+    ap.add_argument("command", choices=["crawl", "scan", "images", "pack", "export"])
     ap.add_argument("--out", default="sirwan_data", help="folder for the results")
     ap.add_argument("--area", default=HERE / "sirwan_boundary.geojson", help="GeoJSON polygon")
     ap.add_argument("--start", nargs="*", default=[START_ID], help="pano IDs to start from")
     ap.add_argument("--step", type=int, default=150, help="scan: smallest square to search, in metres")
     ap.add_argument("--width", type=int, default=3840, help="images: 480, 960, 1920, 3840 or 7680")
-    ap.add_argument("--limit", type=int, help="images: stop after this many")
+    ap.add_argument("--limit", type=int, help="images, pack: stop after this many")
+    ap.add_argument("--box", type=float, nargs=4, default=TOWN, metavar=("S", "W", "N", "E"),
+                    help="pack: which part to take (default: Sirwan town)")
+    ap.add_argument("--spacing", type=float, default=25, help="pack: metres between pictures")
     ap.add_argument("--delay", type=float, default=0.5, help="seconds between requests")
     a = ap.parse_args()
 
@@ -342,6 +427,8 @@ def main():
             scan(client, store, a.step)
         if a.command == "images":
             images(client, store, a.width, a.limit)
+        if a.command == "pack":
+            pack(client, store, a.box, a.spacing, a.limit)
     except KeyboardInterrupt:
         print("\nstopped; run the same command again to continue")
     except Blocked as e:
@@ -349,7 +436,7 @@ def main():
     except (ConnectionError, RuntimeError, requests.RequestException) as e:
         sys.exit(f"\n{e}\nProgress is saved; run the same command again to continue.")
     finally:
-        if a.command != "images":
+        if a.command not in ("images", "pack"):
             store.export()
 
 

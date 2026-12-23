@@ -10,7 +10,12 @@ python sirwan_panos.py crawl                  # follow the links from the known 
 python sirwan_panos.py scan                   # also find groups no link leads to
 python sirwan_panos.py images --limit 5       # try a few pictures first
 python sirwan_panos.py images --width 3840    # then all of them
+python sirwan_panos.py pack                   # or: a small set for an AI, in one zip
 ```
+
+`pack` (needs `pillow`) takes one panorama every 25 m in Sirwan town, cuts off the sky and
+the car, and writes `sirwan_for_ai.zip` with the pictures, `index.csv` and an explanation.
+`--box S W N E` takes another part, `--spacing` more or fewer pictures.
 
 Every command can be stopped with Ctrl+C; run it again to continue.
 
