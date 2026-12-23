@@ -33,7 +33,7 @@ export const THEMES=[
 for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','leaf','cl'])t[k]=C(t[k]);t.dir=new T.Vector3(Math.sin(t.az)*Math.cos(t.el),Math.sin(t.el),-Math.cos(t.az)*Math.cos(t.el))}
 
 /* uniforms shared by every patched material */
-export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
+export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},uFade:{value:1.2},
  uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0},uLm:{value:null},uLmR:{value:new T.Vector4()},uLi:{value:new T.Vector2()}};
 /* clouds taken from a photograph of the sky; every theme gives them its own colours */
 export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}

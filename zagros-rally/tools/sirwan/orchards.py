@@ -102,7 +102,7 @@ def put(gr,rw,W):
         r=[np.array(q).reshape(-1,2) for q in R];g=shapely.Polygon(r[0],r[1:]).buffer(0);c=g.representative_point()
         if g.is_empty or any(u.contains(c) for u in U):continue
         i=((r[0]+4096)/3.2).astype(int);i0,j0=i.min(0);i1,j1=i.max(0)+1;v=float(np.median(gn[j0:j1,i0:i1]));k=2 if m==mx else 0 if zlib.crc32(b'%d'%m)%100<62 else 1
-        d=max(d,2.3);t=max(t,2.3);s=min(d,t)*.42/1.15*(.72 if v<5 else .86 if v<18 else 1.02);s=min(1.22,max(.6,s))
+        d=float(max(d,2.3));t=float(max(t,2.3));s=min(d,t)*.42/1.15*(.72 if v<5 else .86 if v<18 else 1.02);s=min(1.22,max(.6,s))
         o.append([k,round(math.atan2(f[0],-f[1]),3),round(d,2),round(t,2),round(s,2),int(h),[[int(round(w*2)) for w in q] for q in R]]);nt+=g.area/d/t;ar+=g.area
     o.sort(key=lambda q:(q[6][0][1]//512,q[6][0][0]//512));json.dump(o,open(W+'/orch.json','w'),separators=(',',':'));
     print(len(o),'parcels',round(ar/1e6,2),'km2, trees about',round(nt),round(time.time()-t0),'s')

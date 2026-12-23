@@ -45,7 +45,7 @@ export class Zoo{
   say(b,n=1){const v=VOICE[b.spar?'sparrow':b.k==='pigeonF'?'pigeon':b.k];if(v)this.snd(v[0],v[1]*n,b.x,b.z,v[2])}
   /* ── every moment ── */
   /* c = {x,y,z,q,night,wet,cars,me:{x,z,v}|null,first} */
-  update(dt,c){if(!this.on)return;const A=this.A,m=this.w.m;this.t+=dt;this.max=[24,38,56,70][c.q];this.push[0]=this.push[1]=0;
+  update(dt,c){if(!this.on)return;/* only towns at full size have animals */if(!this.w.m.city){if(this.G.size)this.clear();return}const A=this.A,m=this.w.m;this.t+=dt;this.max=[24,38,56,70][c.q];this.push[0]=this.push[1]=0;
     if(c.first||(this.sc-=dt)<0){this.sc=.3;const R=c.first?3:3,X=floor(c.x/CS),Z=floor(c.z/CS);let made=0;
       for(const[k,q]of this.G){const x=(q.cx+.5)*CS,z=(q.cz+.5)*CS;if(max(abs(x-c.x),abs(z-c.z))>CS*4.2){for(const g of q.g)for(const b of g.L){const i=this.L.indexOf(b);if(i>=0)this.L.splice(i,1);A.del(b.a)}this.G.delete(k)}}
       const C=[];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const k=KG(X+i,Z+j);if(!this.G.has(k))C.push([i*i+j*j,X+i,Z+j,k])}C.sort((a,b)=>a[0]-b[0]);

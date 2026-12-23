@@ -13,6 +13,8 @@ export function makeMap(D){
   let o=0;const E=edges.map(([a,b,k,n,hw,one],i)=>{const e={i,a,b,k,n,o,hw:hw||HW[k],one:one||0,len:0};o+=n;return e}),NS=o,EI=new Uint16Array(NS),RS=new Float32Array(NS),TX=new Float32Array(NS),TZ=new Float32Array(NS);
   const N=nodes.map(([x,z,y])=>({x,z,y,e:[],hw:0}));
   for(const e of E){let s=0;for(let i=e.o;i<e.o+e.n;i++){EI[i]=e.i;if(i>e.o)s+=Math.hypot(R[i*4]-R[i*4-4],R[i*4+1]-R[i*4-3]);RS[i]=s;const p=Math.max(e.o,i-1),q=Math.min(e.o+e.n-1,i+1),x=R[q*4]-R[p*4],z=R[q*4+1]-R[p*4+1],l=Math.hypot(x,z)||1;TX[i]=x/l;TZ[i]=z/l}e.len=s;for(const q of[e.a,e.b]){N[q].e.push(e.i);N[q].hw=Math.max(N[q].hw,e.hw)}}
+  /* streets that lead nowhere else (the own lanes of the houses): traffic comes out of them but does not drive in. bl: the direction that leads out, 0 = open at both ends */
+  if(CITY){const D_=N.map(n=>n.e.length),rim=n=>n.x<x0+300||n.z<z0+300||n.x>X1-300||n.z>Z1-300,Q=[];N.forEach((n,i)=>{if(D_[i]===1&&!rim(n))Q.push(i)});while(Q.length){const i=Q.pop();if(D_[i]<1)continue;for(const k of N[i].e){const e=E[k];if(e.bl)continue;const j=e.a===i?e.b:e.a;e.bl=e.a===i?1:-1;D_[i]=0;if(--D_[j]===1&&!rim(N[j]))Q.push(j);break}}}
   let ro=0;const RW=[],RE=[];rivers.forEach(([w,n],i)=>{for(let k=0;k<n;k++){RW.push(w);RE.push(k<n-1?1:0)}ro+=n});
   /* spatial index of road and river pieces */
   const GC=64,GW=Math.ceil((X1-x0)/GC),GH=Math.ceil((Z1-z0)/GC);
@@ -267,6 +269,7 @@ export function makeMap(D){
     /* hedges and rows of shrubs seen in the picture */
     CITY.rows.forEach(([k,st,sc,[a,b]],n)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.round(L/st);for(let i=0;i<=m;i++){const r=h2(i,n,81),x=lerp(a[0],b[0],i/m)+(r-.5)*.3,z=lerp(a[1],b[1],i/m)+(h2(i,n,82)-.5)*.3;if(!inT(x,z))continue;const y=ground(x,z);if(G.d<.35)continue;tr[k].push(x-X,y+.07,z-Z,sc*(.88+r*.26),r*50)}});
     /* cars left at the kerb */
+    /* somebody is at home: a car at the end of the lane */for(const i of list){const e=E[EI[i]];if(!e.bl||e.k>1||e.len<16||i!==(e.bl>0?e.o:e.o+e.n-1)||N[e.bl>0?e.a:e.b].e.length>1||h2(e.i,7,53)>.42)continue;const s=e.bl>0?3.4:e.len-3.4,q=along(e,s,{}),t=h2(e.i,8,53)<.7?e.bl:-e.bl;park.push(q.x,surface(q.x,q.z,1e4).h,q.z,Math.atan2(-q.tx*t,-q.tz*t),0)}
     for(const i of list){const e=E[EI[i]];if(e.k!==2||e.hw<2.75||urban(R[i*4],R[i*4+1])<.42)continue;const g=Math.floor(RS[i]/19);if(g===Math.floor(RS[i+1]/19)||h2(e.i,g,51)>.34||RS[i]<10||e.len-RS[i]<10)continue;const q=h2(e.i,g,52)<.5?-1:1,o_=(e.hw-.05)*q,x=R[i*4]-TZ[i]*o_,z=R[i*4+1]+TX[i]*o_;park.push(x,surface(x,z,1e4).h,z,Math.atan2(-TX[i]*q,-TZ[i]*q),0)}
     /* a line from every pole to the nearest houses: to the edge of the roof that looks at it */
     for(let i=0;i<o.poles.length;i+=7){const P=o.poles,x=P[i],y=P[i+1],z=P[i+2],L=[],s0=Math.sin(P[i+3]),c0=Math.cos(P[i+3]);for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++){if(x<a*T-26||x>a*T+T+26||z<b*T-26||z>b*T+T+26)continue;for(const id of HT.get(a+'_'+b)||[]){const h=D.houses[id],c=Math.cos(h[2]),s=-Math.sin(h[2]),hx=h[0]+s*h[7]+c*(h[10]||0),hz=h[1]+c*h[7]-s*(h[10]||0),dx=x-hx,dz=z-hz;if(dx*dx+dz*dz>1200)continue;const u=clamp(c*dx-s*dz,-h[5]/2,h[5]/2),v=clamp(s*dx+c*dz,-h[6]/2,h[6]/2),X=hx+c*u+s*v,Z=hz-s*u+c*v,d=Math.hypot(X-x,Z-z);if(d>2.5&&d<22)L.push([d,X,Z,id,h])}}
