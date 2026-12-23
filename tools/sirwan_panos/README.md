@@ -1,0 +1,28 @@
+# Sirwan 360° panoramas
+
+Finds the user-contributed 360° panoramas (mostly by Halabja Municipalities) inside
+Sirwan sub-district and saves their metadata and pictures. Needs only `requests`
+(no `streetlevel`, `scipy` or `pyproj`), so it runs in Termux.
+
+```sh
+pip install requests
+python sirwan_panos.py crawl                  # follow the links from the known pano
+python sirwan_panos.py scan                   # also find groups no link leads to
+python sirwan_panos.py images --limit 5       # try a few pictures first
+python sirwan_panos.py images --width 3840    # then all of them
+```
+
+Every command can be stopped with Ctrl+C; run it again to continue.
+
+Results are in `sirwan_data/`: `sirwan_panos.csv`, `sirwan_panos.json`,
+`images_<width>/<Pano_ID>.jpg`. `panos.jsonl` and `scanned.jsonl` are the saved progress.
+
+- `Heading` is in degrees (0 = north, 90 = east). `streetlevel` gives radians.
+- The area is `sirwan_boundary.geojson`, © OpenStreetMap contributors (ODbL),
+  relation 13331416. Halabja city is a hole in it. Use `--area` for another polygon.
+- `scan` can miss a lone panorama less than about 100 m from one already found; a smaller
+  `--step` narrows that.
+- The addresses are Google's internal ones and can change without notice. On HTTP 403 or
+  429 the tool stops instead of retrying.
+- Google's terms restrict bulk downloading, and the pictures belong to their uploader.
+  Ask Halabja Municipalities before publishing them or anything made from them.
