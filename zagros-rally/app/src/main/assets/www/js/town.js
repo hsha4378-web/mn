@@ -28,8 +28,8 @@ export class Town{
   skip(id){let h=0;for(let i=0;i<id.length;i++)h=h*31+id.charCodeAt(i)|0;return(((h^h>>>13)*1274126177>>>0)%100)/100>this.crowd}
   /* c = {x,z,y,yaw,q,night,wet,cars:[{x,z,hx,hz,sp,hw,hl,me}],me:{x,z}|null} */
   update(dt,c){
-    const P=this.P,F=this.F,m=this.w.m;this.t+=dt;const bz=m.bz(c.x,c.z),N=Math.round([9,17,27,38][c.q]*(m.city?1+.5*bz:.5)*(1-c.night*.55)*(1-c.wet*.5));this.crowd=lerp(.75,.25,Math.max(c.night,c.wet));
-    if(c.first||(this.sp_=(this.sp_||0)-dt)<0){this.sp_=.35;for(let i=0;i<(c.first?46:1);i++){if(this.L.length<N)this.spots(c,Math.round(N*(.55+.1*bz)));if(this.L.length<N)this.spawn(c,c.first)}}
+    const P=this.P,F=this.F,m=this.w.m;this.t+=dt;const bz=m.bz(c.x,c.z),N=Math.round([9,17,27,38][c.q]*(m.city?1+.95*bz:.5)*(1-c.night*.55)*(1-c.wet*.5));this.crowd=lerp(.75,.25,Math.max(c.night,c.wet));
+    if(c.first||(this.sp_=(this.sp_||0)-dt)<0){this.sp_=.35;for(let i=0;i<(c.first?46:1);i++){if(this.L.length<N)this.spots(c,Math.round(N*(.55-.04*bz)));if(this.L.length<N)this.spawn(c,c.first)}}
     for(let i=this.L.length-1;i>=0;i--){const a=this.L[i],w=a.w,p=a.p;if(a.st==='out'){a.r.update(dt);continue}const d=Math.hypot(w.x-c.x,w.z-c.z);if(d>135||this.L.length>N+4&&d>70&&w.st!=='down'){this.drop(a);continue}
       if(w.st==='down'){w.step(dt,0,0,0);a.lx=1e9;if(w.st==='foot'){a.st='flee';a.t=rnd(3,6);a.away=null;if(a.spot){this.used.delete(a.spot);a.spot=null}if(!a.e)this.join(a)}continue}
       /* cars: step aside in time, or be thrown */
