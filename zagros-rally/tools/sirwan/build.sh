@@ -23,3 +23,4 @@ python3 -c "import json;p='$M/map.json';m=json.load(open(p));m['city']['ground']
 python3 $T/gate.py $M;python3 $T/cross.py $M
 # corrections by 360-degree pictures, district by district (always from the map above: restore it before a second run)
 python3 $T/zip01.py $M
+python3 $T/zip02.py $M
