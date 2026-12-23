@@ -241,7 +241,7 @@ for x,z,l,w,t,k,col in OUT.SHEET:
             A=sum(q[n][0]*q[(n+1)%4][1]-q[(n+1)%4][0]*q[n][1] for n in range(4));q=q if A<0 else q[::-1]
             e=rnd.random()*.12;col_=[round(min(.6,.55*b+.85*a),2) for a,b in zip(col,(.07,.13,.34))] if col[2]>col[0]*1.3 else list(col);sheets.append([k,r1(q),round(h+e,2),round(h+e+.12+.05*w/nw,2),col_,15])
 print('sheets over yards',len(sheets),'left out',skipped)
-outer=dict(sheet=sheets,tun=[[list(a),list(b),w,h,k] for a,b,w,h,k in OUT.TUNNEL+OUT.ARCH],low=[[r1(p),a,d] for p,a,d in OUT.LOW],seed=[[r1(p),st,w,k] for p,_,_,w,st,k in OUT.SEED])
+outer=dict(sheet=sheets,tun=[[list(a),list(b),w,h,k] for a,b,w,h,k in OUT.TUNNEL+OUT.ARCH],low=[[r1(p),a,d] for p,a,d in OUT.LOW],seed=[[r1(p),st,w,k] for p,_,_,w,st,k in OUT.SEED],blk=[[r1(p),list(d)] for p,d in OUT.BLOCKS],heap=[list(q) for q in OUT.HEAPS])
 out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS],rows=[[k,d,s,r1(a)] for k,d,s,a in ROWS],bumps=BUMPS,bazaar=bz,outer=outer)
 json.dump(out,open(W+'/places.json','w'),ensure_ascii=False,separators=(',',':'));print(len(places),'places',len(drop),'houses replaced',len(add),'rows of shops',len(boards),'boards',os.path.getsize(W+'/places.json')//1024,'KB')
 for i,v in names.items():print(i,[q and q['n'] for q in v])

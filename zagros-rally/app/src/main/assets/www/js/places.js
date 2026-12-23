@@ -203,5 +203,12 @@ export function makePlaces(HB,K){
     for(let u=-e.w+w/2+.2;u<=e.w-w/2;u+=st,i++){const x=e.x+e.ux*u,z=e.z+e.uz*u,y=ground(x,z),G_=[[.055,.13,.035],[.075,.15,.04],[.05,.10,.045],[.10,.15,.05]][Math.floor(r(j0++)*4)%4],lf=MT(L.leafy,G_,0,0,r(j0++));at4(o,x,z);
       if(k===0){bx(B,x,y-.15,z,w,.33,L_,c,s,SIDE,EARTH,15);bx(BF,x,y-.15,z,w,.5,L_,c,s,lf,lf,13);const m=Math.floor(L_/.5),H_=.12+r(j0++)*.3;for(let j=0;j<m;j++)for(const a of[-.27,.27]){if(r(j0++)<.08)continue;const v=(j+.5)/m*L_-L_/2,px=x+e.ux*a*w-e.uz*v,pz=z+e.uz*a*w+e.ux*v;bx(B,px,y+.17,pz,w*.42,H_*(.6+.7*r(j0++)),.40,Math.cos(r(j0++)*.5+i),Math.sin(r(j0)*.5+i),lf,lf,13)}}
       else{const m=Math.floor(L_/.62);for(let j=0;j<m;j++)for(const a of[-.3,.3]){const v=(j+.5)/m*L_-L_/2,px=x+e.ux*a*w-e.uz*v,pz=z+e.uz*a*w+e.ux*v,g=ground(px,pz);turn(B,px,g,pz,[[.13,0],[.17,.27],[.14,.27],[.02,.24]],POT,6);if((j+i)%3===0)o.tr.ole.push(px-o.X,g+.16,pz-o.Z,.2+r(j0++)*.12,j+i*7);else bx(B,px,g+.24,pz,.2,.2+r(j0++)*.35,.2,Math.cos(j),Math.sin(j),lf,lf,13)}bx(BF,x,y-.05,z,w*.8,.5,L_,c,s,lf,lf,13)}}}
-  return{place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
+  /* the lid of a drain in the street, a grating at the kerb */
+  const lid=(q,o)=>prop(o,q[0]?PK.grate:PK.mh,[q[1],q[4],q[2]],q[3],1,1,1,[1,1,1],0);
+  /* sand or gravel tipped out at the side of a lane, sometimes with blocks beside it: somebody is building */
+  function heap(q,o){const[k,x,z,s,yaw,r,b]=q,y=ground(x,z);prop(o,k?PK.gravh:PK.sandh,[x,y+.03,z],yaw,s,s*(.8+.35*r),s*(.85+.25*r),[1,1,1],r);o.cl.push([x,y+s*.16,z,s*.55,s*.2,s*.5,Math.cos(yaw),Math.sin(yaw),0]);
+    if(b){const y2=ground(b[0],b[1]);prop(o,PK.blocks,[b[0],y2+.02,b[1]],b[2],1,1,1,[1,1,1],r);o.cl.push([b[0],y2+.4,b[1],.84,.42,.24,Math.cos(b[2]),Math.sin(b[2]),0])}}
+  /* where blocks of cement are made they stand in long rows to dry */
+  function blk(q,n,o){const[p,d]=q,P=round(p),c=cen(P),R=Math.max(...P.map(e=>len(e,c)))+1,yaw=Math.atan2(-d[1],d[0]),C=Math.cos(yaw),S=Math.sin(yaw);let k=0;for(let v=-Math.floor(R);v<=R;v+=.98,k++)seg(P,[c[0]-d[1]*v-d[0]*R,c[1]+d[0]*v-d[1]*R],[c[0]-d[1]*v+d[0]*R,c[1]+d[0]*v+d[1]*R],(e,f)=>{const L_=len(e,f),m=Math.max(1,Math.floor(L_/1.72));for(let j=0;j<m;j++){const r=h2(n,k*31+j,86);if(r<.05)continue;const t=(j+.5)/m,x=lerp(e[0],f[0],t),z=lerp(e[1],f[1],t),y=ground(x,z);prop(o,PK.bstk,[x,y+.01,z],yaw+(r-.5)*.05,1,1,1,[1,1,1],r);o.cl.push([x,y+.3,z,.82,.31,.11,C,S,0])}})}
+  return{lid,heap,blk,place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
 }

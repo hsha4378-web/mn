@@ -35,6 +35,8 @@ const ICON={
 function star(k,x,y,r,n,q){k.beginPath();for(let i=0;i<n*2;i++){const a=-1.5708+i*Math.PI/n,d=i%2?r*q:r;k.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}k.fill()}
 function poly(k,x,y,r,n,o){k.beginPath();for(let i=0;i<n;i++){const a=o+i*6.2832/n;k.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}k.fill()}
 
+/* a public place on the map: a round mark in the colours of its board */
+export function badge(k,kind,x,y,r,on){const c=KIND[{silo:'yard',nursery:'park',store:'yard',office:'office'}[kind]||kind]||KIND.place,ic=ICON[{hospital:'crescent',yard:'office',nursery:'park',silo:'office',place:'none'}[kind]||kind];k.save();k.translate(x,y);k.beginPath();k.arc(0,0,r,0,7);k.fillStyle=on?'#35b6ff':c[1];k.fill();k.lineWidth=r*.18;k.strokeStyle=on||kind==='hospital'?'#12202e':'#fff';k.stroke();if(ic){k.scale(r/66,r/66);ic(k,on?'#fff':c[2],on?'#35b6ff':c[1])}k.restore()}
 export class Signs{
   constructor(g){this.g=g;this.at=new Map();this.n=0;const c=this.c=document.createElement('canvas');c.width=c.height=S;this.k=c.getContext('2d');this.k.fillStyle='#777';this.k.fillRect(0,0,S,S);this.flag()}
   /* all names of a town, painted before the first tile comes */

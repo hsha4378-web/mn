@@ -13,6 +13,8 @@ const B=(m,x,y,z,w,q,d,t,f=13,c=1,s=0,top=t)=>bx(m,x,y,z,w,q,d,c,s,t,top,f);
 const V=(m,x,y0,y1,z,w,t,d=w)=>bx(m,x,y0,z,w,y1-y0,d,1,0,t,t,8),HZ=(m,x0,x1,y,z,w,t,d=w)=>bx(m,(x0+x1)/2,y-w/2,z,x1-x0,w,d,1,0,t,t,3);
 const ball=(m,x,y,z,r,t,n=8,sy=1)=>turn(m,x,y,z,[[.001,-r*sy],[r*.6,-r*.8*sy],[r*.96,-r*.28*sy],[r*.96,r*.28*sy],[r*.6,r*.8*sy],[.001,r*sy]],t,n);
 const tube=(m,P,r,t)=>{for(let i=0;i<P.length-1;i++)bar2(m,P[i],P[i+1],r,t)};
+/* lies flat on the ground */
+const rect2=(m,x0,z0,x1,z1,y,t)=>quad2(m,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],0,1,0,[0,0],[x1-x0,0],[x1-x0,z1-z0],[0,z1-z0],t);
 /* both sides of a flat piece */
 const flat=(m,a,b,c,d,t)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,lu=Math.hypot(...u),lv=Math.hypot(...v),q=[[0,0],[lu,0],[lu,lv],[0,lv]];quad2(m,a,b,c,d,n[0]/l,n[1]/l,n[2]/l,...q,t);quad2(m,b,a,d,c,-n[0]/l,-n[1]/l,-n[2]/l,q[1],q[0],q[3],q[2],t)};
 const frame=(m,w,q,t,z=.03,b=.055,y0=-q/2)=>{V(m,-w/2+b/2,y0,y0+q,z,b,t,.06);V(m,w/2-b/2,y0,y0+q,z,b,t,.06);HZ(m,-w/2,w/2,y0+b/2,z,b,t,.06);HZ(m,-w/2,w/2,y0+q-b/2,z,b,t,.06)};
@@ -91,6 +93,17 @@ const LOW={
  tankR:[38,300,600,m=>{B(m,0,0,0,.8,.55,.8,GREY,12);turn(m,0,.55,0,[[.56,0],[.56,1.0],[.2,1.28],[.001,1.3]],I(L.paint),9)}],
  dish:[40,220,300,m=>{const t=I();B(m,0,0,-.05,.05,1.05,.05,GREY,12);const c=[0,1.12,.02],n=[0,.6,.8],u=[1,0,0],v=[0,.8,-.6],R=.5,P=[];for(let i=0;i<8;i++){const a=i*.785;P.push([c[0]+u[0]*Math.cos(a)*R+v[0]*Math.sin(a)*R+n[0]*.1,c[1]+u[1]*Math.cos(a)*R+v[1]*Math.sin(a)*R+n[1]*.1,c[2]+u[2]*Math.cos(a)*R+v[2]*Math.sin(a)*R+n[2]*.1])}for(let i=0;i<8;i+=2)flat(m,c,P[i],P[i+1],P[(i+2)%8],t)}]};
 const GD=goods({L,mesh2,bx,turn,bar2,quad2,wallOf,rect,I,F,B,V,HZ,ball,tube,flat,h,FR,BK,GREY,DARK,WHITE,GALV,WOOD,BLACK,CEM,SHOPC});Object.assign(DEF,GD.D);Object.assign(LOW,GD.LOW);
+/* a loose heap, one metre wide to each side */
+const loose=(m,t,sd)=>GD.net(m,(u,v)=>{const a=-u*6.28318,r=.02+.98*(v*.7+v*v*.3),w=1+.11*Math.sin(a*2+sd)+.06*Math.sin(a*5+sd*3),e=.05*Math.sin(a*3+r*8+sd)+.028*Math.sin(a*8-r*15+sd*2);return[Math.sin(a)*r*w,.66*(Math.sqrt((1-r)**2+.014)-.14+e*(1-r)*r*3.4),Math.cos(a)*r*w]},22,7,t,5,1.2);
+/* blocks of cement as they are stacked: n along, k high */
+const stack=(m,n,k,x0=0,gap=.012)=>{const t=MT(L.plaster,[.36,.35,.32],0,.2,.3);for(let y=0;y<k;y++)for(let i=0;i<n;i++){if(y===k-1&&h(i,n+k)<.12)continue;const j=(h(y*9+i,n)-.5)*.03;B(m,x0+(i-(n-1)/2)*(.4+gap),y*.203,j,.4,.198,.2,t,13);}};
+Object.assign(DEF,{
+ mh:[48,0,60,m=>{const c=F(L.plaster,[.27,.255,.23],0,.4),n=F(L.metal,[.075,.07,.068],0,.35);turn(m,0,0,0,[[.54,-.03],[.47,.01],[.325,.014],[.318,.004]],c,20);turn(m,0,0,0,[[.312,.002],[.304,.011],[.001,.011]],n,20);for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const x=i*.076+(j&1)*.038,z=j*.072;if(Math.hypot(x,z)<.27)B(m,x,.011,z,.05,.006,.02,n,13)}}],
+ grate:[40,0,60,m=>{const n=F(L.metal,[.09,.08,.075],0,.4);rect2(m,-.27,-.2,.27,.2,.003,F(L.paint,[.006,.006,.007]));for(const z of[-.19,.19])B(m,0,0,z,.56,.014,.04,n,13);for(const x of[-.26,.26])B(m,x,0,0,.04,.014,.4,n,13);for(let i=0;i<8;i++)B(m,-.2+i*.057,0,0,.022,.012,.36,n,13)}],
+ sandh:[130,1,30,m=>loose(m,F(L.soil,[.42,.35,.25],0,.05),1)],
+ gravh:[130,1,30,m=>loose(m,F(L.gravel,[.37,.355,.335],0,.05),4)],
+ bstk:[46,1,260,m=>{stack(m,4,3);}]});
+LOW.bstk=[46,190,420,m=>B(m,0,0,0,1.64,.6,.2,F(L.block,[.40,.39,.36]),13)];
 export class Props{
   constructor(root){this.k=[];this.root=new T.Group();root.add(this.root);this.x=this.z=1e9;this.f=1;const mk=(n,r,cast,max,f)=>{const q=mesh2();f(q);const g=geoOf(q);g.setAttribute('iC',new T.InstancedBufferAttribute(new Float32Array(max*4),4));const m=new T.InstancedMesh(g,BUILT,max);m.count=0;m.frustumCulled=false;m.castShadow=!!cast;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);g.attributes.iC.setUsage(T.DynamicDrawUsage);m.matrixAutoUpdate=false;this.root.add(m);return{n,r,max,m,c:g.attributes.iC.array,t:q.i.length/3,w:0}};
     for(const n in DEF){const id=PK[n];if(id===undefined)continue;const[r,cast,max,f]=DEF[n],k=this.k[id]=mk(n,r,cast,max,f),l=LOW[n];if(l){k.r=l[0];k.lo=mk(n+'_',l[1],cast,l[2],l[3])}}}
