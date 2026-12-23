@@ -49,7 +49,9 @@ export async function loadSky(){if(U.tSky.value)return;try{const b=await createI
 		${m}
 		#endif`);if(a===b)console.warn('shadow chunk');T.ShaderChunk[k]=b}
 /* a face seen edge-on can come out far beyond its own colours: nothing is darker than black or brighter than a lamp */
-T.ShaderChunk.opaque_fragment=T.ShaderChunk.opaque_fragment.replace('vec4( outgoingLight,','vec4( min( max( outgoingLight, vec3( 0. ) ), vec3( 40. ) ),');
+/* and a value that is no number at all (some phones keep it through min and max) must never reach the picture: the bloom would spread it over the whole screen and turn it black */
+const BAD=c=>`{uvec3 z_=floatBitsToUint(${c})&uvec3(0x7f800000u);if(z_.x==0x7f800000u||z_.y==0x7f800000u||z_.z==0x7f800000u)${c}=vec3(0.);}`;
+T.ShaderChunk.opaque_fragment=BAD('outgoingLight')+'\n'+T.ShaderChunk.opaque_fragment.replace('vec4( outgoingLight,','vec4( min( max( outgoingLight, vec3( 0. ) ), vec3( 40. ) ),');
 /* after dark the open shops of the bazaar throw their light on everything before them: along the main road (u), on both sides of it (v), not above the canopies */
 const BZL=`uniform float uBz;uniform sampler2D uLm;uniform vec4 uLmR;uniform vec2 uLi;float gBz=1.;
 /* every street lamp of the town, painted into one map: how bright (its root) and how high the ground lies there */
@@ -120,7 +122,7 @@ export class Gfx{
   post(){
     const q=new T.PlaneGeometry(2,2),v='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,toneMapped:false});
     this.oc=new T.OrthographicCamera(-1,1,1,-1,0,1);this.quad=new T.Mesh(q);this.quad.frustumCulled=false;this.qs=new T.Scene();this.qs.add(this.quad);
-    this.mB=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);float w=0.;/* a single bright point counts for little */for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2){vec3 q=min(max(texture2D(t,v+vec2(x,y)*p).rgb,vec3(0.)),vec3(12.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}c/=w;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.95,2.2,l),1.);}`);
+    this.mB=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);float w=0.;/* a single bright point counts for little */for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2){vec3 q=texture2D(t,v+vec2(x,y)*p).rgb;${BAD('q')}q=min(max(q,vec3(0.)),vec3(12.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}c/=w;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.95,2.2,l),1.);}`);
     this.mG=mk({t:{value:null},d:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
     this.cu={t:{value:null},b1:{value:null},b2:{value:null},uExp:{value:1},uBlur:{value:0},uBloom:{value:1},uFlash:{value:0},uSat:{value:1.08},uTime:U.uTime,uAsp:{value:1},uWarm:{value:0},ao:{value:null},sh:{value:null},uAO:{value:0},uSh:{value:0},uSharp:{value:0},uPx:{value:new T.Vector2()},uSunC:U.uSunC,uFogK:{value:0}};
     /* contact shadows from the depth picture, at half size */
@@ -142,7 +144,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
  if(uSharp>0.){vec3 a=texture2D(t,v+vec2(uPx.x,0.)).rgb,b=texture2D(t,v-vec2(uPx.x,0.)).rgb,e=texture2D(t,v+vec2(0.,uPx.y)).rgb,f=texture2D(t,v-vec2(0.,uPx.y)).rgb;vec3 lo=min(c,min(min(a,b),min(e,f))),hi=max(c,max(max(a,b),max(e,f)));c=clamp(c+(c-(a+b+e+f)*.25)*uSharp,lo,hi);}
  if(uAO>0.)c*=mix(1.,texture2D(ao,v).r,uAO);
  if(uSh>0.)c+=uSunC*texture2D(sh,v).r*uSh;
- c=max(c,vec3(0.))+(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;
+ ${BAD('c')}c=max(c,vec3(0.))+(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;
  c*=uExp*(1.-smoothstep(.32,.85,r)*.42);c=aces(c*1.35);
  float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.12);
  c=mix(c,vec3(1.),uFlash);

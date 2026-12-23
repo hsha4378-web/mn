@@ -13,7 +13,7 @@ const shape=r=>r>5.2?1:r<3.1?2:0,ASP=[4.25,6.2,2.5];
 const rnd=s=>{s=Math.imul(s^s>>>15,2246822519);s=Math.imul(s^s>>>13,3266489917);return((s^s>>>16)>>>0)/4294967296},hash=t=>{let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return h>>>0};
 
 /* small pictures at the edge of a board: k canvas, middle at 0,0, about 84 high */
-const ICON={
+const ICON={cam:(k,c)=>{/* a security camera on its arm */k.fillStyle=c;k.strokeStyle=c;k.save();k.rotate(.3);k.beginPath();k.roundRect(-34,-26,58,26,5);k.fill();k.beginPath();k.roundRect(-40,-32,70,8,4);k.fill();k.fillRect(26,-22,9,18);k.restore();k.lineWidth=8;k.beginPath();k.moveTo(-12,4);k.lineTo(-12,24);k.lineTo(-34,24);k.stroke();k.fillRect(-42,10,8,28)},
   crescent(k,c,g){k.fillStyle=c;k.beginPath();k.arc(0,0,34,0,7);k.fill();k.fillStyle=g;k.beginPath();k.arc(11,-3,28,0,7);k.fill()},
   school(k,c){k.fillStyle=c;k.beginPath();k.moveTo(-42,-10);k.lineTo(0,-30);k.lineTo(42,-10);k.lineTo(0,10);k.fill();k.beginPath();k.moveTo(-24,4);k.lineTo(-24,22);k.quadraticCurveTo(0,38,24,22);k.lineTo(24,4);k.lineTo(0,16);k.fill();k.lineWidth=4;k.strokeStyle=c;k.beginPath();k.moveTo(38,-8);k.lineTo(38,20);k.stroke()},
   library(k,c){k.fillStyle=c;for(const s of[-1,1]){k.beginPath();k.moveTo(s*3,-20);k.quadraticCurveTo(s*22,-32,s*42,-22);k.lineTo(s*42,22);k.quadraticCurveTo(s*22,12,s*3,24);k.fill()}},
@@ -45,6 +45,7 @@ export class Signs{
   /* all names of a town, painted before the first tile comes */
   async make(meta,houses){try{await Promise.race([Promise.all([document.fonts.load('800 60px '+FN,'ڕێ'),document.fonts.load('700 60px Marhey','ڕێ')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     this.k.direction='rtl';this.k.textAlign='center';this.k.textBaseline='middle';const C=meta.city;
+    /* the boards of js/spots.js, with their width / height */const OW={cam:['کامێرای چاودێری|SECURITY CAMERAS','cam/black',2.83/1.43],week:['هەفتە بازاڕی|سیروان','market/whiteo',2.95/1.15],fish:['ماسی فرۆشی هێمن','sea',1.8/.48],gen:['مۆلیدەی گەڕەک','garage',1.9/.42],wash:['غەسلی جاف','sea',6.72/.95]};for(const q of C.own||[]){const w=q[0]==='arch'?[q[5],'farm',(q[4]-1.2)/.62]:OW[q[0]];if(w)this.cell(w[0],w[1],1,shape(w[2]))}
     for(const q of C.places||[])if(q.name){this.cell(q.name,q.k,1);if(q.k==='fuel')this.cell(q.name,q.k,1,1)}for(const q of C.parks)if(q[2]&&q[0])this.cell(q[0],'park',1);for(const q of C.names||[])this.cell(q[3],q[4],1);for(const j of C.junc||[])for(const s of j.signs)this.cell(s[0],s[1],1,shape(s[6]/s[7]));for(const q of C.zip?C.zip.sc:[])if(q[0]==='bill'&&q[8])this.cell(q[8],q[9],1,shape(q[4]*.94/(q[5]*.8)));for(const h of houses)if(h&&h[14]&&h[14].bb)for(const q of h[14].bb)this.cell(q[4],q[5],1,shape(q[2]/q[3]));
     for(const h of houses)if(h&&h[13])for(const s of h[13])if(s)this.cell(s.n,s.k,1);this.cell('بەنزین','fuel',1);
     this.g0=this.n;for(let i=0;i<21&&this.n<MAX;i++)this.paint(this.n++,PLAIN[i%PLAIN.length],'',LOOK[(i*3+(i/8|0))%8],i*77+5,4.2);
