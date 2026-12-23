@@ -19,3 +19,5 @@ python3 -c "import json;H=json.load(open('$M/houses.json'));json.dump([[h[0],h[1
 python3 $T/around.py fields $P/big.npy $P/air.npy $M $K/hs.json $M
 python3 $T/orchards.py grain $P/big.npy $P/air.npy $K/hs.json $M $K/grain.npy;python3 $T/orchards.py rows $P/big.npy $P/air.npy $K/grain.npy $K/rows.npy;python3 $T/orchards.py put $K/grain.npy $K/rows.npy $M
 python3 -c "import json;p='$M/map.json';m=json.load(open(p));m['city']['ground']=1;json.dump(m,open(p,'w'),separators=(',',':'),ensure_ascii=False)"
+# the Halabja Gate and the crossing in the bazaar: carriageways as the picture shows them (last, each runs once)
+python3 $T/gate.py $M;python3 $T/cross.py $M

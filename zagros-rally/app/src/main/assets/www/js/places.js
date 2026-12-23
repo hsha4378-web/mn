@@ -228,5 +228,5 @@ export function makePlaces(HB,K){
     if(b){const y2=ground(b[0],b[1]);prop(o,PK.blocks,[b[0],y2+.02,b[1]],b[2],1,1,1,[1,1,1],r);o.cl.push([b[0],y2+.4,b[1],.84,.42,.24,Math.cos(b[2]),Math.sin(b[2]),0])}}
   /* where blocks of cement are made they stand in long rows to dry */
   function blk(q,n,o){const[p,d]=q,P=round(p),c=cen(P),R=Math.max(...P.map(e=>len(e,c)))+1,yaw=Math.atan2(-d[1],d[0]),C=Math.cos(yaw),S=Math.sin(yaw);let k=0;for(let v=-Math.floor(R);v<=R;v+=.98,k++)seg(P,[c[0]-d[1]*v-d[0]*R,c[1]+d[0]*v-d[1]*R],[c[0]-d[1]*v+d[0]*R,c[1]+d[0]*v+d[1]*R],(e,f)=>{const L_=len(e,f),m=Math.max(1,Math.floor(L_/1.72));for(let j=0;j<m;j++){const r=h2(n,k*31+j,86);if(r<.05)continue;const t=(j+.5)/m,x=lerp(e[0],f[0],t),z=lerp(e[1],f[1],t),y=ground(x,z);prop(o,PK.bstk,[x,y+.01,z],yaw+(r-.5)*.05,1,1,1,[1,1,1],r);o.cl.push([x,y+.3,z,.82,.31,.11,C,S,0])}})}
-  return{kerb,lid,heap,blk,place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
+  return{len,kerb,lid,heap,blk,place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
 }
