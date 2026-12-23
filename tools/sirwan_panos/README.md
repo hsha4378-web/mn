@@ -17,6 +17,10 @@ python sirwan_panos.py pack                   # or: a small set for an AI, in on
 the car, and writes `sirwan_for_ai.zip` with the pictures, `index.csv` and an explanation.
 `--box S W N E` takes another part, `--spacing` more or fewer pictures.
 
+`make_zip_tool.py sirwan_data/panos.jsonl sirwan.py` builds a single file that needs nothing
+but Pillow. `python sirwan.py` then makes the folder `Sirwan_360` next to itself, with one zip
+of about 25 MB per neighbourhood (`python sirwan.py all` adds the villages and roads).
+
 Every command can be stopped with Ctrl+C; run it again to continue.
 
 Results are in `sirwan_data/`: `sirwan_panos.csv`, `sirwan_panos.json`,
