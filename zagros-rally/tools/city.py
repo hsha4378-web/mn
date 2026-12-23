@@ -64,6 +64,46 @@ def lanes(sg,sG):
             if any(tuple(v) in N for v in p):sG[i]=shapely.set_coordinates(g,np.array([N.get(tuple(v),v) for v in p]))
     return np.array(sG)
 
+def more(L,HWC):
+    """lanes the public map does not have, read from the picture (tracks.json): tied to the streets they meet; pieces of street that are drawn wrong there go out"""
+    f=os.path.join(ROOT,'tools',KEY,'tracks.json')
+    if not os.path.exists(f):return L
+    T=json.load(open(f));out=[]
+    for p,*r in L:
+        l=shapely.LineString(p)
+        for q in T['cut']:l=l.difference(shapely.Polygon(q))
+        out+=[(np.round(shapely.get_coordinates(g),2),*r) for g in getattr(l,'geoms',[l]) if g.geom_type=='LineString' and g.length>2]
+    L=out;P=[p for p,*_ in L];n0=len(P)
+    def tie(x,z,far,skip):          # the nearest point on a street; becomes a corner of it
+        b=None;c=shapely.Point(x,z)
+        for i,p in enumerate(P):
+            if i==skip:continue
+            l=shapely.LineString(p);d=l.distance(c)
+            if d<far and (b is None or d<b[0]):b=(d,i,l)
+        if b is None:return None
+        _,i,l=b;p=P[i];d=np.hypot(*(p-[x,z]).T);e=min((0,-1),key=lambda k:d[k])
+        if d[e]<b[0]+3.5:return p[e]
+        s=l.project(c);at=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];j=int(np.abs(at-s).argmin())
+        if abs(at[j]-s)<3:return p[j]
+        q=l.interpolate(s);q=np.round([q.x,q.y],2);P[i]=np.insert(p,int(np.searchsorted(at,s)),q,axis=0);return q
+    for k,hw,p in T['add']:c=f'{k}:{hw}';HWC[c]=(k,hw);P.append(np.round(np.array(p,float),2));L.append((p,c,False,'',False))
+    for me in range(n0,len(P)):
+        for e in(0,-1):
+            p=P[me];v=tie(*p[e],16,me)
+            if v is None:continue
+            p=P[me]
+            if np.hypot(*(v-p[e]))<4 and len(p)>2:p[e]=v
+            elif np.hypot(*(v-p[e]))>.01:P[me]=np.insert(p,0 if e==0 else len(p),v,axis=0)
+    for me in range(n0,len(P)):
+        for i in range(me):          # crossings in between
+            x=shapely.LineString(P[me]).intersection(shapely.LineString(P[i]))
+            for q in shapely.get_coordinates(x) if not x.is_empty and x.geom_type in('Point','MultiPoint') else ():
+                for m in(me,i):
+                    r=P[m];s=shapely.LineString(r).project(shapely.Point(q));at=np.r_[0,np.cumsum(np.hypot(*np.diff(r,axis=0).T))];j=int(np.abs(at-s).argmin())
+                    if abs(at[j]-s)<.05:r[j]=np.round(q,2)
+                    else:P[m]=np.insert(r,int(np.searchsorted(at,s)),np.round(q,2),axis=0)
+    print('lanes from the picture',len(P)-n0);return [(np.array(p),*q[1:]) for p,q in zip(P,L)]
+
 # ───────────────────────── download ─────────────────────────
 OV='https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/';REL='2026-12-16.0'
 GBA='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/tge-labs/globalbuildingatlas-lod1/'
@@ -173,6 +213,7 @@ def build():
             if l.geom_type!='LineString' or l.length<2:continue
             if c in HWC:L.append((np.round(shapely.get_coordinates(l),2),c,'backward' in str(r.access_restrictions) and 'denied' in str(r.access_restrictions),fixn(nm(r['names'])),str(r.subclass)=='link'))
             elif str(r.subclass)!='crosswalk':foot.append(l)
+    L=more(L,HWC)
     cnt={}
     for p,*_ in L:
         for i,v in enumerate(map(tuple,p)):cnt[v]=cnt.get(v,0)+(2 if i in(0,len(p)-1) else 1)

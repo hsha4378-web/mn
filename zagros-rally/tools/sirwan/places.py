@@ -6,6 +6,13 @@ import sys,json,math,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from places2 import P,PARKS,ISLES,STANDS,ROWS,BUMPS
+import outer as OUT
+def corners(x,z,w,d,t):c,s=math.cos(t),math.sin(t);return [(x+c*a*w/2-s*b*d/2,z+s*a*w/2+c*b*d/2) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]
+def farm(p,h,s,r):P.append(dict(k='farm',name='',at=tuple(round(sum(q[i] for q in p)/len(p),1) for i in(0,1)),parts=[dict(p=p,h=h,s=s,r=r)],wall=None,wh=2))
+for q in OUT.FARM:farm(*q)
+for x,z,w,d,t,r in OUT.SHED:farm(corners(x,z,w,d,t),2.7,'l',r)
+for q in OUT.LOW:P.append(dict(k='field',name='',at=tuple(round(sum(e[i] for e in q[0])/len(q[0]),1) for i in(0,1)),parts=[],wall=None,wh=2,pave=[dict(p=list(q[0]),k='s')]))
+next(q for q in P if q['k']=='nursery')['pave']=[dict(p=list(q[0]),k='s') for q in OUT.SEED]
 import bazaar as BZ
 W=sys.argv[1];M=json.load(open(W+'/map.json'));H=json.load(open(W+'/houses.json'))
 R=np.fromfile(W+'/roads.bin','<f4').reshape(-1,4);hw=np.zeros(len(R));kd=np.zeros(len(R),int);o=0
@@ -66,9 +73,18 @@ def obb(p):
     if d>w:ux,uz,w,d=-uz,ux,d,w
     return x,z,ux,uz,w,d          # middle, direction of the long side, length, depth
 r1=lambda p:[[round(a,1),round(b,1)] for a,b in p]
+def clear_of(p,gap=.4,far=3.2):
+    """a small building that stands with a corner in a lane: moved away from it as a whole"""
+    p=[tuple(e) for e in p];n=len(p);o=p
+    for _ in range(12):
+        K=near(p);q=p+[((p[i][0]+p[(i+1)%n][0])/2,(p[i][1]+p[(i+1)%n][1])/2) for i in range(n)];e,(x,z)=min((edge(*c,K),c) for c in q)
+        if e>=gap:return p
+        g=[edge(x+.2,z,K)-edge(x-.2,z,K),edge(x,z+.2,K)-edge(x,z-.2,K)];l=math.hypot(*g) or 1;k=min(.6,gap-e+.05);p=[(a+g[0]/l*k,b+g[1]/l*k) for a,b in p]
+    if math.dist(p[0],o[0])>=far:print('  stands in a lane',[round(v,1) for v in o[0]],'moved',round(math.dist(p[0],o[0]),1),'rest',round(e,2))
+    return p if math.dist(p[0],o[0])<far else o
 places=[];add=[];drop=set();names={}
 for n,q in enumerate(P):
-    s=dict(q);wall=s.get('wall');parts=[dict(p=r1(trim(a['p'])[0]),h=a['h'],s=a['s'],r=a['r']) for a in s['parts'] if a['s']!='x']
+    s=dict(q);wall=s.get('wall');parts=[dict(p=r1(clear_of(trim(a['p'])[0]) if s['k']=='farm' else trim(a['p'])[0]),h=a['h'],s=a['s'],r=a['r']) for a in s['parts'] if a['s']!='x']
     if wall:
         new,S=trim(wall);G=[]
         for x,z in s.get('gate') or []:          # a gate stays in its wall
@@ -105,12 +121,28 @@ for e in places:
     for c in e['court']:
         if 'c' in c:
             u,v=(.878,-.478),(.478,.878);x,z=c.pop('c');w,d=c.pop('w')/2,c.pop('d')/2;c['p']=r1([(x+u[0]*w*a+v[0]*d*b,z+u[1]*w*a+v[1]*d*b) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])
+# farm houses round the town: the front looks at the nearest street
+for x,z in OUT.GONE:
+    d,i=min((math.hypot(h[0]-math.sin(h[2])*h[7]+math.cos(h[2])*h[10]-x,h[1]+math.cos(h[2])*h[7]+math.sin(h[2])*h[10]-z),i) for i,h in enumerate(H))
+    if d<4:drop.add(i)
+def blocked(x,z,m=0):
+    return any(inside(a['p'],x,z) or dist(a['p'],x,z)<m for e in places if abs(e['at'][0]-x)+abs(e['at'][1]-z)<160 for a in e['parts'])
+for x,z,w,d,t in OUT.BOX:
+    near_=min(math.hypot(h[0]-math.sin(h[2])*h[7]+math.cos(h[2])*h[10]-x,h[1]+math.cos(h[2])*h[7]+math.sin(h[2])*h[10]-z) for i,h in enumerate(H) if i not in drop)
+    if near_<min(w,d)*.7 or blocked(x,z):print('  farm house already there',x,z);continue
+    q=corners(x,z,w,d,t);e=clear_of(q);x,z=round(x+e[0][0]-q[0][0],1),round(z+e[0][1]-q[0][1],1)
+    _,rx,rz=road(x,z);l=math.hypot(rx-x,rz-z) or 1;b=None
+    for k in range(4):
+        a=t+k*math.pi/2;nx,nz=math.cos(a),math.sin(a);W_=(d,w)[k%2];v=(nx*(rx-x)+nz*(rz-z))/l+(.25 if W_==max(w,d) else 0)
+        if b is None or v>b[0]:b=(v,nx,nz,W_,(w,d)[k%2])
+    add.append([x,z,round(math.atan2(-b[1],b[2]),3),0,0,round(b[3],1),round(b[4],1),0,1,0,0,0,.72])
 # the rows of the bazaar take the place of what the town's list has there
 for u,v in BZ.DROP:
     x,z=BZ.xz(u,v);d,i=min((math.hypot(h[0]-math.sin(h[2])*h[7]+math.cos(h[2])*h[10]-x,h[1]+math.cos(h[2])*h[7]+math.sin(h[2])*h[10]-z),i) for i,h in enumerate(H))
     if d<4:drop.add(i)
     else:print('no house at',u,v,round(d,1))
 # names of shops: to the nearest building with shops, or the nearest house becomes one
+add.append([462.5,497.2,2.673,0,0,5,4.5,0,1,1,0,2,.8])     # a barber's little shop, newer than the picture
 live=[i for i in range(len(H)) if i not in drop];ALL=[(i,H[i]) for i in live]+[(-1-k,a) for k,a in enumerate(add)];made={}
 def mid(h):return h[0]-math.sin(h[2])*h[7]+math.cos(h[2])*h[10],h[1]+math.cos(h[2])*h[7]+math.sin(h[2])*h[10]
 def shop(x,z,name,kind,far=26):
@@ -132,7 +164,7 @@ for a in((-99,31,'کارگەی نانی حەمزە','bread'),(288,75,'هەرزا
 boards=[]
 def board(x,z,text,kind,off=2.2,kmin=1):
     d,rx,rz=road(x,z,kmin);l=math.hypot(x-rx,z-rz) or 1;i=int(np.hypot(R[:,0]-rx,R[:,1]-rz).argmin());o=hw[i]+off;nx,nz=(x-rx)/l,(z-rz)/l;boards.append([round(rx+nx*o,1),round(rz+nz*o,1),round(math.atan2(-nx,-nz),3),text,kind])
-for a in((-323,197,'یاریگای شەهید والی','sport'),(-944,-791,'باخی وەرزێر','park'),(-1360,-1200,'گردی چراخ','place'),(31,717,'مەشتەلی سیروان','park')):board(*moved(*a[:2]),*a[2:])
+for a in((-323,197,'یاریگای شەهید والی','sport'),(-944,-791,'باخی وەرزێر','park'),(-1360,-1200,'گردی چراخ','place')):board(*moved(*a[:2]),*a[2:])
 board(*moved(-236,-121),'چواڕیانی سیروان','place',1.2,2)
 keep=[p for p in M['city']['paths'] if abs(p[0][0])>700 or abs(p[0][1])>1300];parks=[];paths=[]
 for q in PARKS:
@@ -197,6 +229,19 @@ def strip(side,u0,u1,v0,v1):
     for k in back[::-1]:j=j-int(k[j]);L.append(j)
     L=L[::-1];bad=sum(C[i,j]>60 for i,j in enumerate(L));print('  walk',side,'cost',round(float(best.min()/len(U)),2),'metres without room',bad,[int(U[i]) for i,j in enumerate(L) if C[i,j]>60][:20]);v=[float(V[j]) for j in L];v=[sum(v[max(0,i-1):i+2])/len(v[max(0,i-1):i+2]) for i in range(len(v))];return dict(u=u0,v=[round(a,2) for a in v[::2]])
 bz=dict(can=BZ.CAN,pr=BZ.PR,cars=BZ.CARS,sp=BZ.SP,zone=BZ.ZONE,clear=BZ.CLEAR,walk=dict(n=strip('N',-150,310,27,44),s=strip('S',-150,310,-8,9)))
-out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS],rows=[[k,d,s,r1(a)] for k,d,s,a in ROWS],bumps=BUMPS,bazaar=bz)
+# sheets on posts over yards, cut into pieces a few metres long; none over a street or on top of a house
+import random
+rnd=random.Random(7);sheets=[];skipped=0
+for x,z,l,w,t,k,col in OUT.SHEET:
+    nl,nw=max(1,math.ceil(l/6.6)),max(1,math.ceil(w/6.6));c,s_=math.cos(t),math.sin(t);h=2.3+rnd.random()*.35
+    for i in range(nl):
+        for j in range(nw):
+            u,v=((i+.5)/nl-.5)*l,((j+.5)/nw-.5)*w;X,Z=x+c*u-s_*v,z+s_*u+c*v;q=corners(X,Z,l/nl-.06,w/nw-.06,t);K=near(q,8)
+            if min(edge(*e,K) for e in q+[(X,Z)])<.35 or blocked(X,Z) or any(abs(h_[0]-X)+abs(h_[1]-Z)<40 and inside(corners(*mid(h_),h_[5],h_[6],h_[2]),X,Z) for h_ in [e for n,e in enumerate(H) if n not in drop]+add):skipped+=1;continue
+            A=sum(q[n][0]*q[(n+1)%4][1]-q[(n+1)%4][0]*q[n][1] for n in range(4));q=q if A<0 else q[::-1]
+            e=rnd.random()*.12;col_=[round(min(.6,.55*b+.85*a),2) for a,b in zip(col,(.07,.13,.34))] if col[2]>col[0]*1.3 else list(col);sheets.append([k,r1(q),round(h+e,2),round(h+e+.12+.05*w/nw,2),col_,15])
+print('sheets over yards',len(sheets),'left out',skipped)
+outer=dict(sheet=sheets,tun=[[list(a),list(b),w,h,k] for a,b,w,h,k in OUT.TUNNEL+OUT.ARCH],low=[[r1(p),a,d] for p,a,d in OUT.LOW],seed=[[r1(p),st,w,k] for p,_,_,w,st,k in OUT.SEED])
+out=dict(places=places,drop=sorted(drop),add=add,shops={str(i):v for i,v in names.items()},parks=parks,paths=paths+keep,pitch=pitch,boards=boards,isles=ISLES,stands=[r1(a) for a in STANDS],rows=[[k,d,s,r1(a)] for k,d,s,a in ROWS],bumps=BUMPS,bazaar=bz,outer=outer)
 json.dump(out,open(W+'/places.json','w'),ensure_ascii=False,separators=(',',':'));print(len(places),'places',len(drop),'houses replaced',len(add),'rows of shops',len(boards),'boards',os.path.getsize(W+'/places.json')//1024,'KB')
 for i,v in names.items():print(i,[q and q['n'] for q in v])
