@@ -12,6 +12,8 @@ python3 $T/tones.py $I $M;python3 $T/heights.py $I $M;python3 $T/places.py $M
 # houses and yards of the town against the picture
 python3 $T/roofmap.py $I $M $P/roof.npy;python3 $T/fit.py $I $M;python3 $T/yards.py $I $M
 python3 $T/tones.py $I $M;python3 $T/heights.py $I $M;python3 $T/places.py $M
+# a yard for every house, its wall 1 to 1.5 m from the street
+python3 $T/plots.py $M
 # fields, trees and orchards around it
 python3 -c "import json;H=json.load(open('$M/houses.json'));json.dump([[h[0],h[1],h[2],h[5],h[6]] for h in H],open('$K/hs.json','w'))"
 python3 $T/around.py fields $P/big.npy $P/air.npy $M $K/hs.json $M
