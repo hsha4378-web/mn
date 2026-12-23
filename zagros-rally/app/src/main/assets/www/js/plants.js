@@ -81,7 +81,7 @@ export const LEAF=patch(new T.MeshStandardMaterial({roughness:.72,metalness:0,si
  normal:`if(vB.x<-50.)normal=normalize(vNormal);else if(gBN.z>.5){vec3 u=normalize(cross(vec3(0.,1.,.01),normalize(vNormal))),v=cross(normalize(vNormal),u);normal=normalize(vNormal+(u*gBN.x+v*gBN.y)*.8);}`,
  spec:'if(vB.x<-50.){material.specularColor*=.4+uWet*.6;material.specularF90=.06+uWet*.3;}',
  emis:`if(vB.x<-50.){/* sunlight that comes through the leaves */vec3 V=normalize(cameraPosition-vWp);float k=pow(max(dot(-V,uSunD),0.),3.)*.55+.07;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.15,1.2,.55)*uSunC*uSunI*k*vB.z*vB.z*.32;}`,
- out:'if(uBake>.5){outgoingLight=uBake<1.5?sqrt(diffuseColor.rgb):normalize(vNormal)*.5+.5;}'});
+ out:'outgoingLight=min(outgoingLight,vec3(3.));if(uBake>.5){outgoingLight=uBake<1.5?sqrt(diffuseColor.rgb):normalize(vNormal)*.5+.5;}'});
 const LU=LEAF.userData.u={uSunI:{value:3},uBake:{value:0}};
 /* a photograph turned towards the eye; the sun still falls on it from its own side */
 const IMP=new T.ShaderMaterial({uniforms:{...U,...T.UniformsUtils.clone(T.UniformsLib.fog),t:{value:null},t2:{value:null},uSunI:LU.uSunI,uAmb:{value:1},uDim:{value:KIND.map(()=>new T.Vector2(1,1))},uCut:{value:100},uEye:{value:new T.Vector3()}},fog:true,vertexShader:`attribute vec4 iP;attribute vec4 iK;varying vec2 q;varying float h;varying vec3 vWp,X,vT;uniform vec2 uDim[${KIND.length}];uniform float uCut;uniform vec3 uEye;

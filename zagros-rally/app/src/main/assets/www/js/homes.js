@@ -2,7 +2,7 @@
 export function makeHomes(K){
   const {ground,G,h2,clamp,lerp}=K,H1=3.15;
   /* layers of the material pictures (see mats.js) with the grey they have on average */
-  const L={asphalt:0,oldasphalt:1,plaster:2,paint:3,block:4,stone:5,ybrick:6,render:7,paving:8,paver:9,tiles:10,corr:11,metal:12,rust:13,wood:14,soil:15,gravel:16,grass:17,weeds:18,field:19,rock:20,roof:21,marble:22,ctile:23,cloth:24,planks:25,bark:26},AV={3:.62,11:.53,12:.6,24:.62,10:.38,14:.37,7:.29,2:.27,9:.25,4:.23,21:.3};
+  const L={asphalt:0,oldasphalt:1,plaster:2,paint:3,block:4,stone:5,ybrick:6,render:7,paving:8,paver:9,tiles:10,corr:11,metal:12,rust:13,wood:14,soil:15,gravel:16,grass:17,weeds:18,field:19,rock:20,roof:21,marble:22,ctile:23,cloth:24,planks:25,bark:26,fruit:27,leafy:28,goods:29,garment:30,tarp:31},AV={3:.62,11:.53,12:.6,24:.62,10:.38,14:.37,7:.29,2:.27,9:.25,4:.23,21:.3,27:.54,31:.6};
   const mesh2=()=>{const I=[[],[],[],[]];return{v2:1,p:[],n:[],u:[],c:[],x:[],I,i:I[0]}};
   /* material: layer, wished colour (linear), kind, dirt, seed, takes the colour of the instance */
   const MT=(l,rgb,kind=0,dirt=0,seed=0,inst=0)=>{const a=rgb?AV[l]||.3:1,e=v=>Math.round(255*Math.sqrt(clamp(v,0,2)/2)),q=rgb||[1,1,1];return[e(q[0]/a),e(q[1]/a),e(q[2]/a),l,kind,Math.round(clamp(dirt,0,1)*255),Math.floor(seed*255.9)&255,Math.round(inst*255)]};
@@ -39,11 +39,13 @@ export function makeHomes(K){
   /* loose things are only noted: [kind,x,y,z,turn,sx,sy,sz,colour,seed] */
   const prop=(o,k,p,yaw,sx=1,sy=1,sz=1,col=[1,1,1],seed=0)=>o.pr.push(k,p[0],p[1],p[2],yaw,sx,sy,sz,pack(col),seed);
   const PK={win:0,win2:1,vent:2,door:3,door2:4,gate:5,gate2:6,gate3:7,ac:8,cooler:9,tankC:10,tankR:11,dish:12,col:13,front:14,shelf:15,counter:16,crate:17,bench:18,bin:19,chair:20,table:21,gas:22,line:23,oven:24,pot:25,sacks:26,ladder:27,panel:28,fan:29,bollard:30,sign:31,hoop:32,slide:33,swing:34,goal:35,pump:36,flag:37,rug:38,shoe:39,tapst:40,lampW:41,trafo:42,hyd:43,cart:44,blocks:45,tyre:46,boxes:47,board:48,cam:49,gen:50,desk:51,hose:52,skip:53,bchair:54,mirror:55,urn:56,bread:57,divan:58,leaf:59,leaf2:60,leaf3:61};
+  /* what the bazaar sells (see goods.js), numbers 62 and up */
+  for(const k of['vegst','frust','crates','melon','osack','meat','gcount','scale','tray','fridge','fridge2','freez','water','jerry','eggs','rack','mannd','manns','rolls','shoest','plast','potst','hangb','wash','pipes','rebar','timber','cement','paintc','ceram','barrow','doorsl','panes','tyrew','compr','drums','oils','mbike','trike','braz','doner','stool','teatab','lowb','cage','fishst','sewm','gascg','bulbs','parasol','pcross','bpole','toycar'])PK[k]=Math.max(...Object.values(PK))+1;
   /* where the gate is: on the side of the front wall that no tree stands before */
   function gateOf(h,id){const[x,z,t,pw,pd]=h,c=Math.cos(t),s=-Math.sin(t),W2=pw/2-.12,D2=pd/2-.12,gw=Math.min(3.3,pw-1.4),A=W2-gw/2-.55,tr=e=>K.tree&&K.tree(x+c*e*A+s*(D2+1.7),z-s*e*A+c*(D2+1.7),2);let gs=h2(id,12,61)<.5?-1:1;if(tr(gs)&&!tr(-gs))gs=-gs;return{gs,gw,ga:gs*A,W2,D2,c,s}}
   /* does this yard stand open to the street? its floor, its gate and whether a car is at home */
   function yard(h,id){const[x,z,t,pw,pd,w,d,dz,,kind,dx=0]=h;if(!(pw>7)||kind===1)return null;const fg=pd/2-dz-d/2,r=k=>h2(id,k,61);if(fg<5.4||r(71)>=.46)return null;const{gs,gw,ga,W2,D2,c,s}=gateOf(h,id),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b];let g=-1e9;for(const a of[-1,1])for(const b of[-1,1])g=Math.max(g,ground(...at(a*W2,b*D2)));for(const a of[-1,0,1])for(const b of[-1,1])g=Math.max(g,ground(...at(dx+a*w/2,dz+b*d/2)));const yy=g+.05,e=(K.foot||ground)(...at(ga,D2+1.2));return yy-e>.34||yy-e<-.03?null:{x,z,c,s,W2,D2,gs,gw,ga,yy,ge:e,car:r(72)<.74}}
-  function home(h,id,o){
+  function home(h,id,o){if(h[9]===1&&api.shop)return api.shop(h,id,o);
     const[x,z,t,pw,pd,w,d,dz,,kind,dx=0,rt=0,rb=.5,NM]=h,{B,BF,cl,FS,tr,X,Z}=o,r=k=>h2(id,k,61),c=Math.cos(t),s=-Math.sin(t),yaw=t===0?0:Math.atan2(s,c),hx=x+s*dz+c*dx,hz=z+c*dz-s*dx,f=d/2,X2=w/2,sd=(id*37%251)/251,P=(a,b,y)=>[hx+c*a+s*b,y,hz-s*a+c*b],Lp=(a,b)=>[x+c*a+s*b,z-s*a+c*b],own=a=>{a.own=1;return a};
     const so=(px,pz,ww,dd,y0,y1)=>FS.push(px,pz,ww/2,dd/2,c,s,y0,y1);let lo=1e9,hi=-1e9;for(const a of[-1,0,1])for(const b of[-1,1]){const g=ground(hx+c*a*X2+s*b*f,hz-s*a*X2+c*b*f);lo=Math.min(lo,g);hi=Math.max(hi,g)}
     const row=pw>0,shop=kind===1,y=hi+(shop?.10:.22+r(80)*.38),HH=H1+(r(81)-.5)*.3+(shop?.35:0),side=row&&pw-w>.8,fg=row?pd/2-dz-f:9,rg=row?pd/2+dz-f:9,gl=row?pw/2+dx-X2:9,gr=row?pw/2-dx-X2:9;
@@ -136,5 +138,5 @@ export function makeHomes(K){
   }
   const rowS=(p,w,d,c,s,y0,y1)=>[p[0],p[2],w/2,d/2,c,s,y0,y1];
 /*PLACES*/
-  return{L,MT,PK,mesh2,quad2,wallOf,at,rect,holed,reveal,bx,turn,bar2,quad,box,lathe,bar,home,yard,gateOf,prop,pick,pack,AV,WALLC,GATEC,TRIM}
+  const api={L,MT,PK,mesh2,quad2,wallOf,at,rect,holed,reveal,bx,turn,bar2,quad,box,lathe,bar,home,yard,gateOf,prop,pick,pack,AV,WALLC,GATEC,TRIM,shop:null};return api
 }

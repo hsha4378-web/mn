@@ -3,6 +3,7 @@ import * as T from './three.module.min.js';
 import {clamp,hash} from './gfx.js';
 import {makeHomes} from './homes.js';
 import {BUILT} from './mats.js';
+import {goods} from './goods.js';
 const H=makeHomes({ground:()=>0,G:{d:99},h2:(a,b,c)=>hash(a*73+b*179+c*283),clamp,lerp:(a,b,t)=>a+(b-a)*t,inG:()=>false}),{L,MT,PK,mesh2,bx,turn,bar2,quad2,wallOf,rect,at}=H;
 const I=(l=L.metal,k=0,d=0)=>MT(l,[1,1,1],k,d,.3,1),F=(l,c,k=0,d=.1,s=.4)=>MT(l,c,k,d,s),GREY=F(L.metal,[.34,.35,.36]),DARK=F(L.metal,[.05,.052,.055]),WHITE=F(L.paint,[.68,.67,.63]),GALV=F(L.metal,[.52,.53,.54],0,.15),WOOD=F(L.planks,[.34,.21,.11]),BLACK=F(L.paint,[.022,.022,.024]),CEM=F(L.plaster,[.36,.34,.3],0,.4);
 const FR=wallOf(0,0,0,1,0),BK=wallOf(0,0,0,-1,0),h=(a,b=1)=>hash(a*7919+b*104729);
@@ -72,7 +73,7 @@ const DEF={
  divan:[56,0,40,m=>{const w=F(L.planks,[.24,.13,.065],4),k=F(L.cloth,[.40,.05,.045],4);B(m,0,.3,0,1.8,.05,.72,w,15);for(const x of[-.84,.84])for(const z of[-.3,.3])B(m,x,0,z,.07,.3,.07,w,13);for(const x of[-.88,.88]){B(m,x,.35,0,.05,.3,.72,w,13)}B(m,0,.35,-.34,1.8,.52,.05,w,13);B(m,0,.35,.02,1.7,.1,.64,k,15);for(let i=0;i<5;i++){B(m,-.68+i*.34,.448,.02,.07,.008,.62,F(L.cloth,[[.10,.10,.24],[.55,.40,.15],[.06,.20,.12]][i%3],4),1)}for(const x of[-.56,0,.56])B(m,x,.44,-.25,.48,.34,.13,F(L.cloth,[.34,.045,.06],4),15)}],
  hose:[40,0,40,m=>{const t=I(L.paint);for(let k=0;k<3;k++)for(let i=0;i<14;i++){const a=i*.4488,b=a+.4488,r=.3+k*.035;bar2(m,[Math.cos(a)*r,.015+k*.012,Math.sin(a)*r],[Math.cos(b)*r,.015+k*.012,Math.sin(b)*r],.012,t)}tube(m,[[.33,.015,0],[.6,.015,.2],[1.0,.015,.1],[1.3,.015,.4]],.012,t)}],
  tapst:[90,1,16,m=>{B(m,0,0,0,1.3,1.35,.7,F(L.metal,[.55,.56,.57],5),13);B(m,0,.75,.42,1.2,.05,.25,F(L.metal,[.5,.5,.5],5),15);for(const x of[-.35,0,.35])tube(m,[[x,1.05,.35],[x,1.07,.45],[x,.98,.46]],.014,F(L.metal,[.7,.6,.3],5));for(const x of[-.8,.8])for(const z of[-.5,.7])bar2(m,[x,0,z],[x,2.3,z],.03,GREY);B(m,0,2.3,.1,1.9,.05,1.5,F(L.corr,[.10,.26,.45],0,.2),15);rect(m,FR,-.5,.15,.5,.6,F(L.paint,[.05,.25,.5]),.352)}],
- flag:[260,1,16,m=>{turn(m,0,0,0,[[.25,0],[.25,.3],[.05,.32],[.035,7.5],[.001,7.6]],GREY,8);ball(m,0,7.62,0,.07,F(L.metal,[.7,.5,.16],5),8);const n=10,U=(i,j)=>[.0+i*.16+.03,6.32+j*1.07-Math.pow(i/n,1.4)*.22,Math.sin(i*.75)*.09*(i/n+.2)],uv=(i,j)=>[1-.125+.125*(i/n)*.98+.001,.001+.0605*j];for(let i=0;i<n;i++){const a=U(i,0),b=U(i+1,0),c=U(i+1,1),d=U(i,1),t=MT(L.paint,[1,1,1],3,0,0),s=Math.cos(i*.75+.4)*.4,l=Math.hypot(1,s);quad2(m,a,b,c,d,-s/l,0,1/l,uv(i,0),uv(i+1,0),uv(i+1,1),uv(i,1),t);quad2(m,b,a,d,c,s/l,0,-1/l,uv(i+1,0),uv(i,0),uv(i,1),uv(i+1,1),t)}}],
+ flag:[260,1,16,m=>{turn(m,0,0,0,[[.25,0],[.25,.3],[.05,.32],[.035,7.5],[.001,7.6]],GREY,8);ball(m,0,7.62,0,.07,F(L.metal,[.7,.5,.16],5),8);const n=10,U=(i,j)=>[.0+i*.16+.03,6.32+j*1.07-Math.pow(i/n,1.4)*.22,Math.sin(i*.75)*.09*(i/n+.2)],uv=(i,j)=>[1-.125+.125*(i/n)*.98+.001,.001+.0605*j];for(let i=0;i<n;i++){const a=U(i,0),b=U(i+1,0),c=U(i+1,1),d=U(i,1),t=[18,0,0,3,3,0,0,0],s=Math.cos(i*.75+.4)*.4,l=Math.hypot(1,s);quad2(m,a,b,c,d,-s/l,0,1/l,uv(i,0),uv(i+1,0),uv(i+1,1),uv(i,1),t);quad2(m,b,a,d,c,s/l,0,-1/l,uv(i+1,0),uv(i,0),uv(i,1),uv(i+1,1),t)}}],
 };
 function frameAt(m,x,y,w,q,t,z,b){V(m,x-w/2+b/2,y,y+q,z,b,t,.06);V(m,x+w/2-b/2,y,y+q,z,b,t,.06);HZ(m,x-w/2,x+w/2,y+b/2,z,b,t,.06);HZ(m,x-w/2,x+w/2,y+q-b/2,z,b,t,.06)}
 function rectS(m,x0,y0,x1,y1,t,z,S){if(S>0)rect(m,FR,x0,y0,x1,y1,t,z);else rect(m,BK,-x1,y0,-x0,y1,t,-z)}
@@ -89,6 +90,7 @@ const LOW={
  tankC:[38,300,600,m=>{B(m,0,.1,0,1.1,.5,1.1,GREY,12);B(m,0,.6,0,1.18,1.12,1.18,I(L.metal),15)}],
  tankR:[38,300,600,m=>{B(m,0,0,0,.8,.55,.8,GREY,12);turn(m,0,.55,0,[[.56,0],[.56,1.0],[.2,1.28],[.001,1.3]],I(L.paint),9)}],
  dish:[40,220,300,m=>{const t=I();B(m,0,0,-.05,.05,1.05,.05,GREY,12);const c=[0,1.12,.02],n=[0,.6,.8],u=[1,0,0],v=[0,.8,-.6],R=.5,P=[];for(let i=0;i<8;i++){const a=i*.785;P.push([c[0]+u[0]*Math.cos(a)*R+v[0]*Math.sin(a)*R+n[0]*.1,c[1]+u[1]*Math.cos(a)*R+v[1]*Math.sin(a)*R+n[1]*.1,c[2]+u[2]*Math.cos(a)*R+v[2]*Math.sin(a)*R+n[2]*.1])}for(let i=0;i<8;i+=2)flat(m,c,P[i],P[i+1],P[(i+2)%8],t)}]};
+const GD=goods({L,mesh2,bx,turn,bar2,quad2,wallOf,rect,I,F,B,V,HZ,ball,tube,flat,h,FR,BK,GREY,DARK,WHITE,GALV,WOOD,BLACK,CEM,SHOPC});Object.assign(DEF,GD.D);Object.assign(LOW,GD.LOW);
 export class Props{
   constructor(root){this.k=[];this.root=new T.Group();root.add(this.root);this.x=this.z=1e9;this.f=1;const mk=(n,r,cast,max,f)=>{const q=mesh2();f(q);const g=geoOf(q);g.setAttribute('iC',new T.InstancedBufferAttribute(new Float32Array(max*4),4));const m=new T.InstancedMesh(g,BUILT,max);m.count=0;m.frustumCulled=false;m.castShadow=!!cast;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);g.attributes.iC.setUsage(T.DynamicDrawUsage);m.matrixAutoUpdate=false;this.root.add(m);return{n,r,max,m,c:g.attributes.iC.array,t:q.i.length/3,w:0}};
     for(const n in DEF){const id=PK[n];if(id===undefined)continue;const[r,cast,max,f]=DEF[n],k=this.k[id]=mk(n,r,cast,max,f),l=LOW[n];if(l){k.r=l[0];k.lo=mk(n+'_',l[1],cast,l[2],l[3])}}}
@@ -98,4 +100,4 @@ export class Props{
     const up=k=>{k.m.count=k.w;k.m.visible=k.w>0;if(k.w){k.m.instanceMatrix.clearUpdateRanges();k.m.instanceMatrix.addUpdateRange(0,k.w*16);k.m.instanceMatrix.needsUpdate=true;const a=k.m.geometry.attributes.iC;a.clearUpdateRanges();a.addUpdateRange(0,k.w*4);a.needsUpdate=true}};for(const k of K)if(k){up(k);if(k.lo)up(k.lo)}}
   clear(){for(const k of this.k)if(k){k.m.count=0;if(k.lo)k.lo.m.count=0}this.x=1e9}
 }
-export {DEF,PK,H};
+export {DEF,LOW,PK,H};

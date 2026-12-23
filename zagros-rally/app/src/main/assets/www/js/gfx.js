@@ -33,7 +33,7 @@ export const THEMES=[
 for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','leaf','cl'])t[k]=C(t[k]);t.dir=new T.Vector3(Math.sin(t.az)*Math.cos(t.el),Math.sin(t.el),-Math.cos(t.az)*Math.cos(t.el))}
 
 /* uniforms shared by every patched material */
-export const U={tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
+export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
  uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0}};
 /* clouds taken from a photograph of the sky; every theme gives them its own colours */
 export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}
@@ -48,14 +48,21 @@ export async function loadSky(){if(U.tSky.value)return;try{const b=await createI
 		#elif UNROLLED_LOOP_INDEX == 0
 		${m}
 		#endif`);if(a===b)console.warn('shadow chunk');T.ShaderChunk[k]=b}
+/* a face seen edge-on can come out far beyond its own colours: nothing is darker than black or brighter than a lamp */
+T.ShaderChunk.opaque_fragment=T.ShaderChunk.opaque_fragment.replace('vec4( outgoingLight,','vec4( min( max( outgoingLight, vec3( 0. ) ), vec3( 40. ) ),');
+/* after dark the open shops of the bazaar throw their light on everything before them: along the main road (u), on both sides of it (v), not above the canopies */
+const BZL=`uniform float uBz;float gBz=1.;vec3 bzl(vec3 p,float ny){float X=p.x+310.,Z=p.z+260.,u=.4695*X+.8829*Z,v=.8829*X-.4695*Z,a=smoothstep(-158.,-140.,u)*smoothstep(254.,238.,u);if(a<=0.||v<-16.||v>52.)return vec3(0.);
+ float y0=35.9+3.*smoothstep(-120.,140.,u)+.5*smoothstep(150.,260.,u)+(v>17.?.3:0.),n=(v-33.)/5.8,s=(v-2.4)/5.8,k=.55+.75*texture2D(tN,vec2(u*.0187+(v>17.?.5:0.),.37)).g;
+ return vec3(1.,.79,.53)*max(exp(-n*n),exp(-s*s)*smoothstep(154.,146.,u)+exp(-s*s)*.6*smoothstep(192.,200.,u))*a*k*(.6+.4*ny)*exp(-1.2*max(0.,p.y-y0-2.9))*uBz;}
+`;
 export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
       .replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWp=(modelMatrix*q).xyz;}\n'+vert);
-    s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+head+'\n'+s.fragmentShader
+    s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis)
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis+'\nif(uBz>0.)totalEmissiveRadiance+=gBz*diffuseColor.rgb*bzl(vWp,inverseTransformDirection(normal,viewMatrix).y);\n')
       .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey=()=>key;return m;
@@ -109,7 +116,7 @@ export class Gfx{
   post(){
     const q=new T.PlaneGeometry(2,2),v='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,toneMapped:false});
     this.oc=new T.OrthographicCamera(-1,1,1,-1,0,1);this.quad=new T.Mesh(q);this.quad.frustumCulled=false;this.qs=new T.Scene();this.qs.add(this.quad);
-    this.mB=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)c+=min(texture2D(t,v+vec2(x,y)*p).rgb,vec3(12.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.95,2.2,l),1.);}`);
+    this.mB=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);float w=0.;/* a single bright point counts for little */for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2){vec3 q=min(max(texture2D(t,v+vec2(x,y)*p).rgb,vec3(0.)),vec3(12.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}c/=w;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.95,2.2,l),1.);}`);
     this.mG=mk({t:{value:null},d:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
     this.cu={t:{value:null},b1:{value:null},b2:{value:null},uExp:{value:1},uBlur:{value:0},uBloom:{value:1},uFlash:{value:0},uSat:{value:1.08},uTime:U.uTime,uAsp:{value:1},uWarm:{value:0},ao:{value:null},sh:{value:null},uAO:{value:0},uSh:{value:0},uSharp:{value:0},uPx:{value:new T.Vector2()},uSunC:U.uSunC,uFogK:{value:0}};
     /* contact shadows from the depth picture, at half size */
@@ -131,7 +138,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
  if(uSharp>0.){vec3 a=texture2D(t,v+vec2(uPx.x,0.)).rgb,b=texture2D(t,v-vec2(uPx.x,0.)).rgb,e=texture2D(t,v+vec2(0.,uPx.y)).rgb,f=texture2D(t,v-vec2(0.,uPx.y)).rgb;vec3 lo=min(c,min(min(a,b),min(e,f))),hi=max(c,max(max(a,b),max(e,f)));c=clamp(c+(c-(a+b+e+f)*.25)*uSharp,lo,hi);}
  if(uAO>0.)c*=mix(1.,texture2D(ao,v).r,uAO);
  if(uSh>0.)c+=uSunC*texture2D(sh,v).r*uSh;
- c+=(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;
+ c=max(c,vec3(0.))+(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;
  c*=uExp*(1.-smoothstep(.32,.85,r)*.42);c=aces(c*1.35);
  float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.12);
  c=mix(c,vec3(1.),uFlash);

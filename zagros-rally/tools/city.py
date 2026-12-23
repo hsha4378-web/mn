@@ -23,12 +23,46 @@ TOWNS={
 }
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY,CMD=sys.argv[1],sys.argv[2];T=TOWNS[KEY];TMP=os.environ.get('CITY_TMP',os.path.join(ROOT,'build/city',KEY));os.makedirs(TMP,exist_ok=True)
-OUT=os.path.join(ROOT,'app/src/main/assets/www/map',KEY)
+OUT=os.environ.get('CITY_OUT',os.path.join(ROOT,'app/src/main/assets/www/map',KEY))
 HALF=4096;LON0,LAT0=T['lon'],T['lat'];KX=math.cos(math.radians(LAT0))*111320;KY=110850
 BB=(LON0-HALF/KX,LAT0-HALF/KY,LON0+HALF/KX,LAT0+HALF/KY)
 W=H=512;C=16;X0=Z0=-HALF
 f_=lambda n:os.path.join(TMP,n)
-proj=lambda g:shapely.transform(g,lambda p:np.c_[(p[:,0]-LON0)*KX,-(p[:,1]-LAT0)*KY])
+# the map does not lie exactly on the picture the houses were measured on. <town>/streets.json, measured on that picture, says how far everything on the map has
+# to move: shift = by district [x, z, dx, dz] in metres, fine = for points along every single street [x, z, dx, dz] with dx, dz in decimetres,
+# main = the middle lines of the two carriageways of the main road, traced by hand
+FIT=os.path.join(ROOT,'tools',KEY,'streets.json');FIT=json.load(open(FIT)) if os.path.exists(FIT) else None
+if FIT:FIT['tree']=cKDTree([q[:2] for q in FIT['fine']])
+def moved(p):
+    if not FIT or not len(p):return p
+    q=np.array(FIT['shift'],float);m=np.median(q[:,2:],0);w=np.exp(-((p[:,None]-q[None,:,:2])**2).sum(2)/2/170**2);far=(w@q[:,2:]+1e-3*m)/(w.sum(1)[:,None]+1e-3)
+    f=np.array(FIT['fine'],float);d,i=FIT['tree'].query(p,k=10);w=np.exp(-d**2/2/14**2);return p+((w[:,:,None]*f[i,2:]/10).sum(1)+.02*far)/(w.sum(1)[:,None]+.02)
+proj=lambda g:shapely.transform(g,lambda p:moved(np.c_[(p[:,0]-LON0)*KX,-(p[:,1]-LAT0)*KY]))
+flat=lambda g:shapely.transform(g,lambda p:np.c_[(p[:,0]-LON0)*KX,-(p[:,1]-LAT0)*KY])
+def lanes(sg,sG):
+    """puts the carriageways of the main road where the picture shows them; whatever joins them there comes along"""
+    if not FIT:return sG
+    ML=[shapely.LineString(l) for l in FIT['main']];sG=[shapely.transform(g,lambda p:np.round(p,2)) for g in sG];main=[];N={}
+    for i,(_,r) in enumerate(sg.iterrows()):
+        if r['class']=='trunk' and str(r.subclass)!='link' and 'backward' in str(r.access_restrictions) and sG[i].geom_type=='LineString':
+            p=shapely.get_coordinates(sG[i]);l=ML[0];s=l.project(sG[i].centroid);a,b=l.interpolate(max(0,s-5)),l.interpolate(min(l.length,s+5));main.append((i,0 if (p[-1]-p[0])@[b.x-a.x,b.y-a.y]>0 else 1))
+    end=[]
+    for k,l in enumerate(ML):
+        U_=shapely.union_all([sG[i] for i,q in main if q==k]);end.append([(np.array(e),np.array(e)-shapely.get_coordinates(shapely.shortest_line(U_,shapely.Point(e)))[0]) for e in(l.coords[0],l.coords[-1])])
+    for i,k in main:
+        g=shapely.segmentize(sG[i],14);l=ML[k];q=[]
+        for p in shapely.get_coordinates(g):
+            s=l.project(shapely.Point(p))
+            if 0<s<l.length:c=l.interpolate(s);n=(c.x,c.y)
+            else:e,d=end[k][0 if s<=0 else 1];n=tuple(p+d*max(0,1-math.hypot(*(p-e))/300))
+            N[tuple(p)]=n;q.append(n)
+        sG[i]=shapely.LineString(q)
+    M_={i for i,_ in main}
+    for i,g in enumerate(sG):
+        if i not in M_:
+            p=shapely.get_coordinates(g)
+            if any(tuple(v) in N for v in p):sG[i]=shapely.set_coordinates(g,np.array([N.get(tuple(v),v) for v in p]))
+    return np.array(sG)
 
 # ───────────────────────── download ─────────────────────────
 OV='https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/';REL='2026-12-16.0'
@@ -108,8 +142,8 @@ def height(e,x,z):
 big=lambda g:max(getattr(g,'geoms',[g]),key=lambda q:q.area)
 def build():
     from PIL import Image
-    rd=lambda n:(lambda d:(d.reset_index(drop=True),proj(shapely.from_wkb(d.geometry.values))))(pd.read_pickle(f_(n+'.pkl')))
-    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');gb,gG=rd('gba');bd,bG=rd('building');gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
+    rd=lambda n:(lambda d:(d.reset_index(drop=True),(flat if n=='gba' else proj)(shapely.from_wkb(d.geometry.values))))(pd.read_pickle(f_(n+'.pkl')))
+    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');gb,gG=rd('gba');bd,bG=rd('building');sG=lanes(sg,sG);gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
     # ground
     e=np.load(f_('ele.npz'));gx,gz=np.meshgrid(X0+(np.arange(W)+.5)*C,Z0+(np.arange(H)+.5)*C);B=ni.gaussian_filter(height(e,gx,gz),2.6);OFF=float(ni.map_coordinates(B,[[H/2],[W/2]])[0])-42;B-=OFF
     samp=lambda A,x,z:ni.map_coordinates(A,[(np.asarray(z)-Z0)/C-.5,(np.asarray(x)-X0)/C-.5],order=1,mode='nearest')
@@ -131,7 +165,7 @@ def build():
         h=ni.gaussian_filter1d(np.minimum.accumulate(h),5,mode='nearest')-1.9;RP.append((p,h,hw))
     rv=np.concatenate([p for p,_,_ in RP]);rh=np.concatenate([h for _,h,_ in RP]);rw=np.concatenate([np.full(len(p),w) for p,_,w in RP]);KR=cKDTree(rv)
     # streets: shared points become junctions
-    HWC={'trunk':(4,4.5),'motorway':(4,4.5),'primary':(3,4.3),'secondary':(3,4.3),'tertiary':(3,4),'residential':(2,3.1),'unclassified':(2,3.1),'living_street':(2,2.8),'service':(1,2.7),'unknown':(1,2.7),'track':(1,2.2)}
+    HWC={'trunk':(4,3.7 if FIT else 4.5),'motorway':(4,4.5),'primary':(3,4.3),'secondary':(3,4.3),'tertiary':(3,4),'residential':(2,3.1),'unclassified':(2,3.1),'living_street':(2,2.8),'service':(1,2.7),'unknown':(1,2.7),'track':(1,2.2)}
     L=[];foot=[]
     for (_,r),g in zip(sg.iterrows(),sG):
         c=r['class'];q=g.intersection(box)
