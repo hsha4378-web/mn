@@ -68,7 +68,7 @@ const F=LEAFR,KIND=[
  {n:'orch',f:orch(23,{H:3.0,R:1.3,clear:.7,tr:.075,cell:F.round,nc:30,size:1.2}),c:[.98,1,.86],or:1}];
 const KI={};KIND.forEach((k,i)=>KI[k.n]=i);const OR0=KI.pome;
 /* the older names of the map → kinds, with their share */
-const SHARE={oak:[[.36,'mulberry'],[.58,'ash'],[.76,'elm'],[.9,'olive'],[1,'oak']],wood:[[.62,'oak'],[.8,'olive'],[1,'ash']],poplar:[[.6,'poplar'],[1,'poplar2']],pine:[[.55,'cypress'],[1,'pine']],bush:[[.66,'bush'],[1,'oleander']],fruit:[[1,'fruit']],ole:[[1,'oleander']],rock:[[1,'rock']]};
+const SHARE={oak:[[.36,'mulberry'],[.58,'ash'],[.76,'elm'],[.9,'olive'],[1,'oak']],wood:[[.62,'oak'],[.8,'olive'],[1,'ash']],poplar:[[.6,'poplar'],[1,'poplar2']],pine:[[.55,'cypress'],[1,'pine']],bush:[[.66,'bush'],[1,'oleander']],fruit:[[1,'fruit']],ole:[[1,'oleander']],olive:[[1,'olive']],shrub:[[1,'bush']],cyp:[[1,'cypress']],rock:[[1,'rock']]};
 
 export const LEAF=patch(new T.MeshStandardMaterial({roughness:.72,metalness:0,side:T.DoubleSide,alphaTest:.42,envMapIntensity:.9}),{key:'leaf',
  vhead:'attribute vec4 aB;varying vec4 vB;\n',

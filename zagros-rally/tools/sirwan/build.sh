@@ -21,3 +21,5 @@ python3 $T/orchards.py grain $P/big.npy $P/air.npy $K/hs.json $M $K/grain.npy;py
 python3 -c "import json;p='$M/map.json';m=json.load(open(p));m['city']['ground']=1;json.dump(m,open(p,'w'),separators=(',',':'),ensure_ascii=False)"
 # the Halabja Gate and the crossing in the bazaar: carriageways as the picture shows them (last, each runs once)
 python3 $T/gate.py $M;python3 $T/cross.py $M
+# corrections by 360-degree pictures, district by district (always from the map above: restore it before a second run)
+python3 $T/zip01.py $M

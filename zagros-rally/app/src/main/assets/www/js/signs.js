@@ -45,7 +45,7 @@ export class Signs{
   /* all names of a town, painted before the first tile comes */
   async make(meta,houses){try{await Promise.race([Promise.all([document.fonts.load('800 60px '+FN,'ڕێ'),document.fonts.load('700 60px Marhey','ڕێ')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     this.k.direction='rtl';this.k.textAlign='center';this.k.textBaseline='middle';const C=meta.city;
-    for(const q of C.places||[])if(q.name){this.cell(q.name,q.k,1);if(q.k==='fuel')this.cell(q.name,q.k,1,1)}for(const q of C.parks)if(q[2]&&q[0])this.cell(q[0],'park',1);for(const q of C.names||[])this.cell(q[3],q[4],1);for(const j of C.junc||[])for(const s of j.signs)this.cell(s[0],s[1],1,shape(s[6]/s[7]));for(const h of houses)if(h&&h[14]&&h[14].bb)for(const q of h[14].bb)this.cell(q[4],q[5],1,shape(q[2]/q[3]));
+    for(const q of C.places||[])if(q.name){this.cell(q.name,q.k,1);if(q.k==='fuel')this.cell(q.name,q.k,1,1)}for(const q of C.parks)if(q[2]&&q[0])this.cell(q[0],'park',1);for(const q of C.names||[])this.cell(q[3],q[4],1);for(const j of C.junc||[])for(const s of j.signs)this.cell(s[0],s[1],1,shape(s[6]/s[7]));for(const q of C.zip?C.zip.sc:[])if(q[0]==='bill'&&q[8])this.cell(q[8],q[9],1,shape(q[4]*.94/(q[5]*.8)));for(const h of houses)if(h&&h[14]&&h[14].bb)for(const q of h[14].bb)this.cell(q[4],q[5],1,shape(q[2]/q[3]));
     for(const h of houses)if(h&&h[13])for(const s of h[13])if(s)this.cell(s.n,s.k,1);this.cell('بەنزین','fuel',1);
     this.g0=this.n;for(let i=0;i<21&&this.n<MAX;i++)this.paint(this.n++,PLAIN[i%PLAIN.length],'',LOOK[(i*3+(i/8|0))%8],i*77+5,4.2);
     const t=this.t=new T.CanvasTexture(this.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,this.g.r.capabilities.getMaxAnisotropy());SIGNS.value=t}
