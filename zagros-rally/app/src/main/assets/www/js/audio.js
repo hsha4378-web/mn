@@ -53,6 +53,9 @@ export function sfx(k,n=0){
   if(k==='land'){rec('c'+(Math.random()*8|0),.3*n+.1,.9);rec('thud',.55*n,1.5)}
   if(k==='jump')rec('whoosh',.22*n,1.25);
   if(k==='fall'){rec('thud',.75*n+.1,rr(.95,1.15));rec('whoosh',.16,.8)}
+  /* animals */if(TB&&TB['z_'+k])rec('z_'+k,n,rr(.93,1.08));
+  if(k==='coo'){const f=rr(390,470);[[0,.22,.6],[.27,.42,1],[.74,.2,.55]].forEach(([d,l,v])=>{osc(f*(v===1?1.12:1),t+d,l,.16*n*v,'sine',f*(v===1?.96:.93));osc(f*2.01,t+d,l*.8,.02*n*v,'triangle',f*1.9)})}
+  if(k==='chirp')for(let i=0,d=0,c=2+Math.random()*4|0;i<c;i++){const f=rr(3300,4600);osc(f,t+d,.055,.07*n,'sine',f*rr(1.1,1.35));osc(f*1.22,t+d+.045,.05,.05*n,'sine',f*.95);d+=rr(.11,.24)}
   if(k==='open')rec('latch',.75*n,rr(1.1,1.2),3800);
   if(k==='close'){rec('door',.9*n,rr(.88,.96),2300);rec('thud',.35*n,1.9,700)}
   if(k==='start'){for(let i=0;i<5;i++){osc(66+i*3,t+i*.105,.1,.13,'sawtooth',88,A.fx,900);nz(t+i*.105,.08,1500,.05,'bandpass',900)}osc(58,t+.55,.5,.22,'sawtooth',96,A.fx,700)}

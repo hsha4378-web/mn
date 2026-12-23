@@ -1,9 +1,9 @@
-"""Cuts the recorded sounds of the game out of free recordings (all CC0, see README) and packs them small.
-python3 sound.py <folder "Sounds" of the package com.mavrodiev.asset-library> <www/snd>
+"""Cuts the recorded sounds of the game out of free recordings (see README) and packs them small.
+python3 sound.py <folder "Sounds" of the package com.mavrodiev.asset-library> <www/snd> <folder "files" of the package @storytype/sounds-earshot>
 fx.ogg holds short sounds one after the other, snd.json says where each begins; the others are loops without a seam."""
 import sys,subprocess,json,os
 import numpy as np
-S,W=sys.argv[1:3];R=48000
+S,W,E=sys.argv[1:4];R=48000
 def load(f):
     b=subprocess.run(['ffmpeg','-v','error','-i',os.path.join(S,f),'-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout;return np.frombuffer(b,np.float32).copy()
 def hp(a,f):
@@ -33,6 +33,8 @@ d=load('Effects/Doors/Door-Metal-Slam.ogg');slot('latch',cut(d,.02,.4),.7,.15);s
 slot('whoosh',load('Effects/Moments/Whoosh-Stick.ogg'),.6,.15)
 slot('thunder',cut(load('Effects/Weather/Thunder-Distant-Rumble.ogg'),1.5,11),.9,4)
 t=load('Effects/Weather/Thunder-Mid-Crack-Rumble.ogg');slot('thunder2',cut(t,0,9),.9,4)
+# voices of the animals
+for n,f,p,fd,lo in(('sheep','sheep-bleat',.8,.08,120),('goat','goat-bleat',.8,.1,120),('cow','cow-moo',.85,.3,60),('donkey','donkey-bray',.85,.4,90),('dog','dog-bark',.9,.1,90),('cat','cat-meow',.7,.12,150),('hen','chicken-cluck',.7,.08,200),('cock','rooster-crow',.8,.15,200),('wings','wings-flap',.7,.5,120)):slot('z_'+n,load(os.path.join(os.path.abspath(E),f+'.mp3')),p,fd,lo)
 a=np.concatenate(fx);save(a,'fx',72);print('fx',round(len(a)/R,1),'s')
 def loop(name,f,L,rate,low=0,target=.06,calm=True):
     """the calmest stretch of a recording, its end led into its beginning"""
