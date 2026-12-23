@@ -183,6 +183,18 @@ for q in PARKS:
         if inside(q['p'],*mid(h)):drop.add(i)
 for x,z,r in ISLES:print('island',x,z,'distance to the nearest road edge',round(road(x,z)[0],1))
 pitch=[p for p in M['city']['pitch'] if p[1][0][1]<700]
+# buildings behind the bazaar that would stand in its rows: the 360-degree pictures show where their fronts really are
+for q in places:
+    if q['k']=='hall' and abs(q['at'][0]-BZ.xz(129.9,-11.3)[0])<2:
+        for a in q['parts']:a['p']=[BZ.xz(u,min(v,-.7),1) for u,v in[(BZ.UX*(x+310)+BZ.UZ*(z+260),BZ.VX*(x+310)+BZ.VZ*(z+260)) for x,z in a['p']]]
+    if q['k']=='hall' and q.get('wall') and abs(q['at'][0]+190)<3:   # its yard wall runs behind those shops, not in front of them
+        q['wall']=[BZ.xz(u,48.6,1) if 60<u<106 and v<40 else BZ.xz(u,v,1) for u,v in[(BZ.UX*(x+310)+BZ.UZ*(z+260),BZ.VX*(x+310)+BZ.VZ*(z+260)) for x,z in q['wall']]]
+    if q['k']=='hall':          # two roofs once taken for parts of a hall are rows of shops
+        q['parts']=[a for a in q['parts'] if not(25<BZ.VX*(a['p'][0][0]+310)+BZ.VZ*(a['p'][0][1]+260)<50 and 55<BZ.UX*(a['p'][0][0]+310)+BZ.UZ*(a['p'][0][1]+260)<106)]
+    if q['k']=='garage' and q.get('wall') and abs(q['at'][0]+238)<3:
+        q['parts']=[];q['wall']=[BZ.xz(u,min(v,.1),1) for u,v in[(BZ.UX*(x+310)+BZ.UZ*(z+260),BZ.VX*(x+310)+BZ.VZ*(z+260)) for x,z in q['wall']]]
+for i,h in enumerate(add):          # the shops of the side street behind «Sea» end before its own front
+    if abs(h[0]+253.5)<1 and abs(h[1]+126.9)<1:h[0],h[1]=BZ.xz(144,-18.9);h[5]=13.2;names.pop(-1-i,None)
 k0=len(add);add+=BZ.ROW;names.update({-1-k0-i:v for i,v in BZ.NAMES.items()});add+=BZ.HOUSE
 for i,h in enumerate(H):          # whatever else would stand inside a row or under a roof of the bazaar
     if i not in drop and any(inside(q,*mid(h)) for q in BZ.CLEAR):print('  also taken away: house',i,[round(v,1) for v in mid(h)]);drop.add(i)
@@ -234,7 +246,7 @@ def strip(side,u0,u1,v0,v1):
     j=int(best.argmin());L=[j]
     for k in back[::-1]:j=j-int(k[j]);L.append(j)
     L=L[::-1];bad=sum(C[i,j]>60 for i,j in enumerate(L));print('  walk',side,'cost',round(float(best.min()/len(U)),2),'metres without room',bad,[int(U[i]) for i,j in enumerate(L) if C[i,j]>60][:20]);v=[float(V[j]) for j in L];v=[sum(v[max(0,i-1):i+2])/len(v[max(0,i-1):i+2]) for i in range(len(v))];return dict(u=u0,v=[round(a,2) for a in v[::2]])
-bz=dict(can=BZ.CAN,pr=BZ.PR,cars=BZ.CARS,sp=BZ.SP,zone=BZ.ZONE,clear=BZ.CLEAR,walk=dict(n=strip('N',-150,310,27,44),s=strip('S',-150,310,-8,9)))
+bz=dict(wl=BZ.WL,tr=BZ.TR,can=BZ.CAN,pr=BZ.PR,cars=BZ.CARS,sp=BZ.SP,zone=BZ.ZONE,clear=BZ.CLEAR,walk=dict(n=strip('N',-150,310,27,44),s=strip('S',-150,310,-8,9)))
 # sheets on posts over yards, cut into pieces a few metres long; none over a street or on top of a house
 import random
 rnd=random.Random(7);sheets=[];skipped=0
