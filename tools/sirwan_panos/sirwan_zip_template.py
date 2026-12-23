@@ -120,7 +120,7 @@ def draw_map(groups, path):
 
 def main():
     groups = load("all" in sys.argv[1:])
-    parts = OUT / "parts"
+    parts = Path.home() / ".sirwan_parts"  # not in Download, where other apps can delete files
     parts.mkdir(parents=True, exist_ok=True)
     draw_map(groups, OUT / "map.png")
     total = sum(map(len, groups.values()))
@@ -147,6 +147,7 @@ def main():
         part = OUT / f"{name}.part"
         with zipfile.ZipFile(part, "w", zipfile.ZIP_STORED) as z:
             for p, f in have:
+                fetch(p, f)  # does nothing unless the file has vanished meanwhile
                 z.write(f, p["picture"])
             index = io.StringIO()
             write_index(index, name, [p for p, _ in have])
@@ -155,7 +156,7 @@ def main():
             z.write(OUT / "map.png", "map.png")
         part.replace(target)  # a .zip is always complete
         for _, f in have:
-            f.unlink()
+            f.unlink(missing_ok=True)  # another app may have removed it already
         missing = f", {len(group) - len(have)} wene nemawe" if len(have) < len(group) else ""
         print(f"\n    {target.name}  {target.stat().st_size / 1e6:.0f} MB{missing}")
     with open(OUT / "index_hemu.csv", "w", newline="", encoding="utf-8-sig") as f:
