@@ -147,6 +147,7 @@ def assemble(parts,N=1024):
         A[y:y+h,x:x+w]=np.concatenate([col,al],2);cov[y:y+h,x:x+w]=True
         n=rs(np.concatenate([p.nm,np.ones(p.nm.shape[:2]+(1,))],2))[...,:2] if p.nm is not None else np.full((h,w,2),.5,'f4');B[y:y+h,x:x+w]=np.concatenate([n,np.full((h,w,1),p.rough,'f4')],2)
         T,TF=tri(p.F),tri(p.FT);k=np.stack([T.ravel(),TF.ravel()],1);u,inv=np.unique(k,axis=0,return_inverse=True);n_=vnorm(p.P,p.F);PP.append(p.P[u[:,0]]);NN.append(n_[u[:,0]]);q=(p.uv[u[:,1]]-np.array(c[:2]))/(np.array(c[2:])-np.array(c[:2]));q=np.clip(q,.002,.998) if c!=(0,0,1,1) else np.clip(q,0,1)
+        if p.uv.min()==0 and p.uv.max()==1 and not p.cut:q=1.5/np.array([w,h])+q*(1-3/np.array([w,h]))# closed charts keep off their neighbours
         UU.append(np.stack([(x+q[:,0]*w)/N,(y+(1-q[:,1])*h)/N],1));WW.append(p.W[u[:,0]]);TT.append(np.full(len(u),p.tint));SS.append(np.full(len(T),i));FF.append(inv.reshape(-1,3)+o);o+=len(u)
     if (~cov).any():
         A[...,:3]=np.where(cov[...,None],A[...,:3],spread(A[...,:3],cov));

@@ -107,11 +107,11 @@ def belt(V,P,F,u,col,pat,seed=0,half=.8,name='sash',size=(300,96),thick=1):
     def fn(p,n,hit):
         a=np.arctan2(p[...,2]-c[1],p[...,0]);v=(p[...,1]-wy)/half;w=v*3.1+.35*np.sin(a*2+seed)+.25*noise(np.stack([np.cos(a),np.sin(a),v],-1),2,seed,2);H=.007*(1-np.abs((w%1)*2-1)**1.6)+.003*noise(np.stack([np.cos(a)*2,np.sin(a)*2,v*5],-1),2.6,seed+4,2);f1,f2,h=flowers(a*1.0,w*.32,9,seed);k=np.ones(p.shape[:2]+(1,))*hexc(col);k=mix(k,hexc(pat),(f1*.75)[...,None]);k=mix(k,hexc(col)*1.1,(f2*.8)[...,None]);return k*np.clip(1+(H-.004)*55,.5,1.2)[...,None],H,0
     im,nm=paint(Q,Fq,uv,FT,512,fn);return Part(Q,Fq,uv,FT,W,rgba(im),nm,size,0,.95,name=name)
-def turban(col='#e9e6df',net='#1c1b1d',cap='#2b2622',size=(420,128),seed=3,fat=1,dens=1,tail=True):
+def turban(col='#e9e6df',net='#1c1b1d',cap='#d8d0bf',cpat='#2f2a2b',size=(420,128),seed=3,fat=1,dens=1,tail=True):
     """cloth wound round a small cap, with the net pattern of a jamana"""
     def f(V,t):
         J,j,wy=body_info(V);I=np.unique(BF[HEADF]);e=mh.V0*0;ey=V[np.unique(mh.faces('joint-l-eye')[0])].mean(0);yb=ey[1]+.36;hp=V[I];hp=hp[(hp[:,1]>yb-.6)];c=(0,(hp[:,2].max()+hp[:,2].min())/2);C=44;ang=np.arange(C)/C*2*np.pi;tilt=-.24
-        pr=[(.02,-.02),(.16,-.16),(.40,-.1),(.56,.14),(.62,.42),(.57,.70),(.42,.92),(.18,1.03),(-.12,1.0),(-.34,.93),(-.60,1.0),(-.9,1.1)];R=len(pr)
+        pr=[(.02,-.02),(.16,-.16),(.40,-.1),(.56,.14),(.62,.42),(.57,.70),(.42,.92),(.18,1.03),(-.12,1.0),(-.34,.93),(-.60,1.0),(-.9,1.07),(-1.2,1.09)];R=len(pr)
         pr=[(a*(fat if a>.05 else 1),b*(.9+.1*fat)) for a,b in pr];ys=np.linspace(yb-.3,yb+1.5,8);S=smooth2(support(hp,c,ang,ys,.22,.3),2);bs=S[:4].max(0)
         Q=[];ri=[]
         for r,(o,y) in enumerate(pr):
@@ -120,7 +120,7 @@ def turban(col='#e9e6df',net='#1c1b1d',cap='#2b2622',size=(420,128),seed=3,fat=1
         Q=np.array(Q);_,F,uv,FT=loft(R,C,lambda t,a:[0,0,0]);F=F[:,::-1];FT=FT[:,::-1];top=yb+1.12
         W=np.zeros((len(Q),24));W[:,B['head']]=1;cc=np.array([0,0,c[1]])
         def fn(p,n,hit):
-            a=np.arctan2(p[...,2]-c[1],p[...,0]);r=np.hypot(p[...,2]-c[1],p[...,0]);y=p[...,1]-(p[...,2]-c[1])*-tilt-yb;g=np.arctan2(y-.42,r-bs.mean()-.2);w=g*1.15+a*.95+.5*np.sin(a*2+seed)+.3*noise(np.stack([np.cos(a),np.sin(a),g*.4],-1),1.6,seed,2);H=.010*(1-np.abs((w%1)*2-1)**1.5)+.003*noise(p,7,seed+2,2);s=np.stack([a*2.1+g*.6,g*.9-a*.5],-1)*dens;q=np.minimum(np.abs((s[...,0]*6)%1-.5),np.abs((s[...,1]*9)%1-.5));k=sm(.16,.08,q);bb=sm(.62,.7,(w*1)%1)*0;c_=mix(hexc(col),hexc(net),(k*.86)[...,None]);cp=(r<bs.mean()-.12)&(y>.75);cc_=hexc(cap)*(1+.25*np.sin(a*24)*np.sin(r*40))[...,None];c_=np.where(cp[...,None],cc_,c_);return c_*np.clip(1+(H-.005)*60,.42,1.25)[...,None],np.where(cp,0,H),0
+            a=np.arctan2(p[...,2]-c[1],p[...,0]);r=np.hypot(p[...,2]-c[1],p[...,0]);y=p[...,1]-(p[...,2]-c[1])*-tilt-yb;g=np.arctan2(y-.42,r-bs.mean()-.2);w=g*1.15+a*.95+.5*np.sin(a*2+seed)+.3*noise(np.stack([np.cos(a),np.sin(a),g*.4],-1),1.6,seed,2);H=.010*(1-np.abs((w%1)*2-1)**1.5)+.003*noise(p,7,seed+2,2);s=np.stack([a*2.1+g*.6,g*.9-a*.5],-1)*dens;q=np.minimum(np.abs((s[...,0]*6)%1-.5),np.abs((s[...,1]*9)%1-.5));k=sm(.16,.08,q);bb=sm(.62,.7,(w*1)%1)*0;c_=mix(hexc(col),hexc(net),(k*.86)[...,None]);cp=(r<bs.mean()-.12)&(y>.75);R_=bs.mean();v=r/R_*4.6;zz=np.abs(((a/(2*np.pi)*14)%1)*2-1);bd=np.abs(((v-.55*zz)%1)-.5);cc_=mix(hexc(cap),hexc(cpat),(sm(.22,.14,bd)*sm(.25,.5,v))[...,None]);st=np.cos(a*46)*np.cos(r/R_*46);cc_=cc_*(1+.10*st*sm(.3,.8,v))[...,None];c_=np.where(cp[...,None],cc_,c_);return c_*np.where(cp,sm(-.12,-.4,r-R_)*.35+.65,np.clip(1+(H-.005)*60,.42,1.25))[...,None],np.where(cp,.0012*st,H),0
         im,nm=paint(Q,F,uv,FT,512,fn);o=[Part(Q,F,uv,FT,W,rgba(im),nm,size,2,.95,name='turban')]
         if tail:
             n=7;X=-.62;pz=c[1]-.85;L=[];

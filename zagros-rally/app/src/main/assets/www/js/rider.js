@@ -40,7 +40,7 @@ export class Rider{
   put(k,x,y,z,w){this.W(x,y,z,V3);const u=k.w<=0?1:clamp(w/(k.w+w+1e-6),0,1);if(k.n){for(let i=0;i<3;i++)k.p[i]=lerp(k.p[i],V3[i],w/(k.n+w))}else for(let i=0;i<3;i++)k.p[i]=V3[i];k.n=(k.n||0)+w;k.w=Math.min(1,k.n)}
   clear(){for(const k of[this.L,this.R,this.F,this.G]){k.n=0;k.w=0;k.q=null;k.g=0}}
   /* the outside handle, or the inner pull, while the door swings */
-  handle(k,q,open,inner,w){const s=spots(this.car),l=s.len-(inner?.26:.13),a=-1.12*open,x=s.hx+l*Math.sin(a)+(inner?.1:-.07)*Math.cos(a),z=s.z0+l*Math.cos(a)-(inner?.1:-.07)*Math.sin(a);this.put(k,x,s.hy-(inner?.1:.02),z,w);this.D(-.4,-1,.5,k.d);if(w>.5&&!inner)this.hand(k,[.85,.1,-.35],[.2,-.9,.1]);k.g=w*.8}
+  handle(k,q,open,inner,w){const s=spots(this.car),l=s.len-(inner?.2:.13),a=-1.12*open,c=Math.cos(a),d=Math.sin(a),i=inner?.2:-.07,x=s.hx+l*d+i*c,z=s.z0+l*c-i*d;this.put(k,x,s.hy-(inner?.1:.02),z,w);this.D(-.4,-1,.5,k.d);if(inner){if(w>.25)this.hand(k,[-d*.95-c*.12,-.2,-c*.95+d*.12],[-c,-.25,d])/* fingers along the door, palm against it */}else if(w>.5)this.hand(k,[.85,.1,-.35],[.2,-.9,.1]);k.g=w*.8}
   feet(w1,w2){const s=spots(this.car),b=this.brk||0;if(w1>0){this.put(this.G,lerp(s.gas[0],s.gas[0]-.13,b),s.gas[1]+(b?.0:-.012*(this.thr||0)),s.gas[2]-(this.thr||0)*.02,w1);this.D(.12,1,-.55,this.G.d);this.sole(this.G,.62)}if(w2>0){this.put(this.F,...s.rest,w2);this.D(-.2,1,-.55,this.F.d);this.sole(this.F,.5)}}
   sole(k,a){Q.copy(this.fq).multiply(QY).multiply(Q2.setFromAxisAngle(V.set(1,0,0),-a));k.h[0]=Q.x;k.h[1]=Q.y;k.h[2]=Q.z;k.h[3]=Q.w;k.q=k.h}
   /* sit at once, without the way in */
