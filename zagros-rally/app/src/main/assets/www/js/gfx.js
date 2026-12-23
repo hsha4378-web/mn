@@ -34,7 +34,7 @@ for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','
 
 /* uniforms shared by every patched material */
 export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},
- uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0}};
+ uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0},uLm:{value:null},uLmR:{value:new T.Vector4()},uLi:{value:new T.Vector2()}};
 /* clouds taken from a photograph of the sky; every theme gives them its own colours */
 export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}
 /* the first directional light takes its shadow from a sharp map near the player and, past its edge, from a wide one that belongs to the second */
@@ -51,9 +51,13 @@ export async function loadSky(){if(U.tSky.value)return;try{const b=await createI
 /* a face seen edge-on can come out far beyond its own colours: nothing is darker than black or brighter than a lamp */
 T.ShaderChunk.opaque_fragment=T.ShaderChunk.opaque_fragment.replace('vec4( outgoingLight,','vec4( min( max( outgoingLight, vec3( 0. ) ), vec3( 40. ) ),');
 /* after dark the open shops of the bazaar throw their light on everything before them: along the main road (u), on both sides of it (v), not above the canopies */
-const BZL=`uniform float uBz;float gBz=1.;vec3 bzl(vec3 p,float ny){float X=p.x+310.,Z=p.z+260.,u=.4695*X+.8829*Z,v=.8829*X-.4695*Z,a=smoothstep(-158.,-140.,u)*smoothstep(254.,238.,u);if(a<=0.||v<-16.||v>52.)return vec3(0.);
+const BZL=`uniform float uBz;uniform sampler2D uLm;uniform vec4 uLmR;uniform vec2 uLi;float gBz=1.;
+/* every street lamp of the town, painted into one map: how bright (its root) and how high the ground lies there */
+vec3 lmp(vec3 p,float ny){vec2 q=(p.xz-uLmR.xy)*uLmR.zw;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.)return vec3(0.);vec2 t=textureLod(uLm,q,0.).rg;float h=p.y-uLi.y-t.g*63.75;return vec3(1.,.82,.56)*(t.r*t.r*uLi.x*(.5+.5*max(ny,0.))*smoothstep(8.4,5.4,h));}
+vec3 bz0(vec3 p,float ny){float X=p.x+310.,Z=p.z+260.,u=.4695*X+.8829*Z,v=.8829*X-.4695*Z,a=smoothstep(-158.,-140.,u)*smoothstep(254.,238.,u);if(a<=0.||v<-16.||v>52.)return vec3(0.);
  float y0=35.9+3.*smoothstep(-120.,140.,u)+.5*smoothstep(150.,260.,u)+(v>17.?.3:0.),n=(v-33.)/5.8,s=(v-2.4)/5.8,k=.55+.75*texture2D(tN,vec2(u*.0187+(v>17.?.5:0.),.37)).g;
  return vec3(1.,.79,.53)*max(exp(-n*n),exp(-s*s)*smoothstep(154.,146.,u)+exp(-s*s)*.6*smoothstep(192.,200.,u))*a*k*(.6+.4*ny)*exp(-1.2*max(0.,p.y-y0-2.9))*uBz;}
+vec3 bzl(vec3 p,float ny){return bz0(p,ny)+(uLi.x>0.?lmp(p,ny):vec3(0.));}
 `;
 export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
