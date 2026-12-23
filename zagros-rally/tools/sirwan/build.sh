@@ -26,3 +26,6 @@ python3 $T/zip01.py $M
 python3 $T/zip02.py $M
 python3 $T/zip13.py $M
 python3 $T/zip07.py $M
+python3 $T/zip03.py $M
+python3 $T/lanes3.py $M
+python3 $T/yards3.py $M
