@@ -15,7 +15,7 @@ export function makeBazaar(HB,HP,K){
     market:[['freez','fridge','water','crates','eggs','plast'],'g',.95,0,1],chick:[['cage','eggs','crate'],'t',.9,0,1],juice:[['freez','fridge2','cafe'],'t',.9,0,1],fish:[['fishst','crates'],'t',.85,0,1],rug:[['rugs'],'c',.8,0,1],weld:[['doorsl','gas'],'x',.75,0,1],alum:[['panes'],'x',.75,0,1],wood:[['timber','doorsl'],'x',.7,0,1],bike:[['mbike','mbike','mbike'],'tools',.85,0,1],
     pen:[['boxes'],'g',.85,0,.5],toy:[['toycar','toycar','boxes'],'toys',.85,0,1],milk:[['fridge','eggs'],'t',.85,0,.8],cool:[['wash'],'g',.8,.4,1],parts:[['oils','tyre','boxes'],'tools',.8,0,.9],estate:[[],'x',.7,.8,0]};
   /* what a shop anywhere in the town may be when nobody has told us */
-  const ANY=['market','market','market','barber','phone','bread','home','men','elec','build','tyre','parts','weld','farm','chick','veg','tailor','gas','oil','estate','pen','wood','alum','milk','kids','cool','nuts','kebab','bike'],KT={office:'estate',hotel:'estate',fun:'toy',place:'market',market:'market',phone:'phone',bread:'bread',barber:'barber',farm:'farm',tea:'tea',garage:'tyre'};
+  const ANY=['market','market','market','barber','phone','bread','home','men','elec','build','tyre','parts','weld','farm','chick','veg','tailor','gas','oil','estate','pen','wood','alum','milk','kids','cool','nuts','kebab','bike'],KT={office:'estate',hotel:'estate',fun:'toy',place:'market',market:'market',phone:'phone',bread:'bread',barber:'barber',farm:'farm',tea:'tea',garage:'tyre'},/* where one can eat (1), get medicine (2) or drink something (3) */EAT={pharm:2,tea:3,juice:3,veg:1,bread:1,kebab:1,falafel:1,sweet:1,nuts:1,market:1,milk:1};
   const PAINT=[[.66,.62,.52],[.62,.55,.42],[.46,.55,.58],[.60,.48,.44],[.52,.58,.48],[.68,.67,.63],[.58,.50,.30],[.40,.42,.44],[.55,.36,.27],[.66,.60,.56]],SHUT=[[.45,.46,.47],[.45,.46,.47],[.10,.22,.36],[.36,.37,.36],[.12,.27,.17],[.34,.20,.11],[.50,.48,.42]],CLOTH=[[[.42,.05,.05],[.60,.58,.52]],[[.05,.16,.36],[.60,.60,.58]],[[.05,.26,.13],[.60,.58,.50]],[[.55,.30,.05],[.60,.58,.52]],[[.30,.10,.28],[.60,.55,.56]],[[.45,.44,.41],[.45,.44,.41]]],
     SHEET=[[.42,.43,.44],[.42,.43,.44],[.10,.22,.42],[.52,.52,.50],[.45,.07,.05],[.10,.28,.18]],PIC={shoes:1,phones:1,toys:1,tools:1,pharm:1};
   const nrm=(a,b,c)=>{const l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]},sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cro=(a,b)=>nrm(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]);
@@ -92,6 +92,7 @@ export function makeBazaar(HB,HP,K){
       if(q.k==='pharm')prop(o,PK.pcross,at(W0,b-.1,Math.min(vC-.35,2.55),.05),yaw,1,1,1,[1,1,1],0);if(q.k==='barber'&&!low)prop(o,PK.bpole,at(W0,a0-.12,1.75,0),yaw,1,1,1,[1,1,1],0);
       if(open&&/men|kids|women|kurdi/.test(q.k))for(const[u0,u1]of[[a+.02,a0],[a1,b-.02]])if(u1-u0>.15)rect(B,W0,u0-.05,1.25,u1+.05,2.45,MT(L.garment,null,0,0,sg),.09,[u0,.42,u1+.1,1.6]);
       if(open&&/home|toy|shoe|market|farm/.test(q.k)&&R(19)<.75&&kn)prop(o,PK.hangb,at(W0,uc,vC-.18,Math.min(cd-.4,1.0)),yaw,Math.min(1,ww/2.5),1,1,[1,1,1],R(20));
+      if(open&&o.hl&&EAT[q.k]){const p=at(W0,en,0,-.7);o.hl.push(p[0],p[2],EAT[q.k])}
       if(open)outside(o,q,{W0,a:a+.06,b:b-.06,uc,en,y,yaw,c,s,wk,cd,kn,R,flat,f,X2,P,so,vC,yg});
     });
     /* ── what the row has in common ── */

@@ -175,7 +175,7 @@ export function truckGeo(inside=false){
 }
 
 /* ── surface shader ── */
-const HEAD=`varying float vK,vDn;uniform vec4 uWh;uniform vec4 uCab;uniform vec4 uDim;uniform float uSt,uBrake,uTaxi,uLite,uInd,uHurt;uniform vec3 uCol;uniform vec4 uBrk,uDr;uniform float uDoor,uPart,uGl;uniform vec4 uX;uniform vec3 uSeat,uIn,uLn;uniform vec4 uScr;uniform vec2 uGa;uniform sampler2D tPlate,tGps,tDial;
+const HEAD=`varying float vK,vDn;uniform vec4 uWh;uniform vec4 uCab;uniform vec4 uDim;uniform float uSt,uBrake,uTaxi,uLite,uInd,uRev,uHurt;uniform vec3 uCol;uniform vec4 uBrk,uDr;uniform float uDoor,uPart,uGl;uniform vec4 uX;uniform vec3 uSeat,uIn,uLn;uniform vec4 uScr;uniform vec2 uGa;uniform sampler2D tPlate,tGps,tDial;
 float bx(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.2,abs(d));}
 float kr,km;vec3 ke;float kc,kg;
@@ -183,6 +183,7 @@ float kr,km;vec3 ke;float kc,kg;
 bool dor(vec3 p,vec3 n,float k){float x=-p.x;return p.z>uDr.x&&p.z<uDr.y&&(k<1.||k>2.?p.y>uDr.z&&x>uDr.w&&(uDr.w<1.||p.y<2.78):x>.3&&(k-1.5)/.4<.012);}`;
 const COLOR=`{
  vec3 p=vOp,n=normalize(vOn);float ax=abs(p.x),k=vK+.5;kg=0.;if(uPart>.5||uDoor>0.){bool d=(k<2.||k>20.&&k<23.||k>13.&&k<14.||k>39.&&k<40.||k<3.&&p.y>uDim2.z)&&dor(p,n,k);if(uPart>.5?!d:d)discard;}kr=.32;km=.35;ke=vec3(0.);kc=1.;vec3 c=uCol;float hl=uDim.x,W=uDim.y;
+ /* which side blinks: uInd −1 left, 1 right, 2 both */float ind=p.x>0.?step(.5,uInd):max(step(uInd,-.5),step(1.5,uInd));
  bool body=k<1.;if(body&&k>.75)discard;/* the opening of the cabin */if(k>20.&&k<22.){k-=20.;}
  float fl=texture2D(tN,p.zy*9.+p.x*5.).b;c*=.94+.12*fl;
  if(k<1.){
@@ -211,7 +212,7 @@ const COLOR=`{
     else if(min(g,g2)<.012){c=vec3(.015);kr=.25;}
     float hy=mix(s0,uDim.w,uSt>.5?.7:.68)+(ax-W*.6)*.2;vec2 h=vec2(ax-W*.71,p.y-hy);float L=bx(h,vec2(.17,uSt>.5?.06:.05),.035);
     if(L<0.){c=vec3(.02);kr=.06;km=.4;kc=1.;float dr=bx(h-vec2(0.,.03),vec2(.155,.007),.004);float e1=length(h-vec2(-.07,-.008)),e2=length(h-vec2(.06,-.008));
-      ke=vec3(1.,.96,.88)*(step(dr,0.)*(2.6+uLite*2.)+(smoothstep(.032,.02,e1)+smoothstep(.032,.02,e2))*(.35+uLite*7.));}
+      ke=vec3(1.,.96,.88)*(step(dr,0.)*(2.6+uLite*2.)+(smoothstep(.032,.02,e1)+smoothstep(.032,.02,e2))*(.35+uLite*7.));ke=mix(ke,vec3(1.,.4,.02)*9.,ind*step(W*.71+.07,ax));}
    }
    /* tail */
    if(p.z>hl-.4&&n.z>.1){
@@ -220,7 +221,7 @@ const COLOR=`{
     if(L<.012){c=vec3(.03,.002,.002);kr=.08;km=.1;}
     if(min(L,bar)<0.){float in1=smoothstep(0.,-.012,bx(vec2(ax-W*.66,p.y-ty),vec2(W*.27,.032),.02));float strip=step(.25,fract(p.x*30.));
       ke=vec3(1.,.025,.012)*((uSt<0.?step(L,-.008)*(.75+.25*strip):in1*strip)*(1.1+uLite*1.3+uBrake*4.)+step(bar,0.)*(.7+uLite+uBrake*3.));
-      ke+=vec3(1.,.42,.02)*6.*uInd*step(.0,p.x*uInd)*step(ax,W*.95)*step(W*.72,ax)*step(L,0.)*sign(uInd);}
+      ke=mix(ke,vec3(1.,.4,.02)*7.5,ind*step(ax,W*.95)*step(W*.72,ax)*step(L,0.));ke=mix(ke,vec3(1.,.97,.9)*7.,uRev*step(W*(uSt<0.?.27:.39),ax)*step(ax,W*(uSt<0.?.4:.52))*step(L,-.004));}
     float pr=bx(vec2(p.x,p.y-mix(s0,uDim.w,.42)),vec2(.3,.085),.03);if(pr<0.){c=vec3(.012);kr=.5;kc=0.;}
     if(uSt<0.&&p.y<mix(s0,uDim.w,.24)){c=vec3(.012);kr=.45;kc=.2;}
    }
@@ -242,12 +243,13 @@ const COLOR=`{
  else if(k<9.){float r=step(.86,fract(p.z*2.6+.2));c=mix(uCol,vec3(.7),.55)*(1.-r*.12);if(abs(p.y-1.75)<.22)c=vec3(.5,.06,.05);if(abs(p.y-1.98)<.03)c=vec3(.8,.5,.08);kr=.6;km=0.;kc=0.;if(n.z>.5&&abs(p.x)<.012)c*=.2;}
  else if(k<10.){c=vec3(.25);kr=.35;km=1.;kc=0.;}
  else if(k<11.){c=vec3(.6);kr=.14;km=1.;}
- else if(k<12.){c=vec3(.1,0.,0.);ke=vec3(1.,.03,.01)*(1.+uLite*1.5+uBrake*5.);}
+ else if(k<12.){c=vec3(.1,0.,0.);ke=vec3(1.,.03,.01)*(1.+uLite*1.5+uBrake*5.);if(p.z>4.){/* lorry: the outer half blinks, the inner end is white in reverse */ke=mix(ke,vec3(1.,.4,.02)*7.,ind*step(.98,ax));ke=mix(ke,vec3(1.,.97,.9)*6.,uRev*step(ax,.86));}}
  else if(k<14.){c=vec3(.006,.009,.012);kr=.03;km=0.;if(uHurt>.3){float v=abs(texture2D(tN,vec2(p.x+p.z,p.y)*.3).g-.5);c=mix(c,vec3(.6),smoothstep(.02,0.,v)*.8);}}
  else if(k<15.){c=vec3(.82,.8,.74)*(.95+.1*fl);}
  else if(k<16.){c=vec3(.028,.03,.036)*(.7+.7*texture2D(tN,p.zy*3.).r);kr=.72;km=0.;kc=.1;}
  else if(k<17.){c=vec3(.05,.075,.13)*(.7+.6*texture2D(tN,p.zy*5.).r);kr=.85;km=0.;kc=0.;}
  else if(k<18.){c=vec3(.7);kr=.08;ke=vec3(1.,.96,.88)*(1.6+uLite*7.);}
+ else if(k<19.){c=vec3(.5,.2,.01);kr=.25;ke=vec3(1.,.4,.02)*(.12+8.*ind);}
  else if(k>30.){ /* inside: plastic, seat cloth, seat edge, carpet, metal, screen, dials, leather rim, pedal rubber */
   float gr=texture2D(tN,p.xz*7.+p.y*5.).r;km=0.;kc=0.;
   if(k<31.){c=vec3(.026,.026,.028)*(.75+.5*gr);kr=.62;}
@@ -255,8 +257,8 @@ const COLOR=`{
   else if(k<33.){c=uSeat*.42*(.85+.3*gr);kr=.6;}
   else if(k<34.){c=vec3(.03,.029,.028)*(.5+gr);kr=1.;}
   else if(k<35.){c=vec3(.42);kr=.3;km=1.;}
-  else if(k<36.){vec2 q=(p.xy-uScr.xy)/uScr.zw+.5;c=vec3(.004);kr=.14;if(n.z>.5&&q.x>.0&&q.x<1.&&q.y>0.&&q.y<1.)ke=texture2D(tGps,q).rgb*(.62-uLite*.28);}
-  else if(k<37.){vec2 q=vec2(abs(p.x-uIn.x)-.075,p.y-uIn.y);c=vec3(.004);kr=.2;if(n.z>.5){vec2 t=(p.xy-uIn.xy)/vec2(.31,.115)+.5;ke=texture2D(tDial,t).rgb*(.5+uLite*.3);q=vec2(p.x-uIn.x-(p.x<uIn.x?-.0751:.0751),p.y-uIn.y);float a=radians(225.-270.*(p.x<uIn.x?uGa.x:uGa.y)),u=q.x*cos(a)+q.y*sin(a),v=abs(q.y*cos(a)-q.x*sin(a)),f=fwidth(v)+.0002,nd=(1.-smoothstep(.0011,.0011+f,v))*step(-.009,u)*step(u,.043);ke=mix(ke,vec3(1.,.13,.04)*(.75+uLite*.3),nd);if(length(q)<.0075)ke=vec3(.012);}}
+  else if(k<36.){vec2 q=(p.xy-uScr.xy)/uScr.zw+.5;c=vec3(.004);kr=.14;if(n.z>.5&&q.x>.0&&q.x<1.&&q.y>0.&&q.y<1.){ke=texture2D(tGps,q).rgb*(.62-min(uLite,1.)*.28);if(uRev>.5&&uMir>.5){/* reversing: the camera at the tail, with lines that show the width and the distance */ke=texture2D(tMir,vec2(.5-(q.x-.5)*.6,q.y)).rgb*.9;float y=q.y,h=.2+(.68-y)*.36,d=abs(abs(q.x-.5)-h),w=.008;if(y<.66){vec3 g=y<.24?vec3(1.,.08,.05):y<.44?vec3(1.,.75,.05):vec3(.1,.95,.3);if(d<w||(abs(y-.24)<.008||abs(y-.44)<.007||abs(y-.655)<.006)&&abs(q.x-.5)<h)ke=mix(ke,g,.85);}}}}
+  else if(k<37.){vec2 q=vec2(abs(p.x-uIn.x)-.075,p.y-uIn.y);c=vec3(.004);kr=.2;if(n.z>.5){vec2 t=(p.xy-uIn.xy)/vec2(.31,.115)+.5;ke=texture2D(tDial,t).rgb*(.5+min(uLite,1.)*.3);/* arrows between the dials */{vec2 a=vec2(abs(p.x-uIn.x),p.y-uIn.y-.036);float s=p.x>uIn.x?step(.5,uInd):max(step(uInd,-.5),step(1.5,uInd));if(a.x>.004&&a.x<.02&&abs(a.y)<(a.x<.011?.0028:(.02-a.x)*.8))ke=mix(ke,vec3(.05,1.,.25)*1.6,.06+.94*s);}q=vec2(p.x-uIn.x-(p.x<uIn.x?-.0751:.0751),p.y-uIn.y);float a=radians(225.-270.*(p.x<uIn.x?uGa.x:uGa.y)),u=q.x*cos(a)+q.y*sin(a),v=abs(q.y*cos(a)-q.x*sin(a)),f=fwidth(v)+.0002,nd=(1.-smoothstep(.0011,.0011+f,v))*step(-.009,u)*step(u,.043);ke=mix(ke,vec3(1.,.13,.04)*(.75+uLite*.3),nd);if(length(q)<.0075)ke=vec3(.012);}}
   else if(k<38.){c=vec3(.016)*(.8+.5*gr);kr=.5;kc=.15;}
   else if(k<39.){c=vec3(.012)*(1.+step(.5,fract(p.x*60.)));kr=.8;}
   else if(k<40.){c=vec3(.86,.9,.92);kr=.02;km=1.;if(uMir>.5){float s=sign(p.x);vec2 q=ax<.2?vec2(.5-p.x*1.98,.52+(p.y-uMi.x)*6.3):vec2(.5-s*.36-(p.x-s*uMi.y)*1.08,.46+(p.y-uMi.z)*3.5);ke=texture2D(tMir,q).rgb*vec3(.86,.9,.92);c=vec3(.0);kr=.35;km=0.;}}
@@ -267,7 +269,7 @@ const COLOR=`{
  else{ /* lorry cab */
   bool f=n.z<-.5;float ws=f?bx(vec2(p.x,p.y-2.33),vec2(1.05,.43),.09):sd2(n)?bx(vec2(p.z+3.6,p.y-2.3),vec2(.52,.36),.07):1.;if(ws<0.){c=vec3(.008);kr=.05;km=0.;kc=1.;if(ws<-.035)kg=1.;else{c=vec3(.012);kr=.3;}}if(!f&&sd2(n)&&p.y>1.05){float d=abs(bx(vec2(p.z+3.62,p.y-1.9),vec2(.58,.88),.08));c*=1.-.85*(1.-smoothstep(.004,.009,d));}if(f&&abs(p.y-2.93)<.05&&abs(ax-.45)<.12)ke=vec3(1.,.55,.1)*(.3+uLite);
   if(f&&bx(vec2(p.x,p.y-1.4),vec2(.78,.3),.06)<0.){c=vec3(.014)*(1.+2.*step(.55,fract(p.y*11.)));kr=.4;kc=0.;}
-  if(f&&abs(p.y-.92)<.1&&abs(ax-.9)<.2)ke=vec3(1.,.95,.85)*(1.+uLite*7.);
+  if(f&&abs(p.y-.92)<.1&&abs(ax-.9)<.2)ke=mix(vec3(1.,.95,.85)*(1.+uLite*7.),vec3(1.,.4,.02)*9.,ind*step(1.,ax));
  }
  if(body){float bk=p.z<0.?(p.x<0.?uBrk.x:uBrk.y):(p.x<0.?uBrk.z:uBrk.w);if(bk>.5&&max(ke.r,ke.b)>0.){ke*=.02;c=mix(c,vec3(.1),.6);kr=.6;}}
  float sn=uSnow*step(.0,p.y)*smoothstep(.72,.95,n.y)*step(k,2.)*smoothstep(.45,.7,texture2D(tN,p.xz*.8).r)*.5;c=mix(c,vec3(.85,.88,.92),sn);kr=mix(kr,.9,sn);kc*=1.-sn;
@@ -289,7 +291,7 @@ export function carMat(g,type,col,taxi=0){
   const st=['coupe','gt','hyper'].includes(type)?-1*(type==='coupe'?.4:1):s.arch?1:0;
   const m=new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.04,roughness:.3,metalness:.4,envMapIntensity:1.15});
   const u=m.userData.u={uWh:{value:new T.Vector4(s.wf,s.wr,s.wy,s.wR)},uCab:{value:new T.Vector4(C.z0,C.z1,C.r0,C.r1)},uDim:{value:new T.Vector4(hl,s.w?Math.max(...s.w.map(q=>q[1])):1.2,s.bot?bo(0):.5,s.top?t(0):1.2)},uDim2:{value:new T.Vector4(C.bp,lerp(C.r1,C.z1,.32),C.y,s.top?lerp(bo(hl),t(hl),.42):.86)},
-    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4(0,0,0,0)},uCol:{value:new T.Color(col)},uX:{value:new T.Vector4(s.pick?C.z1-.02:['coupe','gt','hyper'].includes(type)?C.bp+.03:C.r1+(type==='van'?-.9:['sedan','hatch'].includes(type)?.42:.5),type==='van'?.62:type==='hatch'?.72:s.arch?.74:.7,['coupe','gt','hyper'].includes(type)?.5:.56,s.pick?1:type==='van'?2:0)},tPlate:{value:PLATE},uDoor:{value:0},uPart:{value:0},uGl:{value:0},uDr:{value:new T.Vector4(...doorBox(g,type))},uSeat:{value:new T.Color(SC[type]||'#2b2c30')},uIn:{value:new T.Vector3(-.37,C.y+.03,s.bot?bo(0)+.05:.4)},uLn:{value:new T.Color(LN[type]||'#6d6a64')},uScr:{value:s.truck?new T.Vector4(.05,2,.26,.15):new T.Vector4(.02,C.y+.075,.25,.145)},uMi:{value:s.truck?new T.Vector3(-9,1.36,2.3):new T.Vector3(curve(C.roof)(C.z0+(['coupe','gt','hyper'].includes(type)?.62:.66))-.1,curve(C.w)(C.z0+.62)+.13,C.y+.125)},uGa:{value:new T.Vector2(0,0)},tGps:{value:GPS.t},tDial:{value:DIAL}};
+    uSt:{value:st},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uRev:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4(0,0,0,0)},uCol:{value:new T.Color(col)},uX:{value:new T.Vector4(s.pick?C.z1-.02:['coupe','gt','hyper'].includes(type)?C.bp+.03:C.r1+(type==='van'?-.9:['sedan','hatch'].includes(type)?.42:.5),type==='van'?.62:type==='hatch'?.72:s.arch?.74:.7,['coupe','gt','hyper'].includes(type)?.5:.56,s.pick?1:type==='van'?2:0)},tPlate:{value:PLATE},uDoor:{value:0},uPart:{value:0},uGl:{value:0},uDr:{value:new T.Vector4(...doorBox(g,type))},uSeat:{value:new T.Color(SC[type]||'#2b2c30')},uIn:{value:new T.Vector3(-.37,C.y+.03,s.bot?bo(0)+.05:.4)},uLn:{value:new T.Color(LN[type]||'#6d6a64')},uScr:{value:s.truck?new T.Vector4(.05,2,.26,.15):new T.Vector4(.02,C.y+.075,.25,.145)},uMi:{value:s.truck?new T.Vector3(-9,1.36,2.3):new T.Vector3(curve(C.roof)(C.z0+(['coupe','gt','hyper'].includes(type)?.62:.66))-.1,curve(C.w)(C.z0+.62)+.13,C.y+.125)},uGa:{value:new T.Vector2(0,0)},tGps:{value:GPS.t},tDial:{value:DIAL}};
   return paintPatch(m)}
 /* many standing cars in one go: the paint comes with each one */
 export function carMatI(g,type,taxi=0){return paintPatch(carMat(g,type,'#fff',taxi),1)}
@@ -312,7 +314,7 @@ function bikeGeo(){
   b.grid(10,12,(i,j)=>{const a=(j/11-.5)*2.1,t=i/9;return[Math.sin(a)*.19*(1-t*.2),.98+t*.2-.03*Math.abs(a),-.77+t*.3+(1-Math.cos(a))*.2]},13,true);b.grid(10,12,(i,j)=>{const a=(j/11-.5)*2.1,t=i/9;return[Math.sin(a)*.188*(1-t*.2),.979+t*.2-.03*Math.abs(a),-.768+t*.3+(1-Math.cos(a))*.2]},13,false);
   for(const q of[-1,1])ball(b,[q*.062,.885,-.845],[.05,.026,.045],17,.2,14);
   b.grid(12,17,(i,j)=>{const t=i/11,a=j/16*Math.PI*2,W=lerp(.15,.045,t**1.3),h=lerp(.075,.035,t);return[Math.cos(a)*W,.8+t*.2+Math.sin(a)*h,.1+t*.82]},P20,true,true);b.box(.2,.05,.4,0,.885,.24,K.trim,-.16);b.box(.15,.05,.2,0,.98,.52,K.trim,-.2);
-  b.box(.1,.035,.03,0,.985,.93,K.red);b.box(.02,.16,.03,0,.92,.86,K.trim);b.box(.2,.06,.012,0,.86,.885,K.trim);
+  b.box(.1,.035,.03,0,.985,.93,K.red);for(const q of[-1,1]){tube(b,[q*.05,.93,.8],[q*.15,.925,.83],.008,.008,K.trim,8);ball(b,[q*.165,.925,.835],[.024,.018,.018],18,0,10);tube(b,[q*.12,.9,-.7],[q*.2,.9,-.71],.008,.008,K.trim,8);ball(b,[q*.215,.9,-.715],[.024,.018,.018],18,0,10)}b.box(.02,.16,.03,0,.92,.86,K.trim);b.box(.2,.06,.012,0,.86,.885,K.trim);
   const mud=(z,a0,a1)=>{for(const f of[false,true])b.grid(12,5,(i,j)=>{const a=lerp(a0,a1,i/11),u=j/4*2-1,R=.35-u*u*.03;return[u*.095,.31+Math.sin(a)*R,z+Math.cos(a)*R]},P20,f)};mud(-.74,.5,2.5);mud(.7,1.1,2.4);
   const g=b.done();g.userData={s,w:()=>.3,hl:1.07,hw:.36};return g}
 /* helmet, centred on the joint of the head, face towards +z */

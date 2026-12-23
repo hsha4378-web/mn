@@ -1,7 +1,7 @@
 // People: measured bodies moved by recorded human motion. All of them are drawn with a few calls; their bones travel in one small picture.
 import * as T from './three.module.min.js';
 import {patch,clamp,lerp} from './gfx.js';
-const NB=24,ROW=96,W=NB*3+2,F32=Float32Array;
+const NB=24,ROW=96,W=NB*3+3,F32=Float32Array;
 export const BN={pelvis:0,spine:1,chest:3,neck:4,head:5,ual:7,lal:8,hal:9,uar:11,lar:12,har:13,tl:14,cl:15,fl:16,bl:17,tr:18,cr:19,fr:20,br:21,gl:22,gr:23};
 /* q = a·b */
 const qm=(o,k,a,i,b,j)=>{const x=a[i],y=a[i+1],z=a[i+2],w=a[i+3],X=b[j],Y=b[j+1],Z=b[j+2],V=b[j+3];o[k]=w*X+x*V+y*Z-z*Y;o[k+1]=w*Y-x*Z+y*V+z*X;o[k+2]=w*Z+x*Y-y*X+z*V;o[k+3]=w*V-x*X-y*Y-z*Z};
@@ -23,13 +23,13 @@ export class People{
     const tex=(m,s)=>{if(this.astc){const L=h.tex[m].map(([w,H,q,l])=>({data:A(Uint8Array,q,l),width:w,height:H})),x=new T.CompressedTexture(L,L[0].width,L[0].height,m==='a'?T.RGBA_ASTC_6x6_Format:T.RGBA_ASTC_8x8_Format);x.minFilter=T.LinearMipmapLinearFilter;x.magFilter=T.LinearFilter;x.anisotropy=4;if(s)x.colorSpace=T.SRGBColorSpace;x.needsUpdate=true;return x}
       const x=new T.TextureLoader().load(base+k+'_'+m+'.webp');x.flipY=false;x.anisotropy=4;if(s)x.colorSpace=T.SRGBColorSpace;return x};
     const map=tex('a',1),nm=tex('n',0),u={tB:{value:this.x},tNm:{value:nm},uLo:{value:new T.Vector3(...h.lo)},uSc:{value:new T.Vector3(...h.sc)},uLum:{value:new T.Vector2(...h.lum)}};
-    const skin=`attribute vec4 aP,aB,aW;attribute float aR;uniform highp sampler2D tB;uniform vec3 uLo,uSc;flat varying float vT;flat varying vec4 vC;vec4 r0,r1,r2;
+    const skin=`attribute vec4 aP,aB,aW;attribute float aR;uniform highp sampler2D tB;uniform vec3 uLo,uSc;flat varying float vT,vB;flat varying vec4 vC;varying vec3 vR;vec4 r0,r1,r2;
 void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[i];if(w>0.){int x=int(aB[i]+.5)*3;r0+=w*texelFetch(tB,ivec2(x,y),0);r1+=w*texelFetch(tB,ivec2(x+1,y),0);r2+=w*texelFetch(tB,ivec2(x+2,y),0);}}}
 `,put='bones();{vec4 v=vec4(uLo+aP.xyz*uSc,1.);transformed=vec3(dot(r0,v),dot(r1,v),dot(r2,v));}';
-    const m=patch(new T.MeshStandardMaterial({map,roughness:1,metalness:0,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true}),{key:'people',vhead:skin,vpos:'{vec4 v=vec4(uLo+aP.xyz*uSc,1.);transformed=vec3(dot(r0,v),dot(r1,v),dot(r2,v));vT=aP.w;vC=texelFetch(tB,ivec2(72+(aP.w>1.5?1:0),int(aR+.5)),0);}',
-      head:'uniform sampler2D tNm;uniform vec2 uLum;flat varying float vT;flat varying vec4 vC;vec3 nmr;',
-      color:'nmr=texture2D(tNm,vMapUv).xyz;if(vT>.5&&vC.a>0.){float l=dot(pow(diffuseColor.rgb,vec3(.4545)),vec3(.2126,.7152,.0722))/max(vT>1.5?uLum.y:uLum.x,.02);diffuseColor.rgb=mix(diffuseColor.rgb,vC.rgb*clamp(pow(l,1.7),0.,3.),vC.a);}',
-      rough:'roughnessFactor=nmr.z;',
+    const m=patch(new T.MeshStandardMaterial({map,roughness:1,metalness:0,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true}),{key:'people',vhead:skin,vpos:'{vec4 v=vec4(uLo+aP.xyz*uSc,1.);transformed=vec3(dot(r0,v),dot(r1,v),dot(r2,v));vT=aP.w;vC=texelFetch(tB,ivec2(72+(aP.w>1.5?1:0),int(aR+.5)),0);vB=texelFetch(tB,ivec2(74,int(aR+.5)),0).x;vR=v.xyz;}',
+      head:'uniform sampler2D tNm;uniform vec2 uLum;flat varying float vT,vB;flat varying vec4 vC;varying vec3 vR;vec3 nmr;float gBl=0.;',
+      color:'nmr=texture2D(tNm,vMapUv).xyz;if(vT>.5&&vC.a>0.){float l=dot(pow(diffuseColor.rgb,vec3(.4545)),vec3(.2126,.7152,.0722))/max(vT>1.5?uLum.y:uLum.x,.02);diffuseColor.rgb=mix(diffuseColor.rgb,vC.rgb*clamp(pow(l,1.7),0.,3.),vC.a);}/* stains: most on forehead, knees, elbows, hands */if(vB>.01){vec3 q=vR;float n=texture2D(tN,q.xy*.75+q.zz*vec2(.31,.17)).g*.62+texture2D(tN,q.zy*1.9+q.xx*vec2(.4,.23)).b*.38,w=.19*exp(-pow((q.y-1.61)/.09,2.))*step(0.,q.z)+.15*exp(-pow((q.y-.5)/.08,2.))+.13*smoothstep(.3,.55,abs(q.x))+.06*exp(-pow((q.y-1.2)/.15,2.)),a=1.02-pow(vB,.45)*(.19+w);gBl=smoothstep(a,a+.06,n+.12);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.0035,.005),gBl*.94);}',
+      rough:'roughnessFactor=mix(nmr.z,.36,gBl);',
       normal:'{vec2 e=(nmr.xy*2.-1.)*vec2(1.,-1.);vec3 p=-vViewPosition,q0=dFdx(p),q1=dFdy(p);vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 a=cross(q1,normal),b=cross(normal,q0),t=a*s0.x+b*s1.x,c=a*s0.y+b*s1.y;float d=max(dot(t,t),dot(c,c)),k=d==0.?0.:inversesqrt(d);normal=normalize(t*e.x*k+c*e.y*k+normal*sqrt(max(1.-dot(e,e),.05)));}',
       emis:'#ifdef USE_ALPHATEST\n#endif'});m.userData.u=u;const base0=m.onBeforeCompile;m.onBeforeCompile=s=>{base0(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','bones();vec3 objectNormal=normalize(vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal)));')};
     const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});dm.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=skin.replace(/flat varying[^;]*;/g,'')+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(0.);'+put)};dm.customProgramCacheKey=()=>'peopleD';
@@ -37,7 +37,9 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
       const r=new T.InstancedBufferAttribute(new F32(ROW),1);r.setUsage(T.DynamicDrawUsage);G.setAttribute('aR',r);G.instanceCount=0;const e=new T.Mesh(G,m);e.customDepthMaterial=dm;e.castShadow=true;e.receiveShadow=true;e.frustumCulled=false;e.matrixAutoUpdate=false;e.visible=false;this.root.add(e);t.lod.push({e,G,r,n:0})}
     this.t[k]=t}
   /* a new person; c1, c2 = colours for upper and lower clothes, or nothing to keep the real ones */
-  add(k,x=0,y=0,z=0,yaw=0,c1,c2){const i=this.free.pop();if(i===undefined)return null;const p={k,t:this.t[k],i,x,y,z,yaw,vis:true,L:[{c:this.clip.idle,t:Math.random()*9,w:1,to:1}],sc:1,lean:0,hy:0,hp:0,tilt:null,ik:null,sh:1};this.tint(p,c1,c2);this.list.push(p);return p}
+  add(k,x=0,y=0,z=0,yaw=0,c1,c2){const i=this.free.pop();if(i===undefined)return null;const p={k,t:this.t[k],i,x,y,z,yaw,vis:true,L:[{c:this.clip.idle,t:Math.random()*9,w:1,to:1}],sc:1,lean:0,hy:0,hp:0,tilt:null,ik:null,sh:1};this.tint(p,c1,c2);this.stain(p,0);this.list.push(p);return p}
+  /* blood on skin and clothes, 0…1 */
+  stain(p,v){this.d[(p.i*W+NB*3+2)*4]=v}
   tint(p,c1,c2){const o=(p.i*W+NB*3)*4,C=new T.Color();for(const[q,c]of[[0,c1],[4,c2]]){if(c){C.set(c);this.d.set([C.r,C.g,C.b,1],o+q)}else this.d.fill(0,o+q,o+q+4)}}
   del(p){const i=this.list.indexOf(p);if(i>=0){this.list.splice(i,1);this.free.push(p.i)}}
   /* fade to another clip */

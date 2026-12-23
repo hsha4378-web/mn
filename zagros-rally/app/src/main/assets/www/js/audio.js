@@ -27,6 +27,8 @@ const set=(p,v,t=.06)=>p.setTargetAtTime(v,x.currentTime,t);
 export function engine(o){ // {rpm 0..1, load, v 0..1, skid, nos, rain, on}
   if(!x)return;const pt=(.62+o.rpm*2.2)*(o.p||1);set(A.e1.playbackRate,pt,.03);set(A.e2.playbackRate,pt,.03);set(A.g1.gain,.75-o.rpm*.4);set(A.g2.gain,.08+o.rpm*.55);set(A.lp.frequency,420+o.rpm*2900+o.load*900+o.tun*600);
   set(A.eg.gain,o.on?(.13+.13*o.load+.05*o.tun):0,.1);set(A.wind[1].gain,o.on?o.v*o.v*.2:0,.15);set(A.wind[0].frequency,400+o.v*900);set(A.tyre[1].gain,o.on?o.skid*.12:0);set(A.nos[1].gain,o.on&&o.nos?.16:0,.08);set(A.rain[1].gain,o.rain&&!LO.rain?.045:0,.3)}
+/* the horn sounds for as long as it is pressed; p = pitch */
+let HN=null;export function horn(on,p=1){if(!x||x.state!=='running'&&on)return;if(!on){if(HN){const t=x.currentTime;HN.g.gain.cancelScheduledValues(t);HN.g.gain.setTargetAtTime(0,t,.025);for(const o of HN.o)o.stop(t+.25);HN=null}return}if(HN)return;const g=x.createGain(),b=x.createBiquadFilter(),t=x.currentTime;b.type='lowpass';b.frequency.value=2100*Math.sqrt(p);b.Q.value=.7;g.gain.value=0;g.gain.setTargetAtTime(.17,t,.012);b.connect(g);g.connect(A.fx);const o=[415,331,p<.7?247:0].filter(f=>f).map(f=>{const q=x.createOscillator();q.type='sawtooth';q.frequency.setValueAtTime(f*p*.97,t);q.frequency.exponentialRampToValueAtTime(f*p,t+.05);const w=x.createGain();w.gain.value=.5;q.connect(w);w.connect(b);q.start(t);return q});HN={g,o}}
 export function apply(){if(!x)return;set(A.out.gain,snd.on?.9:0);set(A.mu.gain,snd.music?.34:0)}
 export function pause(p){if(x)p?x.suspend().catch(()=>{}):x.resume().catch(()=>{})}
 function env(g,t,v,l,a=.004){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+l)}
@@ -63,6 +65,13 @@ export function sfx(k,n=0){
   if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));
   if(k==='check')[14,18,21].forEach((d,i)=>osc(nt(d),t+i*.08,.4,.13,'triangle'));
-  if(k==='horn'){osc(415,t,.5,.08,'sawtooth',400,A.fx,1600);osc(330,t,.5,.08,'sawtooth',318,A.fx,1600)}
+  if(k==='horn'){const v=n||1;osc(415,t,.5,.08*v,'sawtooth',400,A.fx,1600);osc(330,t,.5,.08*v,'sawtooth',318,A.fx,1600)}
+  if(k==='gear'){rec('latch',.55,1.75,5200);nz(t,.05,2600,.16,'bandpass',1100);osc(150,t+.02,.07,.22,'sine',70)}
+  if(k==='blink'){nz(t,.022,n?3400:2500,.32,'bandpass',n?2600:1900);osc(n?1250:930,t,.018,.05,'triangle')}
+  if(k==='switch'){nz(t,.03,3000,.3,'bandpass',1800);osc(700,t,.02,.05,'triangle')}
+  if(k==='heart'){osc(62,t,.15,.62*n,'sine',40);osc(54,t+.2,.19,.46*n,'sine',36)}
+  if(k==='dead'){osc(118,t,2.8,.4,'sawtooth',36,A.fx,520);osc(59,t,3.4,.5,'sine',29);for(const f of[146.8,174.6,220,293.7])osc(f,t+.25,3.6,.06,'triangle',f*.94,A.fx)}
+  if(k==='heal')[15,17,19,22].forEach((d,i)=>{pl(d,t+i*.09,.6,A.fx);osc(nt(d,146.83),t+i*.09,.7,.06,'sine')});
+  if(k==='beep')osc(1080,t,.42,.05*n,'square',1080,A.fx,2400);
   if(k==='tick')osc(880,t,.12,.14,'square',0,A.fx,1800);if(k==='go')osc(1320,t,.5,.18,'square',0,A.fx,2600);
 }

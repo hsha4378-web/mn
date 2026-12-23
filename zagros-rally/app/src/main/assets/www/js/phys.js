@@ -61,12 +61,13 @@ export class Vehicle{
     if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.62,.62);const rate=dt*4;this.st+=clamp(tg-this.st,-rate,rate)}
     /* gearbox */
     let Td=0,brk=I.br,thr=I.th,dir=1;const wd=c.dr==='a'?[1,1,1,1]:c.dr==='f'?[1,1,0,0]:[0,0,1,1],nd=c.dr==='a'?4:2;
-    if(this.drv){if(I.br>.05&&I.th<.05&&vf<1.2)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6;brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}
+    if(this.drv){if(I.dir===undefined){/* automatic: braking at a standstill goes backwards */if(I.br>.05&&I.th<.05&&vf<1.2)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6*(1-smooth(7,10.5,-vf));brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}}
+      else{/* the driver's own lever: the pedal always drives the way it points, after stopping first */this.rev=I.dir<0;dir=I.dir;if(this.rev)thr*=.6*(1-smooth(7,10.5,-vf));if(thr>.05&&vf*dir<-1.5){brk=1;thr=0}}
       let wa=0;this.w.forEach((k,i)=>wa+=k.o*wd[i]/nd);const rt_=this.rev?this.rt[0]:this.rt[this.g-1],n=Math.abs(wa)*rt_*30/Math.PI;this.sh-=dt;
       if(!this.rev&&this.sh<=0){const ro=g=>Math.abs(vf)/this.w[0].R*this.rt[g-1]*30/Math.PI;/* by road speed: a spinning wheel must not fool the gearbox */if(ro(this.g)>6500&&this.g<6&&thr>.1){this.g++;this.sh=c.sh||.1;this.shift=1}else if(this.g>1&&ro(this.g-1)<(thr>.7?5400:3000)){this.g--;this.sh=.07}}
-      if(this.rev)this.g=1;const fr=clamp(n,1150+thr*1600*(sp<6?1:0),7300);this.rpm+=(fr-this.rpm)*Math.min(1,dt*18);const hurt=1-clamp(this.dmg-.45,0,.55)*.75;
-      this.nosOn=!!(I.n&&this.nos>0&&thr>.2&&!this.rev);if(this.nosOn)this.nos=Math.max(0,this.nos-dt*.17/(c.nos||1));else this.nos=Math.min(1,this.nos+dt*.022);
-      if(this.sh<=0&&n<7700&&this.on)Td=this.Tm*this.tc(fr)*thr*rt_*dir*hurt*(this.nosOn?1.55:1)*.92/nd*(I.hb||this.rev?1:1-.8*smooth(.07,.3,Math.abs(vf>5?Math.atan2(vs,vf):0)));if(thr<.03&&!brk&&Math.abs(vf)>1)Td=-Math.sign(vf)*this.Tm*.09*rt_/nd;this.thr=thr;this.brk=brk}
+      if(this.rev)this.g=1;const fr=dir?clamp(n,1150+thr*1600*(sp<6?1:0),7300):950+I.th*5400;this.rpm+=(fr-this.rpm)*Math.min(1,dt*18);const hurt=1-clamp(this.dmg-.45,0,.55)*.75;
+      this.nosOn=!!(I.n&&this.nos>0&&thr>.2&&dir>0);if(this.nosOn)this.nos=Math.max(0,this.nos-dt*.17/(c.nos||1));else this.nos=Math.min(1,this.nos+dt*.022);
+      if(this.sh<=0&&n<7700&&this.on)Td=this.Tm*this.tc(fr)*thr*rt_*dir*hurt*(this.nosOn?1.55:1)*.92/nd*(I.hb||this.rev?1:1-.8*smooth(.07,.3,Math.abs(vf>5?Math.atan2(vs,vf):0)));if(dir&&thr<.03&&!brk&&Math.abs(vf)>1)Td=-Math.sign(vf)*this.Tm*.09*rt_/nd;this.thr=thr;this.brk=brk}
     /* wheels */
     /* the slope of the ground without its kerbs: those are felt by each wheel */const nh=map.surface(t.x,t.z,t.y+1.2,1).h,e=.9,ha=map.surface(t.x+e,t.z,t.y+1.2,1).h,hb=map.surface(t.x,t.z+e,t.y+1.2,1).h;let nx=nh-ha,ny=e,nz=nh-hb,nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;let on=0,sm=0,steep=0;const wt=map.water(t.x,t.z);this.deep=wt>t.y+.35;
     for(let i=0;i<4;i++){const k=this.w[i];rot(q,k.x,k.y,k.z,A);const ax=t.x+A.x,ay=t.y+A.y,az=t.z+A.z,S=map.surface(ax,az,ay+.6),h=S.h;let len=up.y>.25?(ay-h)/up.y*ny-k.R:9;const L0=this.L0;k.on=len<L0;k.px=ax;k.pz=az;k.py=h;
