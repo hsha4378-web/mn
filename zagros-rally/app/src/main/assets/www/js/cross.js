@@ -36,7 +36,7 @@ export function makeCross(HB,HP,K){
     {const u=16.4,v=-4.3,y=pole(u,v,.07,4.4),P=(a,b,h)=>W(u+a,v+b,y+4.5+h),t=MT(L.metal,[.03,.05,.12],5,.1,.3),n=dir(0,.5);for(const M of[B,BF]){q4(M,P(-.65,.45,-.2),P(.65,.45,-.2),P(.65,-.45,.4),P(-.65,-.45,.4),[n[0],.84,n[2]],t);q4(M,P(-.65,.45,-.23),P(.65,.45,-.23),P(.65,-.45,.37),P(-.65,-.45,.37),[-n[0],-.84,-n[2]],GREY)}box(u,v,y+2.9,.4,.55,.25,0,WH,WH,[B],15)}
     /* ── orange posts at the kerb, the orange bin, tuk-tuks that wait ── */
     const post=(u,v)=>{const p=here(u,v),y=(K.foot||ground)(...p);turn(B,p[0],y,p[1],[[.13,0],[.12,.05],[.045,.07],[.045,.42]],ORG,8);turn(B,p[0],y+.42,p[1],[[.047,0],[.047,.12]],WH,8);turn(B,p[0],y+.54,p[1],[[.045,0],[.045,.2],[.001,.23]],ORG,8);cl.push([p[0],y+.35,p[1],.07,.38,.07,1,0,2])};
-    for(let i=0;i<7;i++)post(10.9,21.5+i*1.9);for(let i=0;i<4;i++)post(-11.7,30.5+i*1.9);
+    for(let i=0;i<7;i++)post(11.9,21.5+i*1.9);for(let i=0;i<4;i++)post(-11.7,30.5+i*1.9);
     {const u=13.6,v=14.3,y=(K.foot||ground)(...to(u,v));box(u,v,y+.08,1.15,.95,.85,0,ORG,ORG);box(u,v,y+1.03,1.22,.09,.92,0,rgb([.60,.13,.02],.3));hard(u,v,y,1.15,1.1,.85)}
     [[19.6,-2.55,86,[.42,.04,.035]],[23.4,-2.6,92,[.05,.16,.42]],[31.5,-2.55,88,[.55,.34,.03]]].forEach(([u,v,f,c],i)=>{const p=to(u,v);prop(o,PK.trike,[p[0],ground(...p)+.05,p[1]],th+f*Math.PI/180,1,1,1,c,i*.3);hard(u,v,ground(...p),1.1,1.3,2.5,f)});
     /* ── the pole with transformers and the cables that cross the street ── */
