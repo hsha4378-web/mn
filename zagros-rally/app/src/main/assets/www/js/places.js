@@ -226,10 +226,13 @@ export function makePlaces(HB,K){
   const kerb=(q,n,o)=>{const[p,h,w]=q,P=round(p),{B,BF}=o,t=MT(L.plaster,[.60,.56,.47],0,.45,.3);P.forEach((a,i)=>{const b=P[(i+1)%P.length],l=len(a,b),m=Math.max(1,Math.round(l/4)),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;for(let k=0;k<m;k++){const A=[lerp(a[0],b[0],k/m),lerp(a[1],b[1],k/m)],C=[lerp(a[0],b[0],(k+1)/m),lerp(a[1],b[1],(k+1)/m)],M=cen([A,C]),g=Math.max(ground(...A),ground(...C),ground(...M))+.03,W_=l/m+(k===0||k===m-1?w*.5:.01);at4(o,...M);for(const x of[B,BF])bx(x,M[0],g-.5,M[1],W_,.5+h,w,dx,-dz,t,t);const c=[M[0],g+h/2-.25,M[1],W_/2,h/2+.25,w/2,dx,-dz,0];c.own=1;o.cl.push(c);o.FS.push(M[0],M[1],W_/2,w/2,dx,-dz,g-1,g+h)}})};
   /* the lid of a drain in the street, a grating at the kerb */
   const lid=(q,o)=>prop(o,q[0]?PK.grate:PK.mh,[q[1],q[4],q[2]],q[3],1,1,1,[1,1,1],0);
+  /* small things beside the street: [name, x, z, turn, height over the ground, size, seed]; only what is heavy stands in the way */
+  const SOLID={bin:[.26,.42],sg40:[.05,1.4],sgkid:[.05,1.4],sgbmp:[.05,1.4],sgyld:[.05,1.4]};
+  function side(q,o){const[k,x,z,yaw,up,s,r]=q,y=ground(x,z)+up,b=SOLID[k];prop(o,PK[k],[x,y,z],yaw,s,s,s,k==='bin'?[.08,.28,.14]:[1,1,1],r);if(b)o.cl.push([x,y+b[1],z,b[0],b[1],b[0],1,0,4]);else if(k==='jersey')o.cl.push([x,y+.41,z,1,.41,.26,Math.cos(yaw),Math.sin(yaw),0])}
   /* sand or gravel tipped out at the side of a lane, sometimes with blocks beside it: somebody is building */
   function heap(q,o){const[k,x,z,s,yaw,r,b]=q,y=ground(x,z);prop(o,k?PK.gravh:PK.sandh,[x,y+.03,z],yaw,s,s*(.8+.35*r),s*(.85+.25*r),[1,1,1],r);o.cl.push([x,y+s*.16,z,s*.55,s*.2,s*.5,Math.cos(yaw),Math.sin(yaw),0]);
     if(b){const y2=ground(b[0],b[1]);prop(o,PK.blocks,[b[0],y2+.02,b[1]],b[2],1,1,1,[1,1,1],r);o.cl.push([b[0],y2+.4,b[1],.84,.42,.24,Math.cos(b[2]),Math.sin(b[2]),0])}}
   /* where blocks of cement are made they stand in long rows to dry */
   function blk(q,n,o){const[p,d]=q,P=round(p),c=cen(P),R=Math.max(...P.map(e=>len(e,c)))+1,yaw=Math.atan2(-d[1],d[0]),C=Math.cos(yaw),S=Math.sin(yaw);let k=0;for(let v=-Math.floor(R);v<=R;v+=.98,k++)seg(P,[c[0]-d[1]*v-d[0]*R,c[1]+d[0]*v-d[1]*R],[c[0]-d[1]*v+d[0]*R,c[1]+d[0]*v+d[1]*R],(e,f)=>{const L_=len(e,f),m=Math.max(1,Math.floor(L_/1.72));for(let j=0;j<m;j++){const r=h2(n,k*31+j,86);if(r<.05)continue;const t=(j+.5)/m,x=lerp(e[0],f[0],t),z=lerp(e[1],f[1],t),y=ground(x,z);prop(o,PK.bstk,[x,y+.01,z],yaw+(r-.5)*.05,1,1,1,[1,1,1],r);o.cl.push([x,y+.3,z,.82,.31,.11,C,S,0])}})}
-  return{len,kerb,lid,heap,blk,place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
+  return{len,kerb,lid,side,heap,blk,place,park,board,isle,stand,bump,thing,tunnel,low,seed,drape,pip,off,round,cen,obb,line,flat,band}
 }

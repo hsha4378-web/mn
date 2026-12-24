@@ -80,6 +80,9 @@ float bar(float d,float w){float f=fwidth(d);return (1.-smoothstep(w-f*.5,w+f,ab
   float cs=floor(s/17.),ch=fract(sin(cs*91.7+hw)*4375.5),l3=abs(s-(cs+.5)*17.-(ch-.5)*9.-(texture2D(tN,vec2(u*.05+ch,cs*.37)).g-.5)*2.4);
   float fs=fwidth(u)+fwidth(s);float tw=.014+.026*g;tar=max(tar,max(max(smoothstep(tw+.012+fs*.5,tw,l1)*on1,smoothstep(tw+.012+fs*.5,tw,l2)*on2),smoothstep(tw+.012+fs*.5,tw,l3)*step(.55,ch))*as*min(1.,.05/max(fs,.0001)));
   c=mix(c,vec3(.022,.022,.024),tar*.74);
+  /* side streets: holes with a broken rim, gravel and dust at the bottom */
+  if(hw<4.6&&ds<130.){vec2 pc=floor(vec2(s/9.,(u+hw)/2.6));vec3 h=fract(sin(vec3(dot(pc,vec2(27.1,61.7)),dot(pc,vec2(113.5,71.9)),dot(pc,vec2(43.3,19.1)))+hw*3.)*43758.5453);
+   if(h.x>.86){vec2 m=vec2((pc.y+.5)*2.6-hw+(h.y-.5)*.9,(pc.x+.25+.5*h.z)*9.),d=(vec2(u,s)-m)*vec2(1.,.72);float R=.26+.34*h.y,D=length(d)+(texture2D(tN,q*.55).r-.5)*.36+(g-.5)*.10,k=smoothstep(R,R-.10,D)*as,rm=smoothstep(R+.16,R+.02,D)*(1.-k)*as;c*=1.-.35*rm;c=mix(c,vec3(.20,.172,.135)*(.55+.75*g2),k*.88);rH-=.035*k;tar*=1.-k;}}
   /* oil that drips where cars stand before a crossing */c*=1.-.3*smoothstep(.75,.1,lane-lw*.0)*smoothstep(26.,4.,dn)*smoothstep(.35,.75,g*.5+n2*.6)*as;}
  if(so>.4){/* trodden ruts, a green strip between them */float gm=smoothstep(.55,.15,abs(abs(u)))*smoothstep(.38,.62,n2*.7+g*.4)*step(hw,3.4),ge=smoothstep(hw-1.,hw-.1,au+(n2-.5)*.8);float gg=max(gm,ge*.8)*so*step(vS,1.02)*(1.-vC*.6)*smoothstep(.1,.5,uGreen)*(1.-uSnow);rH-=.05*tr*so*mk;c=mix(c,mix(uGA,uGB,g*.7)*(.55+.55*g2),gg*.75);}
  /* dust gathers along the kerb */dirt=vC*smoothstep(-.6,1.6,dn)*smoothstep(1.5,.0,hw-au+(n2-.5)*1.2+(g-.5)*.6)*(1.-so);c=mix(c,vec3(.25,.215,.17)*(.72+.4*g),dirt*mix(.5,.3,vF.y));
