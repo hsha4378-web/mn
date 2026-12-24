@@ -25,8 +25,8 @@ export const [NOISE,NORMAL]=makeNoise();
 /* ── themes ── */
 const C=h=>new T.Color(h);
 export const THEMES=[
- {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.13,sun:4.2,env:1.3,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
- {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.80,sun:4.6,env:1.08,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
+ {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.17,sun:4.9,env:1.75,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
+ {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.74,sun:5.1,env:.98,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
  {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:.5,el:.5,sun:1.0,env:1.25,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
  {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:.8,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
  {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:-.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
@@ -45,8 +45,14 @@ export async function loadSky(){if(U.tSky.value)return;try{const b=await createI
 			if(nf<1.)sn=getShadow(directionalShadowMap[0],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[0]);
 			if(nf>0.){DirectionalLightShadow q=directionalLightShadows[1];sf=getShadow(directionalShadowMap[1],q.shadowMapSize,q.shadowIntensity,q.shadowBias,q.shadowRadius,vDirectionalShadowCoord[1]);}
 			directLight.color*=mix(sn,sf,nf);}
+		#ifdef CLD
+		directLight.color*=gCl;
+		#endif
 		#elif UNROLLED_LOOP_INDEX == 0
 		${m}
+		#ifdef CLD
+		directLight.color*=gCl;
+		#endif
 		#endif`);if(a===b)console.warn('shadow chunk');T.ShaderChunk[k]=b}
 /* a face seen edge-on can come out far beyond its own colours: nothing is darker than black or brighter than a lamp */
 /* and a value that is no number at all (some phones keep it through min and max) must never reach the picture: the bloom would spread it over the whole screen and turn it black */
@@ -61,13 +67,23 @@ vec3 bz0(vec3 p,float ny){float X=p.x+310.,Z=p.z+260.,u=.4695*X+.8829*Z,v=.8829*
  return vec3(1.,.79,.53)*max(exp(-n*n),exp(-s*s)*smoothstep(154.,146.,u)+exp(-s*s)*.6*smoothstep(192.,200.,u))*a*k*(.6+.4*ny)*exp(-1.2*max(0.,p.y-y0-2.9))*uBz;}
 vec3 bzl(vec3 p,float ny){return bz0(p,ny)+(uLi.x>0.?lmp(p,ny):vec3(0.));}
 `;
+/* clouds draw slowly over the land and dim the sun, never the light of the sky */
+const CLOUDS=`if(uNight<.5){float n=texture2D(tN,vWp.xz*.00085+uTime*vec2(.0052,.0021)).r*.8+texture2D(tN,vWp.xz*.0041+uTime*vec2(.0052,.0021)*3.).g*.2;gCl=1.-.52*smoothstep(.53,.68,n)*smoothstep(.0,.35,uCloud)*smoothstep(1.,.75,uCloud)*(1.-uTun);}
+`;
+/* haze takes the colour of the sun when one looks towards it */
+{const k='fog_fragment',a=T.ShaderChunk[k],b=a.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',`
+	#ifdef CLD
+	{float q=max(dot(normalize(vWp-cameraPosition),uSunD),0.);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,fogColor*.55+uSunC*.62,q*q*q*q*.55*(1.-uNight)*(1.-smoothstep(.7,1.,uCloud))),fogFactor);}
+	#else
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+	#endif`);if(a===b)console.warn('fog chunk');T.ShaderChunk[k]=b}
 export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
       .replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWp=(modelMatrix*q).xyz;}\n'+vert);
-    s.fragmentShader='varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
+    s.fragmentShader='#define CLD\nfloat gCl=1.;uniform float uCloud;uniform vec3 uSunC,uSunD;varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+CLOUDS+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis+'\nif(uBz>0.)totalEmissiveRadiance+=gBz*diffuseColor.rgb*bzl(vWp,inverseTransformDirection(normal,viewMatrix).y);\n')
       .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
   };
@@ -145,8 +161,8 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
  if(uAO>0.){vec3 o=texture2D(ao,v).rrr;${BAD('o')}if(o.x>0.)c*=mix(1.,o.x,uAO);}
  if(uSh>0.){vec3 o=texture2D(sh,v).rrr;${BAD('o')}c+=uSunC*o*uSh;}
  vec3 bl=(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;${BAD('bl')}${BAD('c')}c=max(c,vec3(0.))+max(bl,vec3(0.));
- c*=uExp*(1.-smoothstep(.32,.85,r)*.42);c=aces(c*1.35);
- float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.12);
+ c*=uExp*(1.-smoothstep(.34,.9,r)*.34);c=aces(c*1.35);
+ float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.12);/* cool shadows, warm light */c*=mix(vec3(1.0,1.,.99),vec3(1.018,1.,.972),smoothstep(.05,.62,l));
  c=mix(c,vec3(1.),uFlash);
  c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
  c+=(fract(sin(dot(v+fract(uTime),vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`);

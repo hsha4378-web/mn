@@ -79,7 +79,7 @@ export const LEAF=patch(new T.MeshStandardMaterial({roughness:.72,metalness:0,si
 {float ph=instanceMatrix[3].x*.13+instanceMatrix[3].z*.17,k=aB.w;if(aB.x<50.){float b=k*.006*min(k,9.);transformed.x+=(sin(uTime*1.3+ph)+.5*sin(uTime*2.9+ph*3.))*b;transformed.z+=cos(uTime*1.1+ph)*b*.8;}
  if(aB.x<-50.){float f=aB.y*.045,q=uTime*4.2+ph*5.+position.x*3.1+position.z*2.3+position.y*1.7;transformed+=vec3(sin(q),sin(q*1.3+1.)*.8,cos(q*.9))*f;}}
 #endif`,
- head:ARR+'varying vec4 vB;uniform vec3 uSunC,uSunD;uniform float uSunI,uBake,uFade;vec3 gBN;',
+ head:ARR+'varying vec4 vB;uniform float uSunI,uBake,uFade;vec3 gBN;',
  color:`/* nothing green right before the lens: it melts away between the camera and what it follows */{float d=distance(cameraPosition,vWp);if(d<uFade&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(uFade*.35,uFade,d))discard;}
  gBN=vec3(0.);if(vB.x<-50.){/* leaves */vec3 th=mix(vec3(1.),uLeaf/vec3(.061,.162,.025),.45);vec3 V=normalize(cameraPosition-vWp),fn=normalize(cross(dFdx(vWp),dFdy(vWp)));if(uBake<.5&&abs(dot(V,fn))<.13+.16*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
   float tw=texture2D(tN,vOp.xz*.11+vOp.y*.07).g,tl=texture2D(tN,vOp.zx*.045+vOp.y*.031).g;diffuseColor.rgb*=th*vB.z*mix(.78,1.12,vB.y)*mix(vec3(.80,.86,.86),vec3(1.22,1.12,.80),smoothstep(.25,.75,tw*.6+tl*.4));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),uSnow*smoothstep(.35,.9,normalize(vOn).y)*vB.z);}
@@ -99,11 +99,11 @@ const IMP=new T.ShaderMaterial({uniforms:{...U,...T.UniformsUtils.clone(T.Unifor
  #include <fog_pars_vertex>
  void main(){vec4 w=modelMatrix*vec4(iP.xyz,1.);vec2 d=normalize(cameraPosition.xz-w.xz);X=vec3(d.y,0.,-d.x);vec2 D=uDim[int(iK.x+.5)];bool orc=iK.x>${OR0}.-.5;if(distance(w.xyz,uEye)<(orc?uCutO:uCut))D=vec2(0.);if(orc)D*=uBig;w.xyz+=X*position.x*iP.w*D.x+vec3(0.,(position.y*1.04-.04)*iP.w*D.y,0.);vWp=w.xyz;float k=iK.x;q=(vec2(mod(k,4.),floor(k/4.))+vec2(position.x+.5,position.y))/4.;h=position.y;vT=iK.yzw;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
  #include <fog_vertex>
- }`,fragmentShader:`varying vec2 q;varying float h;varying vec3 vWp,X,vT;uniform sampler2D t,t2,tN;uniform vec3 uLeaf,uSunC,uSunD,uTop,uMid,uGA;uniform float uSunI,uAmb,uSnow,uNight;
+ }`,fragmentShader:`varying vec2 q;varying float h;varying vec3 vWp,X,vT;uniform sampler2D t,t2,tN;uniform vec3 uLeaf,uSunC,uSunD,uTop,uMid,uGA;uniform float uSunI,uAmb,uSnow,uNight,uTime,uCloud;
  #include <fog_pars_fragment>
  void main(){vec4 c=texture2D(t,q);if(c.a<.45)discard;vec3 m=texture2D(t2,q).rgb/max(c.a,.3)*2.-1.;vec3 Z=normalize(cross(X,vec3(0.,1.,0.)));vec3 n=normalize(X*m.x+vec3(0.,m.y,0.)+Z*m.z);
  vec3 a=c.rgb/max(c.a,.3);a*=a;a*=mix(vec3(1.),uLeaf/vec3(.061,.162,.025),.45)*vT;a=mix(a,vec3(.8,.84,.9),uSnow*smoothstep(.2,.8,n.y)*.8);
- float k=pow(max(dot(normalize(vWp-cameraPosition),uSunD),0.),3.)*.4;vec3 l=uSunC*uSunI*(max(dot(n,uSunD),0.)*.36+k*.2)+(uTop*.4+uMid*.6)*uAmb*(.8+.3*n.y)+uGA*.12*uAmb;gl_FragColor=vec4(a*l,1.);
+ float k=pow(max(dot(normalize(vWp-cameraPosition),uSunD),0.),3.)*.4;/* the same clouds as in gfx.js */float cl=1.;if(uNight<.5){float e=texture2D(tN,vWp.xz*.00085+uTime*vec2(.0052,.0021)).r*.8+texture2D(tN,vWp.xz*.0041+uTime*vec2(.0052,.0021)*3.).g*.2;cl=1.-.52*smoothstep(.53,.68,e)*smoothstep(.0,.35,uCloud)*smoothstep(1.,.75,uCloud);}vec3 l=uSunC*uSunI*cl*(max(dot(n,uSunD),0.)*.36+k*.2)+(uTop*.4+uMid*.6)*uAmb*(.8+.3*n.y)+uGA*.12*uAmb;gl_FragColor=vec4(a*l,1.);
  #include <fog_fragment>
  }`});
 const QG=new T.PlaneGeometry(1,1).translate(0,.5,0);
