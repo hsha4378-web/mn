@@ -3,7 +3,7 @@
 // A room hangs high above its door, out of sight of the town; its walls and furniture are boxes for js/walk.js. h: what main.js lends (see HM there). The state is kept in S.home.
 import {T,clamp} from './gfx.js';
 const UP=260,MIN=60e3,PI=Math.PI,hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0];
-const PLACE={sirwan:{home:[-202.7,-714.2],ward:[546,728],hall:[-151,-229.1]}};
+const PLACE={sirwan:{home:[-202.7,-714.2],ward:[546,728],hall:[-164.1,-251.4]}};
 const NAME={home:'ماڵەوە',ward:'نەخۆشخانە',hall:'هۆڵی پرسە'};
 const THING={sofa:[300,'قەنەفە',-1.1,1.2,1.9],tv:[250,'تەلەفزیۆن',-4.4,1.2,1.7],rug:[120,'فەرش',-2.7,3,1.3],plant:[60,'گوڵدان',4.4,3.3,1.3],lamp:[80,'گڵۆپی پێدار',-4.4,3.4,1.2]};
 const FIT=[['جلی ئاسایی',null,null],['کراسی سپی','#eeeae0','#2b2f38'],['کراسی شین','#2f5f9e','#23262c'],['کراسی سەوز','#3c6b45','#4b4436'],['جلی ڕەش','#1c1d20','#1c1d20'],['کراسی سوور','#a5322a','#33363d'],['جلی خاکی','#a48f66','#8a7650']];
