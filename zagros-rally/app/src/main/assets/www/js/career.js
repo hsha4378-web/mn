@@ -10,7 +10,7 @@ const SAY=[[.95,['دەستت خۆش بێت، کارێکی زۆر جوانە!','�
 /* what is paid for a job of quality q */
 export const share=q=>q>=.95?1.15:q>=.8?q:q>=.5?q*.7:q>=.3?q*.35:0;
 export class Career{
-  constructor(h){this.h=h;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.rep_.onclick=()=>{if(this.rep_.className==='op')this.hide();else{this.rep_.className='op';this.hd=9}}}
+  constructor(h){this.h=h;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.gb=this.gg.querySelector('b');this.gg.onpointerdown=e=>{e.preventDefault();e.stopPropagation();this.stop()};this.rep_.onclick=()=>{if(this.rep_.className==='op')this.hide();else{this.rep_.className='op';this.hd=9}}}
   get C(){const S=this.h.S,C=S.career=S.career||{};if(C.trust===undefined)Object.assign(C,{trust:70,xp:{},q:{},n:{},log:[],ban:{}});return C}
   /* ── levels ── */
   lv(k){return Math.min(10,Math.floor((1+Math.sqrt(1+8*(this.C.xp[k]||0)/60))/2))}
@@ -38,8 +38,9 @@ export class Career{
   day(){const C=this.C,d=new Date(),k=d.getFullYear()*400+d.getMonth()*32+d.getDate();if(C.day!==k){C.day=k;let s=k*7919%9973;const P=[...TASK.keys()];C.task=[];for(let i=0;i<3;i++){s=(s*137+71)%9973;C.task.push([P.splice(s%P.length,1)[0],0,0])}}return C.task}
   count(k,n){for(const t of this.day()){const D=TASK[t[0]];if(D[0]!==k||t[2])continue;t[1]=Math.min(D[1],t[1]+n);if(t[1]>=D[1]){t[2]=1;this.h.earn(D[3]);this.h.toast('ئەرکی ڕۆژ تەواو بوو','+'+this.h.ku(D[3]));this.h.sfx('coin')}}}
   /* ── fine work: stop the needle in the green ── */
-  fine(t,step,done){this.sk={t,a:Math.random()*6,w:(2.5+step*.55)*(this.lv('cam')>=3?.75:1),done};this.gg.hidden=false}
-  stop(){const s=this.sk;if(!s)return;const v=clamp(1-(Math.abs(Math.sin(s.a))-.14)/.8,0,1);this.sk=null;this.gg.hidden=true;this.h.sfx(v>.9?'coin':'tap');this.h.toast(v>.95?'زۆر ڕێک!':v>.7?'باشە':'لارە');s.done(v)}
+  fine(t,step,done){this.sk={t,n:0,a:Math.random()*6,w:(2.5+step*.55)*(this.lv('cam')>=3?.75:1),done};this.dial(1)}
+  dial(on){this.gg.hidden=!on;document.body.classList.toggle('gg',!!on)}
+  stop(){const s=this.sk;if(!s||s.n<.25)return;/* the same finger that asked for it */const v=clamp(1-(Math.abs(Math.sin(s.a))-.2)/.8,0,1);this.sk=null;this.dial(0);this.h.sfx(v>.9?'coin':'tap');this.h.toast(v>.95?'زۆر ڕێک!':v>.7?'باشە':'لارە');s.done(v)}
   /* ── what people ask for ── */
   call(me){const h=this.h,r=Math.random();let D=null;if(this.trust<40)return;
     if(r<.45){let n=0,g=null;h.cars(me,450,(x,z,yaw)=>{const d=hyp(x-me.x,z-me.z);if(d>110&&Math.random()<1/++n)g=[x,z,yaw]});if(g){const s=Math.sin(g[2]),c=Math.cos(g[2]);D={k:'tyre',x:g[0]+c*1.7-s*1.1,z:g[1]-s*1.7-c*1.1,cx:g[0],cz:g[1],n:'کەسێک تایەی سیارەکەی تەقیوە',b:130,m:5}}}
@@ -51,12 +52,12 @@ export class Career{
     const tx=A.x-uz*4.5,tz=A.z+ux*4.5,ty=y(tx,tz),t=mk(0xe0251b,new T.TorusGeometry(.26,.035,4,3).rotateZ(Math.PI/2),{r:.4});t.position.set(tx,ty+.17,tz);t.rotation.y=Math.atan2(uz,-ux);this.h.scene.add(g);return g}
   dot(){for(const i of['bf','mo'])$(i).classList.toggle('dot',!!(this.ask&&!this.ask.on))}
   take(){const A=this.ask;if(!A||A.on)return;const D=['داواکارییەکە',A.x,A.z];if(!this.h.nav(D))return;A.on=1;A.D=D;A.t=0;this.dot()}
-  drop(bad){const A=this.ask;if(!A)return;this.ask=null;if(A.D)this.h.endNav(A.D);if(A.p)this.h.free(A.p);if(A.o){this.h.scene.remove(A.o);A.o.traverse(q=>{if(q.geometry){q.geometry.dispose();q.material.dispose()}})}this.dot();this.nx=100+Math.random()*120;if(this.sk){this.sk=null;this.gg.hidden=true}if(bad&&A.on&&!A.sc.length)this.skip();else if(bad&&A.on)this.finish('help',A.k==='tyre'&&A.sc.length?A.sc.reduce((a,b)=>a+b)/9:0,A.b,{who:A.n,left:1,parts:[['بەشی تەواوکراو',A.sc.length/3]]})}
+  drop(bad){const A=this.ask;if(!A)return;this.ask=null;if(A.D)this.h.endNav(A.D);if(A.p)this.h.free(A.p);if(A.o){this.h.scene.remove(A.o);A.o.traverse(q=>{if(q.geometry){q.geometry.dispose();q.material.dispose()}})}this.dot();this.nx=100+Math.random()*120;if(this.sk){this.sk=null;this.dial(0)}if(bad&&A.on&&!A.sc.length)this.skip();else if(bad&&A.on)this.finish('help',A.k==='tyre'&&A.sc.length?A.sc.reduce((a,b)=>a+b)/9:0,A.b,{who:A.n,left:1,parts:[['بەشی تەواوکراو',A.sc.length/3]]})}
   end(){const A=this.ask,late=clamp(1-(A.t-A.m*30)/(A.m*30),0,1);let q,parts;if(A.k==='tyre'){const s=A.sc.reduce((a,b)=>a+b)/3;q=s*.8+late*.2;parts=[['وردیی کار',s],['لە کاتی خۆیدا',late]]}else{const L=this.h.load(),n=Math.min(A.a,Math.floor(L[A.g]||0));this.h.use(A.g,n);const s=n/A.a;q=s*(.75+.25*late);parts=[['بڕی پێویست',s],['لە کاتی خۆیدا',late]]}const o={who:A.n,parts},b=A.b;this.drop();this.finish('help',q,b,o)}
   do(k){const A=this.ask;if(k==='c:stop')this.stop();else if(k==='c:take')this.take();else if(k==='c:no')this.drop(1);else if(k==='c:fix'&&A&&!this.sk){const S=['بزمارەکان دەکەیتەوە','تایەکە دەگۆڕیت','بزمارەکان توند دەکەیت'];this.fine(['بزمارەکان بکەرەوە','تایەکە ڕێک دابنێ','بزمارەکان توند بکە'][A.st],A.st,v=>this.h.hands(S[A.st],2.4,()=>{A.sc.push(v);if(++A.st>=3)this.end()},[A.cx,A.cz]))}else if(k==='c:give'&&A)this.h.hands('بەرهەمەکە دەدەیتێ',1.6,()=>this.end(),[A.x,A.z])}
   /* the box under the top of the screen, or null */
-  box(me){if(this.sk)return[this.sk.t,[['c:stop','ئێستا!']]];const A=this.ask;if(!A||!A.on||hyp(me.x-A.x,me.z-A.z)>(me.foot?4.5:22))return null;if(!me.foot)return['دابەزە بۆ یارمەتیدان',[]];if(A.k==='tyre')return['',[['c:fix',['بزمارەکان بکەرەوە','تایەکە بگۆڕە','بزمارەکان توند بکە'][A.st]+' '+fa(A.st+1)+'/٣']]];const n=Math.min(A.a,Math.floor(this.h.load()[A.g]||0));return n?[n<A.a?'تەنها '+fa(n)+' لە '+fa(A.a)+'ت پێیە':'',[['c:give','بیدەرێ · '+fa(n)]]]:['پێویستە '+fa(A.a)+' '+A.w+' بهێنیت',[]]}
-  update(dt,me){if(this.hd>0&&(this.hd-=dt)<=0)this.hide();if(this.sk){const s=this.sk;s.a+=dt*s.w;this.gg.lastElementChild.style.left=50+Math.sin(s.a)*48+'%';if(!me.foot){this.sk=null;this.gg.hidden=true}}
+  box(me){if(this.sk)return[this.sk.t+': لە سەوزەکەدا دوگمەکە دابگرە',[]];const A=this.ask;if(!A||!A.on||hyp(me.x-A.x,me.z-A.z)>(me.foot?4.5:22))return null;if(!me.foot)return['دابەزە بۆ یارمەتیدان',[]];if(A.k==='tyre')return['',[['c:fix',['بزمارەکان بکەرەوە','تایەکە بگۆڕە','بزمارەکان توند بکە'][A.st]+' '+fa(A.st+1)+'/٣']]];const n=Math.min(A.a,Math.floor(this.h.load()[A.g]||0));return n?[n<A.a?'تەنها '+fa(n)+' لە '+fa(A.a)+'ت پێیە':'',[['c:give','بیدەرێ · '+fa(n)]]]:['پێویستە '+fa(A.a)+' '+A.w+' بهێنیت',[]]}
+  update(dt,me){if(this.hd>0&&(this.hd-=dt)<=0)this.hide();if(this.sk){const s=this.sk;s.a+=dt*s.w;s.n+=dt;const q=Math.sin(s.a);this.gb.style.transform=`rotate(${180+q*120}deg)`;this.gg.classList.toggle('in',Math.abs(q)<.22);if(!me.foot){this.sk=null;this.dial(0)}}
     const A=this.ask;if(!me.city){if(A)this.drop();return}
     if(!A){if((this.nx-=dt)<0){this.nx=45;if(!me.busy)this.call(me)}return}A.t+=dt;if(!A.on){if(A.t>100)this.drop();return}
     if(A.t>A.m*60){this.h.toast('زۆر درەنگ بوو','کەسەکە چیتر چاوەڕێ ناکات');this.drop(1);return}
