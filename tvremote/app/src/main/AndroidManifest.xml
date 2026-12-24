@@ -209,6 +209,10 @@
         </service>
 
         <service
+            android:name=".phone.AutoUpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
             android:name=".phone.ListenService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />

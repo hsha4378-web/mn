@@ -60,6 +60,10 @@ class RemoteActivity : AppCompatActivity() {
     private var status = JSONObject()
     private var seeking = false
     private var lastMediaSig = ""
+    companion object {
+        /** On screen now: an update in the background waits. */
+        @Volatile var visible = false
+    }
     private var lastToastErr = 0L
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -99,6 +103,7 @@ class RemoteActivity : AppCompatActivity() {
         prefs = Prefs(this)
         prefs.role = LaunchActivity.ROLE_PHONE
         TvClient.init(this)
+        AutoUpdateJob.schedule(this)
 
         setupHeader()
         setupNav()
@@ -173,37 +178,45 @@ class RemoteActivity : AppCompatActivity() {
     }
 
     // ---------- updating the TV's KurdCast from this phone ----------
-    /** The phone's own APK goes to the TV: over ADB (no question on the TV), or the TV downloads and installs it. */
+    /** The new version goes to the TV: over ADB (no question on the TV), or the TV downloads it from this phone and installs it. */
     private fun updateTv(force: Boolean) {
-        val apk = java.io.File(applicationInfo.sourceDir)
-        if (prefs.adbOk && prefs.adbAddr.isNotEmpty()) {
-            val show = { t: String -> adbUpdate = t; findViewById<Button>(R.id.b_update_tv).run { text = t; visibility = View.VISIBLE } }
-            val started = TvAdb.install(this, prefs.adbAddr, apk, { p -> show(if (p < 100) getString(R.string.adb_sending, p) else getString(R.string.update_installing)) }) { e ->
-                adbUpdate = null
-                findViewById<View>(R.id.b_update_tv).visibility = View.GONE
-                when {
-                    e == null -> Toast.makeText(this, R.string.adb_updated, Toast.LENGTH_LONG).show()
-                    e.kind == "install" -> if (!isFinishing) AlertDialog.Builder(this).setTitle(R.string.update_title).setMessage(getString(R.string.update_error, e.message)).setPositiveButton(R.string.ok, null).show()
-                    else -> updateTvByLink(apk, force) // ADB is off now
-                }
+        if (adbUpdate != null) return
+        val show = { t: String -> adbUpdate = t; findViewById<Button>(R.id.b_update_tv).run { text = t; visibility = View.VISIBLE } }
+        if (!prefs.adbOk || prefs.adbAddr.isEmpty()) { show(getString(R.string.update_started)); updateTvByLink(force); return }
+        val started = TvAdb.install(this, prefs.adbAddr, { p -> show(if (p < 100) getString(R.string.adb_sending, p) else getString(R.string.update_installing)) }) { e ->
+            if (isFinishing || isDestroyed) return@install
+            if (e == null || e.kind == "install" || e.kind == "abi") hideTvUpdate()
+            when {
+                e == null -> Toast.makeText(this, R.string.adb_updated, Toast.LENGTH_LONG).show()
+                e.kind == "abi" -> tvHelpText(R.string.update_abi)
+                e.kind == "install" -> AlertDialog.Builder(this).setTitle(R.string.update_title).setMessage(getString(R.string.update_error, e.message)).setPositiveButton(R.string.ok, null).show()
+                else -> updateTvByLink(force) // ADB is off now
             }
-            if (started) show(getString(R.string.adb_sending, 0)) else Toast.makeText(this, R.string.update_busy, Toast.LENGTH_SHORT).show()
-        } else updateTvByLink(apk, force)
+        }
+        if (started) show(getString(R.string.update_started)) else Toast.makeText(this, R.string.update_busy, Toast.LENGTH_SHORT).show()
     }
     private var adbUpdate: String? = null
+    private fun hideTvUpdate() { adbUpdate = null; findViewById<View>(R.id.b_update_tv).visibility = View.GONE }
 
-    private fun updateTvByLink(apk: java.io.File, force: Boolean) {
-        val abis = JSONArray()
-        try {
-            java.util.zip.ZipFile(apk).use { z ->
-                z.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") }.map { it.split('/')[1] }.toSet().forEach { abis.put(it) }
+    private fun updateTvByLink(force: Boolean) {
+        val said = status.optJSONArray("abis")
+        // versions before 2.8 do not say; the 32-bit APK runs on nearly every box
+        val tvAbis = if (said != null && said.length() > 0) List(said.length()) { said.optString(it) } else listOf("armeabi-v7a")
+        val app = applicationContext
+        Thread {
+            val f = SelfUpdate.forTv(app, tvAbis)
+            val abis = if (f != null) JSONArray(SelfUpdate.abisOf(f.file).toList()) else null
+            TvClient.ui {
+                if (isFinishing || isDestroyed) return@ui
+                hideTvUpdate()
+                if (f == null) { tvHelpText(R.string.update_abi); return@ui }
+                val r = FileServer.share(this, Uri.fromFile(f.file), "kurdcast.apk")
+                if (r == null) { Toast.makeText(this, R.string.err_no_wifi, Toast.LENGTH_LONG).show(); return@ui }
+                send(JSONObject().put("a", "update").put("url", r.first).put("ver", f.code).put("force", force).put("abis", abis)) {
+                    Toast.makeText(this, R.string.update_started, Toast.LENGTH_LONG).show()
+                }
             }
-        } catch (e: Exception) { }
-        val r = FileServer.share(this, Uri.fromFile(apk), "kurdcast.apk")
-        if (r == null) { Toast.makeText(this, R.string.err_no_wifi, Toast.LENGTH_LONG).show(); return }
-        send(JSONObject().put("a", "update").put("url", r.first).put("ver", BuildConfig.VERSION_CODE).put("force", force).put("abis", abis)) {
-            Toast.makeText(this, R.string.update_started, Toast.LENGTH_LONG).show()
-        }
+        }.start()
     }
 
     /** After this phone was updated: the TV gets the same version by itself, once; asks first while something plays. */
@@ -232,31 +245,45 @@ class RemoteActivity : AppCompatActivity() {
             }.setNegativeButton(R.string.later, null).show()
     }
 
-    /** [asked]: the user pressed "look now", so also say when there is nothing. */
+    /** Looks on the internet, and in Download when allowed. [asked]: the user pressed "look now", so also say when there is nothing. */
     private fun checkDownloads(asked: Boolean) {
         if (scanning || !asked && (installing != null || !prefs.autoUpdate)) return
-        if (!SelfUpdate.canRead(this)) {
-            // offered by itself only once, and not on top of the first pairing
-            if (asked || TvClient.configured && !prefs.sp.getBoolean("self_asked", false)) { prefs.sp.edit().putBoolean("self_asked", true).apply(); askDownloads() }
-            return
-        }
         if (!asked && (TvClient.hold || ListenService.running)) return // the phone is playing the film's sound
+        val now = android.os.SystemClock.elapsedRealtime()
+        val net = asked || lastOnline == 0L || now - lastOnline > 10 * 60_000
+        val files = SelfUpdate.canRead(this)
+        if (!net && !files) return
+        if (net) lastOnline = now
+        if (asked) Toast.makeText(this, R.string.self_looking, Toast.LENGTH_SHORT).show()
         scanning = true
         val app = applicationContext
         Thread {
-            val f = try { SelfUpdate.find(app, asked) } catch (e: Exception) { null }
+            val local = try { if (files) SelfUpdate.find(app, asked) else null } catch (e: Exception) { null }
+            var err: String? = null
+            val online = try {
+                if (net) SelfUpdate.online(app) { p -> if (p % 10 == 0) TvClient.ui { if (polling) phoneProgress(p) } } else null
+            } catch (e: Exception) { err = e.message ?: e.javaClass.simpleName; com.mn.kurdcast.common.Diag.log("update", "download: $err"); null }
+            val f = listOfNotNull(online, local).maxByOrNull { it.code }?.takeIf { asked || it.code !in SelfUpdate.declined }
             TvClient.ui {
                 scanning = false
-                if (isFinishing || isDestroyed || !polling) return@ui
-                if (f != null) installSelf(f)
-                else if (asked) Toast.makeText(this, getString(R.string.self_none, BuildConfig.VERSION_NAME), Toast.LENGTH_LONG).show()
+                if (isFinishing || isDestroyed) return@ui
+                phoneProgress(-1)
+                if (!polling) { if (f != null) lastOnline = 0L; return@ui } // left the app meanwhile: goes on next time
+                if (f != null) installSelf(f, asked)
+                else if (asked) Toast.makeText(this, if (err != null) getString(R.string.self_error, err) else getString(R.string.self_none, BuildConfig.VERSION_NAME), Toast.LENGTH_LONG).show()
             }
         }.start()
     }
+    private fun phoneProgress(p: Int) {
+        findViewById<TextView>(R.id.self_progress).apply {
+            visibility = if (p in 0..99) View.VISIBLE else View.GONE
+            text = getString(R.string.self_downloading, p)
+        }
+    }
 
-    private fun installSelf(f: SelfUpdate.Found) {
+    private fun installSelf(f: SelfUpdate.Found, asked: Boolean) {
         if (!com.mn.kurdcast.tv.Updater.canInstall(this)) {
-            SelfUpdate.ignore(f)
+            SelfUpdate.declined.add(f.code)
             AlertDialog.Builder(this).setTitle(getString(R.string.self_found, f.name)).setMessage(R.string.self_install_perm)
                 .setPositiveButton(R.string.self_allow) { _, _ -> waitingInstall = f; com.mn.kurdcast.tv.Updater.openInstallSetting(this) }
                 .setNegativeButton(R.string.later, null).show()
@@ -266,7 +293,7 @@ class RemoteActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.self_installing, f.name), Toast.LENGTH_LONG).show()
         com.mn.kurdcast.tv.Updater.onState = { o ->
             if (o.optString("state") == "error") TvClient.ui {
-                installing = null; SelfUpdate.ignore(f)
+                installing = null; SelfUpdate.declined.add(f.code)
                 // code 3: the user pressed Cancel
                 if (o.optInt("code") != 3 && !isFinishing) AlertDialog.Builder(this).setTitle(R.string.self_title)
                     .setMessage(getString(R.string.self_error, o.optString("msg"))).setPositiveButton(R.string.ok, null).show()
@@ -275,6 +302,7 @@ class RemoteActivity : AppCompatActivity() {
         if (!com.mn.kurdcast.tv.Updater.startFile(this, f.file)) installing = null
     }
     private var waitingInstall: SelfUpdate.Found? = null
+    private var lastOnline = 0L
 
     // ---------- opening KurdCast on the TV over ADB ----------
     private fun askAdb() {
@@ -562,6 +590,7 @@ class RemoteActivity : AppCompatActivity() {
             R.string.set_update to listOf(
                 SetRow(18, R.drawable.ic_update, R.string.self_auto, { getString(R.string.self_auto_sub) }, switch = { prefs.autoUpdate }),
                 SetRow(19, R.drawable.ic_search, R.string.self_check, { BuildConfig.VERSION_NAME }),
+                SetRow(20, R.drawable.ic_folder, R.string.self_folder, { getString(if (SelfUpdate.canRead(this)) R.string.self_folder_on else R.string.self_folder_off) }),
                 SetRow(13, R.drawable.ic_tv, R.string.menu_update_tv)),
             R.string.set_controls to listOf(
                 SetRow(3, R.drawable.ic_vol_up, R.string.menu_volume_keys, switch = { prefs.volumeKeys }),
@@ -632,8 +661,9 @@ class RemoteActivity : AppCompatActivity() {
             15 -> openOnTv(false)
             16 -> askAdb()
             17 -> prefs.adbAuto = !prefs.adbAuto
-            18 -> { prefs.autoUpdate = !prefs.autoUpdate; if (prefs.autoUpdate) checkDownloads(!SelfUpdate.canRead(this)) }
+            18 -> { prefs.autoUpdate = !prefs.autoUpdate; AutoUpdateJob.schedule(this); if (prefs.autoUpdate) checkDownloads(false) }
             19 -> checkDownloads(true)
+            20 -> if (SelfUpdate.canRead(this)) checkDownloads(true) else askDownloads()
             14 -> {
                 val on = !status.optBoolean("liveStart")
                 status.put("liveStart", on)
@@ -783,7 +813,8 @@ class RemoteActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        polling = true
+        polling = true; visible = true
+        com.mn.kurdcast.tv.Updater.background = false
         refreshHeader()
         TvClient.onStatus = { st -> failures = 0; renderStatus(st) }
         ListenService.onState = { updateListenButton() }
@@ -792,14 +823,14 @@ class RemoteActivity : AppCompatActivity() {
         h.post(pollTask)
         val w = waitingInstall
         waitingInstall = null
-        if (w != null && com.mn.kurdcast.tv.Updater.canInstall(this)) installSelf(w) else checkDownloads(false)
+        if (w != null && com.mn.kurdcast.tv.Updater.canInstall(this)) installSelf(w, true) else checkDownloads(false)
     }
 
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) autoOpened = false }
 
     override fun onPause() {
         super.onPause()
-        polling = false
+        polling = false; visible = false
         h.removeCallbacks(pollTask)
         TvClient.onStatus = null
         ListenService.onState = null

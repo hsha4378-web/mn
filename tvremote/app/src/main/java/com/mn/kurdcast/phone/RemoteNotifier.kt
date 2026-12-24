@@ -54,12 +54,17 @@ object RemoteNotifier {
         try { NotificationManagerCompat.from(ctx).notify(ID, n) } catch (e: SecurityException) { }
     }
 
+    /** A new version is waiting, but Android wants a tap on this phone first. */
+    fun newVersion(ctx: Context, name: String) = notice(ctx, ctx.getString(R.string.self_found, name), ctx.getString(R.string.self_tap))
+
     /** This phone's KurdCast has just been updated (Android closed it): a tap opens it, and it updates the TV. */
-    fun updated(ctx: Context) {
+    fun updated(ctx: Context) = notice(ctx, ctx.getString(R.string.self_done, com.mn.kurdcast.BuildConfig.VERSION_NAME), ctx.getString(R.string.self_done_text))
+
+    private fun notice(ctx: Context, title: String, text: String) {
         val open = PendingIntent.getActivity(ctx, 8, Intent(ctx, com.mn.kurdcast.LaunchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, App.CHANNEL).setSmallIcon(R.drawable.ic_cast)
-            .setContentTitle(ctx.getString(R.string.self_done, com.mn.kurdcast.BuildConfig.VERSION_NAME))
-            .setContentText(ctx.getString(R.string.self_done_text)).setContentIntent(open).setAutoCancel(true).build()
+            .setContentTitle(title)
+            .setContentText(text).setContentIntent(open).setAutoCancel(true).build()
         try { NotificationManagerCompat.from(ctx).notify(8, n) } catch (e: SecurityException) { }
     }
 

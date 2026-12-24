@@ -55,6 +55,7 @@ class TvService : Service() {
             com.mn.kurdcast.common.Diag.log("crash", "accessibility process:\n" + it.readText().take(3000)); it.delete()
         }
         h.post(accWatch)
+        h.postDelayed(downloadWatch, 20_000)
     }
 
     private fun accLog() = java.io.File(filesDir, "acc_events.txt")
@@ -74,6 +75,14 @@ class TvService : Service() {
                 if (AccBridge.repair(this@TvService)) p.sp.edit().putBoolean("acc_seen", true).apply()
             }
             h.postDelayed(this, 15_000)
+        }
+    }
+
+    /** A new version put in the TV's Download folder is found within half a minute. */
+    private val downloadWatch = object : Runnable {
+        override fun run() {
+            Thread { try { Updater.scanDownloads(applicationContext) } catch (e: Exception) { com.mn.kurdcast.common.Diag.log("update", "scan: $e") } }.start()
+            h.postDelayed(this, 30_000)
         }
     }
 
@@ -160,13 +169,19 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val p = Prefs(context)
         if (p.role != "tv") {
-            if (p.role == "phone" && intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) com.mn.kurdcast.phone.RemoteNotifier.updated(context)
+            if (p.role == "phone" && intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                com.mn.kurdcast.phone.RemoteNotifier.updated(context)
+                com.mn.kurdcast.phone.AutoUpdateJob.schedule(context)
+                com.mn.kurdcast.phone.AutoUpdateJob.soon(context)
+            }
             return
         }
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            // just updated from the phone: start again and come back on screen
+            // just updated: start again, and come back on screen only if KurdCast was there
             TvService.start(context)
-            try { context.startActivity(Intent(context, TvHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+            val back = p.sp.getBoolean("tv_front", true) || p.sp.getBoolean("tv_back", false)
+            p.sp.edit().putBoolean("tv_back", false).apply()
+            if (back) try { context.startActivity(Intent(context, TvHomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
             return
         }
         if (p.startOnBoot || p.liveOnStart) TvService.start(context, live = p.liveOnStart)

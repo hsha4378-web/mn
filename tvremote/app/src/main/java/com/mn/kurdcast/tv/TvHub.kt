@@ -91,6 +91,7 @@ object TvHub {
         o.put("name", TvService.deviceName(app))
         o.put("queue", queue.size)
         o.put("ver", com.mn.kurdcast.BuildConfig.VERSION_CODE).put("verName", com.mn.kurdcast.BuildConfig.VERSION_NAME)
+        o.put("abis", JSONArray(Build.SUPPORTED_ABIS.toList()))
         Updater.state?.let { o.put("update", it) }
         if (sleepAt > 0) o.put("sleep", (sleepAt - System.currentTimeMillis()).coerceAtLeast(0))
         o.put("chHash", Channels.hash).put("ch", Channels.current)

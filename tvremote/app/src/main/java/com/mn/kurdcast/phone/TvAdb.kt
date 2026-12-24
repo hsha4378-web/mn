@@ -40,6 +40,7 @@ object TvAdb {
             open(app, addr) { TvClient.ui(onAsk) }.use { a ->
                 val r = a.shell(START)
                 if (r.contains("Error", true)) throw Adb.Failed("missing", r.trim().takeLast(200))
+                allow(a)
             }
             Prefs(app).adbOk = true
             follow(addr)
@@ -57,17 +58,45 @@ object TvAdb {
         }
     }
 
-    /** Copies [apk] to the box and installs it there, with no question on the TV, then opens it again. */
-    fun install(ctx: Context, addr: String, apk: File, onProgress: (Int) -> Unit, done: (Adb.Failed?) -> Unit): Boolean {
+    /** Lets KurdCast on the TV read its Download folder and install its own updates. Other Android versions ignore what they do not know. */
+    private fun allow(a: Adb) {
+        val p = "com.mn.kurdcast"
+        a.shell("appops set $p MANAGE_EXTERNAL_STORAGE allow; appops set $p REQUEST_INSTALL_PACKAGES allow; pm grant $p android.permission.READ_EXTERNAL_STORAGE")
+    }
+
+    /**
+     * Puts the new version in the TV's Download folder and installs it from there, with no question on the TV.
+     * If that is refused the file stays, and KurdCast on the TV finds it and updates itself.
+     */
+    fun install(ctx: Context, addr: String, onProgress: (Int) -> Unit, done: (Adb.Failed?) -> Unit): Boolean {
         val app = ctx.applicationContext
-        return run(done) {
-            open(app, addr) { }.use { a ->
-                val tmp = "/data/local/tmp/kurdcast.apk"
-                apk.inputStream().use { i -> a.push(i, apk.length(), tmp) { p -> TvClient.ui { onProgress(p) } } }
-                val r = a.shell("pm install -r $tmp; rm -f $tmp", 240_000)
-                if (!r.contains("Success")) throw Adb.Failed("install", r.trim().takeLast(200))
-                a.shell(START)
-            }
+        return run(done) { send(app, addr, true) { p -> TvClient.ui { onProgress(p) } } }
+    }
+
+    /** The same on the caller's own thread; false when ADB is already at work. */
+    fun installNow(ctx: Context, addr: String, reopen: Boolean, onProgress: (Int) -> Unit): Boolean {
+        if (!busy.compareAndSet(false, true)) return false
+        try { send(ctx.applicationContext, addr, reopen, onProgress); Diag.log("adb", "TV updated"); return true } finally { busy.set(false) }
+    }
+
+    private fun send(app: Context, addr: String, reopen: Boolean, onProgress: (Int) -> Unit) {
+        val abis = open(app, addr) { }.use { a ->
+            allow(a)
+            a.shell("mkdir -p /sdcard/Download; getprop ro.product.cpu.abilist; getprop ro.product.cpu.abi").split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        }
+        val apk = (SelfUpdate.forTv(app, abis) ?: throw Adb.Failed("abi", abis.joinToString())).file
+        fun push(path: String) = open(app, addr) { }.use { a -> apk.inputStream().use { i -> a.push(i, apk.length(), path, onProgress) } }
+        val tmp = "/data/local/tmp/kurdcast.apk"
+        val file = "/sdcard/Download/KurdCast-update"
+        // ".part" until it is installed, so that the TV does not start on it at the same time
+        val inDownload = try { push("$file.part"); true } catch (e: Adb.Failed) { Diag.log("adb", "Download: ${e.message}"); push(tmp); false }
+        open(app, addr) { }.use { a ->
+            val copy = if (inDownload) "cp $file.part $tmp && " else ""
+            val keep = if (inDownload) "; mv -f $file.part $file.apk" else ""
+            val r = a.shell("${copy}pm install -r $tmp; rm -f $tmp$keep", 240_000)
+            if (!r.contains("Success")) throw Adb.Failed("install", r.trim().takeLast(200))
+            allow(a)
+            if (reopen) a.shell(START)
         }
     }
 }

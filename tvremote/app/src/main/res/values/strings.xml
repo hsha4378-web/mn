@@ -364,15 +364,21 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="auto_tv_ask">وەشانی %1$s ئامادەیە بۆ تیڤی، بەڵام ئێستا شتێک لەسەر تیڤی کراوەتەوە. ئێستا نوێی بکەمەوە؟</string>
     <string name="self_title">نوێکردنەوەی کوردکاست</string>
     <string name="self_auto">نوێکردنەوەی خۆکار</string>
-    <string name="self_auto_sub">فایلی نوێ لە Download دەدۆزێتەوە، دایدەمەزرێنێت، پاشان دەینێرێت بۆ تیڤی</string>
-    <string name="self_check">ئێستا لە Download بگەڕێ</string>
+    <string name="self_auto_sub">وەشانی نوێ لە ئینتەرنێتەوە دەهێنێت، لەسەر مۆبایل دایدەمەزرێنێت، پاشان دەینێرێت بۆ تیڤی</string>
+    <string name="self_check">ئێستا بۆ وەشانی نوێ بگەڕێ</string>
     <string name="self_perm">بۆ ئەوەی کوردکاست خۆی فایلی وەشانی نوێ لە فۆڵدەری Download بدۆزێتەوە، دەبێت ڕێگەی بینینی فایلەکانی پێ بدەیت.\n\nتەنها لە Download بۆ فایلی APK ـی کوردکاست دەگەڕێت.</string>
     <string name="self_allow">ڕێگەپێدان</string>
-    <string name="self_install_perm">وەشانێکی نوێ لە Download دۆزرایەوە. جاری یەکەم دەبێت ڕێگە بە کوردکاست بدەیت ئەپ دابمەزرێنێت. چالاکی بکە و بگەڕێوە ئێرە.</string>
+    <string name="self_install_perm">وەشانێکی نوێ ئامادەیە. جاری یەکەم دەبێت ڕێگە بە کوردکاست بدەیت ئەپ دابمەزرێنێت. چالاکی بکە و بگەڕێوە ئێرە، ئیتر خۆی نوێ دەبێتەوە.</string>
     <string name="self_found">کوردکاست %1$s دۆزرایەوە</string>
     <string name="self_installing">⬆ کوردکاست %1$s دادەمەزرێت. ئەپەکە دادەخرێت، پاشان دووبارە بیکەرەوە</string>
-    <string name="self_none">لە Download وەشانێکی نوێتر لە %1$s نەدۆزرایەوە</string>
+    <string name="self_none">وەشانێکی نوێتر لە %1$s نییە</string>
     <string name="self_error">نوێکردنەوە نەکرا: %1$s</string>
     <string name="self_done">کوردکاست بوو بە وەشانی %1$s</string>
-    <string name="self_done_text">دەستی لێبدە بۆ کردنەوەی و نوێکردنەوەی تیڤی</string>
+    <string name="self_done_text">دەستی لێبدە بۆ کردنەوەی</string>
+    <string name="self_looking">بۆ وەشانی نوێ دەگەڕێت…</string>
+    <string name="self_downloading">⬇ وەشانی نوێی کوردکاست دادەبەزێت… %1$d%%</string>
+    <string name="self_tap">دەستی لێبدە بۆ دامەزراندنی</string>
+    <string name="self_folder">لە فۆڵدەری Download ـیشدا بگەڕێ</string>
+    <string name="self_folder_on">ڕێگەی پێدراوە</string>
+    <string name="self_folder_off">پێویست نییە، تەنها ئەگەر خۆت فایلەکە دادەبەزێنیت</string>
 </resources>

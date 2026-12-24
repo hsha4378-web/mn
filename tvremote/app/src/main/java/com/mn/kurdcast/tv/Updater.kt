@@ -34,6 +34,9 @@ object Updater {
         catch (e: Exception) { try { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (x: Exception) { } }
     }
 
+    /** Started with the app closed: Android would not let a question appear, so the user gets a notification. */
+    @Volatile var background = false
+    @Volatile var backgroundName = ""
     /** The phone, while it updates itself. */
     @Volatile var onState: ((JSONObject) -> Unit)? = null
 
@@ -52,6 +55,7 @@ object Updater {
             return JSONObject().put("ok", false).put("err", "install_perm")
         }
         busy = true
+        comeBack(app)
         set("download") { it.put("pct", 0).put("ver", version) }
         Thread {
             try {
@@ -67,6 +71,19 @@ object Updater {
             }
         }.start()
         return JSONObject().put("ok", true)
+    }
+
+    /** KurdCast was on the TV's screen when the update began: the new version shows itself again (see BootReceiver). */
+    private fun comeBack(ctx: Context) { com.mn.kurdcast.Prefs(ctx).sp.edit().putBoolean("tv_back", TvHub.screen != null).commit() }
+
+    /** The TV: a newer version in its Download folder installs itself, but never over a film or a channel. */
+    fun scanDownloads(ctx: Context) {
+        val s = TvHub.screen
+        if (busy || !canInstall(ctx) || !com.mn.kurdcast.phone.SelfUpdate.canRead(ctx) || s != null && s.screenKind != com.mn.kurdcast.common.Protocol.SCREEN_HOME) return
+        val f = com.mn.kurdcast.phone.SelfUpdate.find(ctx, false) ?: return
+        com.mn.kurdcast.phone.SelfUpdate.ignore(f) // one try for each file
+        comeBack(ctx)
+        startFile(ctx, f.file)
     }
 
     /** Installs an APK that is already on this device (the phone's own update). */
@@ -129,6 +146,13 @@ object Updater {
                 @Suppress("DEPRECATION")
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                 set("confirm")
+                if (background) {
+                    background = false; busy = false; state = null
+                    val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+                    try { ctx.packageManager.packageInstaller.abandonSession(id) } catch (e: Exception) { }
+                    com.mn.kurdcast.phone.RemoteNotifier.newVersion(ctx, backgroundName)
+                    return
+                }
                 if (confirm != null) try { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { Diag.log("update", "confirm: $e") }
             }
             PackageInstaller.STATUS_SUCCESS -> { busy = false; set("done"); Diag.log("update", "installed") }

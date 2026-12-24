@@ -204,6 +204,6 @@ class TvHomeActivity : AppCompatActivity(), RemoteScreen {
     }
     override fun fillStatus(o: JSONObject) { o.put("title", getString(R.string.app_name)) }
 
-    override fun onResume() { super.onResume(); TvHub.screen = this; lastRecent = "-"; lastLists = "-"; h.post(tick) }
-    override fun onPause() { super.onPause(); if (TvHub.screen === this) TvHub.screen = null; h.removeCallbacks(tick) }
+    override fun onResume() { super.onResume(); prefs.sp.edit().putBoolean("tv_front", true).apply(); TvHub.screen = this; lastRecent = "-"; lastLists = "-"; h.post(tick) }
+    override fun onPause() { super.onPause(); prefs.sp.edit().putBoolean("tv_front", false).apply(); if (TvHub.screen === this) TvHub.screen = null; h.removeCallbacks(tick) }
 }

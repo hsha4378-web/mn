@@ -54,6 +54,7 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
     companion object {
         private val files = ConcurrentHashMap<String, Shared>()
         private var server: FileServer? = null
+        val active get() = server?.isAlive == true && files.isNotEmpty()
 
         /** Starts serving [uri]; returns the address the TV should open, or null without Wi-Fi. */
         fun share(ctx: Context, uri: Uri, nameOverride: String? = null): Pair<String, String>? {
