@@ -1,6 +1,7 @@
 // People: measured bodies moved by recorded human motion. All of them are drawn with a few calls; their bones travel in one small picture.
 import * as T from './three.module.min.js';
 import {patch,clamp,lerp} from './gfx.js';
+const SHD=.17;
 const NB=24,ROW=96,W=NB*3+3,F32=Float32Array;
 export const BN={pelvis:0,spine:1,chest:3,neck:4,head:5,ual:7,lal:8,hal:9,uar:11,lar:12,har:13,tl:14,cl:15,fl:16,bl:17,tr:18,cr:19,fr:20,br:21,gl:22,gr:23};
 /* q = a·b */
@@ -28,7 +29,7 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
 `,put='bones();{vec4 v=vec4(uLo+aP.xyz*uSc,1.);transformed=vec3(dot(r0,v),dot(r1,v),dot(r2,v));}';
     const m=patch(new T.MeshStandardMaterial({map,roughness:1,metalness:0,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true}),{key:'people',vhead:skin,vpos:'{vec4 v=vec4(uLo+aP.xyz*uSc,1.);transformed=vec3(dot(r0,v),dot(r1,v),dot(r2,v));vT=aP.w;vC=texelFetch(tB,ivec2(72+(aP.w>1.5?1:0),int(aR+.5)),0);vB=texelFetch(tB,ivec2(74,int(aR+.5)),0).x;vR=v.xyz;}',
       head:'uniform sampler2D tNm;uniform vec2 uLum;flat varying float vT,vB;flat varying vec4 vC;varying vec3 vR;vec3 nmr;float gBl=0.;',
-      color:'nmr=texture2D(tNm,vMapUv).xyz;if(vT>.5&&vC.a>0.){float l=dot(pow(diffuseColor.rgb,vec3(.4545)),vec3(.2126,.7152,.0722))/max(vT>1.5?uLum.y:uLum.x,.02);diffuseColor.rgb=mix(diffuseColor.rgb,vC.rgb*clamp(pow(l,1.7),0.,3.),vC.a);}/* stains: most on forehead, knees, elbows, hands */if(vB>.01){vec3 q=vR;float n=texture2D(tN,q.xy*.75+q.zz*vec2(.31,.17)).g*.62+texture2D(tN,q.zy*1.9+q.xx*vec2(.4,.23)).b*.38,w=.19*exp(-pow((q.y-1.61)/.09,2.))*step(0.,q.z)+.15*exp(-pow((q.y-.5)/.08,2.))+.13*smoothstep(.3,.55,abs(q.x))+.06*exp(-pow((q.y-1.2)/.15,2.)),a=1.02-pow(vB,.45)*(.19+w);gBl=smoothstep(a,a+.06,n+.12);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.0035,.005),gBl*.94);}',
+      color:'nmr=texture2D(tNm,vMapUv).xyz;/* strands: never so small a picture that its neighbours run in */if(vT>2.5){vec2 z=vec2(textureSize(map,0)),a=dFdx(vMapUv)*z,b=dFdy(vMapUv)*z;float l=.5*log2(max(max(dot(a,a),dot(b,b)),1e-6));diffuseColor=textureLod(map,vMapUv,clamp(l,0.,1.5));nmr.xy=mix(nmr.xy,vec2(.5),smoothstep(.5,2.,l));nmr.z=.6;}else if(vT>.5&&vC.a>0.){float l=dot(pow(diffuseColor.rgb,vec3(.4545)),vec3(.2126,.7152,.0722))/max(vT>1.5?uLum.y:uLum.x,.02);diffuseColor.rgb=mix(diffuseColor.rgb,vC.rgb*clamp(pow(l,1.7),0.,3.),vC.a);}/* stains: most on forehead, knees, elbows, hands */if(vB>.01){vec3 q=vR;float n=texture2D(tN,q.xy*.75+q.zz*vec2(.31,.17)).g*.62+texture2D(tN,q.zy*1.9+q.xx*vec2(.4,.23)).b*.38,w=.19*exp(-pow((q.y-1.61)/.09,2.))*step(0.,q.z)+.15*exp(-pow((q.y-.5)/.08,2.))+.13*smoothstep(.3,.55,abs(q.x))+.06*exp(-pow((q.y-1.2)/.15,2.)),a=1.02-pow(vB,.45)*(.19+w);gBl=smoothstep(a,a+.06,n+.12);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.0035,.005),gBl*.94);}',
       rough:'roughnessFactor=mix(nmr.z,.36,gBl);',
       normal:'{vec2 e=(nmr.xy*2.-1.)*vec2(1.,-1.);vec3 p=-vViewPosition,q0=dFdx(p),q1=dFdy(p);vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 a=cross(q1,normal),b=cross(normal,q0),t=a*s0.x+b*s1.x,c=a*s0.y+b*s1.y;float d=max(dot(t,t),dot(c,c)),k=d==0.?0.:inversesqrt(d);normal=normalize(t*e.x*k+c*e.y*k+normal*sqrt(max(1.-dot(e,e),.05)));}',
       emis:'#ifdef USE_ALPHATEST\n#endif'});m.userData.u=u;const base0=m.onBeforeCompile;m.onBeforeCompile=s=>{base0(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','bones();vec3 objectNormal=normalize(vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal)));')};
@@ -57,6 +58,8 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
       for(let k=0;k<NB*4;k+=4){const x0=q[I+k],y0=q[I+k+1],z0=q[I+k+2],w0=q[I+k+3],x1=q[K+k],y1=q[K+k+1],z1=q[K+k+2],w1=q[K+k+3],s=x0*x1+y0*y1+z0*z1+w0*w1<0?-b:b,X=x0*a+x1*s,Y=y0*a+y1*s,Z=z0*a+z1*s,V=w0*a+w1*s,g=X*A[k]+Y*A[k+1]+Z*A[k+2]+V*A[k+3]<0?-1:1;A[k]+=X*g;A[k+1]+=Y*g;A[k+2]+=Z*g;A[k+3]+=V*g}
       for(let k=0;k<3;k++)R[k]+=c.P[i*3+k]*a+c.P[j*3+k]*b}
     for(let k=0;k<NB*4;k+=4){const n=1/Math.hypot(A[k],A[k+1],A[k+2],A[k+3]);A[k]*=n;A[k+1]*=n;A[k+2]*=n;A[k+3]*=n}
+    /* shoulders hang: collar bones down, the arms keep their direction */
+    for(const[b,g]of[[6,-SHD],[10,SHD]])for(const[k,h]of[[b*4,g],[b*4+4,-g]]){const s=Math.sin(h/2),c=Math.cos(h/2),x=A[k],y=A[k+1],z=A[k+2],w=A[k+3];A[k]=c*x-s*y;A[k+1]=c*y+s*x;A[k+2]=c*z+s*w;A[k+3]=c*w-s*z}
     if(p.mod)p.mod(p,A,R,dt);
     /* tw: the legs go another way than the chest looks; sp: the back bends forwards (+) or backwards */
     if(p.tw){const h=p.tw/2,s=Math.sin(h),c=Math.cos(h);for(const[i,k]of[[0,s],[4,-s]]){const x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+k*z;A[i+1]=c*y+k*w;A[i+2]=c*z-k*x;A[i+3]=c*w-k*y}}

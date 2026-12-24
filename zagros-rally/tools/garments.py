@@ -182,18 +182,18 @@ def scarf(col='#1d1c22',pat='#6d6a78',size=(300,300),seed=2,loose=1,kind='plain'
         dn=sm(-.35,-.95,np.sin(ang));up=sm(.2,1,np.sin(ang));rows=[]
         for i in range(13):
             if i==0:r=np.minimum(e,S[0]+.04);z=np.full(C,zf-.24*un)+.12*un*up-.42*un*dn;c_=cy
-            elif i==1:r=np.minimum(e*1.06+.03,S[0]+.13);z=np.full(C,zf-.30*un)+.12*un*up-.40*un*dn;c_=cy
+            elif i==1:r=np.minimum(e*1.05+.085,S[0]+.17);z=np.full(C,zf-.255*un)+.12*un*up-.40*un*dn;c_=cy
             elif i<12:q=(i-2)/9;k=q*9;a_=int(min(np.floor(k),8));r=mix(S[a_],S[a_+1],k-a_)+.15;c_=mix(cys[a_],cys[a_+1],k-a_);z=np.full(C,mix(zs[0],zs[-1]-.12,q))-.05*un*dn
             else:r=np.full(C,.02);c_=cys[-1];z=np.full(C,zs[-1]-.20)
             rows.append(np.stack([np.cos(ang)*r,c_+np.sin(ang)*r,z],1))
         Q=np.concatenate(rows);R=len(rows);_,F,uv,FT=loft(R,C,lambda t,a:[0,0,0]);Q=relax(Q,F,3,.35,lock=np.concatenate([np.arange(C),np.arange((R-1)*C,R*C)]))
         W=nearw(Q,V,hi,6);lo=sm(L['chinb'][1]+.1*un,L['chinb'][1]-.6*un,Q[:,1])[:,None];W=W*(1-.35*lo);W[:,B['neck_01']]+=.35*lo[:,0]
         # the ends: from under the chin over shoulders, chest and back
-        body=np.concatenate([V[TI]+vnorm(V,TF)[TI]*.2,V[hi][V[hi][:,1]<L['chinb'][1]+.1*un]]);nb=j('neck_01');cz=nb[2]+.05;yt=L['chinb'][1]+.02*un;ys=yt+(nb[1]-1.75*loose-yt)*np.linspace(0,1,10)**1.15;cp=body[(np.abs(body[:,0])<2.2)];S2=np.stack([smooth2(support(cp,(0,cz),ang,ys[i:i+1],.12,.22),1.5)[0] for i in range(10)]);nk=S2[0].copy()
+        body=np.concatenate([V[TI]+vnorm(V,TF)[TI]*.2,V[hi][V[hi][:,1]<L['chinb'][1]+.1*un]]);nb=j('neck_01');cz=nb[2]+.05;yt=L['chinb'][1]+.02*un;ys=yt+(nb[1]-1.75*loose-yt)*np.linspace(0,1,10)**1.15;cp=body[(np.abs(body[:,0])<1.8)];S2=np.stack([smooth2(support(cp,(0,cz),ang,ys[i:i+1],.12,.22),1.5)[0] for i in range(10)]);nk=S2[0].copy()
         for i in range(1,10):S2[i]=np.maximum(S2[i],S2[i-1]*1.0)
         rows=[]
         for i in range(10):
-            q=i/9;fr=np.sin(ang);sd_=np.abs(np.cos(ang));rr=S2[i]+(.10 if i else -.04)+.05*sm(0,.2,q)+(.10*np.sin(ang*7+i*.7+seed)+.06*np.sin(ang*4-i*.5+seed*2))*sm(.1,.6,q);y=ys[i]+(1-q)**3*.34*un*sm(.55,-.1,fr)+.42*q*sd_-.65*q*q*sm(.45,1,fr)*(1+.35*np.sin(ang*3+seed))+.10*q*sm(-.6,-1,fr);rows.append(np.stack([np.cos(ang)*rr,y,cz+np.sin(ang)*rr],1))
+            q=i/9;fr=np.sin(ang);sd_=np.abs(np.cos(ang));rr=S2[i]+(.10 if i else -.04)+.05*sm(0,.2,q)+(.055*np.sin(ang*9+i*.5+seed)+.04*np.sin(ang*5-i*.4+seed*2))*sm(.1,.6,q);y=ys[i]+(1-q)**3*.34*un*sm(.55,-.1,fr)+.42*q*sd_-.65*q*q*sm(.45,1,fr)*(1+.35*np.sin(ang*3+seed))+.10*q*sm(-.6,-1,fr);rows.append(np.stack([np.cos(ang)*rr,y,cz+np.sin(ang)*rr],1))
         Q2=np.concatenate(rows);_,F2,uv2,FT2=loft(10,C,lambda t,a:[0,0,0]);F2=F2[:,::-1];FT2=FT2[:,::-1];Q2=relax(Q2,F2,2,.3);I=np.concatenate([TI,hi]);W2=nearw(Q2,V,I,8);W2[:,[B['upperarm_l'],B['upperarm_r'],B['lowerarm_l'],B['lowerarm_r']]]*=.35;W2/=W2.sum(1,keepdims=True)
         def cl(p,n,hit,hood):
             if hood:a=np.arctan2(p[...,1]-cy,p[...,0]);q=np.stack([np.cos(a)*1.2,np.sin(a)*1.2,(p[...,2]-zb)*1.3+seed],-1);H=.0045*(1-np.abs(noise(q,1.7,seed,3))*2.2)*sm(zf-.3*un,zf-1.1*un,p[...,2])+.0012*noise(p,5,seed,2)
