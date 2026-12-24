@@ -36,3 +36,4 @@ python3 $T/fix7.py $M
 python3 $T/fix8.py $M
 python3 $T/fix9.py $M
 python3 $T/fix10.py $M
+python3 $T/fix11.py $M
