@@ -30,6 +30,7 @@
 - The garden at the bazaar crossing and the bus stop (`tools/sirwan/fix6.py`, kinds garden and stop in `js/spots.js`).
 - Cars (`cars.js`): saloon, pick-up and van restyled; new are a large 4x4, a one-cab pick-up with a cage, an old saloon, a minibus, a tipper, an old orange and white taxi, a cargo tricycle and a farm tractor. All can be driven; none copies a real make.
 - Car looks (6.3.0, `cars.js`): blunter noses and tails, crisper shoulders; lamps with reflector and lenses, ribbed tail lamps, fog lamps, front plate, modelled door handles and tyre tread. Creases, bumper joints and wheel-arch lips are relief in the paint shader (`kh`, `RELIEF`), so they cost no triangles.
+- Streets and plains (6.4.0, `world.js`): greyer asphalt with mended squares, tar-filled cracks and worn paint, tracks with ruts and a green strip; ploughed ridges, spring flowers in drifts and a second, wider ring of grass (from quality "high" on). All painted in the ground and road shaders; `BUMP` turns a painted height into relief. The course of the roads and the bazaar are untouched.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
