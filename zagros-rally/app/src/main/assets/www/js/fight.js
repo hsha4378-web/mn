@@ -31,7 +31,7 @@ export class Fight{
   /* how fast the finger turns the view */
   get sens(){return this.ads?clamp(this.fov/58,.16,1)*.85:1}
   get mag_(){const q=SC[this.opt];return!!(q&&q.x)}
-  get fov(){if(!this.ads||!this.W)return 0;return this.scope?(this.W.sc?this.W.z:SC[this.opt].z)*this.zf:(this.mag_?46:42)*this.zf}
+  get fov(){if(!this.ads||!this.W)return 0;return this.scope?(this.W.sc?this.W.z:SC[this.opt].z)*this.zf:(this.mag_?46:this.opt?42:36)*this.zf}
   /* looking through a glass that magnifies */
   get scope(){return!!(this.ads&&this.W&&this.mag_&&this.ok&&this.e>.92)}
   /* the player looks where he aims */
