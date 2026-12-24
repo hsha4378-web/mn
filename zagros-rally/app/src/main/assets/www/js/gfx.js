@@ -27,10 +27,16 @@ const C=h=>new T.Color(h);
 export const THEMES=[
  {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.17,sun:4.9,env:1.75,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
  {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.74,sun:5.1,env:.98,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
- {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:.5,el:.5,sun:1.0,env:1.25,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
- {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:.8,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
- {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:-.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
+ {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:3.64,el:.5,sun:1.0,env:1.25,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
+ {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:2.6,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
+ {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:2.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];
 for(const t of THEMES){for(const k of['top','mid','hor','fog','sunC','ga','gb','leaf','cl'])t[k]=C(t[k]);t.dir=new T.Vector3(Math.sin(t.az)*Math.cos(t.el),Math.sin(t.el),-Math.cos(t.az)*Math.cos(t.el))}
+/* where the sun of a spring day stands over Sirwan (35.3° north) at hour h; x east, z south */
+export const sunAt=(h,o)=>{const H=(h-12)*Math.PI/12,a=.578,b=.816,c=.985,s=.17,k=Math.cos(H);return o.set(-c*Math.sin(H),a*s+b*c*k,-(b*s-a*c*k)).normalize()};
+sunAt(17.7,THEMES[0].dir);sunAt(10,THEMES[1].dir);
+const LOWSUN=C('#ff8d4a'),azim=d=>Math.atan2(d.x,-d.z);
+/* the light of the day: noon (k 0) and golden hour (k 1) by the height of the sun; just before it sets it turns red and weak */
+function daylight(m,k){const A=THEMES[1],B=THEMES[0];for(const q in A){const v=A[q];if(typeof v==='number')m[q]=lerp(v,B[q],k);else if(v.isColor)m[q]=(m[q]||new T.Color()).copy(v).lerp(B[q],q==='top'||q==='mid'?k*k*k:k)/* the blue stays longest overhead */}const l=1-smooth(.05,.15,m.dir.y);m.sunC.lerp(LOWSUN,l*.6);m.sun*=1-.45*l;m.exp*=1+.28*l;if(m.dir.y<.06){m.dir.y=.06;m.dir.normalize()}return m}
 
 /* uniforms shared by every patched material */
 export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},uFade:{value:1.2},
@@ -129,18 +135,28 @@ export class Gfx{
     /* one environment map per theme, made up front so that a change never stutters */
     const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(100,48,24),skyMat(1)));
     this.envs=THEMES.map(t=>{this.setU(t);return pm.fromScene(es,0,.1,1000).texture});
+    /* and three between noon and golden hour; turned with the sun */this.envA=THEMES.map(t=>azim(t.dir));this.dayE=[.25,.5,.75].map(k=>{const m={dir:sunAt(12+5.7*(.55+.45*k),new T.Vector3())};this.setU(daylight(m,k));return[pm.fromScene(es,0,.1,1000).texture,azim(m.dir)]});this.dayE.unshift([this.envs[1],this.envA[1]]);this.dayE.push([this.envs[0],this.envA[0]]);this.hr=null;this.lk={dir:new T.Vector3(),k:'day',n:''};
     this.q=1;this.scale=1;this.post();this.theme(0);
   }
   setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uSkR.value=.5949-Math.atan2(t.dir.x,-t.dir.z)*.1591549;U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGreen.value=t.gr;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
-  theme(i){const t=this.t=THEMES[i];this.ti=i;this.setU(t);this.scene.environment=this.envs[i];this.scene.fog.color.copy(t.fog);this.scene.fog.density=t.fogD;this.sun.color.copy(t.sunC);this.sun.intensity=t.sun;this.spot.intensity=t.night>.8?260:t.night>.3?90:0;this.cu.uExp.value=t.exp}
+  /* theme i as it looks now: with an hour set (hr) the dry day follows the sun */
+  src(i){if(this.hr===null||i>1)return THEMES[i];const m=this.lk;sunAt(this.hr,m.dir);const k=m.gold=1-smooth(.16,.42,m.dir.y);return daylight(m,k)}
+  env(i,d){const e=this.hr===null||i>1?[this.envs[i],this.envA[i]]:this.dayE[Math.round(this.lk.gold*4)];this.scene.environment=e[0];this.scene.environmentRotation.y=e[1]-azim(d)}
+  theme(i){const t=this.t=this.src(i);this.ti=i;this.setU(t);this.env(i,t.dir);this.scene.fog.color.copy(t.fog);this.scene.fog.density=t.fogD;this.sun.color.copy(t.sunC);this.sun.intensity=t.sun;this.spot.intensity=t.night>.8?260:t.night>.3?90:0;this.cu.uExp.value=t.exp}
   /* t in 0…1 between two themes; the reflections swap half-way */
-  blend(a,b,t){const A=THEMES[a],B=THEMES[b],m=this._m||(this._m={dir:new T.Vector3()});for(const k in A){const v=A[k];if(typeof v==='number')m[k]=lerp(v,B[k],t);else if(v.isColor)m[k]=(m[k]||new T.Color()).copy(v).lerp(B[k],t)}m.dir.copy(A.dir).lerp(B.dir,t).normalize();m.k=B.k;m.n=B.n;this.t=m;this.ti=b;this.setU(m);this.scene.environment=this.envs[t<.5?a:b];this.scene.fog.color.copy(m.fog);this.scene.fog.density=m.fogD;this.sun.color.copy(m.sunC);this.sun.intensity=m.sun;m.dip=1-.35*Math.sin(Math.PI*t)}
+  blend(a,b,t){const A=this.src(a),B=this.src(b),m=this._m||(this._m={dir:new T.Vector3()});for(const k in A){const v=A[k];if(typeof v==='number')m[k]=lerp(v,B[k],t);else if(v.isColor)m[k]=(m[k]||new T.Color()).copy(v).lerp(B[k],t)}m.dir.copy(A.dir).lerp(B.dir,t);m.dir.y=Math.max(m.dir.y,.12);m.dir.normalize();/* sun and moon change places behind the twilight */m.sun*=1-.85*4*t*(1-t)*smooth(.7,0,A.dir.dot(B.dir));m.k=B.k;m.n=B.n;this.t=m;this.ti=b;this.setU(m);this.env(t<.5?a:b,m.dir);this.scene.fog.color.copy(m.fog);this.scene.fog.density=m.fogD;this.sun.color.copy(m.sunC);this.sun.intensity=m.sun;m.dip=1-.35*Math.sin(Math.PI*t)}
   post(){
     const q=new T.PlaneGeometry(2,2),v='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,toneMapped:false});
     this.oc=new T.OrthographicCamera(-1,1,1,-1,0,1);this.quad=new T.Mesh(q);this.quad.frustumCulled=false;this.qs=new T.Scene();this.qs.add(this.quad);
     this.mB=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);float w=0.;/* a single bright point counts for little */for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2){vec3 q=texture2D(t,v+vec2(x,y)*p).rgb;${BAD('q')}q=min(max(q,vec3(0.)),vec3(12.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}c/=w;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.95,2.2,l),1.);}`);
     this.mG=mk({t:{value:null},d:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
     this.cu={t:{value:null},b1:{value:null},b2:{value:null},uExp:{value:1},uBlur:{value:0},uBloom:{value:1},uFlash:{value:0},uSat:{value:1.08},uTime:U.uTime,uAsp:{value:1},uWarm:{value:0},ao:{value:null},sh:{value:null},uAO:{value:0},uSh:{value:0},uSharp:{value:0},uPx:{value:new T.Vector2()},uSunC:U.uSunC,uFogK:{value:0}};
+    /* FXAA on the finished picture: smooths what multisampling cannot (cables, leaves, glints) */
+    this.mF=mk({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec3 m=texture2D(t,v).rgb;float M=L(m),a=L(texture2D(t,v+vec2(-.5,-.5)*p).rgb),b=L(texture2D(t,v+vec2(.5,-.5)*p).rgb),c=L(texture2D(t,v+vec2(-.5,.5)*p).rgb),e=L(texture2D(t,v+vec2(.5,.5)*p).rgb),lo=min(M,min(min(a,b),min(c,e))),hi=max(M,max(max(a,b),max(c,e)));
+ if(hi-lo<max(.045,hi*.11)){gl_FragColor=vec4(m,1.);return;}
+ vec2 d=vec2((c+e)-(a+b),(a+c)-(b+e));float k=1./(min(abs(d.x),abs(d.y))+max((a+b+c+e)*.03125,.0078));d=clamp(d*k,-6.,6.)*p;
+ vec3 q=.5*(texture2D(t,v+d*(-1./6.)).rgb+texture2D(t,v+d*(1./6.)).rgb),w=q*.5+.25*(texture2D(t,v-d*.5).rgb+texture2D(t,v+d*.5).rgb);float l=L(w);gl_FragColor=vec4(l<lo||l>hi?q:w,1.);}`);
     /* contact shadows from the depth picture, at half size */
     this.mA=mk({d:{value:null},p:{value:new T.Vector2()},k:{value:new T.Vector4()}},`uniform sampler2D d;uniform vec2 p;uniform vec4 k;
 float lz(vec2 u){float z=texture2D(d,u).r;return k.z*k.w/(k.w-z*(k.w-k.z));}/* always the middle of a pixel, or slanted walls get stripes */vec3 P(vec2 u){u=(floor(u/p)+.5)*p;float z=lz(u);return vec3((u*2.-1.)*k.xy*z,-z);}
@@ -176,8 +192,9 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
   size(w,h,dpr){
     this.w=w;this.h=h;this.dpr=dpr;const r=this.r;r.setPixelRatio(1);
     const W=Math.max(2,Math.round(w*dpr*this.scale)),H=Math.max(2,Math.round(h*dpr*this.scale));r.setSize(W,H,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.cu.uAsp.value=w/h;
-    for(const k of['rt','a1','a2','c1','c2','o1','o2','s1'])if(this[k]){this[k].dispose();this[k].depthTexture&&this[k].depthTexture.dispose();this[k]=null}
+    for(const k of['rt','a1','a2','c1','c2','o1','o2','s1','f1'])if(this[k]){this[k].dispose();this[k].depthTexture&&this[k].depthTexture.dispose();this[k]=null}
     const o={type:T.HalfFloatType,depthBuffer:false};this.rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:this.lean&&this.q>2?2:[0,2,2,4][this.q]});const hq=this.hq=this.q>1;if(hq){const dt=this.rt.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType);dt.minFilter=dt.magFilter=T.NearestFilter;const u=[W>>1||1,H>>1||1],n={type:T.HalfFloatType,depthBuffer:false};this.o1=new T.WebGLRenderTarget(...u,{...n,minFilter:T.NearestFilter,magFilter:T.NearestFilter});this.o2=new T.WebGLRenderTarget(...u,n);this.s1=new T.WebGLRenderTarget(W>>2||1,H>>2||1,n)}this.cu.uPx.value.set(1/W,1/H);this.cu.uSharp.value=[.25,.35,.45,.5][this.q];
+    if(this.rt.samples<4)this.f1=new T.WebGLRenderTarget(W,H,{depthBuffer:false});
     const a=[W>>2||1,H>>2||1],b=[W>>4||1,H>>4||1];this.a1=new T.WebGLRenderTarget(...a,o);this.a2=new T.WebGLRenderTarget(...a,o);this.c1=new T.WebGLRenderTarget(...b,o);this.c2=new T.WebGLRenderTarget(...b,o);
   }
   quality(q){this.q=q;const s=[1024,1536,2048,2048][q],m=this.sun.shadow,f=this.far,fs=f.shadow;f.visible=q>1;this.fp.x=1e9;{const b=q>2?230:150,e=fs.camera,z=q>2?2048:1024;e.left=-b;e.right=b;e.top=b;e.bottom=-b;e.updateProjectionMatrix();if(fs.mapSize.x!==z){fs.mapSize.set(z,z);if(fs.map){fs.map.dispose();fs.map=null}}}if(m.mapSize.x!==s){m.mapSize.set(s,s);if(m.map){m.map.dispose();m.map=null}}this.cu.uBloom.value=1;if(this.w)this.size(this.w,this.h,this.dpr)}
@@ -198,7 +215,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
     g(this.a1,this.a2,1,0);g(this.a2,this.a1,0,1);g(this.a1,this.c1,.5,.5);g(this.c1,this.c2,1.4,0);g(this.c2,this.c1,0,1.4);g(this.c1,this.c2,2.4,0);g(this.c2,this.c1,0,2.4);
     if(this.hq){const d=this.rt.depthTexture,c=this.cam,th=Math.tan(c.fov*Math.PI/360)/c.zoom,A=this.mA.uniforms,S=this.mS.uniforms;A.d.value=S.d.value=d;A.p.value.set(1/this.rt.width,1/this.rt.height);A.k.value.set(th*c.aspect,th,c.near,c.far);this.pass(this.mA,this.o1);this.mAB.uniforms.t.value=this.o1.texture;this.mAB.uniforms.p.value.set(1/this.o1.width,1/this.o1.height);this.pass(this.mAB,this.o2);this.cu.ao.value=this.o2.texture;this.cu.uAO.value=.92;
       const v=this._v||(this._v=new T.Vector3());v.copy(U.uSunD.value).multiplyScalar(5000).add(c.position).project(c);const e=Math.max(Math.abs(v.x),Math.abs(v.y)),k=v.z<1?(1-smooth(1,1.6,e))*U.uSunS.value:0;this.cu.uSh.value=k*(U.uNight.value>.5?.1:.42);if(k>.01){S.s.value.set(v.x*.5+.5,v.y*.5+.5);S.a.value=c.aspect;this.pass(this.mS,this.s1);this.cu.sh.value=this.s1.texture}else this.cu.uSh.value=0}else{this.cu.uAO.value=this.cu.uSh.value=0}
-    this.cu.t.value=this.rt.texture;this.cu.b1.value=this.a1.texture;this.cu.b2.value=this.c1.texture;this.pass(this.mC,null);r.shadowMap.autoUpdate=true;
+    this.cu.t.value=this.rt.texture;this.cu.b1.value=this.a1.texture;this.cu.b2.value=this.c1.texture;if(this.f1){this.pass(this.mC,this.f1);this.mF.uniforms.t.value=this.f1.texture;this.mF.uniforms.p.value.copy(this.cu.uPx.value);this.pass(this.mF,null)}else this.pass(this.mC,null);r.shadowMap.autoUpdate=true;
   }
 }
 export {T};
