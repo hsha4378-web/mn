@@ -44,3 +44,4 @@ python3 $T/fix15.py $M
 python3 $T/fix16.py $M
 python3 $T/fix17.py $M
 python3 $T/fix18.py $M
+python3 $T/fix19.py $M
