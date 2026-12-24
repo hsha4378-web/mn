@@ -82,6 +82,7 @@ class VlcPlayerActivity : BasePlayerActivity() {
         m.addOption(":http-user-agent=" + item.optString("ua").ifBlank { Protocol.DESKTOP_UA })
         headers.optString("Referer").takeIf { it.isNotBlank() }?.let { m.addOption(":http-referrer=$it") }
         m.addOption(":network-caching=2000")
+        item.optInt("quality").takeIf { it > 0 }?.let { m.addOption(":adaptive-maxheight=$it") }
         if (startMs > 0) m.addOption(":start-time=" + (startMs / 1000.0))
         m.setHWDecoderEnabled(true, false)
         p.media = m

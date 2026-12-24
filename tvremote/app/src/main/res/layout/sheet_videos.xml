@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView android:id="@+id/sheet_title" style="@style/PageTitle" android:maxLines="2" android:ellipsize="end" android:text="@string/pb_send_title" />
+        <TextView android:id="@+id/sheet_state" style="@style/PageSubtitle" android:text="@string/q_checking" />
+        <LinearLayout android:id="@+id/sheet_list" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -8,8 +8,18 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
         android:paddingHorizontal="16dp" android:paddingTop="4dp" android:paddingBottom="24dp">
 
-        <TextView style="@style/PageTitle" android:text="@string/browse_title" />
-        <TextView style="@style/PageSubtitle" android:text="@string/browse_subtitle" />
+        <!-- search the web on the phone: always first -->
+        <LinearLayout android:id="@+id/search_bar" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="4dp"
+            android:background="@drawable/bg_pill" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="6dp">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_search" app:tint="@color/accent"
+                android:contentDescription="@null" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp"
+                android:maxLines="1" android:ellipsize="end" android:text="@string/search_bar" android:textColor="@color/text2" android:textSize="15sp" />
+            <ImageView android:id="@+id/search_voice" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_mic" app:tint="@color/text"
+                android:contentDescription="@string/voice_prompt" />
+        </LinearLayout>
 
         <!-- Kurdish film sites -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
@@ -64,7 +74,6 @@
         <TextView style="@style/Section" android:text="@string/from_phone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="-4dp">
             <Button android:id="@+id/btn_file" style="@style/Tile" android:text="@string/link_file" app:icon="@drawable/ic_folder" />
-            <Button android:id="@+id/btn_phone_browser" style="@style/Tile" android:text="@string/link_phone_browser" app:icon="@drawable/ic_phone" />
         </LinearLayout>
 
         <!-- queue -->

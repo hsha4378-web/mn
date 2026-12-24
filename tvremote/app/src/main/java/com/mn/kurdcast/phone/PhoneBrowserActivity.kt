@@ -14,9 +14,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.R
@@ -25,6 +26,8 @@ import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.Site
 import com.google.android.material.snackbar.Snackbar
 import com.mn.kurdcast.common.UrlUtil
+import com.mn.kurdcast.common.VideoInfo
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.mn.kurdcast.tv.BrowserActivity
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -37,7 +40,10 @@ class PhoneBrowserActivity : AppCompatActivity() {
     private lateinit var foundBtn: Button
     private lateinit var progress: ProgressBar
     private lateinit var prefs: Prefs
-    private val found = CopyOnWriteArrayList<Pair<String, String>>() // url, referer
+    private val found = CopyOnWriteArrayList<VideoInfo.Found>()
+    /** The film's name as the page gives it. */
+    private var filmName = ""
+    private var sheet: BottomSheetDialog? = null
     private val subs = CopyOnWriteArrayList<String>()
     @Volatile private var pageUrl = ""
     /** Until this time, redirects of an address the user typed or picked are allowed anywhere. */
@@ -76,7 +82,7 @@ class PhoneBrowserActivity : AppCompatActivity() {
                     for (i in 0 until a.length()) {
                         val o = a.getJSONObject(i); val u = o.optString("u")
                         when (o.optString("k")) {
-                            "url" -> if (UrlUtil.isSniffableMedia(u)) add(u, o.optString("f", pageUrl)) else if (isSub(u)) addSub(u)
+                            "url" -> if (UrlUtil.isSniffableMedia(u)) add(u, o.optString("f", pageUrl), o.optString("n")) else if (isSub(u)) addSub(u)
                             "sub" -> addSub(u)
                         }
                     }
@@ -85,11 +91,12 @@ class PhoneBrowserActivity : AppCompatActivity() {
         }, "KCBridge")
         web.webViewClient = object : WebViewClient() {
             override fun onPageStarted(v: WebView, url: String, favicon: Bitmap?) {
-                if (UrlUtil.host(url) != UrlUtil.host(pageUrl)) { found.clear(); updateFound() }
+                if (UrlUtil.host(url) != UrlUtil.host(pageUrl)) { found.clear(); subs.clear(); updateFound() }
+                filmName = ""
                 if (NavGuard.isHomeCandidate(url, System.currentTimeMillis() < trustedUntil, homeBase, prefs.sites())) homeBase = NavGuard.baseDomain(url)
                 pageUrl = url; address.setText(url); progress.visibility = View.VISIBLE
             }
-            override fun onPageFinished(v: WebView, url: String) { progress.visibility = View.GONE; v.evaluateJavascript(BrowserActivity.JS, null); learnSite(url) }
+            override fun onPageFinished(v: WebView, url: String) { progress.visibility = View.GONE; v.evaluateJavascript(BrowserActivity.JS, null); learnSite(url); readName() }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val s = r.url.scheme
                 val u = r.url.toString()
@@ -144,8 +151,16 @@ class PhoneBrowserActivity : AppCompatActivity() {
         }
         foundBtn.setOnClickListener { showFound() }
 
+        web.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.bg))
+        findViewById<View>(R.id.btn_close).setOnClickListener { finish() }
         val start = intent.getStringExtra("url").orEmpty()
-        if (start.isNotBlank()) { address.setText(start); go() } else address.requestFocus()
+        if (start.isNotBlank()) { address.setText(start); go() } else {
+            // opened from the search bar: ready to type
+            address.requestFocus()
+            address.postDelayed({
+                androidx.core.view.WindowCompat.getInsetsController(window, address).show(androidx.core.view.WindowInsetsCompat.Type.ime())
+            }, 250)
+        }
         updateFound()
     }
 
@@ -172,6 +187,9 @@ class PhoneBrowserActivity : AppCompatActivity() {
         val u = if (t.contains('.') && !t.contains(' ')) UrlUtil.normalize(t) else "https://www.google.com/search?q=" + android.net.Uri.encode(t)
         trustedUntil = System.currentTimeMillis() + 8000
         homeBase = ""
+        androidx.core.view.WindowCompat.getInsetsController(window, address).hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+        web.requestFocus()
+        web.setBackgroundColor(android.graphics.Color.WHITE)
         web.loadUrl(u)
     }
 
@@ -197,34 +215,83 @@ class PhoneBrowserActivity : AppCompatActivity() {
         return if (web.canGoBack()) { web.goBack(); true } else false
     }
 
-    private fun add(u: String, referer: String) {
-        if (found.any { it.first == u }) return
-        found.add(u to referer)
-        runOnUiThread { updateFound() }
+    private fun add(u: String, referer: String, label: String = "") {
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            val i = found.indexOfFirst { it.url == u }
+            if (i >= 0) {
+                if (label.isNotBlank() && found[i].label.isBlank()) { found[i] = VideoInfo.Found(u, found[i].referer, label); updateFound() }
+                return@runOnUiThread
+            }
+            val f = VideoInfo.Found(u, referer, label)
+            found.add(f)
+            while (found.size > 40) found.removeAt(0)
+            val h = HashMap<String, String>()
+            headersFor(f).let { o -> o.keys().forEach { k -> h[k] = o.getString(k) } }
+            h["User-Agent"] = web.settings.userAgentString
+            VideoProbe.check(this, f, h) { if (!isDestroyed) updateFound() }
+            updateFound()
+        }
+    }
+
+    private fun headersFor(f: VideoInfo.Found) = JSONObject().also { o ->
+        if (f.referer.isNotBlank()) {
+            o.put("Referer", f.referer)
+            o.put("Origin", f.referer.substringBefore("://") + "://" + UrlUtil.host(f.referer))
+        }
+        CookieManager.getInstance().getCookie(f.url)?.let { o.put("Cookie", it) }
     }
 
     private fun updateFound() {
-        foundBtn.text = getString(R.string.pb_found, found.size)
-        foundBtn.isEnabled = found.isNotEmpty()
+        val rows = VideoList.rows(found)
+        val best = rows.firstOrNull { it.best }
+        foundBtn.text = when {
+            rows.isEmpty() -> getString(R.string.pb_none)
+            best != null -> getString(R.string.pb_found_q, VideoList.badge(best))
+            rows.any { it.state == VideoInfo.State.CHECKING } -> getString(R.string.q_checking)
+            else -> getString(R.string.pb_found)
+        }
+        foundBtn.isEnabled = rows.isNotEmpty()
+        if (sheet?.isShowing == true) fillSheet(rows)
     }
 
+    /** The name in the page: what it gives to social networks, its heading, or its title. */
+    private fun readName() {
+        web.evaluateJavascript("(function(){var m=document.querySelector('meta[property=\"og:title\"]'),h=document.querySelector('h1');return (m&&m.content)||(h&&h.innerText)||document.title||'';})()") { r ->
+            if (isDestroyed) return@evaluateJavascript
+            val t = try { org.json.JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }
+            filmName = VideoInfo.cleanTitle(t.orEmpty(), UrlUtil.host(pageUrl)).take(120)
+            if (sheet?.isShowing == true) updateFound()
+        }
+    }
+
+    private fun name() = filmName.ifBlank { VideoInfo.cleanTitle(web.title.orEmpty(), UrlUtil.host(pageUrl)) }
+
     private fun showFound() {
-        if (found.isEmpty()) return
-        val list = found.sortedByDescending { UrlUtil.mediaScore(it.first) }
-        val names = list.map { UrlUtil.mediaKind(it.first) + " · " + UrlUtil.titleOf(it.first) + "\n" + it.first.take(90) }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(R.string.pb_send_title).setItems(names) { _, w ->
-            val (u, ref) = list[w]
-            val sub = subs.lastOrNull { val l = it.lowercase(); l.contains("kur") || l.contains("ckb") || l.contains("/ku") } ?: subs.lastOrNull().orEmpty()
-            val headers = JSONObject()
-            if (ref.isNotBlank()) {
-                headers.put("Referer", ref)
-                headers.put("Origin", ref.substringBefore("://") + "://" + UrlUtil.host(ref))
-            }
-            CookieManager.getInstance().getCookie(u)?.let { headers.put("Cookie", it) }
-            sendOpen(JSONObject().put("a", "open").put("url", u).put("mode", Protocol.MODE_PLAYER)
-                .put("title", web.title.orEmpty().ifBlank { UrlUtil.titleOf(u) })
-                .put("ua", web.settings.userAgentString).put("headers", headers).put("page", pageUrl).put("sub", sub))
-        }.show()
+        if (found.isEmpty() || sheet?.isShowing == true) return
+        readName()
+        sheet = BottomSheetDialog(this).also {
+            it.setContentView(R.layout.sheet_videos)
+            it.behavior.skipCollapsed = true
+            it.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            it.show()
+        }
+        fillSheet(VideoList.rows(found))
+    }
+
+    private fun fillSheet(rows: List<VideoInfo.Row>) {
+        val d = sheet ?: return
+        val checking = rows.any { it.state == VideoInfo.State.CHECKING }
+        d.findViewById<TextView>(R.id.sheet_state)?.setText(if (checking) R.string.q_checking else R.string.q_choose)
+        VideoList.fill(d.findViewById<LinearLayout>(R.id.sheet_list) ?: return, rows, name()) { r -> d.dismiss(); play(r) }
+    }
+
+    private fun play(r: VideoInfo.Row) {
+        val u = r.found.url
+        val sub = subs.lastOrNull { val l = it.lowercase(); l.contains("kur") || l.contains("ckb") || l.contains("/ku") } ?: subs.lastOrNull().orEmpty()
+        sendOpen(JSONObject().put("a", "open").put("url", u).put("mode", Protocol.MODE_PLAYER)
+            .put("title", name().ifBlank { UrlUtil.titleOf(u) }).put("quality", r.maxHeight)
+            .put("ua", web.settings.userAgentString).put("headers", headersFor(r.found)).put("page", pageUrl).put("sub", sub))
     }
 
     private fun sendOpen(o: JSONObject) {
@@ -239,5 +306,5 @@ class PhoneBrowserActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { if (!smartBack()) @Suppress("DEPRECATION") super.onBackPressed() }
 
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
+    override fun onDestroy() { sheet?.dismiss(); web.destroy(); super.onDestroy() }
 }

@@ -103,7 +103,6 @@
     <string name="link_sub">لینکی ژێرنووس (srt / vtt)</string>
     <string name="link_desktop">وەک کۆمپیوتەر خۆی بناسێنێت</string>
     <string name="link_file">📁 ڤیدیۆ لە مۆبایل</string>
-    <string name="link_phone_browser">🔎 گەڕان لە مۆبایل</string>
     <string name="link_empty">هیچ لینکێک نییە</string>
     <string name="link_no_clip">لە کلیپبۆردەکەدا لینک نییە</string>
     <string name="link_sent">نێردرا بۆ تیڤی ✓</string>
@@ -130,7 +129,7 @@
     <string name="w_cursor_hide">شاردنەوەی ماوس</string>
     <string name="w_cursor_show">پیشاندانی ماوس</string>
     <string name="w_fullscreen">پڕ بە شاشە</string>
-    <string name="found_title">🎬 ڤیدیۆ دۆزراوەکان (%1$d): لێیان بدە بۆ لێدان بە پلەیەری باشتر</string>
+    <string name="found_title">🎬 ڤیدیۆکان (%1$d): کوالیتییەک هەڵبژێرە</string>
     <string name="found_none_browser">ڤیدیۆ دۆزراوەکان لێرە دەردەکەون کاتێک ماڵپەڕێک لە وێبگەڕی تیڤی کراوەتەوە</string>
 
     <!-- apps -->
@@ -158,8 +157,8 @@
     <!-- phone browser -->
     <string name="pb_hint">ناونیشانی ماڵپەڕ یان گەڕان</string>
     <string name="pb_page_tv">🌐 ئەم لاپەڕەیە لە تیڤی</string>
-    <string name="pb_found">🎬 ناردنی ڤیدیۆ (%1$d)</string>
-    <string name="pb_send_title">کام ڤیدیۆ بنێردرێت بۆ تیڤی؟</string>
+    <string name="pb_found">🎬 ڤیدیۆکان</string>
+    <string name="pb_send_title">کوالیتییەک هەڵبژێرە</string>
 
     <!-- errors -->
     <string name="err_accessibility">ئەمە پێویستی بە «کۆنترۆڵی تەواو (Accessibility)» ـە لەسەر تیڤییەکە</string>
@@ -296,8 +295,6 @@
     <string name="q_channels">کەناڵەکان</string>
     <string name="q_apps">ئەپەکان</string>
     <string name="q_keyboard">کیبۆرد</string>
-    <string name="browse_title">گەڕان و ناردن</string>
-    <string name="browse_subtitle">ماڵپەڕە کوردییەکان، لینک و لیستەکانت</string>
     <string name="send_link">ناردنی لینک</string>
     <string name="from_phone">لە مۆبایلەوە</string>
     <string name="player_title">لێدەر</string>
@@ -381,4 +378,22 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="self_folder">لە فۆڵدەری Download ـیشدا بگەڕێ</string>
     <string name="self_folder_on">ڕێگەی پێدراوە</string>
     <string name="self_folder_off">پێویست نییە، تەنها ئەگەر خۆت فایلەکە دادەبەزێنیت</string>
+    <string name="search_bar">گەڕان لە وێب یان ناونیشانی ماڵپەڕ</string>
+    <string name="pb_none">ڤیدیۆ نەدۆزراوەتەوە</string>
+    <string name="pb_found_q">🎬 ناردن بۆ تیڤی · %1$s</string>
+    <string name="q_4k">4K · زۆر بەرز</string>
+    <string name="q_2k">2K · زۆر بەرز</string>
+    <string name="q_1080">Full HD · زۆر باش</string>
+    <string name="q_720">HD · باش</string>
+    <string name="q_480">SD · مامناوەند</string>
+    <string name="q_low">کوالیتی نزم</string>
+    <string name="q_unknown">کوالیتی نەزانراو</string>
+    <string name="q_auto">خۆکار: بەپێی خێرایی ئینتەرنێت</string>
+    <string name="q_checking">کوالیتی دەپشکنرێت…</string>
+    <string name="q_choose">دەستی لێبدە، لەسەر تیڤی لێدەدرێت</string>
+    <string name="q_broken">کار ناکات</string>
+    <string name="q_live">ڕاستەوخۆ</string>
+    <string name="q_source">سەرچاوەی %1$d</string>
+    <string name="q_best">★ پێشنیارکراو</string>
+    <string name="q_short">کورتە: لەوانەیە ڕیکلام یان ترەیلەر بێت</string>
 </resources>

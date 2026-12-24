@@ -97,7 +97,6 @@
     <string name="link_sub">Subtitle link (srt / vtt)</string>
     <string name="link_desktop">Identify as a desktop computer</string>
     <string name="link_file">📁 Video from phone</string>
-    <string name="link_phone_browser">🔎 Browse on phone</string>
     <string name="link_empty">No link</string>
     <string name="link_no_clip">No link on the clipboard</string>
     <string name="link_sent">Sent to the TV ✓</string>
@@ -123,7 +122,7 @@
     <string name="w_cursor_hide">Hide pointer</string>
     <string name="w_cursor_show">Show pointer</string>
     <string name="w_fullscreen">Full screen</string>
-    <string name="found_title">🎬 Found videos (%1$d): tap to play in the better player</string>
+    <string name="found_title">🎬 Videos (%1$d): choose a quality</string>
     <string name="found_none_browser">Videos found on a page appear here while the TV browser is open</string>
 
     <string name="apps_title">TV apps: tap to open</string>
@@ -147,8 +146,8 @@
 
     <string name="pb_hint">Website address or search</string>
     <string name="pb_page_tv">🌐 This page on TV</string>
-    <string name="pb_found">🎬 Send video (%1$d)</string>
-    <string name="pb_send_title">Which video should go to the TV?</string>
+    <string name="pb_found">🎬 Videos</string>
+    <string name="pb_send_title">Choose a quality</string>
 
     <string name="err_accessibility">This needs «Full control (Accessibility)» on the TV</string>
     <string name="err_background">The TV does not allow opening from the background. Open KurdCast on the TV once, or turn on Accessibility</string>
@@ -284,8 +283,6 @@
     <string name="q_channels">Channels</string>
     <string name="q_apps">Apps</string>
     <string name="q_keyboard">Keyboard</string>
-    <string name="browse_title">Browse &amp; send</string>
-    <string name="browse_subtitle">Kurdish sites, links and your lists</string>
     <string name="send_link">Send a link</string>
     <string name="from_phone">From phone</string>
     <string name="player_title">Player</string>
@@ -369,4 +366,22 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="self_folder">Look in the Download folder too</string>
     <string name="self_folder_on">Allowed</string>
     <string name="self_folder_off">Not needed, only if you download the file yourself</string>
+    <string name="search_bar">Search the web or type a site</string>
+    <string name="pb_none">No video found yet</string>
+    <string name="pb_found_q">🎬 Send to TV · %1$s</string>
+    <string name="q_4k">4K · highest</string>
+    <string name="q_2k">2K · very high</string>
+    <string name="q_1080">Full HD · very good</string>
+    <string name="q_720">HD · good</string>
+    <string name="q_480">SD · medium</string>
+    <string name="q_low">Low quality</string>
+    <string name="q_unknown">Unknown quality</string>
+    <string name="q_auto">Automatic: follows the internet speed</string>
+    <string name="q_checking">Checking quality…</string>
+    <string name="q_choose">Tap one to play it on the TV</string>
+    <string name="q_broken">Does not work</string>
+    <string name="q_live">Live</string>
+    <string name="q_source">Source %1$d</string>
+    <string name="q_best">★ Suggested</string>
+    <string name="q_short">Short: may be an ad or trailer</string>
 </resources>

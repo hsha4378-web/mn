@@ -180,6 +180,7 @@ object TvHub {
             .putExtra("referer", cmd.optString("referer")).putExtra("ua", cmd.optString("ua"))
             .putExtra("sub", cmd.optString("sub")).putExtra("start", cmd.optLong("start", 0))
             .putExtra("page", cmd.optString("page")).putExtra("ch", cmd.optInt("ch", -1))
+            .putExtra("quality", cmd.optInt("quality", 0))
             .putExtra("autoplay", cmd.optBoolean("autoplay")).putExtra("fromBrowser", cmd.optBoolean("fromBrowser"))
             .putExtra("headers", cmd.optJSONObject("headers")?.toString() ?: "")
         if (cmd.optInt("ch", -1) < 0 && !cmd.optBoolean("dial")) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)

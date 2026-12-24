@@ -45,6 +45,7 @@ import com.mn.kurdcast.common.M3u
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.UrlUtil
+import com.mn.kurdcast.common.VideoInfo
 import com.mn.kurdcast.tv.TvHomeActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -922,8 +923,9 @@ class RemoteActivity : AppCompatActivity() {
         val adv = findViewById<CheckBox>(R.id.adv_toggle)
         adv.setOnCheckedChangeListener { _, c -> findViewById<View>(R.id.adv_box).visibility = if (c) View.VISIBLE else View.GONE }
         findViewById<View>(R.id.btn_file).setOnClickListener { pickVideo.launch("video/*") }
-        findViewById<View>(R.id.btn_phone_browser).setOnClickListener {
-            startActivity(Intent(this, PhoneBrowserActivity::class.java).putExtra("url", input.text.toString()))
+        findViewById<View>(R.id.search_bar).setOnClickListener { buzz(it); startActivity(Intent(this, PhoneBrowserActivity::class.java)) }
+        findViewById<View>(R.id.search_voice).setOnClickListener {
+            buzz(it); listen { t -> startActivity(Intent(this, PhoneBrowserActivity::class.java).putExtra("url", t)) }
         }
         findViewById<View>(R.id.btn_clear_history).setOnClickListener { prefs.saveList("history", emptyList()); renderLists() }
         input.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_GO) { openLink(Protocol.MODE_AUTO); true } else false }
@@ -1039,17 +1041,16 @@ class RemoteActivity : AppCompatActivity() {
         if (sig == lastMediaSig) return
         lastMediaSig = sig
         val box = findViewById<LinearLayout>(R.id.found_list)
-        box.removeAllViews()
-        val n = arr?.length() ?: 0
-        findViewById<TextView>(R.id.found_title).text = if (browser) getString(R.string.found_title, n) else getString(R.string.found_none_browser)
-        for (i in n - 1 downTo 0) {
-            val o = arr!!.getJSONObject(i)
-            val row = LayoutInflater.from(this).inflate(R.layout.item_link, box, false)
-            row.findViewById<TextView>(R.id.title).text = o.optString("kind") + " · " + UrlUtil.titleOf(o.optString("url"))
-            row.findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_play)
-            row.findViewById<TextView>(R.id.subtitle).text = o.optString("url")
-            row.setOnClickListener { send(web("play").put("i", i)) }
-            box.addView(row)
+        val found = List(arr?.length() ?: 0) { i -> arr!!.getJSONObject(i).let { VideoInfo.Found(it.optString("url"), it.optString("referer")) } }
+        for (f in found) {
+            val headers = hashMapOf("User-Agent" to Protocol.DESKTOP_UA)
+            if (f.referer.isNotBlank()) { headers["Referer"] = f.referer; headers["Origin"] = f.referer.substringBefore("://") + "://" + UrlUtil.host(f.referer) }
+            VideoProbe.check(this, f, headers) { if (!isDestroyed && lastMediaSig == sig) { lastMediaSig = ""; renderFound(arr, browser) } }
+        }
+        val rows = VideoList.rows(found)
+        findViewById<TextView>(R.id.found_title).text = if (browser) getString(R.string.found_title, rows.count { !it.auto }) else getString(R.string.found_none_browser)
+        VideoList.fill(box, rows, VideoInfo.cleanTitle(status.optString("title"), UrlUtil.host(status.optString("url")))) { r ->
+            send(web("play").put("i", found.indexOfFirst { it.url == r.found.url }).put("url", r.found.url).put("quality", r.maxHeight))
         }
     }
 

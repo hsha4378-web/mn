@@ -69,6 +69,9 @@ class PlayerActivity : BasePlayerActivity() {
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)))
             .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)
             .build()
+        // the quality chosen on the phone, from a stream that has several
+        val lines = item.optInt("quality")
+        if (lines > 0) p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, lines).setMinVideoSize(0, lines - 8).build()
         player = p
         view.player = p
         view.resizeMode = resizeModes[resize]

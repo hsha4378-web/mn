@@ -382,7 +382,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         }
     }
 
-    private fun playNative(u: String, referer: String) {
+    private fun playNative(u: String, referer: String, quality: Int = 0) {
         val headers = JSONObject()
         if (referer.isNotBlank()) {
             headers.put("Referer", referer)
@@ -392,7 +392,7 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
         Diag.log("browser", "play natively " + UrlUtil.mediaKind(u))
         TvHub.open(JSONObject().put("url", u).put("title", pageTitle.ifBlank { UrlUtil.titleOf(u) })
             .put("mode", Protocol.MODE_PLAYER).put("ua", web.settings.userAgentString)
-            .put("headers", headers).put("page", pageUrl).put("sub", bestSub()).put("fromBrowser", true))
+            .put("headers", headers).put("page", pageUrl).put("sub", bestSub()).put("fromBrowser", true).put("quality", quality))
     }
 
     private fun showOsd(text: String) {
@@ -491,8 +491,8 @@ class BrowserActivity : AppCompatActivity(), RemoteScreen {
                 "zoomout" -> web.zoomOut()
                 "top" -> web.scrollTo(0, 0)
                 "play" -> {
-                    val f = found.getOrNull(cmd.optInt("i", found.size - 1)) ?: return false
-                    playNative(f.url, f.referer)
+                    val f = found.firstOrNull { it.url == cmd.optString("url") } ?: found.getOrNull(cmd.optInt("i", found.size - 1)) ?: return false
+                    playNative(f.url, f.referer, cmd.optInt("quality"))
                 }
                 "fullscreen" -> if (filled || customView != null) goBack() else {
                     filled = true; cursorOn = false; cursor.visibility = View.GONE
@@ -622,8 +622,9 @@ window.__kc=function(c){apply(c);relay(c);};
 window.addEventListener('message',function(e){if(e.data&&e.data.__kcUp){var fr=document.querySelectorAll('iframe');for(var i=0;i<fr.length;i++)if(fr[i].contentWindow===e.source)fill(fr[i]);return;}if(e.data&&e.data.__kc){apply(e.data.__kc);relay(e.data.__kc);}});
 function scan(){if(!window.KCBridge)return;try{var out=[],i;
 var tr=document.querySelectorAll('track[src]');for(i=0;i<tr.length;i++)out.push({k:'sub',u:tr[i].src});
+var sr=document.querySelectorAll('video source[src]');for(i=0;i<sr.length;i++){var e=sr[i];out.push({k:'url',u:e.src,f:location.href,n:e.getAttribute('label')||e.getAttribute('title')||e.getAttribute('size')||e.getAttribute('res')||''});}
 var html=document.documentElement.innerHTML;if(html.length<3000000){var re=/https?:(?:\\?\/){2}[^"'\s<>()]+?\.(?:m3u8|mp4|mkv|vtt|srt)(?:\?[^"'\s<>()]*)?/gi,m,n=0;while((m=re.exec(html))&&n<40){out.push({k:'url',u:m[0].replace(/\\\//g,'/'),f:location.href});n++;}}
-try{if(window.jwplayer){var it=jwplayer().getPlaylistItem();if(it&&it.file)out.push({k:'url',u:it.file,f:location.href});if(it&&it.tracks)for(i=0;i<it.tracks.length;i++){var t=it.tracks[i];if(t.file&&(t.kind=='captions'||t.kind=='subtitles'))out.push({k:'sub',u:t.file});}}}catch(e){}
+try{if(window.jwplayer){var it=jwplayer().getPlaylistItem();if(it&&it.file)out.push({k:'url',u:it.file,f:location.href});if(it&&it.sources)for(i=0;i<it.sources.length;i++){var q=it.sources[i];if(q.file)out.push({k:'url',u:new URL(q.file,location.href).href,f:location.href,n:q.label||''});}if(it&&it.tracks)for(i=0;i<it.tracks.length;i++){var t=it.tracks[i];if(t.file&&(t.kind=='captions'||t.kind=='subtitles'))out.push({k:'sub',u:t.file});}}}catch(e){}
 if(window.top===window){var eps=[],as=document.querySelectorAll('a[href]'),rx=/(episode|\bep\s*\d|ئەڵقە|ئەلقە|ئه‌ڵقه‌|الحلقة|حلقة|بەشی|part\s*\d|xelek)/i;for(i=0;i<as.length&&eps.length<300;i++){var a=as[i],tx=(a.textContent||'').trim().replace(/\s+/g,' ').slice(0,80);var hu=a.href;try{hu=decodeURIComponent(hu);}catch(x){}if((rx.test(tx)||rx.test(hu))&&a.href.indexOf('http')==0)eps.push({t:tx||a.href,u:a.href});}out.push({k:'eps',l:eps});}
 KCBridge.scan(JSON.stringify(out));}catch(e){}}
 setTimeout(scan,1500);setInterval(scan,5000);

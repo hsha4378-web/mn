@@ -113,6 +113,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         item = JSONObject()
         for (k in listOf("url", "title", "mode", "ua", "sub", "page", "referer")) item.put(k, i.getStringExtra(k).orEmpty())
         item.put("ch", i.getIntExtra("ch", -1))
+        item.put("quality", i.getIntExtra("quality", 0))
         item.put("fromBrowser", i.getBooleanExtra("fromBrowser", false))
         if (item.optString("title").isBlank()) item.put("title", UrlUtil.titleOf(url))
         headers = try { JSONObject(i.getStringExtra("headers").orEmpty().ifBlank { "{}" }) } catch (e: Exception) { JSONObject() }
@@ -263,6 +264,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         if (cls == javaClass) return
         val i = Intent(this, cls)
         for (k in listOf("url", "title", "mode", "ua", "sub", "page")) i.putExtra(k, item.optString(k))
+        i.putExtra("quality", item.optInt("quality"))
         i.putExtra("ch", item.optInt("ch", -1)).putExtra("headers", headers.toString()).putExtra("start", position.coerceAtLeast(1)).putExtra("fromBrowser", item.optBoolean("fromBrowser"))
         startActivity(i)
         finish()
