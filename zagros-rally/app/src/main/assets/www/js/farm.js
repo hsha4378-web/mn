@@ -11,7 +11,7 @@ const CROP={wheat:{n:'گەنم',cost:20,kg:800,pay:.6,grow:80,h:.95,c0:'#5f8f2c'
 const LAND2=500,MANURE=30,SPRAY=20,PICKS=20,APIECE=12,REGROW=480e3;
 /* prices go up and down every ten minutes */
 const price=k=>{const c=k==='gran'?GRAN:CROP[k]||GOODS[k];let h=Math.floor(Date.now()/6e5)*31+k.length*7+k.charCodeAt(0);h=Math.imul(h^h>>>13,1274126177)>>>0;return c.pay*(.8+(h%41)/100)},nameOf=k=>k==='gran'?GRAN.n:(CROP[k]||GOODS[k]).n;
-const HALF=1.95,FAST=8,ENOUGH=.86,REST=600e3,NB=120,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const HALF=1.95,FAST=8,ENOUGH=.86,REST=600e3,/* what the neighbours pay, and how far they must trust the player */NB={n1:[120,0],n2:[140,40],n3:[170,60]},FULL=.97,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* steps of the own field */
 const PLOUGH=0,CHOOSE=1,SOW=2,DRY=3,GROW=4,THIRST=5,GROW2=6,RIPE=7;
 const TOOL={[PLOUGH]:'plough',[SOW]:'seeder',[RIPE]:'reaper'},DOING={[PLOUGH]:'جووتکردن',[SOW]:'تۆوکردن',[RIPE]:'دروێنە'};
@@ -43,7 +43,7 @@ class Field{
   step(st){this.o.st=st;this.g.fill(0);this.c=0;delete this.o.g;this.look=1}
   dist(x,z){return Math.hypot(Math.max(0,Math.abs(x-this.x)-this.w/2),Math.max(0,Math.abs(z-this.z)-this.l/2))}
   /* the squares under a bar of 2 × HALF m at x, z across the direction of travel; returns how many are new */
-  work(x,z,fx,fz){let n=0;const R=3;for(let j=Math.max(0,Math.floor(z-this.Z)-R);j<=Math.min(this.l-1,Math.floor(z-this.Z)+R);j++)for(let i=Math.max(0,Math.floor(x-this.X)-R);i<=Math.min(this.w-1,Math.floor(x-this.X)+R);i++){const k=j*this.w+i;if(this.g[k])continue;const ex=this.X+i+.5-x,ez=this.Z+j+.5-z;if(Math.abs(ex*fx+ez*fz)<.8&&Math.abs(-ex*fz+ez*fx)<HALF+.2){this.g[k]=1;n++;if(this.crop&&this.o.st===RIPE)this.cut(k)}}this.c+=n;if(n)this.paint();return n}
+  work(x,z,fx,fz,hf=HALF){let n=0;const R=3;for(let j=Math.max(0,Math.floor(z-this.Z)-R);j<=Math.min(this.l-1,Math.floor(z-this.Z)+R);j++)for(let i=Math.max(0,Math.floor(x-this.X)-R);i<=Math.min(this.w-1,Math.floor(x-this.X)+R);i++){const k=j*this.w+i;if(this.g[k])continue;const ex=this.X+i+.5-x,ez=this.Z+j+.5-z;if(Math.abs(ex*fx+ez*fz)<.8&&Math.abs(-ex*fz+ez*fx)<hf+.2){this.g[k]=1;n++;if(this.crop&&this.o.st===RIPE)this.cut(k)}}this.c+=n;if(n)this.paint();return n}
   /* ── on the screen ── */
   show(){if(this.m)return;const N=[this.w,this.l],sx=N[0]+2,sz=N[1]+2,g=new T.PlaneGeometry(sx,sz,sx,sz).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+this.x,z=p.getZ(i)+this.z;p.setXYZ(i,x,this.h.ground(x,z)+.05,z)}g.computeVertexNormals();
     this.d=new Uint8Array(this.n*4);const t=this.t=new T.DataTexture(this.d,this.w,this.l);t.magFilter=t.minFilter=T.LinearFilter;
@@ -73,6 +73,7 @@ export class Farm{
   open(map){if(map===this.map)return;this.shut();this.map=map;const p=PLACE[map];this.D=p||null;if(!p)return;const S=this.h.S;S.farm=S.farm||{};for(const d of p.F){const f=new Field(d,this.h);f.load(S.farm[f.id]=S.farm[f.id]||{st:0});this.F.push(f)}}
   shut(){this.keep();for(const f of this.F)f.hide();this.F=[];this.hang(null);this.ui('',[])}
   keep(){for(const f of this.F)f.keep()}
+  price(k){return price(k)}
   get own(){return this.F.find(f=>f.own)}
   get(id){return this.F.find(f=>f.id===id)||this.own}
   /* no wild grass on a field */
@@ -85,38 +86,44 @@ export class Farm{
   /* the tractor waits at the edge of the field nearest to x, z, looking in */
   bring(f,x,z){if(f.w>f.l){const q=x<f.x?-1:1;this.h.mount(f.x+q*(f.w/2+3.5),clamp(z,f.Z+3,f.Z+f.l-3),q<0?-Math.PI/2:Math.PI/2)}else{const s=z<f.z?-1:1;this.h.mount(clamp(x,f.X+3,f.X+f.w-3),f.z+s*(f.l/2+3.5),s<0?Math.PI:0)}}
   /* what the farm panel shows: [id, title, state, ...buttons] */
-  list(){const S=this.h.S.farm,ku=this.h.ku,L=[];if(!this.D)return L;for(const f of this.F){const s=f.o.st;if(f.own){const t=f.id==='own'?'کێڵگەی یەکەم':'کێڵگەی دووەم';L.push([f.id,t,!f.mine?'هێشتا نەکڕدراوە · '+ku(LAND2):s===CHOOSE?'جووت کراوە، تۆو هەڵبژێرە':s===DRY||s===THIRST?CROP[f.o.k].n+' · ئاوی دەوێت':s===GROW||s===GROW2?CROP[f.o.k].n+' · گەشە دەکات '+fa(f.grown()*100)+'٪':s===RIPE?CROP[f.o.k].n+' · پێگەیشتووە، کاتی دروێنەیە':DOING[s]+' '+fa(Math.min(100,f.c/f.n*100/ENOUGH))+'٪'])}else L.push([f.id,'زەویی دراوسێ '+fa(f.id.slice(1)),s?'جووت کراوە':'جووتکردن · '+ku(NB)])}
+  /* ── work for a neighbour: how much is ploughed, how straight; handed over or left ── */
+  cover(f){return Math.min(1,f.c/f.n/FULL)}
+  neat(f){const j=f.o.j;return j&&j.a>2?clamp(j.s/j.a*1.15,0,1):1}
+  no(f){return this.h.cr.shut(f.id,NB[f.id][1])}
+  settle(f,left){const o=f.o,c=this.cover(f),n=this.neat(f);delete o.j;this.h.cr.finish('farm',c*(.8+.2*n),NB[f.id][0],{who:'زەویی دراوسێ '+fa(f.id.slice(1)),id:f.id,left:left||c<.5,parts:[['زەویی کێڵراو',c],['ڕێکیی هێڵەکان',n]]});if(c>=.9){f.step(1);o.t=Date.now()}else o.w=1;this.keep();this.h.save()}
+  list(){const h_=this.h;const S=this.h.S.farm,ku=this.h.ku,L=[];if(!this.D)return L;for(const f of this.F){const s=f.o.st;if(f.own){const t=f.id==='own'?'کێڵگەی یەکەم':'کێڵگەی دووەم';L.push([f.id,t,!f.mine?'هێشتا نەکڕدراوە · '+ku(LAND2):s===CHOOSE?'جووت کراوە، تۆو هەڵبژێرە':s===DRY||s===THIRST?CROP[f.o.k].n+' · ئاوی دەوێت':s===GROW||s===GROW2?CROP[f.o.k].n+' · گەشە دەکات '+fa(f.grown()*100)+'٪':s===RIPE?CROP[f.o.k].n+' · پێگەیشتووە، کاتی دروێنەیە':DOING[s]+' '+fa(Math.min(100,f.c/f.n*100/ENOUGH))+'٪'])}else L.push([f.id,'زەویی دراوسێ '+fa(f.id.slice(1)),s?'جووت کراوە':this.no(f)||(f.o.j?'دەستت پێ کردووە '+fa(this.cover(f)*100)+'٪ · ':'جووتکردن · ')+ku(h_.cr.fee('farm',NB[f.id][0]))])}
     L.push(['garden','باخی هەنارەکەمان',this.left()?'هەنار پێگەیشتووە، بە پێ لێی بکەرەوە':'هەنارەکان گەشە دەکەن']);L.push(['market','بازاڕ',S.load?Object.keys(S.load.i||{}).map(k=>nameOf(k)+' '+fa(S.load.i[k])).join('، ')+' · '+ku(this.worth(S.load)):'نرخی ١٠٠ کیلۆ: '+Object.keys(CROP).concat('gran').map(k=>nameOf(k)+' '+fa(price(k)*100)).join(' · ')]);return L}
   /* the family's pomegranates: picked by hand, one tree after the other */
   left(){const S=this.h.S.farm;if(S.gt&&Date.now()-S.gt>REGROW){S.gt=0;S.gp=[]}return PICKS-(S.gp||[]).length/2}
   pick_(){const S=this.h.S.farm,m=this.me,P=S.gp||(S.gp=[]);if(this.left()<=0)return null;for(let i=0;i<P.length;i+=2)if(Math.hypot(P[i]-m.x,P[i+1]-m.z)<4)return false;return true}
-  do(k){if(k.startsWith('r:')){this.h.more(k);return}const f=this.f,h=this.h,L=h.S.farm.load;
-    if(k==='gran'){if(!this.pick_())return;const S=h.S.farm;S.gp.push(+this.me.x.toFixed(1),+this.me.z.toFixed(1));this.put('gran',APIECE);h.sfx('step');h.sfx('coin');if(this.left()<=0)S.gt=Date.now();h.toast('+'+fa(APIECE)+' کیلۆ هەنار',this.left()>0?'بڕۆ بۆ دارێکی تر':'هەموویت لێکردەوە، بیبە بۆ بازاڕ');h.save();return}if(k==='market'){if(L)h.nav(this.D.market);return}if(!f)return;const o=f.o;
+  do(k){if(k==='finish'){const f=this.f;if(f&&!f.own&&f.o.j){if(this.cover(f)<.9&&!(this.t-this.sure<5)){this.sure=this.t;this.h.toast('هێشتا '+fa(100-this.cover(f)*100)+'٪ی ماوە','بۆ جێهێشتن جارێکی تر دایبگرە');return}this.sure=-9;this.settle(f)}return}if(k.startsWith('r:')||k.startsWith('c:')){this.h.more(k);return}const f=this.f,h=this.h,L=h.S.farm.load;
+    if(k==='gran'){if(!this.pick_())return;const S=h.S.farm;S.gp.push(+this.me.x.toFixed(1),+this.me.z.toFixed(1));this.put('gran',APIECE);h.cr.count('gran',APIECE);h.sfx('step');h.sfx('coin');if(this.left()<=0)S.gt=Date.now();h.toast('+'+fa(APIECE)+' کیلۆ هەنار',this.left()>0?'بڕۆ بۆ دارێکی تر':'هەموویت لێکردەوە، بیبە بۆ بازاڕ');h.save();return}if(k==='market'){if(L)h.nav(this.D.market);return}if(!f)return;const o=f.o;
     if(k==='tractor'){this.bring(f,this.me.x,this.me.z);return}
     if(k==='buy'){if(!f.own||f.mine)return;if(!h.pay(LAND2)){h.sfx('no');return}o.b=1;h.save();h.toast('پیرۆزە! کێڵگەی دووەمت کڕی','ئێستا جووتی بکە');return}
     if(k==='manure'&&!o.fz){if(!h.pay(MANURE)){h.sfx('no');return}o.fz=1;h.save();h.toast('پەین درا','بەرهەم زیاد دەکات');return}
     if(k==='spray'&&o.wd){if(!h.pay(SPRAY)){h.sfx('no');return}o.wd=0;h.save();h.toast('دەرمان درا','گژوگیاکە نەما');return}
     if(CROP[k]&&o.st===CHOOSE){if(!h.pay(CROP[k].cost)){h.sfx('no');return}o.k=k;f.step(SOW);h.save();h.toast(CROP[k].n,'بە تراکتۆرەکە تۆوەکە بچێنە')}
     else if(k==='water'&&(o.st===DRY||o.st===THIRST)&&!f.pour){f.pour=.01;h.sfx('tap')}}
-  done(f){const o=f.o,h=this.h,S=h.S;h.sfx('check');if(!f.own){f.step(1);o.t=Date.now();h.earn(NB);h.toast('دەستخۆش! زەوییەکەی جووت کرد','+'+h.ku(NB));return}
+  done(f){const o=f.o,h=this.h,S=h.S;h.sfx('check');if(!f.own){this.settle(f);return}
     if(o.st===PLOUGH){f.step(CHOOSE);h.toast('زەوییەکە جووت کرا','تۆوێک هەڵبژێرە')}else if(o.st===SOW){f.step(DRY);h.toast('تۆوەکە چێنرا','ئێستا ئاوی بدە')}
-    else if(o.st===RIPE){const C=CROP[o.k],kg=Math.round(C.kg*(o.fz?1.3:1)*(o.wd?.7:1)/10)*10;this.put(o.k,kg);f.step(PLOUGH);delete o.k;delete o.fz;delete o.wd;f.wet=0;f.bare();h.toast(fa(kg)+' کیلۆ '+C.n,'بیبە بۆ بازاڕ و بیفرۆشە')}h.save()}
+    else if(o.st===RIPE){const C=CROP[o.k],kg=Math.round(C.kg*(o.fz?1.3:1)*(o.wd?.7:1)/10)*10;this.put(o.k,kg);h.cr.xp('farm',25);h.cr.count('crop',1);f.step(PLOUGH);delete o.k;delete o.fz;delete o.wd;f.wet=0;f.bare();h.toast(fa(kg)+' کیلۆ '+C.n,'بیبە بۆ بازاڕ و بیفرۆشە')}h.save()}
   /* growing goes on wherever the player is */
-  clock(dt){for(const f of this.F){const o=f.o,n=Date.now();if(!f.own){if(o.st&&!(n-o.t<REST))f.step(0);continue}
+  clock(dt){for(const f of this.F){const o=f.o,n=Date.now();if(!f.own){if(o.st&&!(n-o.t<REST))f.step(0);/* a badly done field stays as it was left until the neighbour has calmed down */if(o.w&&!this.h.cr.shut(f.id)){delete o.w;f.step(0)}
+      if(o.j&&this.me){if(f.dist(this.me.x,this.me.z)>110){if(!o.j.w)this.h.toast('زەوییەکەی دراوسێ تەواو نەبووە','بگەڕێوە، یان پارەی کەمتر وەردەگریت');o.j.w=(o.j.w||0)+dt;if(o.j.w>40)this.settle(f,1)}else o.j.w=0}continue}
       if(f.pour){f.pour+=dt/6;f.wet=Math.min(1,f.pour);f.look=1;if(f.pour>=1){f.pour=0;o.t=n;f.step(o.st===DRY?GROW:GROW2);this.h.save();this.h.toast('زەوییەکە ئاودرا','چاوەڕێ بکە تا گەشە بکات')}}
       if((o.st===GROW||o.st===GROW2)&&!CROP[o.k])f.step(PLOUGH);else if((o.st===GROW||o.st===GROW2)&&n-o.t>=CROP[o.k].grow*1000){const r=o.st===GROW2;f.step(r?RIPE:THIRST);f.wet=0;if(!r&&Math.random()<.5)o.wd=1;this.h.save();this.h.toast(CROP[o.k].n+(r?' پێگەیشت':' ئاوی دەوێت'),r?'کاتی دروێنەیە':o.wd?'گژوگیاشی لێ هاتووە':'جارێکی تر ئاوی بدە');this.h.sfx('check')}
       else if(o.st===GROW||o.st===GROW2)f.wet=1-clamp((n-o.t)/1000/CROP[o.k].grow,0,1)*.8}}
   update(dt,me){this.me=me;if(!this.D)return;this.t+=dt;const S=this.h.S;this.clock(dt);let f=null,bd=1e9;for(const q of this.F){const d=q.dist(me.x,me.z);if(d<bd){bd=d;f=q}if(d<200)q.show();else if(d>240)q.hide();if(q.m&&(q.look||(q.slow=(q.slow||0)+dt)>4)){if(q.look||q.o.st===GROW||q.o.st===GROW2){q.paint();const g=q.grown();if(g>=0)q.plant(g);else q.bare()}q.look=0;q.slow=0}}
     this.f=bd<40?f:null;const L=S.farm.load,tr=me.tractor;
     /* the sale */
-    if(L&&!me.foot&&me.v<4&&Math.hypot(me.x-this.D.market[1],me.z-this.D.market[2])<34){const v=this.worth(L);delete S.farm.load;this.h.earn(v);this.h.toast('بەرهەمەکەت فرۆشرا','+'+this.h.ku(v));this.h.sfx('coin');this.h.endNav(this.D.market)}
-    f=this.f;const st=f?f.o.st:-1,k=f?f.own?f.mine?TOOL[st]:null:st?null:'plough':null;
+    if(L&&!me.foot&&me.v<4&&Math.hypot(me.x-this.D.market[1],me.z-this.D.market[2])<34){const v=this.worth(L);delete S.farm.load;this.h.earn(v);this.h.cr.count('sell',v);this.h.toast('بەرهەمەکەت فرۆشرا','+'+this.h.ku(v));this.h.sfx('coin');this.h.endNav(this.D.market)}
+    f=this.f;const st=f?f.o.st:-1,no=f&&!f.own&&!st?f.o.w?this.no(f)||'…':this.no(f):'',k=f?f.own?f.mine?TOOL[st]:null:st||no?null:'plough':null,wide=k==='plough'&&this.h.cr.lv('farm')>=3?1.32:1,fast=FAST*(this.h.cr.lv('farm')>=5?1.35:1);if(this.tl)this.tl.scale.x=k?wide:1;
     this.hang(tr?k||(S.farm.load?'load':null):null,me.car);
     let msg='',B=[];
-    if(k&&tr){const C=1/f.n*100,bx=me.x-me.fx*3.1,bz=me.z-me.fz*3.1,on=me.y-this.h.ground(me.x,me.z)<2.5&&f.dist(bx,bz)<.6,mv=me.v>.4&&me.dir>0;this.up=lerp(this.up,on?0:.3,1-Math.exp(-dt*5));this.tl.position.y=this.up;msg=(f.own?'':'زەویی دراوسێ · ')+DOING[f.own?st:PLOUGH]+' '+fa(Math.min(100,f.c*C/ENOUGH))+'٪';
-      if(on&&mv){if(me.v>FAST)msg='هێواشتر بڕۆ';else if(f.work(bx,bz,me.fx,me.fz)){this.sv=1;if(Math.random()<dt*22)this.h.dust(bx+(Math.random()-.5)*3.4,this.h.ground(bx,bz)+.2,bz)}if(f.c>=f.n*ENOUGH)this.done(f)}}
-    else if(f&&!me.fly){if(k){msg=f.own?'کێڵگەکەت: '+DOING[st]:'جووتکردن بۆ دراوسێ: '+this.h.ku(NB);B=[['tractor','تراکتۆر بهێنە']]}
-      else if(!f.own)msg='زەویی دراوسێ جووت کراوە';
+    if(k&&tr){const C=1/f.n*100,bx=me.x-me.fx*3.1,bz=me.z-me.fz*3.1,on=me.y-this.h.ground(me.x,me.z)<2.5&&f.dist(bx,bz)<.6,mv=me.v>.4&&me.dir>0;this.up=lerp(this.up,on?0:.3,1-Math.exp(-dt*5));this.tl.position.y=this.up;msg=(f.own?'':'زەویی دراوسێ · ')+DOING[f.own?st:PLOUGH]+' '+fa(f.own?Math.min(100,f.c*C/ENOUGH):this.cover(f)*100)+'٪'+(f.own||!f.o.j?'':' · ڕێکی '+fa(this.neat(f)*100)+'٪');
+      if(on&&mv){if(me.v>fast)msg='هێواشتر بڕۆ';else if(f.work(bx,bz,me.fx,me.fz,HALF*wide)){if(!f.own){const j=f.o.j=f.o.j||{a:0,s:0};j.a+=dt;if(Math.max(Math.abs(me.fx),Math.abs(me.fz))>.96)j.s+=dt}this.sv=1;if(Math.random()<dt*22)this.h.dust(bx+(Math.random()-.5)*3.4,this.h.ground(bx,bz)+.2,bz)}if(f.c>=f.n*(f.own?ENOUGH:FULL))this.done(f)}if(!f.own&&f.o.j)B=[['finish',this.cover(f)>=.9?'ڕادەستی بکە':'بەم شێوەیە جێی بهێڵە',this.cover(f)>=.9?'':'r']]}
+    else if(f&&!me.fly){if(k){msg=f.own?'کێڵگەکەت: '+DOING[st]:'جووتکردن بۆ دراوسێ: '+this.h.ku(this.h.cr.fee('farm',NB[f.id][0]));B=[['tractor','تراکتۆر بهێنە']]}
+      else if(!f.own)msg=no?'دراوسێ: '+no:'زەویی دراوسێ جووت کراوە';
       else if(!f.mine){msg='زەوی بۆ فرۆشتن';B=[['buy','بیکڕە · '+this.h.ku(LAND2)]]}
       else if(st===CHOOSE)B=Object.keys(CROP).map(q=>[q,CROP[q].n+' · '+this.h.ku(CROP[q].cost)]);
       else if(st===DRY||st===THIRST){if(f.pour)msg='ئاو دەدرێت '+fa(f.pour*100)+'٪';else B=[['water','ئاوی بدە']]}
