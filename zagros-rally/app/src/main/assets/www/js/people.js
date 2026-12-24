@@ -83,7 +83,7 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     const c=cam.position,o=this.o;o.x=Math.round(c.x/32)*32;o.y=Math.round(c.y/32)*32;o.z=Math.round(c.z/32)*32;this.root.matrix.makeTranslation(o.x,o.y,o.z);this.root.matrixWorldNeedsUpdate=true;
     this.fr.setFromProjectionMatrix(this.fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const k in this.t)for(const l of this.t[k].lod)l.n=0;let any=false;
     for(const p of this.list){if(!p.vis)continue;const d=Math.hypot(p.x-c.x,p.y+1-c.y,p.z-c.z);p.d=d;this.sp.center.set(p.x,p.y+.9,p.z);this.sp.radius=d<30?5:1.6;const see=this.fr.intersectsSphere(this.sp);
-      /* far or unseen people are moved less often */p.sk=(p.sk||0)+dt;p.fn=(p.fn||0)+1;if(!p.me&&!see&&d>8&&p.fn<8||!p.me&&d>45&&p.fn<2)continue_(p);else{this.pose(p,p.sk);p.sk=0;p.fn=0;if(p.after)p.after(p,this);this.write(p)}
+      /* far or unseen people are moved less often */p.sk=(p.sk||0)+dt;p.fn=(p.fn||0)+1;if(!p.me&&!see&&d>8&&p.fn<8||!p.me&&d>45&&p.fn<2)continue_(p);else{this.pose(p,p.sk);p.sk=0;p.fn=0;if(p.after)p.after(p,this);if(p.hold)p.hold(p,this);this.write(p)}
       if(!see)continue;const L=p.t.lod[p.me?0:d<this.near[q]?0:d<this.mid[q]?1:2];if(L.n<ROW)L.r.array[L.n++]=p.i;any=true}
     for(const k in this.t)for(const l of this.t[k].lod){l.G.instanceCount=l.n;l.e.visible=l.n>0;if(l.n){l.r.needsUpdate=true}}if(any)this.x.needsUpdate=true}
 }
