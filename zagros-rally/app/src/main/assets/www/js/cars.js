@@ -60,6 +60,16 @@ B.ute=like('pick',{fc:2,L:5.1,tz:.52,w:B.suv.w.map(([z,w])=>[z*1.0851,w*.94]),to
   {z0:-1.15,z1:.44,y:1.03,roof:[[-1.15,1.09],[-.82,1.38],[-.5,1.64],[-.1,1.73],[.14,1.72],[.32,1.58],[.44,1.18]],w:[[-1.15,.8],[0,.835],[.44,.83]],r1:.24,bp:.08});
 B.bus=like('van',{fc:4,L:5.5,w:[[-2.75,.88],[-2.4,.95],[-1.6,.975],[2.2,.975],[2.75,.94]],top:[[-2.75,1.04],[-2.5,1.16],[-1.9,1.25],[0,1.28],[2.6,1.28],[2.75,1.23]],bot:[[-2.75,.33],[2.75,.35]],wf:-1.78,wr:1.78,wy:.355,wR:.36},
   {z0:-2.24,z1:2.7,y:1.16,roof:[[-2.24,1.22],[-1.82,1.7],[-1.42,2.14],[-.9,2.4],[0,2.46],[2.3,2.46],[2.6,2.36],[2.7,1.4]],w:[[-2.24,.87],[-1.2,.935],[2.2,.935],[2.7,.9]],r0:-1.3,r1:2.42,bp:-.7});
+/* the cars people here really drive: a long rear-driven saloon with a fine grille, a plainer family one, a middle-sized off-roader; the saloon of the town is short and upright */
+Object.assign(B.sedan,{fc:5,L:4.56,w:[[-2.28,.79],[-2.02,.855],[-1.4,.88],[0,.88],[1.4,.88],[1.98,.865],[2.28,.8]],top:[[-2.28,.73],[-2.05,.85],[-1.4,.945],[-.9,1],[.3,1.02],[1.5,1.065],[2.05,1.095],[2.28,1.04]],bot:[[-2.28,.25],[-1.6,.21],[1.6,.21],[2.28,.31]],wf:-1.34,wr:1.26,wy:.318,wR:.323,wW:.205,fb:.014});
+Object.assign(B.sedan.cab,{z0:-1.08,z1:1.8,y:.92,roof:[[-1.08,.96],[-.62,1.2],[-.18,1.42],[.3,1.49],[.85,1.47],[1.3,1.33],[1.8,1.085]],w:[[-1.08,.77],[0,.815],[1,.815],[1.8,.72]],r1:.96});
+B.crown=like('sedan',{fc:5.5,L:4.87,w:[[-2.435,.82],[-2.15,.88],[-1.5,.9],[0,.9],[1.4,.9],[2.1,.885],[2.435,.82]],top:[[-2.435,.76],[-2.2,.86],[-1.5,.935],[-.95,.985],[.3,1.005],[1.5,1.05],[2.2,1.075],[2.435,1.02]],bot:[[-2.435,.23],[-1.7,.19],[1.7,.19],[2.435,.3]],cap:[.92,.86,.12],bow:.14,wf:-1.52,wr:1.36,wy:.335,wR:.34,wW:.22,fb:.018},
+  {z0:-1.06,z1:1.98,y:.9,roof:[[-1.06,.95],[-.6,1.185],[-.14,1.405],[.35,1.465],[1,1.44],[1.48,1.3],[1.98,1.075]],w:[[-1.06,.79],[0,.835],[1,.835],[1.98,.74]],r1:1.12});
+B.camry=like('sedan',{fc:5,L:4.8,w:[[-2.4,.82],[-2.1,.885],[-1.45,.91],[0,.91],[1.4,.91],[2.05,.89],[2.4,.82]],top:[[-2.4,.72],[-2.14,.83],[-1.45,.93],[-.9,.985],[.3,1.02],[1.5,1.075],[2.15,1.11],[2.4,1.05]],bot:[[-2.4,.22],[-1.7,.185],[1.7,.185],[2.4,.31]],bow:.22,wf:-1.42,wr:1.36,wy:.335,wR:.34,wW:.22,fb:.018},
+  {z0:-1.14,z1:1.94,y:.92,roof:[[-1.14,.95],[-.66,1.2],[-.18,1.405],[.3,1.465],[.95,1.435],[1.42,1.29],[1.94,1.1]],w:[[-1.14,.79],[0,.845],[1,.845],[1.94,.74]],r1:1.06});
+B.prado=like('suv',{fc:2,L:4.76,w:B.suv.w.map(([z,w])=>[z*1.013,w*.99]),top:[[-2.38,1.02],[-2.18,1.1],[-1.45,1.15],[-.92,1.175],[.3,1.19],[1.6,1.2],[2.25,1.2],[2.38,1.13]],bot:[[-2.38,.42],[-1.65,.37],[1.65,.37],[2.38,.46]],cap:[.92,.88,.12],bow:.14,wf:-1.42,wr:1.37,wy:.4,wR:.405,wW:.265},
+  {z0:-1.18,z1:2.32,y:1.07,roof:[[-1.18,1.13],[-.85,1.4],[-.52,1.7],[-.1,1.835],[1,1.865],[1.95,1.835],[2.17,1.67],[2.32,1.22]],w:[[-1.18,.85],[0,.895],[1.7,.895],[2.32,.86]],tw:.85,r1:2,bp:.3});
+B.suv.fc=5;
 export const fam=t=>B[t]?B[t].f||t:t==='tipper'?'truck':t,TWO=['coupe','gt','hyper','ute'];
 
 function wheelGeo(b,s,side,sport,n0=40){ // centred on its axle; side −1 left, +1 right
@@ -124,7 +134,7 @@ export function carGeo(type,detail=1,wheels=false,inside=null){const lod=detail<
 /* things bolted on: bumpers, wipers, aerial, the rack of a pick-up and the cage of a small lorry */
 function extras(b,s,type,{w,top,bot,roof,cw,hl,lod}){const C=s.cab,F=fam(type);
   if(!lod&&!['gt','hyper'].includes(type))for(const x of[-.52,.12]){const z=C.z0+.1,y=roof(z)+.012;tube(b,[x-.06,y-.02,z-.06],[x+.4,roof(z+.05)+.012,z+.07],.007,.005,K.trim,5)}
-  if(!lod&&['sedan','hatch','jeep','suv'].includes(type)){const z=C.r1-.12;b.grid(5,7,(r,c)=>{const t=r/4,a=c/6*Math.PI*2;return[Math.cos(a)*.028*(1-t*.7),roof(z)+t*.065-.012,z+t*.07+Math.sin(a)*.09*(1-t)]},K.paint+20,true,true)}
+  if(!lod&&['sedan','hatch','jeep','suv','crown','camry','prado'].includes(type)){const z=C.r1-.12;b.grid(5,7,(r,c)=>{const t=r/4,a=c/6*Math.PI*2;return[Math.cos(a)*.028*(1-t*.7),roof(z)+t*.065-.012,z+t*.07+Math.sin(a)*.09*(1-t)]},K.paint+20,true,true)}
   if(!lod&&F!=='van')for(const q of[-1,1])tube(b,[q*.42,bot(hl)-.0,hl-.35],[q*.42,bot(hl)-.02,hl+.0],.03,.03,K.chrome,10);
   if(type==='old')for(const q of[-1,1]){const y=lerp(bot(q*hl),top(q*hl),.33),W=w(q*(hl-.1));b.box(W*1.98,.1,.09,0,y,q*(hl+.035),K.trim);b.box(W*1.98,.028,.095,0,y+.04,q*(hl+.037),K.chrome);for(const e of[-1,1])b.box(.07,.1,.3,e*(W-.01),y,q*(hl-.12),K.trim)}
   if(type==='pick'){const z=C.z1+.16,y=top(z);for(const q of[-1,1]){tube(b,[q*.74,y-.02,z],[q*.62,y+.52,z+.06],.032,.032,K.chrome,10);tube(b,[q*.62,y+.52,z+.06],[q*.74,y+.0,z+.75],.026,.026,K.chrome,10)}tube(b,[-.63,y+.52,z+.06],[.63,y+.52,z+.06],.032,.032,K.chrome,10);b.box(1.7,.09,.16,0,bot(hl)+.12,hl+.07,K.chrome);for(const q of[-1,1])b.box(.12,.03,1.9,q*(w(0)+.01),bot(0)+.01,-.05,K.trim)}
@@ -235,9 +245,9 @@ const COLOR=`{
    /* nose */
    if(uX.w>.5&&uX.w<1.5&&side>.5&&uSt>-.3&&p.y>s0+.12){float q=p.y-mix(s0,uDim.w,.5)-.035*p.z;if(abs(q)<.022||abs(q-.055)<.009)c=mix(c,vec3(.09,.1,.11),.9);}
    if(uFc>.5&&p.z<-hl+.6&&n.z<-.12){
-    float T=uFc>3.5?2.:uFc,y=(p.y-s0)/(uDim.w-s0),hy=mix(s0,uDim.w,T<1.5?.7:T<2.5?.68:.66)+(T>2.5?(ax-W*.6)*.12:0.);
-    vec2 h=vec2(ax-W*(T<1.5?.74:.77),p.y-hy);float L=bx(h,T<1.5?vec2(.135,.062):T<2.5?vec2(.13,.088):vec2(.155,.034),T<1.5?.012:.03);
-    vec2 gq=vec2(p.x,p.y-(T>2.5?mix(s0,uDim.w,.3):hy));float g=bx(gq,T<1.5?vec2(W*.74-.15,.058):T<2.5?vec2(W*.77-.16,.115):vec2(W*.6,.115),T<2.5?.015:.05),g2=T>2.5?1.:bx(vec2(p.x,p.y-mix(s0,uDim.w,.2)),vec2(W*.55,.05),.03);
+    float T=uFc>4.5?2.2:uFc>3.5?2.:uFc,y=(p.y-s0)/(uDim.w-s0),hy=mix(s0,uDim.w,T<1.5?.7:T<2.5?.68:.66)+(T>2.5?(ax-W*.6)*.12:0.);
+    vec2 h=vec2(ax-W*(T<1.5?.74:.77),p.y-hy);float L=bx(h,T<1.5?vec2(.135,.062):T>2.1&&T<2.5?vec2(.165,.056):T<2.5?vec2(.13,.088):vec2(.155,.034),T<1.5?.012:.03);
+    vec2 gq=vec2(p.x,p.y-(T>2.5?mix(s0,uDim.w,.3):hy));float g=bx(gq,T<1.5?vec2(W*.74-.15,.058):T>2.1&&T<2.5?vec2(W*(uFc>5.2?.44:.36),uFc>5.2?.105:.062):T<2.5?vec2(W*.77-.16,.115):vec2(W*.6,.115),T<2.5?.015:.05),g2=T>2.5?1.:bx(vec2(p.x,p.y-mix(s0,uDim.w,.2)),vec2(W*.55,.05),.03);
     if(g2<0.){c=vec3(.012);kr=.5;kc=0.;}
     if(g<.016&&T<2.5){c=vec3(.6);kr=.16;km=1.;}if(g<0.){c=vec3(.01);kr=.45;km=.3;kc=0.;if(T<1.5){if(fract(gq.y*52.)>.62){c=vec3(.5);kr=.2;km=1.;}}else if(T<2.5){if(abs(fract(gq.y*13.+.5)-.5)<.13){c=vec3(.6);kr=.18;km=1.;}else c*=.5+step(.4,fract(p.x*40.));}else c*=.5+2.5*step(.5,fract(p.x*24.+floor(p.y*30.)*.5))*step(.35,fract(p.y*30.));}
     if(T<2.5&&abs(p.x)<.055&&abs(gq.y)<.045){c=vec3(.62);kr=.12;km=1.;}
@@ -259,7 +269,7 @@ const COLOR=`{
    /* tail */
    if(p.z>hl-.4&&n.z>.1){
     float ty=mix(s0,uDim.w,.74);
-    if(uFc>.5){float T=uFc>3.5?2.:uFc;vec2 h=T<1.5?vec2(ax-W*.72,p.y-ty+.02):T<2.5?vec2(ax-W+.105,p.y-ty+.03):vec2(p.x,p.y-ty);float L=bx(h,T<1.5?vec2(W*.21,.058):T<2.5?vec2(.052,.15):vec2(W*.9,.026),.012),u=T<1.5?h.x/(W*.21):T<2.5?h.y/.15:ax/W*1.12-.05;
+    if(uFc>.5){float T=uFc>4.5?1.2:uFc>3.5?2.:uFc;vec2 h=T<1.5?vec2(ax-W*.72,p.y-ty+.02):T<2.5?vec2(ax-W+.105,p.y-ty+.03):vec2(p.x,p.y-ty);float L=bx(h,T<1.5?vec2(W*.21,T>1.1?.072:.058):T<2.5?vec2(.052,.15):vec2(W*.9,.026),.012),u=T<1.5?h.x/(W*.21):T<2.5?h.y/.15:ax/W*1.12-.05;
      if(L<.01){c=vec3(.03,.004,.004);kr=.08;km=.1;}
      if(L<0.){float a=T>2.5?step(.72,u):step(-.35,-abs(u+.02)),wh=T>2.5?step(.42,u)*step(u,.56):step(u,-.4),rd=max(0.,1.-(T>2.5?wh:a+wh));c=T>2.5?vec3(.12,.004,.004):mix(mix(vec3(.3,.006,.006),vec3(.42,.15,.01),a),vec3(.5),wh);
       ke=vec3(1.,.025,.012)*rd*(T>2.5?.9+uLite*1.2+uBrake*4.:.12+uLite*1.1+uBrake*4.);ke=mix(ke,vec3(1.,.4,.02)*7.5,ind*a);ke=mix(ke,vec3(1.,.97,.9)*6.,uRev*wh);}

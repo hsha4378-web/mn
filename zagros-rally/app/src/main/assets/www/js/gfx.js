@@ -142,9 +142,9 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
  if(uBlur>.01){c=vec3(0.);float w=smoothstep(.12,.62,r)*uBlur*.085;for(int i=0;i<7;i++)c+=texture2D(t,v-d*w*float(i)/6.*2.).rgb;c/=7.;}
  else c=texture2D(t,v).rgb;
  if(uSharp>0.){vec3 a=texture2D(t,v+vec2(uPx.x,0.)).rgb,b=texture2D(t,v-vec2(uPx.x,0.)).rgb,e=texture2D(t,v+vec2(0.,uPx.y)).rgb,f=texture2D(t,v-vec2(0.,uPx.y)).rgb;vec3 lo=min(c,min(min(a,b),min(e,f))),hi=max(c,max(max(a,b),max(e,f)));c=clamp(c+(c-(a+b+e+f)*.25)*uSharp,lo,hi);}
- if(uAO>0.)c*=mix(1.,texture2D(ao,v).r,uAO);
- if(uSh>0.)c+=uSunC*texture2D(sh,v).r*uSh;
- ${BAD('c')}c=max(c,vec3(0.))+(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;
+ if(uAO>0.){vec3 o=texture2D(ao,v).rrr;${BAD('o')}if(o.x>0.)c*=mix(1.,o.x,uAO);}
+ if(uSh>0.){vec3 o=texture2D(sh,v).rrr;${BAD('o')}c+=uSunC*o*uSh;}
+ vec3 bl=(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.6)*uBloom;${BAD('bl')}${BAD('c')}c=max(c,vec3(0.))+max(bl,vec3(0.));
  c*=uExp*(1.-smoothstep(.32,.85,r)*.42);c=aces(c*1.35);
  float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);c=mix(c,c*c*(3.-2.*c),.12);
  c=mix(c,vec3(1.),uFlash);
@@ -165,6 +165,10 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
     const a=[W>>2||1,H>>2||1],b=[W>>4||1,H>>4||1];this.a1=new T.WebGLRenderTarget(...a,o);this.a2=new T.WebGLRenderTarget(...a,o);this.c1=new T.WebGLRenderTarget(...b,o);this.c2=new T.WebGLRenderTarget(...b,o);
   }
   quality(q){this.q=q;const s=[1024,1536,2048,2048][q],m=this.sun.shadow,f=this.far,fs=f.shadow;f.visible=q>1;this.fp.x=1e9;{const b=q>2?230:150,e=fs.camera,z=q>2?2048:1024;e.left=-b;e.right=b;e.top=b;e.bottom=-b;e.updateProjectionMatrix();if(fs.mapSize.x!==z){fs.mapSize.set(z,z);if(fs.map){fs.map.dispose();fs.map=null}}}if(m.mapSize.x!==s){m.mapSize.set(s,s);if(m.map){m.map.dispose();m.map=null}}this.cu.uBloom.value=1;if(this.w)this.size(this.w,this.h,this.dpr)}
+  /* the brightest spot of three lines through the finished picture, 0…255: right after render() only */
+  bright(){const gl=this.r.getContext(),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,n=W*4,a=this._br&&this._br.length===n?this._br:(this._br=new Uint8Array(n));let b=0;this.r.setRenderTarget(null);for(const q of[.3,.55,.85]){gl.readPixels(0,H*q|0,W,1,gl.RGBA,gl.UNSIGNED_BYTE,a);for(let i=0;i<n;i+=4)b=Math.max(b,Math.min(255,(a[i]+a[i+1]+a[i+2])/3))}return b}
+  /* what stood in each step of a black picture, for the log */
+  probe(){const o={},px=(k,t)=>{if(!t)return;try{const a=new Uint16Array(4);this.r.readRenderTargetPixels(t,t.width>>1,t.height>>1,1,1,a);o[k]=[...a].map(v=>v.toString(16)).join('.')}catch(e){o[k]='?'}};for(const k of['rt','a1','c1','o2','s1'])px(k,this[k]);for(const k in this.cu){const v=this.cu[k].value;if(typeof v==='number')o[k]=+v.toFixed(3)}const c=this.cam;o.cam=[...c.position.toArray(),c.fov,c.near].map(v=>+v.toFixed(1)).join(' ');o.q=c.quaternion.toArray().map(v=>+v.toFixed(2)).join(' ');return JSON.stringify(o)}
   pass(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.qs,this.oc)}
   render(){
     const r=this.r;r.info.reset();this.sky.position.copy(this.cam.position);
