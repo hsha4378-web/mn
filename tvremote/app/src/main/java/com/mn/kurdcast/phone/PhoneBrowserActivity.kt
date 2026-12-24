@@ -303,6 +303,60 @@ class PhoneBrowserActivity : AppCompatActivity() {
         }
     }
 
+    // ---------- the TV's video, controlled without leaving the page ----------
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tvBar by lazy {
+        ControlBar(findViewById(R.id.tv_bar), prefs, null) { o ->
+            TvClient.cmd(o) { r -> if (!r.optBoolean("ok") && !isDestroyed) Toast.makeText(this, if (r.optString("err") == "offline") R.string.err_offline else R.string.err_screen, Toast.LENGTH_SHORT).show() }
+        }
+    }
+    private var tvHasVideo = false
+    private var asking = false
+    private var missed = 0
+
+    private fun onTv(s: JSONObject?) {
+        if (isDestroyed) return
+        if (s == null || !s.optBoolean("ok")) { if (++missed < 3) return } else missed = 0
+        tvHasVideo = s != null && ControlBar.hasVideo(s)
+        if (tvHasVideo) tvBar.render(s!!)
+        // the keyboard needs the room
+        val typing = androidx.core.view.ViewCompat.getRootWindowInsets(web)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+        findViewById<View>(R.id.tv_bar).visibility = if (tvHasVideo && !typing) View.VISIBLE else View.GONE
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            h.postDelayed(this, 1000)
+            if (TvClient.wsOpen || !TvClient.configured) return
+            TvClient.connect()
+            if (asking) return
+            asking = true
+            TvClient.async { val s = TvClient.status(); TvClient.ui { asking = false; if (!TvClient.wsOpen) onTv(s) } }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        TvClient.onStatus = { onTv(it) }
+        TvClient.connect()
+        h.post(tick)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        h.removeCallbacks(tick)
+        TvClient.onStatus = null
+        TvClient.disconnect()
+    }
+
+    /** The phone's volume keys change the TV's sound while a video plays there. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val v = when (event.keyCode) { android.view.KeyEvent.KEYCODE_VOLUME_UP -> "up"; android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> "down"; else -> null }
+        if (v == null || !tvHasVideo || !prefs.volumeKeys || ListenService.running) return super.dispatchKeyEvent(event)
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) TvClient.cmd(JSONObject().put("a", "vol").put("v", v))
+        return true
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { if (!smartBack()) @Suppress("DEPRECATION") super.onBackPressed() }
 

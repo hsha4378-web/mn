@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- what plays on the TV, with its controls: under every page of the app and under the phone browser (ControlBar.kt) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_mini"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:paddingBottom="6dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="58dp" android:gravity="center_vertical"
+        android:paddingStart="6dp" android:paddingEnd="8dp">
+        <ImageView android:id="@+id/bar_expand" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_expand" app:tint="@color/text2"
+            android:contentDescription="@string/bar_toggle" />
+        <LinearLayout android:id="@+id/bar_info" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="4dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="vertical">
+            <TextView android:id="@+id/bar_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:id="@+id/bar_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/bar_more" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_menu" app:tint="@color/text"
+            android:contentDescription="@string/player_options" />
+        <ImageView android:id="@+id/bar_stop" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_stop" app:tint="@color/bad"
+            android:contentDescription="@string/b_stop_film" />
+        <Button android:id="@+id/bar_play_small" style="@style/IconKey" android:layout_width="44dp" android:layout_height="44dp"
+            app:icon="@drawable/ic_play" app:backgroundTint="@color/accent" app:iconTint="@color/on_accent"
+            android:contentDescription="@string/bar_play" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/bar_full" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layoutDirection="ltr" android:orientation="vertical">
+        <LinearLayout android:id="@+id/bar_seek_row" android:layout_width="match_parent" android:layout_height="32dp"
+            android:gravity="center_vertical" android:paddingHorizontal="14dp">
+            <TextView android:id="@+id/bar_pos" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text2" android:textSize="12sp" />
+            <SeekBar android:id="@+id/bar_seek" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1"
+                android:progressTint="@color/accent" android:thumbTint="@color/accent" android:progressBackgroundTint="#44FFFFFF" />
+            <TextView android:id="@+id/bar_dur" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text2" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+            android:paddingHorizontal="6dp">
+            <Button android:id="@+id/bar_vol_down" style="@style/BarKey" app:icon="@drawable/ic_vol_down" android:contentDescription="@string/bar_vol_down" />
+            <Button android:id="@+id/bar_prev" style="@style/BarKey" app:icon="@drawable/ic_prev" android:contentDescription="@string/bar_prev" />
+            <Button android:id="@+id/bar_rew" style="@style/BarKey" app:icon="@drawable/ic_rewind" android:contentDescription="@string/bar_rew" />
+            <Button android:id="@+id/bar_play" style="@style/IconKey" android:layout_width="52dp" android:layout_height="52dp"
+                app:backgroundTint="@color/accent" app:iconTint="@color/on_accent" app:icon="@drawable/ic_play" app:iconSize="28dp"
+                android:contentDescription="@string/bar_play" />
+            <Button android:id="@+id/bar_fwd" style="@style/BarKey" app:icon="@drawable/ic_ffwd" android:contentDescription="@string/bar_fwd" />
+            <Button android:id="@+id/bar_next" style="@style/BarKey" app:icon="@drawable/ic_next" android:contentDescription="@string/bar_next" />
+            <Button android:id="@+id/bar_vol_up" style="@style/BarKey" app:icon="@drawable/ic_vol_up" android:contentDescription="@string/bar_vol_up" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,16 +1,16 @@
 {
- "ver": 12,
- "name": "2.9",
+ "ver": 13,
+ "name": "2.10",
  "apks": {
   "arm64-v8a": {
-   "url": "kurdcast-2.9-arm64-v8a.apk",
-   "size": 28920023,
-   "sha256": "5f093f6516872e91e9b9795af7e5f30ab52d4f65e8de7059c84dd4f324a45afc"
+   "url": "kurdcast-2.10-arm64-v8a.apk",
+   "size": 28932838,
+   "sha256": "ace2750168350c7201b35ebd6d173ed7e1b013b093d6116379ff0f68abe9317c"
   },
   "armeabi-v7a": {
-   "url": "kurdcast-2.9-armeabi-v7a.apk",
-   "size": 28754560,
-   "sha256": "b0b38aef9acda42353a1fc6c3577c141ba9631155f939f03ee15d5ca7edac5cc"
+   "url": "kurdcast-2.10-armeabi-v7a.apk",
+   "size": 28767380,
+   "sha256": "de5a0831ef62d2bfb4bd4aa1b1423c3625922081ac07dc887537588d577d32e2"
   }
  }
 }

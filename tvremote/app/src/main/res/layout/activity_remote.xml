@@ -54,29 +54,7 @@
         <include android:id="@+id/page_settings" layout="@layout/page_settings" />
     </FrameLayout>
 
-    <!-- mini player: what plays on the TV, from every page -->
-    <FrameLayout android:id="@+id/mini_player" android:layout_width="match_parent" android:layout_height="66dp"
-        android:layout_marginHorizontal="12dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_mini"
-        android:foreground="?attr/selectableItemBackground" android:visibility="gone">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical"
-            android:paddingStart="10dp" android:paddingEnd="8dp">
-            <ImageView android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/bg_poster" android:padding="11dp"
-                android:src="@drawable/ic_movie" app:tint="#FFFFFFFF" android:contentDescription="@null" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:id="@+id/mini_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
-                <TextView android:id="@+id/mini_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:maxLines="1" android:ellipsize="end" android:textColor="@color/text2" android:textSize="12sp" />
-            </LinearLayout>
-            <Button android:id="@+id/mini_play" style="@style/IconKey" android:layout_width="48dp" android:layout_height="48dp"
-                app:icon="@drawable/ic_play" app:backgroundTint="@color/accent" app:iconTint="@color/on_accent" />
-        </LinearLayout>
-        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/mini_progress"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
-            android:layout_marginHorizontal="14dp" android:layoutDirection="ltr" android:max="1000"
-            app:indicatorColor="@color/accent" app:trackColor="#22FFFFFF" app:trackThickness="2dp" app:trackCornerRadius="1dp" />
-    </FrameLayout>
+    <include android:id="@+id/mini_player" layout="@layout/control_bar" android:visibility="gone" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottom_nav"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_nav"

@@ -496,8 +496,6 @@ class RemoteActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.home_now).setOnClickListener { selectTab(2) }
         bind(R.id.home_now_play) { media("toggle") }
-        findViewById<View>(R.id.mini_player).setOnClickListener { selectTab(2) }
-        bind(R.id.mini_play) { media("toggle") }
         findViewById<View>(R.id.player_go_browse).setOnClickListener { selectTab(1) }
         findViewById<View>(R.id.q_link).setOnClickListener { selectTab(1); focusField(R.id.url_input) }
         findViewById<View>(R.id.q_sites).setOnClickListener { selectTab(1) }
@@ -518,6 +516,7 @@ class RemoteActivity : AppCompatActivity() {
     }
 
     private var nowShown = false
+    private val bar by lazy { ControlBar(findViewById(R.id.mini_player), prefs, { selectTab(2) }) { send(it) } }
     private fun renderNow(s: JSONObject, show: Boolean, sub: String) {
         nowShown = show
         val title = s.optString("title").ifBlank { UrlUtil.titleOf(s.optString("url")) }
@@ -526,14 +525,7 @@ class RemoteActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.home_now_title).text = title
         findViewById<TextView>(R.id.home_now_sub).text = sub
         findViewById<MaterialButton>(R.id.home_now_play).setIconResource(playIcon)
-        findViewById<TextView>(R.id.mini_title).text = title
-        findViewById<TextView>(R.id.mini_sub).text = sub
-        findViewById<MaterialButton>(R.id.mini_play).setIconResource(playIcon)
-        val dur = s.optLong("dur", -1); val pos = s.optLong("pos", 0)
-        findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.mini_progress).apply {
-            max = 1000; progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
-            visibility = if (dur > 0) View.VISIBLE else View.INVISIBLE
-        }
+        bar.render(s, sub)
         updateMini()
     }
 

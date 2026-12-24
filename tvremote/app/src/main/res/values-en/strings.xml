@@ -384,4 +384,14 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="q_source">Source %1$d</string>
     <string name="q_best">★ Suggested</string>
     <string name="q_short">Short: may be an ad or trailer</string>
+    <string name="bar_toggle">Show or hide the controls</string>
+    <string name="bar_play">Play or pause</string>
+    <string name="bar_prev">Previous</string>
+    <string name="bar_next">Next</string>
+    <string name="bar_rew">Back 10 seconds</string>
+    <string name="bar_fwd">Forward 10 seconds</string>
+    <string name="bar_vol_down">Volume down</string>
+    <string name="bar_vol_up">Volume up</string>
+    <string name="bar_back_min">Back 1 minute</string>
+    <string name="bar_fwd_min">Forward 1 minute</string>
 </resources>

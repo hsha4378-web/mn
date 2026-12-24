@@ -72,6 +72,15 @@
     </style>
 
     <!-- a round key with only an icon -->
+    <style name="BarKey" parent="IconKey">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">0dp</item>
+        <item name="android:layout_marginEnd">0dp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+
     <style name="IconKey" parent="Key">
         <item name="android:layout_width">56dp</item>
         <item name="android:layout_height">56dp</item>

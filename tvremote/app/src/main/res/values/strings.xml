@@ -396,4 +396,14 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="q_source">سەرچاوەی %1$d</string>
     <string name="q_best">★ پێشنیارکراو</string>
     <string name="q_short">کورتە: لەوانەیە ڕیکلام یان ترەیلەر بێت</string>
+    <string name="bar_toggle">گەورە و بچووککردنی کۆنترۆڵ</string>
+    <string name="bar_play">لێدان و وەستاندن</string>
+    <string name="bar_prev">پێشوو</string>
+    <string name="bar_next">دواتر</string>
+    <string name="bar_rew">١٠ چرکە بۆ دواوە</string>
+    <string name="bar_fwd">١٠ چرکە بۆ پێشەوە</string>
+    <string name="bar_vol_down">کەمکردنی دەنگ</string>
+    <string name="bar_vol_up">زیادکردنی دەنگ</string>
+    <string name="bar_back_min">١ خولەک بۆ دواوە</string>
+    <string name="bar_fwd_min">١ خولەک بۆ پێشەوە</string>
 </resources>
