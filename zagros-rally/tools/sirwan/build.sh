@@ -31,3 +31,4 @@ python3 $T/lanes3.py $M
 python3 $T/yards3.py $M
 python3 $T/fix4.py $M
 python3 $T/fix5.py $M
+python3 $T/fix6.py $M
