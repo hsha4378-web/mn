@@ -96,6 +96,6 @@ export class Ranch{
     if(nb)return['گەوڕەکە: دابەزە بۆ کارکردن',[]];
     if(me.foot&&D.coops.some(c=>hyp(me.x-c[0],me.z-c[1])<6.5)){const n=this.eggs(),L=[];if(R.fed.hen<Date.now()+2*MIN)L.push(['r:grain','دانیان بدەرێ ('+fa(R.grain)+')']);if(n)L.push(['r:egg','هێلکە کۆبکەرەوە · '+fa(n)]);if(R.hatch&&!R.hatch_&&n>=6&&R.hen<MAX.hen)L.push(['r:hatch','بۆ جووجکە دایبنێ']);return[L.length?'':'مریشکەکان دەخۆن، دوایی هێلکە دەکەن',L]}
     if(!me.foot)return null;const cx=D.cam[0]+Math.sin(D.cam[2])*1,cz=D.cam[1]+Math.cos(D.cam[2])*1;
-    if(hyp(me.x-cx,me.z-cz)<3.6)return W?['داواکارییەکت هەیە',[['r:cancel','وازی لێ بهێنە']]]:['',[['r:order','داواکاری وەربگرە · '+h.ku(this.pay_())]]];
+    if(hyp(me.x-cx,me.z-cz)<3.6)return W?['داواکارییەکت هەیە',[['r:cancel','وازی لێ بهێنە']]]:['',[['r:order','داواکاری وەربگرە · '+h.ku(this.pay_())],...h.biz()]];
     const s=this.shop(me);if(s&&me.y<h.ground(me.x,me.z)+2)return[s[2],s[1].filter(k=>!this.full(k)).map(k=>['r:buy:'+k,BUY[k][1]+' · '+h.ku(this.cost(k))])];return null}
 }

@@ -27,7 +27,7 @@ export class Rider{
   /* turn a hand: directions in the vehicle's frame */
   hand(k,f,p){fv.set(...f).applyQuaternion(this.fq).normalize();pv.set(...p).applyQuaternion(this.fq);pv.addScaledVector(fv,-pv.dot(fv)).normalize();cv.crossVectors(fv,pv);hq.setFromRotationMatrix(M.makeBasis(fv,pv,cv)).multiply(k===this.L?HL:HR);k.h[0]=hq.x;k.h[1]=hq.y;k.h[2]=hq.z;k.h[3]=hq.w;k.q=k.h}
   /* the pose of the whole body between standing (0) and sitting (1) */
-  mod(A,R){const p=this.p,w=this.sw;for(const[k,b,q]of[[this.L,22,1],[this.R,23,-1]]){k.c+=(k.g-k.c)*.22;if(k.c>.01){const a=k.c*.72,s=Math.sin(a);tc[0]=.66*s;tc[1]=-.42*q*s;tc[2]=-.63*q*s;tc[3]=Math.cos(a);A.set(tc,b*4)}}if(!this.car||w<=0&&this.st==='foot'){p.q=null;return}const s=spots(this.car),J=p.t.J,lg=p.t.leg;
+  mod(A,R){const p=this.p,w=this.sw;for(const[k,b,q]of[[this.L,22,1],[this.R,23,-1]]){k.c+=(k.g-k.c)*.22;if(k.c>.01){const a=k.c*.72,s=Math.sin(a);tc[0]=.66*s;tc[1]=-.42*q*s;tc[2]=-.63*q*s;tc[3]=Math.cos(a);A.set(tc,b*4)}}if(!this.car||w<=0&&this.st==='foot'){p.q=p.lie||null;return}const s=spots(this.car),J=p.t.J,lg=p.t.leg;
     Q.setFromAxisAngle(UP,p.yaw);V.set(J[0]+R[0]*lg,J[1]+R[1]*lg,J[2]+R[2]*lg).applyQuaternion(Q);V.x+=p.x;V.y+=p.y;V.z+=p.z;/* pelvis when standing */
     V2.set(s.hip[0],s.hip[1],s.hip[2]).applyQuaternion(this.fq).add(this.fp);const up=Math.sin(PI*w)*(s.k==='moto'?.22:s.climb?.25:.03),k=s.climb?ease(w*1.5-.5):w,ky=s.climb?ease(w*1.6):w;V.set(lerp(V.x,V2.x,k),lerp(V.y,V2.y,ky)+up,lerp(V.z,V2.z,k));
     Q2.copy(this.fq).multiply(QY);Q.slerp(Q2,w);p.q=p.q_||(p.q_=[0,0,0,1]);p.q[0]=Q.x;p.q[1]=Q.y;p.q[2]=Q.z;p.q[3]=Q.w;
