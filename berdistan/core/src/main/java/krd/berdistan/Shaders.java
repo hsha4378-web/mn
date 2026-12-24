@@ -30,23 +30,23 @@ public final class Shaders {
             + "vec3 fogged(vec3 c,vec3 rel,float skyL){ float d=length(rel); if(u_fog.w>0.5){ float f=1.0-exp(-d*u_fog.y); return mix(c,u_fogCol,f); }\n"
             + " float f=smoothstep(u_fog.x*0.55,u_fog.x,length(rel.xz)); f=max(f,1.0-exp(-d*u_fog.y)); vec3 dir=rel/max(d,0.001); dir.y=max(dir.y,0.0); return mix(c,sky(dir),f*u_fog.z); }\n";
 
+    /** Only plain float arithmetic: no array lookups (one Android driver draws the land wrong with them), branches or bit shifts. */
     static final String CHUNK_VERT =
             "layout(location=0) in vec4 a0; layout(location=1) in vec2 a1;\nuniform mat4 u_vp,u_shadowMat; uniform vec3 u_origin,u_camMod; uniform float u_time;\n"
-            + "out vec3 v_uv; out vec3 v_light; out float v_tint; out vec3 v_rel; out vec4 v_sc; flat out uint v_fl; flat out vec3 v_n;\n"
-            + "const vec3 N[7]=vec3[7](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1),vec3(0,1,0));\n"
-            // plain numbers instead of bit shifts: a few drivers get shifts of whole numbers wrong
+            + "out vec3 v_uv; out vec3 v_light; out float v_tint; out vec3 v_rel; out vec4 v_sc; flat out float v_flag; flat out vec3 v_n;\n"
             + "void main(){ vec3 p=vec3(mod(a0.x,512.0),floor(a0.x/512.0)+mod(a0.y,32.0)*128.0,floor(a0.y/32.0))/16.0;\n"
-            + " v_uv=vec3(mod(a0.z,32.0)/16.0,mod(floor(a0.z/32.0),32.0)/16.0,floor(a0.z/1024.0)+mod(a0.w,4.0)*64.0); int n=int(mod(floor(a0.w/4.0),8.0)+0.5); v_fl=uint(floor(a0.w/32.0)+0.5); v_n=N[n];\n"
+            + " v_uv=vec3(mod(a0.z,32.0)/16.0,mod(floor(a0.z/32.0),32.0)/16.0,floor(a0.z/1024.0)+mod(a0.w,4.0)*64.0); float n=mod(floor(a0.w/4.0),8.0),fl=floor(a0.w/32.0); v_flag=fl;\n"
+            + " v_n=vec3(step(n,1.5),step(1.5,n)*step(n,3.5),step(3.5,n)*step(n,5.5))*(mod(n,2.0)*2.0-1.0); v_n.y+=step(5.5,n);\n"
             + " v_light=vec3(mod(a1.x,256.0),floor(a1.x/256.0),mod(a1.y,256.0))/255.0; v_tint=floor(a1.y/256.0)/255.0;\n"
             + " vec3 r=p+u_origin; vec3 w=r+u_camMod;\n"
-            + " if((v_fl&1u)!=0u){ float k=n==6?0.09:0.035; r.x+=sin(u_time*1.7+w.x*1.3+w.z*0.7+w.y*0.5)*k; r.z+=cos(u_time*1.4+w.z*1.1+w.x*0.6)*k; }\n"
-            + " if((v_fl&8u)!=0u&&fract(p.y)>0.05) r.y+=(sin(u_time*1.6+w.x*0.9+w.z*0.5)+sin(u_time*1.1-w.z*1.1))*0.022;\n"
+            + " float k=mod(fl,2.0)*mix(0.035,0.09,step(5.5,n)); r.x+=sin(u_time*1.7+w.x*1.3+w.z*0.7+w.y*0.5)*k; r.z+=cos(u_time*1.4+w.z*1.1+w.x*0.6)*k;\n"
+            + " r.y+=mod(floor(fl/8.0),2.0)*step(0.05,fract(p.y))*(sin(u_time*1.6+w.x*0.9+w.z*0.5)+sin(u_time*1.1-w.z*1.1))*0.022;\n"
             + " v_rel=r; v_sc=u_shadowMat*vec4(r+v_n*0.06,1.0); gl_Position=u_vp*vec4(r,1.0); }\n";
     static final String CHUNK_FRAG =
-            "in vec3 v_uv; in vec3 v_light; in float v_tint; in vec3 v_rel; in vec4 v_sc; flat in uint v_fl; flat in vec3 v_n; out vec4 o;\n"
+            "in vec3 v_uv; in vec3 v_light; in float v_tint; in vec3 v_rel; in vec4 v_sc; flat in float v_flag; flat in vec3 v_n; out vec4 o;\n"
             + "uniform sampler2DArray u_tex; uniform vec3 u_sunDir2; uniform float u_time;\n" + SKY + SHADOW + LIGHT + FOG
             + "vec3 grass(float t){ vec3 dry=vec3(0.64,0.57,0.33),lush=vec3(0.36,0.53,0.22),cold=vec3(0.31,0.47,0.35); return t<0.59?mix(dry,lush,t/0.59):mix(lush,cold,(t-0.59)/0.41); }\n"
-            + "void main(){ vec3 uv=v_uv; if((v_fl&8u)!=0u) uv.y+=u_time*0.03; vec4 t=texture(u_tex,uv);\n"
+            + "void main(){ uint v_fl=uint(v_flag+0.5); vec3 uv=v_uv; if((v_fl&8u)!=0u) uv.y+=u_time*0.03; vec4 t=texture(u_tex,uv);\n"
             + "#ifdef CUTOUT\n if(t.a<0.45) discard;\n#endif\n"
             + " vec3 c=t.rgb; if((v_fl&2u)!=0u) c*=grass(v_tint)*1.12;\n"
             + " if((v_fl&4u)!=0u){ float g=1.0-smoothstep(0.02,0.09,max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b)); c=mix(c,c*grass(v_tint)*1.12,g); }\n"
@@ -55,7 +55,7 @@ public final class Shaders {
             + " if((v_fl&1u)!=0u) l+=c*u_sunCol*pow(max(dot(normalize(v_rel),u_sunDir2),0.0),6.0)*0.35*sh*v_light.x;\n"
             + " o=vec4(tone(fogged(l,v_rel,v_light.x)),1.0); }\n";
     static final String WATER_FRAG =
-            "in vec3 v_uv; in vec3 v_light; in float v_tint; in vec3 v_rel; in vec4 v_sc; flat in uint v_fl; flat in vec3 v_n; out vec4 o;\n"
+            "in vec3 v_uv; in vec3 v_light; in float v_tint; in vec3 v_rel; in vec4 v_sc; flat in float v_flag; flat in vec3 v_n; out vec4 o;\n"
             + "uniform vec3 u_sunDir2,u_camMod; uniform float u_time; uniform sampler2DArray u_tex;\n" + SKY + SHADOW + LIGHT + FOG
             + "float wav(vec2 p){ return sin(p.x*1.7+u_time*1.3+sin(p.y*1.1+u_time*0.7))*0.5+sin(p.y*2.3-u_time*1.7+sin(p.x*1.9))*0.35+sin((p.x+p.y)*4.1+u_time*2.3)*0.15; }\n"
             + "void main(){ vec2 p=(v_rel+u_camMod).xz; float d=length(v_rel); vec3 V=v_rel/d; vec3 n=v_n;\n"

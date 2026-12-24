@@ -86,7 +86,7 @@ public final class Renderer {
         if (c.vao == 0) {
             int[] id = new int[1]; gl.glGenVertexArrays(1, id, 0); c.vao = id[0]; c.vbo = gl.glGenBuffer();
             gl.glBindVertexArray(c.vao); gl.glBindBuffer(GL20.GL_ARRAY_BUFFER, c.vbo); gl.glBindBuffer(GL20.GL_ELEMENT_ARRAY_BUFFER, ibo);
-            // the three packed numbers go in as six 16-bit ones: some drivers spoil 32-bit whole-number attributes
+            // the three packed numbers go in as six 16-bit ones: the shader then needs no whole-number arithmetic
             gl.glEnableVertexAttribArray(0); gl.glVertexAttribPointer(0, 4, GL20.GL_UNSIGNED_SHORT, false, 12, 0); gl.glEnableVertexAttribArray(1); gl.glVertexAttribPointer(1, 2, GL20.GL_UNSIGNED_SHORT, false, 12, 8); gl.glBindVertexArray(0);
         }
         if (up.capacity() < o.data.length) up = BufferUtils.newIntBuffer(o.data.length * 5 / 4);
