@@ -31,7 +31,8 @@ export class Phys{
     return n}
   /* at very high speed: no way through walls, and no speed left in a car that something holds fast */
   keep(c){const b=c.b,p=c.p0,t=b.translation(),v=b.linvel(),sp=Math.hypot(v.x,v.y,v.z);let dx=t.x-p.x,dy=t.y-p.y,dz=t.z-p.z,d=Math.hypot(dx,dy,dz);
-    /* a crash never throws a car over a wall */if(c.bump>0){c.bump-=DT;const mx=1.4;if(v.y>mx){v.y=mx;b.setLinvel(v,true)}}else if(c.up>.3&&v.y-c.vy0>2.5&&v.y>2.5){v.y=Math.max(c.vy0,0)+2.5;b.setLinvel(v,true)}
+    /* a crash never throws a car over a wall */if(c.bump>0){c.bump-=DT;let ch=v.y>.9;if(ch)v.y=.9;/* and it neither floats nor whirls like a top: the wreck comes down and grinds to a halt */if(c.onW<2&&!c.deep){v.y-=GR*.9*DT;ch=true}else if(sp>3){const k=1-DT*2.2;v.x*=k;v.z*=k;ch=true}if(ch)b.setLinvel(v,true);
+      const w=b.angvel(),a=clamp(w.y,-2.6,2.6)*(1-DT*2.4),L=1.7;if(w.y!==a||Math.abs(w.x)>L||Math.abs(w.z)>L)b.setAngvel({x:clamp(w.x,-L,L),y:a,z:clamp(w.z,-L,L)},true)}else if(c.up>.3&&v.y-c.vy0>2.5&&v.y>2.5){v.y=Math.max(c.vy0,0)+2.5;b.setLinvel(v,true)}
     if(sp>14&&d>.02){const h=c.cy+.35,hit=this.w.castRay(new R.Ray({x:p.x,y:p.y+h,z:p.z},{x:dx/d,y:dy/d,z:dz/d}),d,true,undefined,undefined,undefined,b,q=>{const o=this.own.get(q.handle);return !!(o&&o.t==='fix'&&![2,4,5].includes(o.k[8])&&o.k[4]>.3)});
       if(hit&&hit.timeOfImpact>1e-3){b.setTranslation(p,true);b.setLinvel({x:-v.x*.06,y:Math.min(v.y,0),z:-v.z*.06},true);const w=b.angvel();b.setAngvel({x:w.x*.3,y:w.y*.4,z:w.z*.3},true);c.hit(c.M*Math.min(sp,45)*.9,{x:p.x+dx/d*c.hl,y:p.y+h,z:p.z+dz/d*c.hl},{x:-dx/d,y:0,z:-dz/d},this.own.get(hit.collider.handle));c.held=0;return}}
     if(sp>8&&d<sp*DT*.4){if((c.held=(c.held||0)+1)>2){const k=.25;b.setLinvel({x:lerp(dx/DT,v.x,k),y:lerp(dy/DT,v.y,k),z:lerp(dz/DT,v.z,k)},true);for(const q of c.w)q.o*=.8}}else c.held=0}
@@ -59,7 +60,7 @@ export class Vehicle{
   /* the floor of the car ignores the ground while the wheels carry it, so that crests and kerbs never snag it */
   belly(on){if(this.gc===on)return;this.gc=on;for(const k of this.cols)k.setCollisionGroups(grp(G_CAR,on?0xffff:0xffff&~G_GND))}
   dyn(v,w){this.b.setBodyType(R.RigidBodyType.Dynamic,true);this.b.enableCcd(true);this.b.setLinvel(v,true);this.b.setAngvel(w||{x:0,y:0,z:0},true)}
-  hit(J,p,n,q){if(q&&(q.t==='fix'||q.car)&&J>this.M*2)this.bump=.5;if(this.plane&&J>this.M*.6)this.jolt=.5;if(this.ph.onHit)this.ph.onHit(this,J,p,n,q)}
+  hit(J,p,n,q){if(q&&(q.t==='fix'||q.car)&&J>this.M*2)this.bump=clamp(.4+J/this.M*.05,.5,1.4);if(this.plane&&J>this.M*.6)this.jolt=.5;if(this.ph.onHit)this.ph.onHit(this,J,p,n,q)}
   step(dt,ph){
     const b=this.b;if(!b.isDynamic())return;const t=b.translation(),q=b.rotation(),v=b.linvel(),w=b.angvel(),m=this.M,c=this.c,I=this.in,map=ph.m;rot(q,0,1,0,up);rot(q,0,0,-1,fw);rot(q,1,0,0,rt);rot(q,0,this.cy,this.cz,com);
     const vf=v.x*fw.x+v.y*fw.y+v.z*fw.z,vs=v.x*rt.x+v.y*rt.y+v.z*rt.z,sp=Math.hypot(v.x,v.y,v.z);this.v=sp;this.vz=vf;this.up=up.y;let Fx=0,Fy=0,Fz=0,Tx=0,Ty=0,Tz=0;
