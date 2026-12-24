@@ -3,13 +3,14 @@
 // h: what main.js lends (see FARM there). The state is kept in S.farm; growing goes on by the clock, also while the game is closed.
 import {T,clamp,lerp,patch,noise2} from './gfx.js';
 import {Build} from './cars.js';
+import {GOODS} from './ranch.js';
 /* [id, x, z of the middle, width along x, length along z]; open level ground beside a road, away from houses, trees and orchards */
 const PLACE={sirwan:{market:['بازاڕی سیروان',-180,-172],garden:[-325,-1426,50],F:[['own',-342,-1316,28,44],['own2',-316,-1270,44,28],['n1',-300,-956,28,44],['n2',-336,94,28,44],['n3',-24,-644,28,44]]}};
 const CROP={wheat:{n:'گەنم',cost:20,kg:800,pay:.6,grow:80,h:.95,c0:'#5f8f2c',c1:'#d9b04a'},maize:{n:'گەنمەشامی',cost:40,kg:1000,pay:.75,grow:140,h:2.1,c0:'#4f8a2a',c1:'#b9a24a'},
   tomato:{n:'تەماتە',cost:60,kg:1200,pay:.8,grow:160,h:.85,c0:'#7fae62',c1:'#ffffff'},melon:{n:'شووتی',cost:70,kg:1800,pay:.65,grow:200,h:.5,c0:'#7fae62',c1:'#ffffff'},sun:{n:'گوڵەبەڕۆژە',cost:50,kg:700,pay:1.4,grow:180,h:1.7,c0:'#7fae62',c1:'#ffffff'}},GRAN={n:'هەنار',pay:1.5};
 const LAND2=500,MANURE=30,SPRAY=20,PICKS=20,APIECE=12,REGROW=480e3;
 /* prices go up and down every ten minutes */
-const price=k=>{const c=k==='gran'?GRAN:CROP[k];let h=Math.floor(Date.now()/6e5)*31+k.length*7+k.charCodeAt(0);h=Math.imul(h^h>>>13,1274126177)>>>0;return c.pay*(.8+(h%41)/100)},nameOf=k=>k==='gran'?GRAN.n:CROP[k].n;
+const price=k=>{const c=k==='gran'?GRAN:CROP[k]||GOODS[k];let h=Math.floor(Date.now()/6e5)*31+k.length*7+k.charCodeAt(0);h=Math.imul(h^h>>>13,1274126177)>>>0;return c.pay*(.8+(h%41)/100)},nameOf=k=>k==='gran'?GRAN.n:(CROP[k]||GOODS[k]).n;
 const HALF=1.95,FAST=8,ENOUGH=.86,REST=600e3,NB=120,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* steps of the own field */
 const PLOUGH=0,CHOOSE=1,SOW=2,DRY=3,GROW=4,THIRST=5,GROW2=6,RIPE=7;
@@ -85,11 +86,11 @@ export class Farm{
   bring(f,x,z){if(f.w>f.l){const q=x<f.x?-1:1;this.h.mount(f.x+q*(f.w/2+3.5),clamp(z,f.Z+3,f.Z+f.l-3),q<0?-Math.PI/2:Math.PI/2)}else{const s=z<f.z?-1:1;this.h.mount(clamp(x,f.X+3,f.X+f.w-3),f.z+s*(f.l/2+3.5),s<0?Math.PI:0)}}
   /* what the farm panel shows: [id, title, state, ...buttons] */
   list(){const S=this.h.S.farm,ku=this.h.ku,L=[];if(!this.D)return L;for(const f of this.F){const s=f.o.st;if(f.own){const t=f.id==='own'?'کێڵگەی یەکەم':'کێڵگەی دووەم';L.push([f.id,t,!f.mine?'هێشتا نەکڕدراوە · '+ku(LAND2):s===CHOOSE?'جووت کراوە، تۆو هەڵبژێرە':s===DRY||s===THIRST?CROP[f.o.k].n+' · ئاوی دەوێت':s===GROW||s===GROW2?CROP[f.o.k].n+' · گەشە دەکات '+fa(f.grown()*100)+'٪':s===RIPE?CROP[f.o.k].n+' · پێگەیشتووە، کاتی دروێنەیە':DOING[s]+' '+fa(Math.min(100,f.c/f.n*100/ENOUGH))+'٪'])}else L.push([f.id,'زەویی دراوسێ '+fa(f.id.slice(1)),s?'جووت کراوە':'جووتکردن · '+ku(NB)])}
-    L.push(['garden','باخی هەنارەکەمان',this.left()?'هەنار پێگەیشتووە، بە پێ لێی بکەرەوە':'هەنارەکان گەشە دەکەن']);L.push(['market','بازاڕ',S.load?fa(S.load.kg)+' کیلۆت پێیە · '+ku(this.worth(S.load)):'نرخی ١٠٠ کیلۆ: '+Object.keys(CROP).concat('gran').map(k=>nameOf(k)+' '+fa(price(k)*100)).join(' · ')]);return L}
+    L.push(['garden','باخی هەنارەکەمان',this.left()?'هەنار پێگەیشتووە، بە پێ لێی بکەرەوە':'هەنارەکان گەشە دەکەن']);L.push(['market','بازاڕ',S.load?Object.keys(S.load.i||{}).map(k=>nameOf(k)+' '+fa(S.load.i[k])).join('، ')+' · '+ku(this.worth(S.load)):'نرخی ١٠٠ کیلۆ: '+Object.keys(CROP).concat('gran').map(k=>nameOf(k)+' '+fa(price(k)*100)).join(' · ')]);return L}
   /* the family's pomegranates: picked by hand, one tree after the other */
   left(){const S=this.h.S.farm;if(S.gt&&Date.now()-S.gt>REGROW){S.gt=0;S.gp=[]}return PICKS-(S.gp||[]).length/2}
   pick_(){const S=this.h.S.farm,m=this.me,P=S.gp||(S.gp=[]);if(this.left()<=0)return null;for(let i=0;i<P.length;i+=2)if(Math.hypot(P[i]-m.x,P[i+1]-m.z)<4)return false;return true}
-  do(k){const f=this.f,h=this.h,L=h.S.farm.load;
+  do(k){if(k.startsWith('r:')){this.h.more(k);return}const f=this.f,h=this.h,L=h.S.farm.load;
     if(k==='gran'){if(!this.pick_())return;const S=h.S.farm;S.gp.push(+this.me.x.toFixed(1),+this.me.z.toFixed(1));this.put('gran',APIECE);h.sfx('step');h.sfx('coin');if(this.left()<=0)S.gt=Date.now();h.toast('+'+fa(APIECE)+' کیلۆ هەنار',this.left()>0?'بڕۆ بۆ دارێکی تر':'هەموویت لێکردەوە، بیبە بۆ بازاڕ');h.save();return}if(k==='market'){if(L)h.nav(this.D.market);return}if(!f)return;const o=f.o;
     if(k==='tractor'){this.bring(f,this.me.x,this.me.z);return}
     if(k==='buy'){if(!f.own||f.mine)return;if(!h.pay(LAND2)){h.sfx('no');return}o.b=1;h.save();h.toast('پیرۆزە! کێڵگەی دووەمت کڕی','ئێستا جووتی بکە');return}
@@ -122,7 +123,8 @@ export class Farm{
       else msg=CROP[f.o.k].n+' گەشە دەکات '+fa(f.grown()*100)+'٪';
       if(f.mine&&st>=DRY&&st<RIPE&&!f.pour){if(!f.o.fz)B.push(['manure','پەین بدە · '+this.h.ku(MANURE)]);if(f.o.wd)B.push(['spray','دەرمان بدە · '+this.h.ku(SPRAY)])}}
     const gd=this.D.garden;if(!f&&gd&&me.foot&&Math.hypot(me.x-gd[0],me.z-gd[1])<gd[2]){const q=this.pick_();if(q)B=[['gran','هەنار لێبکەرەوە']];else msg=q===null?'هەنارەکان لێکرانەوە، دوایی دووبارە دێنەوە':'بڕۆ بۆ دارێکی تر'}
-    if(S.farm.load&&!B.length&&!(k&&tr)&&bd<60)B=[['market','بیبە بۆ بازاڕ · '+fa(S.farm.load.kg)+' کیلۆ']];
+    if(S.farm.load&&!B.length&&!(k&&tr)&&bd<60)B=[['market','بیبە بۆ بازاڕ · '+this.h.ku(this.worth(S.farm.load))]];
+    /* js/ranch.js has something to say */const X=me.extra;if(X&&(!f||me.foot&&!B.length)&&(X[0]||X[1].length)){msg=X[0];B=X[1].length?X[1]:X[0]?[]:B}
     if(!me.busy)this.ui(msg,B);else this.ui('',[]);
     if(this.sv&&(this.tick_+=dt)>3){this.tick_=this.sv=0;this.keep()}}
 }
