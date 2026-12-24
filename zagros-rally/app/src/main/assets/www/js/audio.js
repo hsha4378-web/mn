@@ -66,6 +66,10 @@ export function sfx(k,n=0){
   if(k==='scrape'){nz(t,.25,2600,.45,'bandpass',1200);osc(110,t,.14,.4,'square',50,A.fx,500)}
   if(k==='hit'){nz(t,.18+n*.5,900+n*900,.25+n*.9,'lowpass',90);osc(120-n*30,t,.12+n*.3,.25+n*.6,'sine',32);nz(t+.02,.1+n*.2,3400,.1+n*.3,'bandpass',1500);rec('metal',.2+.65*n,rr(.72,1.12),n<.3?3000:0);if(n>.3)rec('wood',.35*n,rr(.7,.9),1800);if(n>.55)rec('glass',.6*n,rr(.95,1.2),0,.03);if(n>.75)rec('debris',.6*n,rr(.95,1.1),0,.05)}
   if(k==='shot'){nz(t,.09,7000,1.1*n,'lowpass',1800);nz(t+.01,.5,1500,.55*n,'lowpass',160);osc(170,t,.12,.6*n,'sine',42);nz(t+.12,.7,700,.14*n,'lowpass',120)}
+  if(k==='shot1'){nz(t,.07,6000,1.2*n,'lowpass',1500);nz(t+.01,.4,1200,.6*n,'lowpass',140);osc(140,t,.1,.7*n,'sine',38);nz(t+.1,.5,600,.12*n,'lowpass',110)}
+  if(k==='shot2'){nz(t,.12,5200,1.4*n,'lowpass',900);nz(t+.01,.9,1000,.8*n,'lowpass',90);osc(110,t,.22,1*n,'sine',28);nz(t+.2,1.2,520,.2*n,'lowpass',80)}
+  if(k==='boom'){nz(t,.25,3500,1.7*n,'lowpass',300);nz(t+.02,2.6,900,1.5*n,'lowpass',50);osc(70,t,1.1,1.4*n,'sine',20);rec('metal',.8*n,.6);rec('glass',.7*n,.9,0,.05);rec('debris',.9*n,.8,0,.15)}
+  if(k==='load'){nz(t+.12,.05,2600,.35*n,'bandpass',1500);nz(t+.62,.06,2100,.45*n,'bandpass',1100);nz(t+.95,.05,3200,.4*n,'bandpass',1800)}
   if(k==='crash'){nz(t,1.5,1400,1.3,'lowpass',90);osc(95,t,.8,1,'sine',28);rec('metal',.9,.7);rec('glass',.7,1,0,.04);rec('debris',.8,.9,0,.08);osc(640,t+.02,.3,.2,'square',90,A.fx,1500)}
   if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));

@@ -58,6 +58,9 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
       for(let k=0;k<3;k++)R[k]+=c.P[i*3+k]*a+c.P[j*3+k]*b}
     for(let k=0;k<NB*4;k+=4){const n=1/Math.hypot(A[k],A[k+1],A[k+2],A[k+3]);A[k]*=n;A[k+1]*=n;A[k+2]*=n;A[k+3]*=n}
     if(p.mod)p.mod(p,A,R,dt);
+    /* tw: the legs go another way than the chest looks; sp: the back bends forwards (+) or backwards */
+    if(p.tw){const h=p.tw/2,s=Math.sin(h),c=Math.cos(h);for(const[i,k]of[[0,s],[4,-s]]){const x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+k*z;A[i+1]=c*y+k*w;A[i+2]=c*z-k*x;A[i+3]=c*w-k*y}}
+    if(p.sp)for(const i of[4,8,12]){const h=p.sp/6,s=Math.sin(h),c=Math.cos(h),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*w;A[i+1]=c*y-s*z;A[i+2]=c*z+s*y;A[i+3]=c*w-s*x}
     /* head and neck look around a little on their own */
     if(p.hy||p.hp){for(const[b,s]of[[BN.neck,.4],[BN.head,.6]]){const y=p.hy*s/2,x=p.hp*s/2;tq[0]=Math.sin(x)*Math.cos(y);tq[1]=Math.cos(x)*Math.sin(y);tq[2]=-Math.sin(x)*Math.sin(y);tq[3]=Math.cos(x)*Math.cos(y);t2.set(A.subarray(b*4,b*4+4));qm(A,b*4,tq,0,t2,0)}}
     const G=this.gq,X=this.gp,J=p.t.J,par=this.par,lg=p.t.leg;

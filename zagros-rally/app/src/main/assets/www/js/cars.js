@@ -461,7 +461,7 @@ export class Car{ // a complete car with an inside; lite = 1: fewer triangles, f
     else{wheel(0,s.wf,0,[1]);wheel(-1.05,s.wr,1,[-1]);wheel(1.05,s.wr,2,[1]);const p=this.prop=new T.Group();p.position.set(0,1.28,-3.2);add(u.prop,p);this.xg.push(u.prop);const d=this.disc=new T.Mesh(new T.CircleGeometry(.96,40),new T.MeshBasicMaterial({color:0x20242a,transparent:true,opacity:.0,side:T.DoubleSide,depthWrite:false}));d.position.copy(p.position);this.xg.push(d.geometry);this.tilt.add(p,d)}
     this.sh=new T.Mesh(new T.PlaneGeometry(u.hw*(type==='moto'?2.6:3.4),u.hl*2.4).rotateX(-Math.PI/2),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh)}
   color(c){this.u.uCol.value.set(c)}
-  fix(){if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0)}
+  fix(){if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0);if(this.u.col0){this.u.uCol.value.copy(this.u.col0);this.u.col0=null}}
   dispose(){this.o.traverse(e=>{if(e.isMesh){if(!e.geometry.userData.shared)e.geometry.dispose();if(e.material!==shadowMat)e.material.dispose()}});if(!this.g.userData.shared)this.g.dispose();if(this.gd)this.gd.dispose();for(const g of this.xg||[])g.dispose()}
 }
 /* push the body in around a point (p and d are in the car's own frame); the paint keeps its original coordinates */
