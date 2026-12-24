@@ -90,6 +90,8 @@ export class Vehicle{
       const k=Tx*fw.x+Ty*fw.y+Tz*fw.z,wr=w.x*fw.x+w.y*fw.y+w.z*fw.z,wp=w.x*rt.x+w.y*rt.y+w.z*rt.z;this.down=Math.max(0,(this.down||0)-dt);const a=this.down?0:this.I.z*(clamp(nx*rt.x+ny*rt.y+nz*rt.z,-.7,.7)*(on?95:30)-wr*15)-k,p=on>2||this.down?0:-this.I.x*wp*4;Tx+=fw.x*a+rt.x*p;Ty+=fw.y*a+rt.y*p;Tz+=fw.z*a+rt.z*p;
       const lt=this.down?0:on?clamp(Math.atan(w.y*vf/GR*.8),-.92,.92):(this.lean||0)*.9;this.lean=(this.lean||0)+(lt-(this.lean||0))*Math.min(1,dt*9)}
     if(!on){Tx-=w.x*this.I.x*.5;Ty-=w.y*this.I.y*.5;Tz-=w.z*this.I.z*.6}
+    /* the foot brake: what the tyres leave open up to a short, firm stop is added at the centre of the car, so that nothing tips or slides */
+    if(this.drv&&on>2&&brk>.05&&!this.plane&&!this.down&&Math.abs(vf)>.05){const sg=Math.sign(vf),k=this.w[0].k,want=Math.min(brk*(c.bike?10.5:12)*(k===0?1:k===1?.8:.68)*(1-ph.wet*.18-ph.snow*.4),Math.abs(vf)/dt),has=-sg*((Fx*fw.x+Fy*fw.y+Fz*fw.z)/m-GR*fw.y),x=clamp(want-has,0,12)*m*sg;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
     b.applyImpulse({x:Fx*dt,y:Fy*dt,z:Fz*dt},true);b.applyTorqueImpulse({x:Tx*dt,y:Ty*dt,z:Tz*dt},true);
     if(on>2&&sp<.35&&!thr&&(brk||I.hb||!this.drv||I.br<.05)){const a=b.linvel(),e=b.angvel();b.setLinvel({x:a.x*.8,y:a.y,z:a.z*.8},true);b.setAngvel({x:e.x,y:e.y*.8,z:e.z},true)}
   }
