@@ -54,6 +54,15 @@ object RemoteNotifier {
         try { NotificationManagerCompat.from(ctx).notify(ID, n) } catch (e: SecurityException) { }
     }
 
+    /** This phone's KurdCast has just been updated (Android closed it): a tap opens it, and it updates the TV. */
+    fun updated(ctx: Context) {
+        val open = PendingIntent.getActivity(ctx, 8, Intent(ctx, com.mn.kurdcast.LaunchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(ctx, App.CHANNEL).setSmallIcon(R.drawable.ic_cast)
+            .setContentTitle(ctx.getString(R.string.self_done, com.mn.kurdcast.BuildConfig.VERSION_NAME))
+            .setContentText(ctx.getString(R.string.self_done_text)).setContentIntent(open).setAutoCancel(true).build()
+        try { NotificationManagerCompat.from(ctx).notify(8, n) } catch (e: SecurityException) { }
+    }
+
     fun hide(ctx: Context) {
         lastSig = ""
         NotificationManagerCompat.from(ctx).cancel(ID)

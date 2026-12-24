@@ -34,8 +34,13 @@ object Updater {
         catch (e: Exception) { try { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (x: Exception) { } }
     }
 
+    /** The phone, while it updates itself. */
+    @Volatile var onState: ((JSONObject) -> Unit)? = null
+
     private fun set(s: String, extra: (JSONObject) -> Unit = {}) {
-        state = JSONObject().put("state", s).also(extra)
+        val o = JSONObject().put("state", s).also(extra)
+        state = o
+        onState?.invoke(o)
         TvHub.onChanged?.invoke()
     }
 
@@ -62,6 +67,22 @@ object Updater {
             }
         }.start()
         return JSONObject().put("ok", true)
+    }
+
+    /** Installs an APK that is already on this device (the phone's own update). */
+    fun startFile(ctx: Context, f: File): Boolean {
+        if (busy && state?.optString("state") != "confirm") return false // a question left unanswered may be asked again
+        busy = true
+        val app = ctx.applicationContext
+        set("install")
+        Thread {
+            try { install(app, f) } catch (e: Exception) {
+                Diag.log("update", "failed: $e")
+                busy = false
+                set("error") { it.put("msg", e.message ?: e.javaClass.simpleName) }
+            }
+        }.start()
+        return true
     }
 
     private fun download(url: String, f: File) {

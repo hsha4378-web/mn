@@ -323,4 +323,44 @@
 adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="err_browser">The KurdCast browser could not open. Send «Diagnostics» from the phone.</string>
     <string name="err_youtube">YouTube could not open on this TV</string>
+    <!-- 2.7 -->
+    <string name="set_update">Updates</string>
+    <string name="later">Later</string>
+    <string name="adb_open">Open KurdCast on the TV</string>
+    <string name="adb_opening">Opening KurdCast on the TV…</string>
+    <string name="adb_opened">✓ Sent, KurdCast is opening on the TV</string>
+    <string name="adb_not_set">Enter the TV\'s IP (ADB)</string>
+    <string name="adb_row_sub">ADB · %1$s</string>
+    <string name="adb_change_ip">Change the TV\'s IP</string>
+    <string name="adb_auto">Open automatically</string>
+    <string name="adb_auto_sub">When you open this app, open it on the TV too</string>
+    <string name="adb_ip_title">TV box IP</string>
+    <string name="adb_ip_msg">You type it only once; it is saved.\n\nOn the TV box, Developer options → USB / Network debugging must be on.</string>
+    <string name="adb_save_open">Save and open</string>
+    <string name="adb_bad_ip">That is not a valid IP. Example: 192.168.1.20</string>
+    <string name="adb_ask_title">Look at the TV</string>
+    <string name="adb_ask">The TV asks “Allow USB debugging?”.\n\nWith the TV remote, tick “Always allow from this computer” and press OK. Only this once.</string>
+    <string name="adb_failed">KurdCast did not open on the TV</string>
+    <string name="adb_e_refused">The TV was found, but ADB is off on it.\n\nOn the TV: Settings → About → press Build number seven times, then turn on Developer options → USB debugging (or Network / ADB debugging).</string>
+    <string name="adb_e_timeout">No answer from %1$s. Check that the TV box is on, on the same Wi-Fi, and that the IP is right.</string>
+    <string name="adb_e_tls">This TV only accepts “Wireless debugging” with a pairing code, which KurdCast does not support. If it has Network debugging or ADB over network, turn that on.</string>
+    <string name="adb_e_denied">The TV did not allow it. Try again and press Allow / OK on the TV.</string>
+    <string name="adb_e_missing">KurdCast is not installed on this TV.</string>
+    <string name="adb_e_other">Error: %1$s</string>
+    <string name="adb_sending">⬆ Sending the new version to the TV… %1$d%%</string>
+    <string name="adb_updated">✓ KurdCast on the TV is updated</string>
+    <string name="auto_tv_ask">Version %1$s is ready for the TV, but something is open on it now. Update it now?</string>
+    <string name="self_title">Update KurdCast</string>
+    <string name="self_auto">Automatic update</string>
+    <string name="self_auto_sub">Finds a new file in Download, installs it, then sends it to the TV</string>
+    <string name="self_check">Look in Download now</string>
+    <string name="self_perm">To find a new version in the Download folder by itself, KurdCast needs permission to see files.\n\nIt only looks in Download for KurdCast\'s APK file.</string>
+    <string name="self_allow">Allow</string>
+    <string name="self_install_perm">A new version was found in Download. The first time, you must allow KurdCast to install apps. Turn it on and come back here.</string>
+    <string name="self_found">KurdCast %1$s found</string>
+    <string name="self_installing">⬆ Installing KurdCast %1$s. The app closes; open it again after that</string>
+    <string name="self_none">No version newer than %1$s in Download</string>
+    <string name="self_error">Could not update: %1$s</string>
+    <string name="self_done">KurdCast is now version %1$s</string>
+    <string name="self_done_text">Tap to open it and update the TV</string>
 </resources>

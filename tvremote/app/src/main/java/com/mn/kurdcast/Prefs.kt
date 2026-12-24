@@ -41,6 +41,23 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("ask_share", true)
         set(v) = sp.edit().putBoolean("ask_share", v).apply()
 
+    /** The TV box's address for ADB, kept after the first time. */
+    var adbAddr: String
+        get() = sp.getString("adb_addr", null) ?: ""
+        set(v) = sp.edit().putString("adb_addr", v).putBoolean("adb_ok", false).apply()
+    /** The box has accepted this phone's ADB key. */
+    var adbOk: Boolean
+        get() = sp.getBoolean("adb_ok", false)
+        set(v) = sp.edit().putBoolean("adb_ok", v).apply()
+    /** Open KurdCast on the TV when this app opens and the TV's is not running. */
+    var adbAuto: Boolean
+        get() = sp.getBoolean("adb_auto", true)
+        set(v) = sp.edit().putBoolean("adb_auto", v).apply()
+    /** Install a newer KurdCast found in Downloads, then send it to the TV. */
+    var autoUpdate: Boolean
+        get() = sp.getBoolean("auto_update", true)
+        set(v) = sp.edit().putBoolean("auto_update", v).apply()
+
     // ---- TV side ----
     var pairCode: String
         get() = sp.getString("pair_code", null) ?: (1000..9999).random().toString().also { sp.edit().putString("pair_code", it).apply() }

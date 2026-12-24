@@ -335,4 +335,44 @@
 adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="err_browser">وێبگەڕی کوردکاست نەکرایەوە. لە مۆبایل «پشکنین و هەڵەکان» بنێرە.</string>
     <string name="err_youtube">یوتیوب لەسەر ئەم تیڤییە نەکرایەوە</string>
+    <!-- 2.7 -->
+    <string name="set_update">نوێکردنەوە</string>
+    <string name="later">دواتر</string>
+    <string name="adb_open">کردنەوەی کوردکاست لەسەر تیڤی</string>
+    <string name="adb_opening">کوردکاست لەسەر تیڤی دەکرێتەوە…</string>
+    <string name="adb_opened">✓ فەرمانەکە نێردرا، کوردکاست لەسەر تیڤی دەکرێتەوە</string>
+    <string name="adb_not_set">IP ـی تیڤی بنووسە (ADB)</string>
+    <string name="adb_row_sub">ADB · %1$s</string>
+    <string name="adb_change_ip">گۆڕینی IP ـی تیڤی</string>
+    <string name="adb_auto">کردنەوەی خۆکار</string>
+    <string name="adb_auto_sub">کاتێک ئەم ئەپە دەکەیتەوە، لەسەر تیڤیش بیکەرەوە</string>
+    <string name="adb_ip_title">IP ـی تیڤی بۆکس</string>
+    <string name="adb_ip_msg">تەنها جارێک دەینووسیت، پاشان پاشەکەوت دەبێت.\n\nلەسەر تیڤی بۆکس دەبێت Developer options ← USB / Network debugging چالاک بێت.</string>
+    <string name="adb_save_open">پاشەکەوت و کردنەوە</string>
+    <string name="adb_bad_ip">IP ـەکە دروست نییە. نموونە: 192.168.1.20</string>
+    <string name="adb_ask_title">سەیری تیڤی بکە</string>
+    <string name="adb_ask">لەسەر تیڤی پرسیاری «Allow USB debugging?» دەردەکەوێت.\n\nبە ڕیمۆتی تیڤی «Always allow from this computer» دیاری بکە و OK دابگرە. تەنها ئەم جارەیە.</string>
+    <string name="adb_failed">کوردکاست لەسەر تیڤی نەکرایەوە</string>
+    <string name="adb_e_refused">تیڤییەکە دۆزرایەوە، بەڵام ADB تێیدا داخراوە.\n\nلەسەر تیڤی: Settings ← About ← حەوت جار دەست لە Build number بدە، پاشان Developer options ← USB debugging (یان Network / ADB debugging) چالاک بکە.</string>
+    <string name="adb_e_timeout">هیچ وەڵامێک لە %1$s نەهات. دڵنیابە تیڤی بۆکسەکە داگیرساوە، لەسەر هەمان Wi-Fi ـە و IP ـەکەی ڕاستە.</string>
+    <string name="adb_e_tls">ئەم تیڤییە تەنها «Wireless debugging» بە کۆدی جووتکردن قبووڵ دەکات، کە کوردکاست پشتگیری ناکات. ئەگەر Network debugging یان ADB over network هەیە، ئەوە چالاک بکە.</string>
+    <string name="adb_e_denied">لەسەر تیڤی ڕێگە نەدرا. دووبارە هەوڵ بدەرەوە و لەسەر تیڤی Allow / OK دابگرە.</string>
+    <string name="adb_e_missing">کوردکاست لەسەر ئەم تیڤییە دانەمەزراوە.</string>
+    <string name="adb_e_other">هەڵە: %1$s</string>
+    <string name="adb_sending">⬆ وەشانی نوێ دەنێردرێت بۆ تیڤی… %1$d%%</string>
+    <string name="adb_updated">✓ کوردکاستی تیڤی نوێ کرایەوە</string>
+    <string name="auto_tv_ask">وەشانی %1$s ئامادەیە بۆ تیڤی، بەڵام ئێستا شتێک لەسەر تیڤی کراوەتەوە. ئێستا نوێی بکەمەوە؟</string>
+    <string name="self_title">نوێکردنەوەی کوردکاست</string>
+    <string name="self_auto">نوێکردنەوەی خۆکار</string>
+    <string name="self_auto_sub">فایلی نوێ لە Download دەدۆزێتەوە، دایدەمەزرێنێت، پاشان دەینێرێت بۆ تیڤی</string>
+    <string name="self_check">ئێستا لە Download بگەڕێ</string>
+    <string name="self_perm">بۆ ئەوەی کوردکاست خۆی فایلی وەشانی نوێ لە فۆڵدەری Download بدۆزێتەوە، دەبێت ڕێگەی بینینی فایلەکانی پێ بدەیت.\n\nتەنها لە Download بۆ فایلی APK ـی کوردکاست دەگەڕێت.</string>
+    <string name="self_allow">ڕێگەپێدان</string>
+    <string name="self_install_perm">وەشانێکی نوێ لە Download دۆزرایەوە. جاری یەکەم دەبێت ڕێگە بە کوردکاست بدەیت ئەپ دابمەزرێنێت. چالاکی بکە و بگەڕێوە ئێرە.</string>
+    <string name="self_found">کوردکاست %1$s دۆزرایەوە</string>
+    <string name="self_installing">⬆ کوردکاست %1$s دادەمەزرێت. ئەپەکە دادەخرێت، پاشان دووبارە بیکەرەوە</string>
+    <string name="self_none">لە Download وەشانێکی نوێتر لە %1$s نەدۆزرایەوە</string>
+    <string name="self_error">نوێکردنەوە نەکرا: %1$s</string>
+    <string name="self_done">کوردکاست بوو بە وەشانی %1$s</string>
+    <string name="self_done_text">دەستی لێبدە بۆ کردنەوەی و نوێکردنەوەی تیڤی</string>
 </resources>

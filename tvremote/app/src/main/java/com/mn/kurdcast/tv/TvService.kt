@@ -159,7 +159,10 @@ class TvService : Service() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val p = Prefs(context)
-        if (p.role != "tv") return
+        if (p.role != "tv") {
+            if (p.role == "phone" && intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) com.mn.kurdcast.phone.RemoteNotifier.updated(context)
+            return
+        }
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             // just updated from the phone: start again and come back on screen
             TvService.start(context)
