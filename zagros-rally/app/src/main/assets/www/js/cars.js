@@ -283,7 +283,7 @@ const COLOR=`{
     float pr=bx(vec2(p.x,p.y-mix(s0,uDim.w,.42)),vec2(.3,.085),.03);if(pr<0.){c=vec3(.012);kr=.5;kc=0.;}
     if(uSt<0.&&p.y<mix(s0,uDim.w,.24)){c=vec3(.012);kr=.45;kc=.2;}}
    }
-   if(uTaxi>1.5){/* the older livery: orange wings, white between */if(p.z<z0-.02||p.z>uDim2.x+.98)c=vec3(.75,.2,.015)*(.94+.12*fl);}else if(uTaxi>.5&&side>.5){float q=step(.5,fract(p.z*4.+step(.5,fract(p.y*8.))*.5));if(abs(p.y-uDim.w*.76)<.0625)c=mix(vec3(.01),c,q);}
+   if(uTaxi>2.5){/* the police: dark blue below the windows, a white band along it */if(side>.5&&p.y<uDim.w*.98){c=vec3(.012,.035,.16);if(abs(p.y-uDim.w*.72)<.05)c=vec3(.8);}else if(p.z<z0-.35&&p.y>uDim.w*.86)c=vec3(.012,.035,.16);}else if(uTaxi>1.5){/* the older livery: orange wings, white between */if(p.z<z0-.02||p.z>uDim2.x+.98)c=vec3(.75,.2,.015)*(.94+.12*fl);}else if(uTaxi>.5&&side>.5){float q=step(.5,fract(p.z*4.+step(.5,fract(p.y*8.))*.5));if(abs(p.y-uDim.w*.76)<.0625)c=mix(vec3(.01),c,q);}
    float dirt=smoothstep(s0+.42,s0,p.y)*texture2D(tN,p.zy*.7).r;c=mix(c,vec3(.16,.12,.08),dirt*.3*(1.-uSnow*.5));kr=mix(kr,.7,dirt*.35);
    /* paint comes off only where the sheet metal has been pushed in */if(vDn>.012){float dn=smoothstep(.012,.2,vDn),q=texture2D(tN,p.zy*1.7+p.x).g,q2=texture2D(tN,vec2(p.x*.9+p.z*.35,p.y*7.)).b;float h=smoothstep(.76-dn*.22,.79-dn*.22,q),sc=smoothstep(.66-dn*.14,.7-dn*.14,q2)*min(1.,dn*2.5);c=mix(c,vec3(.16,.155,.15),h*.7);c=mix(c,vec3(.34),sc*.45*(1.-h));c*=1.-.28*dn;kr=mix(kr,.75,max(h,sc*.6));km=mix(km,.7,h*.6);kc*=(1.-h)*(1.-dn*.5);}
   }

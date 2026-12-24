@@ -70,6 +70,7 @@ export function sfx(k,n=0){
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));
   if(k==='check')[14,18,21].forEach((d,i)=>osc(nt(d),t+i*.08,.4,.13,'triangle'));
   if(k==='horn'){const v=n||1;osc(415,t,.5,.08*v,'sawtooth',400,A.fx,1600);osc(330,t,.5,.08*v,'sawtooth',318,A.fx,1600)}
+  if(k==='siren'){const v=.13*(n||1);osc(620,t,.55,v,'triangle',1050,A.fx,2600);osc(1050,t+.55,.55,v,'triangle',620,A.fx,2600)}
   if(k==='gear'){rec('latch',.55,1.75,5200);nz(t,.05,2600,.16,'bandpass',1100);osc(150,t+.02,.07,.22,'sine',70)}
   if(k==='blink'){nz(t,.022,n?3400:2500,.32,'bandpass',n?2600:1900);osc(n?1250:930,t,.018,.05,'triangle')}
   if(k==='switch'){nz(t,.03,3000,.3,'bandpass',1800);osc(700,t,.02,.05,'triangle')}
