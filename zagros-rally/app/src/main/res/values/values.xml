@@ -7,4 +7,5 @@
         <item name="android:statusBarColor">@color/ink</item>
         <item name="android:navigationBarColor">@color/ink</item>
     </style>
+    <string name="update">نوێکردنەوەی یاری</string>
 </resources>

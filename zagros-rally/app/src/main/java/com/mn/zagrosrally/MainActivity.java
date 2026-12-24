@@ -6,6 +6,8 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,25 +24,32 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
+import java.security.PublicKey;
+import java.security.cert.CertificateFactory;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Shows the bundled 3D game full screen. Everything is served from the APK; nothing goes online. */
+/** Shows the bundled 3D game full screen. Everything is served from the APK or from an update file the player opened; nothing goes online. */
 public class MainActivity extends Activity {
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
+    private static final int PICK = 7;
     private final Log log = new Log();
+    private Update update;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,10 +62,16 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
         }
+        update = new Update(new File(getFilesDir(), "update"), appCode());
         open();
+        if (state == null) take(getIntent());
     }
 
     private void open() {
+        if (update.starting()) {
+            log.add("E 0 update taken back: it did not start\n");
+            say("نوێکردنەوەکە کاری نەکرد، یارییەکە گەڕایەوە بۆ وەشانی پێشوو");
+        }
         web = new WebView(this);
         web.setBackgroundColor(0xFF0B0F15);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -68,6 +83,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         web.addJavascriptInterface(log, "AndroidLog");
+        web.addJavascriptInterface(new Updates(), "AndroidUpdate");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -102,8 +118,9 @@ public class MainActivity extends Activity {
                     : path.endsWith(".jpg") ? "image/jpeg"
                     : path.endsWith(".json") ? "application/json" : "application/octet-stream";
             try {
+                File f = update.find(path);
                 return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null,
-                        getAssets().open("www" + path));
+                        f != null ? new FileInputStream(f) : getAssets().open("www" + path));
             } catch (IOException ignored) {
                 // falls through to 404
             }
@@ -160,6 +177,117 @@ public class MainActivity extends Activity {
         hideBars();
     }
 
+    private int appCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
+    private void say(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        take(i);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation") // the plain activity has no other way
+    protected void onActivityResult(int code, int result, Intent i) {
+        super.onActivityResult(code, result, i);
+        if (code == PICK && result == RESULT_OK && i != null && i.getData() != null) install(i.getData());
+    }
+
+    /** An update file that was opened with the game or shared to it. */
+    @SuppressWarnings("deprecation")
+    private void take(Intent i) {
+        if (i == null) return;
+        if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) install(i.getData());
+        else if (Intent.ACTION_SEND.equals(i.getAction())) {
+            Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) install(u);
+        }
+    }
+
+    /** The key this app is signed with: updates must carry the same signature. */
+    @SuppressWarnings("deprecation")
+    private PublicKey key() throws Exception {
+        Signature[] s = Build.VERSION.SDK_INT >= 28
+                ? getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()
+                : getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+        return CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(s[0].toByteArray())).getPublicKey();
+    }
+
+    private void install(Uri u) {
+        if (!"content".equals(u.getScheme())) return;
+        say("نوێکردنەوە ئامادە دەکرێت…");
+        log.io.execute(() -> {
+            String text;
+            boolean done = false;
+            try (InputStream in = getContentResolver().openInputStream(u)) {
+                if (in == null) throw new IOException("no file");
+                String v = update.install(in, key());
+                done = true;
+                text = "یارییەکە نوێ کرایەوە بۆ وەشانی " + v;
+            } catch (Update.Refused e) {
+                log.add("E 0 update refused: " + e.why + "\n");
+                text = "base".equals(e.why) ? "ئەم فایلە بۆ وەشانێکی تری ئەپەکەیە"
+                        : "room".equals(e.why) ? "شوێنی بەتاڵ لە مۆبایلەکەدا نییە" : "ئەمە فایلی نوێکردنەوەی دروست نییە";
+            } catch (Exception e) {
+                log.add("E 0 update " + e + "\n");
+                text = "فایلەکە نەخوێنرایەوە";
+            }
+            String t = text;
+            boolean again = done;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                say(t);
+                if (again) {
+                    web.clearCache(true);
+                    web.destroy();
+                    open();
+                }
+            });
+        });
+    }
+
+    /** What the game can ask about updates. */
+    private final class Updates {
+        @JavascriptInterface
+        public String version() {
+            String v = update.version();
+            if (v != null) return v;
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
+        }
+
+        /** The menu is on the screen. */
+        @JavascriptInterface
+        public void works() {
+            update.works();
+        }
+
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void pick() {
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK);
+                } catch (android.content.ActivityNotFoundException e) {
+                    say("هیچ ئەپێک بۆ هەڵبژاردنی فایل نییە");
+                }
+            });
+        }
+    }
+
     /** The game's log (js/log.js): one file inside the app, never larger than about 1 MB. It leaves the phone only through {@link #share}. */
     private final class Log {
         private static final int MAX = 1_000_000;
@@ -210,7 +338,7 @@ public class MainActivity extends Activity {
                 // stays unknown
             }
             PackageInfo w = WebView.getCurrentWebViewPackage();
-            return "app " + v + " | " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.HARDWARE + ") android "
+            return "app " + v + (update.version() == null ? "" : " update " + update.version()) + " | " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.HARDWARE + ") android "
                     + Build.VERSION.RELEASE + " | webview " + (w == null ? "?" : w.versionName);
         }
 

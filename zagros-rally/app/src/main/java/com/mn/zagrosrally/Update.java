@@ -1,0 +1,202 @@
+package com.mn.zagrosrally;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+/**
+ * Newer files of the game, taken from an update file (tools/update.py) and kept beside the ones in the APK.
+ * An update is a zip: update.txt (version, base, and one line with SHA-256, size and path per file), update.sig (its signature
+ * with the key of the app) and the files. It holds everything that changed since the APK "base", so only the newest one counts,
+ * and a newer APK makes it void. Plain Java, so that it can be tested without a phone.
+ */
+final class Update {
+    /** Why a file was refused. */
+    static final class Refused extends Exception {
+        final String why;
+
+        Refused(String why) {
+            super(why);
+            this.why = why;
+        }
+    }
+
+    private static final int TEXT_MAX = 2_000_000;
+    private static final long FILE_MAX = 80_000_000L;
+    private static final int TRIES = 2;
+    private final File dir;
+    private final File cur;
+    private final int app;
+    private volatile String version;
+
+    Update(File dir, int app) {
+        this.dir = dir;
+        this.app = app;
+        cur = new File(dir, "cur");
+        version = read();
+    }
+
+    /** The version now in use from an update, or null. */
+    String version() {
+        return version;
+    }
+
+    /** The newer copy of a file ("/js/main.js"), or null when the one in the APK counts. */
+    File find(String path) {
+        if (version == null || path.contains("..")) return null;
+        File f = new File(cur, "www" + path);
+        return f.isFile() ? f : null;
+    }
+
+    /** Called before the game is loaded. An update that did not reach the menu twice is taken away: true then. */
+    boolean starting() {
+        if (version == null || new File(cur, "ok").exists()) return false;
+        File t = new File(cur, "tries");
+        if (t.length() >= TRIES) {
+            clear();
+            return true;
+        }
+        try (FileOutputStream o = new FileOutputStream(t, true)) {
+            o.write('x');
+        } catch (IOException ignored) {
+            // without a count it is simply tried again
+        }
+        return false;
+    }
+
+    /** The menu is there: this update works. */
+    void works() {
+        if (version == null) return;
+        try (FileOutputStream o = new FileOutputStream(new File(cur, "ok"))) {
+            o.write('1');
+        } catch (IOException ignored) {
+            // asked again at the next start
+        }
+    }
+
+    void clear() {
+        version = null;
+        delete(cur);
+    }
+
+    private String read() {
+        File f = new File(cur, "update.txt");
+        if (!f.isFile()) return null;
+        try {
+            Map<String, String> h = head(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            if (Integer.toString(app).equals(h.get("base"))) return h.get("version");
+        } catch (IOException ignored) {
+            // unreadable: as if there were none
+        }
+        delete(cur);
+        return null;
+    }
+
+    private static Map<String, String> head(String text) {
+        Map<String, String> h = new HashMap<>();
+        for (String l : text.split("\n")) {
+            String[] p = l.split(" ", 2);
+            if (p.length == 2 && (p[0].equals("version") || p[0].equals("base"))) h.put(p[0], p[1].trim());
+        }
+        return h;
+    }
+
+    /** Checks the file and puts it in place; nothing changes unless all of it is right. Returns the version. */
+    synchronized String install(InputStream in, PublicKey key) throws Refused {
+        File fresh = new File(dir, "new");
+        delete(fresh);
+        try (ZipInputStream z = new ZipInputStream(in)) {
+            byte[] text = entry(z, "update.txt");
+            byte[] sig = entry(z, "update.sig");
+            Signature s = Signature.getInstance("SHA256withRSA");
+            s.initVerify(key);
+            s.update(text);
+            if (!s.verify(sig)) throw new Refused("sign");
+            String t = new String(text, StandardCharsets.UTF_8);
+            Map<String, String> h = head(t);
+            if (h.get("version") == null) throw new Refused("file");
+            if (!Integer.toString(app).equals(h.get("base"))) throw new Refused("base");
+            Map<String, String[]> want = new HashMap<>();
+            for (String l : t.split("\n")) {
+                String[] p = l.split(" ");
+                if (p.length == 4 && p[0].equals("file")) {
+                    if (!p[3].matches("[A-Za-z0-9_./-]+") || p[3].contains("..") || p[3].startsWith("/")) throw new Refused("file");
+                    want.put("www/" + p[3], p);
+                }
+            }
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                String[] p = want.remove(e.getName());
+                if (p == null) throw new Refused("file");
+                long size = Long.parseLong(p[2]);
+                if (size > FILE_MAX) throw new Refused("file");
+                File f = new File(fresh, e.getName());
+                File up = f.getParentFile();
+                if (up == null || !up.isDirectory() && !up.mkdirs()) throw new Refused("room");
+                MessageDigest d = MessageDigest.getInstance("SHA-256");
+                long n = 0;
+                try (OutputStream o = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536];
+                    for (int k; (k = z.read(b)) > 0; ) {
+                        if ((n += k) > size) throw new Refused("file");
+                        d.update(b, 0, k);
+                        o.write(b, 0, k);
+                    }
+                }
+                if (n != size || !hex(d.digest()).equals(p[1])) throw new Refused("file");
+            }
+            if (!want.isEmpty()) throw new Refused("file");
+            if (!fresh.isDirectory() && !fresh.mkdirs()) throw new Refused("room");
+            try (OutputStream o = new FileOutputStream(new File(fresh, "update.txt"))) {
+                o.write(text);
+            }
+            clear();
+            if (!fresh.renameTo(cur)) throw new Refused("room");
+            version = read();
+            return version;
+        } catch (Refused r) {
+            delete(fresh);
+            throw r;
+        } catch (IOException | java.security.GeneralSecurityException | RuntimeException e) {
+            delete(fresh);
+            throw new Refused("file");
+        }
+    }
+
+    private static byte[] entry(ZipInputStream z, String name) throws IOException, Refused {
+        ZipEntry e = z.getNextEntry();
+        if (e == null || !name.equals(e.getName())) throw new Refused("file");
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        for (int k; (k = z.read(b)) > 0; ) {
+            o.write(b, 0, k);
+            if (o.size() > TEXT_MAX) throw new Refused("file");
+        }
+        return o.toByteArray();
+    }
+
+    private static String hex(byte[] b) {
+        StringBuilder s = new StringBuilder();
+        for (byte v : b) s.append(Character.forDigit(v >> 4 & 15, 16)).append(Character.forDigit(v & 15, 16));
+        return s.toString();
+    }
+
+    private static void delete(File f) {
+        File[] l = f.listFiles();
+        if (l != null) for (File c : l) delete(c);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+    }
+}
