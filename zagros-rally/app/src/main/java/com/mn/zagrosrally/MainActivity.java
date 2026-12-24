@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
     private static final int PICK = 7;
     private final Log log = new Log();
     private Update update;
+    private volatile boolean looking;
+    private final java.util.Set<String> refused = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     @Override
     protected void onCreate(Bundle state) {
@@ -65,6 +67,7 @@ public class MainActivity extends Activity {
         update = new Update(new File(getFilesDir(), "update"), appCode());
         open();
         if (state == null) take(getIntent());
+        look();
     }
 
     private void open() {
@@ -175,6 +178,7 @@ public class MainActivity extends Activity {
         web.onResume();
         web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         hideBars();
+        look();
     }
 
     private int appCode() {
@@ -222,8 +226,36 @@ public class MainActivity extends Activity {
         return CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(s[0].toByteArray())).getPublicKey();
     }
 
+    /** May the game look into the Download folder? Only after the player allowed it in the phone's settings; Android 11 and newer. */
+    private boolean mayLook() {
+        return Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager();
+    }
+
+    /** Looks for a newer update file in the Download folder and puts it in place by itself. Nothing else there is opened. */
+    private void look() {
+        if (!mayLook() || looking) return;
+        looking = true;
+        log.io.execute(() -> {
+            File f = null;
+            try {
+                String now = update.version();
+                if (now == null) now = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                f = update.newest(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), now == null ? "0" : now, refused);
+            } catch (Exception e) {
+                log.add("E 0 look " + e + "\n");
+            }
+            if (f != null) refused.add(Update.mark(f)); // tried once in this state, not again and again
+            looking = false;
+            if (f == null) return;
+            File found = f;
+            runOnUiThread(() -> {
+                if (!isDestroyed()) install(Uri.fromFile(found));
+            });
+        });
+    }
+
     private void install(Uri u) {
-        if (!"content".equals(u.getScheme())) return;
+        if (!"content".equals(u.getScheme()) && !(mayLook() && "file".equals(u.getScheme()) && refused.contains(Update.mark(new File(String.valueOf(u.getPath())))))) return;
         say("نوێکردنەوە ئامادە دەکرێت…");
         log.io.execute(() -> {
             String text;
@@ -266,6 +298,25 @@ public class MainActivity extends Activity {
             } catch (PackageManager.NameNotFoundException e) {
                 return "";
             }
+        }
+
+        /** Updates from the Download folder by themselves: -1 not on this phone, 0 off, 1 on. */
+        @JavascriptInterface
+        public int auto() {
+            return Build.VERSION.SDK_INT < 30 ? -1 : mayLook() ? 1 : 0;
+        }
+
+        /** Opens the page of the phone's settings where the player turns that on or off. */
+        @JavascriptInterface
+        public void allow() {
+            if (Build.VERSION.SDK_INT < 30) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
+                } catch (android.content.ActivityNotFoundException e) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                }
+            });
         }
 
         /** The menu is on the screen. */

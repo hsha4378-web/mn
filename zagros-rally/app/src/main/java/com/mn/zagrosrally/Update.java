@@ -114,6 +114,59 @@ final class Update {
         return h;
     }
 
+    /** True when a is a later version than b ("5.10.0" after "5.9.2"). */
+    static boolean later(String a, String b) {
+        if (!a.matches("[0-9]{1,6}(\\.[0-9]{1,6}){0,4}")) return false;
+        String[] p = a.split("\\."), q = b.replaceAll("[^0-9.]", "").split("\\.");
+        for (int i = 0; i < Math.max(p.length, q.length); i++) {
+            int x = i < p.length ? Integer.parseInt(p[i]) : 0, y = i < q.length && !q[i].isEmpty() ? Integer.parseInt(q[i]) : 0;
+            if (x != y) return x > y;
+        }
+        return false;
+    }
+
+    /** What an update file says about itself, when it is made for this app: its version, else null. Nothing is trusted yet. */
+    String peek(InputStream in) {
+        try (ZipInputStream z = new ZipInputStream(in)) {
+            Map<String, String> h = head(new String(entry(z, "update.txt"), StandardCharsets.UTF_8));
+            return Integer.toString(app).equals(h.get("base")) ? h.get("version") : null;
+        } catch (IOException | Refused | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The latest update file in a folder and the folders right inside it that is later than "now"; null if there is none. */
+    File newest(File folder, String now, java.util.Set<String> refused) {
+        File best = null;
+        String v = now;
+        java.util.List<File> all = new java.util.ArrayList<>();
+        File[] top = folder.listFiles();
+        if (top != null) for (File f : top) {
+            all.add(f);
+            File[] in = f.isDirectory() ? f.listFiles() : null;
+            if (in != null) java.util.Collections.addAll(all, in);
+        }
+        for (File f : all) {
+            String n = f.getName();
+            if (!n.startsWith("drive-kurdistan-update") || !n.endsWith(".zip") || !f.isFile() || refused.contains(mark(f))) continue;
+            try (InputStream in = new FileInputStream(f)) {
+                String w = peek(in);
+                if (w != null && later(w, v)) {
+                    v = w;
+                    best = f;
+                }
+            } catch (IOException ignored) {
+                // not readable: as if it were not there
+            }
+        }
+        return best;
+    }
+
+    /** One state of a file; a download that has gone on has another. */
+    static String mark(File f) {
+        return f.getPath() + '|' + f.length() + '|' + f.lastModified();
+    }
+
     /** Checks the file and puts it in place; nothing changes unless all of it is right. Returns the version. */
     synchronized String install(InputStream in, PublicKey key) throws Refused {
         File fresh = new File(dir, "new");
