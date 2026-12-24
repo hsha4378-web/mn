@@ -33,14 +33,16 @@ export class Town{
     const P=this.P,F=this.F,m=this.w.m;this.t+=dt;const bz=m.bz(c.x,c.z),N=Math.round([9,17,27,38][c.q]*(m.city?1+.95*bz:.5)*(1-c.night*.55)*(1-c.wet*.5));this.crowd=lerp(.75,.25,Math.max(c.night,c.wet));
     if(c.first||(this.sp_=(this.sp_||0)-dt)<0){this.sp_=.35;for(let i=0;i<(c.first?46:1);i++){if(this.L.length<N)this.spots(c,Math.round(N*(.55-.04*bz)));if(this.L.length<N)this.spawn(c,c.first)}}
     for(let i=this.L.length-1;i>=0;i--){const a=this.L[i],w=a.w,p=a.p;if(a.st==='out'){a.r.update(dt);continue}const d=Math.hypot(w.x-c.x,w.z-c.z);if(d>135||this.L.length>N+4&&d>70&&w.st!=='down'){this.drop(a);continue}
-      if(w.st==='down'){w.step(dt,0,0,0);a.lx=1e9;if(w.st==='foot'){a.st='flee';a.t=rnd(3,6);a.away=null;if(a.spot){this.used.delete(a.spot);a.spot=null}if(!a.e)this.join(a)}continue}
+      if(w.st==='down'){w.step(dt,0,0,0);a.lx=1e9;if(w.st==='foot'&&!a.act){a.st='flee';a.t=rnd(3,6);a.away=null;if(a.spot){this.used.delete(a.spot);a.spot=null}if(!a.e)this.join(a)}continue}
       /* cars: step aside in time, or be thrown */
       let dz_=null;for(const v of c.cars){const ex=w.x-v.x,ez=w.z-v.z;if(Math.abs(ex)+Math.abs(ez)>46||v.sp<1.6)continue;const f=ex*v.hx+ez*v.hz,s=-ex*v.hz+ez*v.hx;if(Math.abs(f)<v.hl+.25&&Math.abs(s)<v.hw+.2&&Math.abs(w.y-v.y)<1.6){if(v.sp>2.6){const fr=Math.sin(w.yaw)*v.hx+Math.cos(w.yaw)*v.hz<0;a.p.sc=1;w.st='foot';w.knock(v.hx*v.sp*.72-v.hz*Math.sign(s)*1.2,v.hz*v.sp*.72+v.hx*Math.sign(s)*1.2,1.5+Math.min(v.sp,24)*.13,fr);if(a.mate){a.mate.st='flee';a.mate.t=4;a.mate.mate=null;a.mate=null}if(v.hit)v.hit(a,v.sp);dz_=null}break}
         const T=(f-v.hl)/v.sp;if(f>0&&T<(v.me?1.35:1.1)&&Math.abs(s)<v.hw+.55){const q=s<0?-1:1;dz_=[-v.hz*q,v.hx*q]}}
       if(w.st==='down')continue;
       if(dz_&&!(a.sit&&a.st==='spot')){a.dodge=dz_;a.dt=.55;if(a.st==='talk'||a.st==='wait'||a.st==='spot'){a.st='flee';a.t=1.6;if(a.mate){a.mate.st='flee';a.mate.t=1.6;a.mate.mate=null;a.mate=null}}}
       let dx=0,dz=0,mg=0,run=false;
-      if(a.dt>0){a.dt-=dt;dx=a.dodge[0];dz=a.dodge[1];mg=1;run=true}
+      /* js/social.js has a plan for this one */const pl=a.act&&!(a.dt>0)?a.act():0;if(!this.L.includes(a))continue;if(pl===null){w.v=0;p.fn_=1;w.show(dt);continue}
+      if(pl){dx=pl[0];dz=pl[1];mg=pl[2];run=pl[3]}
+      else if(a.dt>0){a.dt-=dt;dx=a.dodge[0];dz=a.dodge[1];mg=1;run=true}
       else if(a.st==='talk'||a.st==='wait'||a.st==='spot'){a.t-=dt;p.fn_=1;w.v=0;
         if(a.st==='spot'){if(c.me&&!a.sit&&d<4){const e=ang(Math.atan2(c.me.x-w.x,c.me.z-w.z)-w.yaw);p.hy+=(clamp(e,-1.1,1.1)*(Math.abs(e)<1.9?1:0)-p.hy)*Math.min(1,dt*4)}else p.hy*=1-Math.min(1,dt*3);w.show(dt);continue}
         if(a.t<0||a.st==='talk'&&!a.mate){a.st='walk';a.next=rnd(14,50);if(a.mate){a.mate.mate=null;a.mate.st='walk';a.mate=null}}else{if(a.st==='talk'&&Math.random()<dt*.12&&a.mate){const s=a.p.cur==='talk';P.play(a.p,s?'listen':'talk',.5);P.play(a.mate.p,s?'talk':'listen',.5)}w.show(dt);continue}}

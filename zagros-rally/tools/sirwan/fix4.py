@@ -58,9 +58,9 @@ def ad(x,z,t,pw,pd,w,d,dz,dx=0,fl=1,mh=0,lk={},rt=0):A.append([r2(x),r2(z),t,pw,
 ad(-533.4,-554,1.0,21,20,17,14,-2.6,lk={'w':['p',[.34,.35,.365],.35],'s':GREY,'y':BL,'yh':1.8,'g':[.17,.02,.02],'t':[.33,.34,.35],'p':1})
 ad(-522.6,-533.6,1.0,12.6,14.5,11.4,10,-1.9,lk={'w':BL,'s':BL,'y':BL,'yh':1.7,'g':WHT,'t':[.33,.34,.35]})
 ad(-508.6,-540.6,-.59,12.4,19.5,11.2,12.6,-3,lk={'w':['c',[.66,.62,.52],.25],'s':GREY,'y':GREY,'yh':1.8,'g':[.3,.35,.38],'t':[.55,.54,.5],'p':1,'tr':1})
-# ── the row of shops on the south side of the side street, from the main road on: thirty of them, each 3.05 m wide ──
-drop=[5535,5765];J['drop']+=drop;A[3]=None;J['shops'].pop('-4')
-T=2.653;YAW=math.atan2(-.4695,-.8829);uv=lambda u,v:(-310+.4695*u+.8829*v,-260+.8829*u-.4695*v);sw=3.05
+# ── the row of shops on the south side of the side street, from the main road on: thirty of them, each 3.43 m wide ──
+drop=[5535,5765];J['drop']+=drop;A[3]=A[90]=None;J['shops'].pop('-4')
+T=2.653;YAW=math.atan2(-.4695,-.8829);uv=lambda u,v:(-310+.4695*u+.8829*v,-260+.8829*u-.4695*v);v0,sw=33.6,3.43      # from the very corner of the crossroads
 SH={1:['cig','دیلان|جگەرەفرۆش','market/black',1],2:['chick','مسعود|مریشک فرۆش','market/red',1],3:['elec','یاسین|فرۆشگای ئەلیکترۆنی','phone/blue',1],6:['tailor','خەیاتی هۆگر','women/teal',1],8:['phone','hta phone|وەرشەی مۆبایل','phone/black',1],9:['phone','سارا|ئینتەرنێت و ئێکسسواراتی مۆبایل','phone/purple',1],10:['estate','نووسینگەی خانووبەرە','office/white',1],
  20:['fixap','وەرشەی ئامێرە کارەباییەکان|غەسالە و موبەڕیدە','garage/sky',1],21:['bike','چاککردنەوەی ماتۆڕ','garage/red',1]}
 col=[[.66,.62,.52],[.60,.58,.53],[.52,.50,.46],[.64,.60,.50]]
@@ -72,12 +72,12 @@ def row(a,b,d,k,n,h=4.3):
         else:us.append([wd,'ration',1 if i%3 else 0,999]);nm.append(dict(n='دابەشکردنی بەشەخۆراک',k=['farm/green','market/white','market/sky','market/yellow'][i%4]) if i%2 else None)
         if not t and not i%2:us[-1][3]=-1
         i+=2 if i==6 else 1
-    v=45+sw*(a-1+b)/2;x,z=uv(150+d/2,v);A.append([r2(x),r2(z),T,0,0,round(sw*(b-a+1),2),d,0,1,1,0,n%3,.8,None,dict(u=us[::-1],k=k,d=1.9 if k==3 else 1.3,h=h,w=col[n%4],m=1)]);J['shops'][str(-len(A))]=nm[::-1]
+    v=v0+sw*(a-1+b)/2;x,z=uv(150+d/2,v);A.append([r2(x),r2(z),T,0,0,round(sw*(b-a+1),2),d,0,1,1,0,n%3,.8,None,dict(u=us[::-1],k=k,d=1.9 if k==3 else 1.3,h=h,w=col[n%4],m=1)]);J['shops'][str(-len(A))]=nm[::-1]
 row(1,3,5.7,1,0);row(6,7,5.7,1,1);row(8,10,8,1,2)
 for n,a in enumerate((11,16,21,26)):row(a,a+4,8,3,n,4.1)
-x,z=uv(150,45+sw*3.5);OWN.append(['week',r2(x),r2(z),YAW,7*sw,11.8,5.8,sw])
-x,z=uv(150,45+sw*4.5);OWN.append(['cam',r2(x),r2(z),YAW,sw,5.75,4.6])
-clear.append([[r2(a) for a in uv(*q)] for q in((146.4,44.5),(146.4,137.5),(168.5,137.5),(168.5,44.5))])
+x,z=uv(150,v0+sw*3.5);OWN.append(['week',r2(x),r2(z),YAW,r2(7*sw),10.6,5.8,sw])
+x,z=uv(150,v0+sw*4.5);OWN.append(['cam',r2(x),r2(z),YAW,sw,5.75,4.6])
+clear.append([[r2(a) for a in uv(*q)] for q in((146.4,32),(146.4,137.5),(168.5,137.5),(168.5,32))])
 # ── the user's street ──
 g=lambda i,**k:HO[i][15].update(k)
 HO[1020]=[r2(-189.58-.892*5.65),r2(-704.55+.451*5.65),2.67,8.0,27.9,7.7,12.9,2.7,1,0,.1,0,.73,None,3.75,{'w':['c',[.70,.60,.36],.3],'s':GREY,'y':BL,'yh':1.45,'g':[.60,.64,.66],'gk':2,'gs':1,'fr':[.72,.72,.70],'t':[.62,.54,.34],'p':0,'pp':['c',[.70,.60,.36],.3],'gd':2}]
@@ -154,6 +154,12 @@ rv=np.fromfile(W+'rivers.bin','<f4').reshape(-1,3);k=np.argmin(np.hypot(rv[:,0]+
 q=curve(ST,6.);y=np.array([base(*p) for p in q]);y=np.convolve(np.r_[y[0],y[0],y,y[-1],y[-1]],np.ones(5)/5,'valid')
 w=np.minimum.accumulate(y)-.62;w[-8:]=np.minimum(w[-8:],np.linspace(w[-8],end,8));w=np.minimum.accumulate(w);print('stream',len(q),round(float(np.hypot(*np.diff(q,axis=0).T).sum())),'m, falls',round(float(w[0]),1),'→',round(float(w[-1]),1),'river',round(end,1),'deepest below the ground',round(float((y-w).max()),1))
 np.vstack([rv,np.c_[q,w]]).astype('<f4').tofile(W+'rivers.bin');M['rivers'].append([1.4,len(q)])
+# Jan Jan mosque (marked by the resident; sign, white walls, sheet roof and the small minaret are in the street pictures): the wedge between three lanes. u along its west wall, v from it
+mj=lambda u,v:[r2(-278.5+.457*u+.889*v),r2(-399.2+.889*u-.457*v)];ve=lambda u:10.07+u*.456
+J['drop']+=[966,969,2478];h=HO[970];h[0]-=1.16;h[1]+=.59;h[3]-=2.6;h[5]-=2.6
+WT=['c',[.80,.80,.78],.12];PL.append(dict(k='mosque',name='مزگەوتی جان جان',at=mj(20,8),wh=2.2,wall=[mj(0,0),mj(-.6,9.8),mj(34.7,25.9),mj(34,0)],gate=[mj(8.4,ve(8.4))],minaret=mj(31.5,13)+[11.5],mg=1,
+  parts=[dict(p=[mj(12.2,.35),mj(12.2,10.9),mj(26,17.2),mj(26,.35)],h=4.5,s='m',r=0),dict(p=[mj(.35,.35),mj(.1,9.7),mj(4.5,ve(4.5)-.35),mj(4.5,.35)],h=2.8,s='l',r=0),dict(p=[mj(12.4,ve(12.4)-4.2),mj(12.4,ve(12.4)-.3),mj(30,ve(30)-.3),mj(30,ve(30)-4.2)],h=3.2,s='l',r=0),dict(p=[mj(4.8,.4),mj(4.8,ve(4.8)-.4),mj(11.6,ve(11.6)-.4),mj(11.6,.4)],h=3.9,s='c',r=0)],
+  pave=[dict(p=[mj(.2,.2),mj(.2,9.8),mj(34.2,25.2),mj(33.8,.2)],k='c')],court=[],road=mj(6,16),col=dict(w=WT,y=WT,t=[.62,.62,.60])))
 line=shapely.LineString(q);D=set(J['drop'])
 for k,h in enumerate(HO):
     if h and k not in D:

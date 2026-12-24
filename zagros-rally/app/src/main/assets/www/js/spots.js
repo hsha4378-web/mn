@@ -24,14 +24,16 @@ export function makeSpots(HB,HP,K){
         out=P_([.60,.53,.40],.35),wh=IN([.74,.73,.69]),fl=MT(L.tiles,[.44,.42,.38],4,0,.3),cei=IN([.66,.66,.64]),flr2=MT(L.tiles,[.50,.45,.38],4,0,.3),rail=M_([.30,.31,.33]),v0=-p0,v1=-p0-d;
       /* floor and shell */
       box(0,-f,dn,w,-dn,d,CONC,both,fl);box(0,-p0/2,dn,dw,-dn+.004,p0+.1,CONC,both,fl);solid(0,-f,w,d,dn,0);solid(0,-p0/2,dw,p0+.1,dn,0);
-      const shell=(u,v,ww,dd)=>{box(u,v,dn,ww,H-dn+.9,dd,out,both,CONC);solid(u,v,ww,dd,dn,H+.9);hard(u,v,ww,H,dd,0,0,1)};shell(-w/2+.1,-f,.2,d);shell(w/2-.1,-f,.2,d);shell(0,v1+.1,w-.4,.2);for(const e of[-1,1])shell(e*(w/2+dw/2)/2,v0-.1,(w-dw)/2-.02,.2);box(0,v0-.1,2.9,dw+.1,H+.9-2.9,.2,out,both,CONC);
-      for(const[u,v,ww,dd]of[[-w/2+.23,-f,.05,d-.45],[w/2-.23,-f,.05,d-.45],[0,v1+.23,w-.45,.05]])box(u,v,0,ww,H,dd,wh,[B]);for(const e of[-1,1])box(e*(w/2+dw/2)/2,v0-.23,0,(w-dw)/2-.3,H,.05,wh,[B]);
+      const shell=(u,v,ww,dd)=>{box(u,v,dn,ww,H-dn+.9,dd,out,both,CONC);solid(u,v,ww,dd,dn,H+.9);hard(u,v,ww,H,dd,0,0,1)};shell(-w/2+.1,-f,.2,d);const sd2=3;for(const e of[-1,1])shell(w/2-.1,-f+e*(d+sd2)/4,.2,(d-sd2)/2);box(w/2-.1,-f,2.8,.2,H+.9-2.8,sd2+.02,out,both,CONC);shell(0,v1+.1,w-.4,.2);for(const e of[-1,1])shell(e*(w/2+dw/2)/2,v0-.1,(w-dw)/2-.02,.2);box(0,v0-.1,2.9,dw+.1,H+.9-2.9,.2,out,both,CONC);
+      for(const[u,v,ww,dd]of[[-w/2+.23,-f,.05,d-.45],[w/2-.23,-f+(d+sd2)/4-.05,.05,(d-sd2)/2-.15],[w/2-.23,-f-(d+sd2)/4+.05,.05,(d-sd2)/2-.15],[0,v1+.23,w-.45,.05]])box(u,v,0,ww,H,dd,wh,[B]);for(const e of[-1,1])box(e*(w/2+dw/2)/2,v0-.23,0,(w-dw)/2-.3,H,.05,wh,[B]);
       box(0,-f,H,w,.22,d,cei,both,MT(L.roof,[.44,.375,.28],0,.8,sd));
       /* the passage from the street */
       for(const e of[-1,1]){box(e*(dw/2-.06),-p0/2,dn,.12,3.1-dn,p0,out,both);box(e*(dw/2-.13),-p0/2,0,.03,2.95,p0-.05,wh,[B]);solid(e*(dw/2-.07),-p0/2,.16,p0,dn,3.1);hard(e*(dw/2-.07),-p0/2,.16,3,p0,0,0,1)}box(0,-p0/2,2.95,dw,1.4,p0,out,both,CONC);box(0,-p0/2,2.92,dw-.3,.04,p0-.1,cei,[B]);
       for(const v of[-1.4,-3.4,-5.2])box(0,v,2.86,1.2,.05,.13,TUBE,[B]);box(0,.05,2.62,dw-.1,.34,.3,M_([.45,.46,.47]),both);for(const e of[-1,1])box(e*(dw/2-.13),.03,0,.07,2.64,.1,M_([.62,.63,.64]),[B]);
       sign(0,.1,3.65,dw-.1,1.15,'هەفتە بازاڕی|سیروان','market/whiteo');box(0,.03,3.05,dw,1.22,.08,BLACK);
       {const g=gr(0,.9)-Y;if(g<-.24){const n=Math.ceil(-g/.2);for(let i=1;i<n;i++){const y=-i*(-g/n);box(0,.05+i*.3,dn,dw-.2,y-dn,.3,CONC);solid(0,.05+i*.3,dw-.2,.3,dn,y)}}}
+      /* the second door, on the main road */
+      box(w/2-.23,-f,2.8,.05,H-2.8,sd2,wh,[B]);box(w/2+.05,-f,2.55,.3,.3,sd2-.1,M_([.45,.46,.47]));sign(w/2+.13,-f,3.5,sd2+.6,1.2,'هەفتە بازاڕی|سیروان','market/whiteo',Q);box(w/2+.05,-f,2.86,.08,1.3,sd2+.75,BLACK);{const g=gr(w/2+.9,-f)-Y,n=Math.max(1,Math.ceil(-g/.2));for(let i=1;i<n;i++){const y=i*g/n;box(w/2-.05+i*.3,-f,dn,.32,y-dn,sd2-.1,CONC);solid(w/2-.05+i*.3,-f,.32,sd2-.1,dn,y)}}for(let i=0;i<2;i++){const v=-f+(i?-1:1)*3.3;box(w/2+.02,v,h1+1.1,.06,1.5,1.9,WHITE);box(w/2+.05,v,h1+1.2,.05,1.3,1.7,P_([.05,.07,.09],0,6))}
       /* what the street sees above the shops: windows of the upper floor and the big board */
       for(const e of[-1,1])for(let i=0;i<3;i++){const u=e*(3.2+i*2.7);box(u,v0+.02,h1+1.1,1.9,1.5,.06,WHITE);box(u,v0+.05,h1+1.2,1.7,1.3,.05,P_([.05,.07,.09],0,6));box(u,v0+.08,h1+1.2,.06,1.3,.05,WHITE,[B])}
       /* upper floor: all round a well, with a stair at the back */
@@ -45,20 +47,20 @@ export function makeSpots(HB,HP,K){
       for(const[y,n]of[[h1-.3,0],[H-.08,1]])for(const u of[-8,-4.8,4.8,8])for(const v of[v0-2.6,-f,v1+2.6])box(u,v,y,1.3,.05,.13,TUBE,[B]);for(const u of[-1.6,1.6])box(u,wv,H-.08,1.3,.05,.13,TUBE,[B]);
       /* the goods, department by department */
       const shelf=(u,v,y,l,al,m)=>{/* a double shelf: long side across (0) or along (1) */const t=MT(L[m],null,4,0,r(Math.round(u*7+v*5+y*3+500)%83)),F=M_([.55,.55,.55],.1),X=al?[.7,l]:[l,.7];box(u,v,y+.08,X[0]-.06,1.62,X[1]-.06,t,[B],F);box(u,v,y,X[0],.1,X[1],F,[B]);box(u,v,y+1.7,X[0],.05,X[1],F,[B]);solid(u,v,X[0],X[1],y,y+1.75)};
-      for(const u of[4.6,6.6,8.6])for(const v of[v0-3.1,v1+3.6])shelf(u,v,0,3.1,1,'goods');for(const u of[-7.2,-5.2])shelf(u,v0-3.1,0,3.1,1,'goods');
+      for(const u of[4.6,6.6,8.6])for(const v of[v0-2.9,v1+2.9])shelf(u,v,0,2.6,1,'goods');for(const u of[-7.4,-5.2])shelf(u,v0-2.9,0,2.6,1,'goods');for(const u of[-7.4,-5.2])shelf(u,v1+2.7,0,2.2,1,'goods');for(const v of[v0-1.9,v1+1.5])thing('fridge',w/2-.65,v,0,-Q,.75,.8,2);
       thing('gcount',2.75,v0-1.1,0,-Q,.7,1.8,1.1);man(3.5,v0-1.1,0,-Q,1);thing('fridge',w/2-.7,v0-.75,0,0,.8,.7,2);thing('fridge2',w/2-1.6,v0-.75,0,0,.8,.7,2);thing('freez',-3.2,v0-.8,0,0,1.4,.75,.9);thing('water',-4.6,v0-.8,0,0,.9,.6,.9);
-      thing('plast',-1.4,wv+.7,0,.2,2,.9,.6,[1,1,1]);thing('toycar',1.3,wv+.6,0,.5,.6,.9,.5,[.5,.05,.04]);thing('toycar',2.3,wv+.4,0,-.3,.6,.9,.5,[.05,.15,.42]);thing('potst',.2,wv-1,0,0,1.7,.45,1.5);thing('potst',2.3,wv-1,0,0,1.7,.45,1.5);
-      for(const u of[-2.6,-.2,2.2])thing('rugs',u,v1+.75,0,0,2.2,.5,1.9,[1,1,1],1,.8);thing('crates',-4.6,v1+1,0,0,1.2,.9,.9,[.10,.28,.12]);thing('sacks',-5.9,v1+.9,0,0,.8,1,.6);thing('osack',-4.8,v1+3.2,0,0,1.85,1.25,.55);
+      thing('plast',-1.4,wv+.7,0,.2,2,.9,.6,[1,1,1]);thing('crates',1.6,wv+.7,0,.1,1.2,.9,.9,[.42,.05,.04]);thing('potst',.2,wv-1,0,0,1.7,.45,1.5);thing('potst',2.3,wv-1,0,0,1.7,.45,1.5);
+      /* rice and flour, oil, soft drinks along the back */for(const u of[-3,-1.9,-.8]){thing('sacks',u,v1+.85,0,0,.8,1,1.1);thing('sacks',u,v1+.85,.52)}thing('jerry',.6,v1+.6,0,0,1.5,.3,.8);thing('water',2,v1+.8,0,0,.9,.6,.9);thing('crates',3.2,v1+.8,0,0,1.2,.9,.9,[.05,.16,.44]);for(const u of[5.6,7.6])thing('boxes',u,v1+.7,0,0,.9,.9,1);
       for(const u of[4.6,6.4,8.2])for(const v of[v0-1.9,v0-4.2])thing('rack',u,v,h1,0,1.65,.56,1.5,[1,1,1]);for(const u of[-7,-5,-3])thing('rack',u,v0-1.2,h1,0,1.65,.56,1.5);for(const u of[-1,.2,1.4,2.6])thing(u>0?'mannd':'manns',u,v0-.95,h1,0,.7,.5,1.5,[[.42,.05,.08],[.05,.16,.40],[.10,.30,.16],[.45,.30,.08]][Math.round(u+1)%4]);
-      for(const u of[4.8,7.2])thing('shoest',u,v1+1.2,h1,Math.PI,1.75,.82,1.1);thing('rolls',9.3,-f,h1,-Q,.5,1.8,1.2);thing('rolls',9.3,-f-2.4,h1,-Q,.5,1.8,1.2);for(const u of[-1.6,1.4])thing('mannd',u,v1+1,h1,Math.PI,.7,.5,1.5,[.30,.08,.26]);thing('shoest',-4.7,v1+1.2,h1,Math.PI,1.75,.82,1.1);
-      thing('gcount',6,-f-1,h1,0,1.85,.7,1.1);man(6,-f-1.8,h1,0,1);man(-1,v0-2.2,0,2.4,8);man(5.6,v0-5.6,0,.4,8);man(-5.8,-f+.2,h1,1.4,8);
+      for(const u of[0,-2.4])thing('rugs',u,v0-1.9,h1,0,2.2,.5,1.9,[1,1,1],1,.8);for(const u of[4.8,7.2])thing('shoest',u,v1+1.2,h1,Math.PI,1.75,.82,1.1);thing('rolls',9.3,-f,h1,-Q,.5,1.8,1.2);thing('rolls',9.3,-f-2.4,h1,-Q,.5,1.8,1.2);for(const u of[-1.6,1.4])thing('mannd',u,v1+1,h1,Math.PI,.7,.5,1.5,[.30,.08,.26]);thing('shoest',-4.7,v1+1.2,h1,Math.PI,1.75,.82,1.1);
+      thing('gcount',6,-f-1,h1,0,1.85,.7,1.1);man(6,-f-1.8,h1,0,1);man(-1,v0-2.2,0,2.4,8);man(5.6,-f,0,.4,8);man(-5.8,-f+.2,h1,1.4,8);
       if(o.hl){const p=W(0,v0-1);o.hl.push(p[0],p[1],1)}}
     else if(k==='cam'){/* the shop for security cameras. q: width, depth, height */
       const[,,,,w,d,h]=q,X=w/2;let hi=-1e9,lo=1e9;for(const a of[-1,1])for(const b of[.9,0,-d/2,-d]){const g=gr(a*X,b);hi=Math.max(hi,g);lo=Math.min(lo,g)}Y=hi+.12;const dn=lo-Y-.5,op=2.85,dark=MT(L.metal,[.035,.04,.05],0,.03,.3),wh=IN([.86,.87,.88]),marb=MT(L.marble,[.55,.55,.54],4,0,.3),wood=MT(L.planks,[.34,.19,.09],4,0,.2),alu=M_([.72,.73,.74],.05);
       box(0,-d/2,dn,w,-dn,d,CONC,both,marb);solid(0,-d/2,w,d,dn,0);for(const e of[-1,1]){wall(e*(X-.06),-d/2,.12,h-dn,d,dark,dn,CONC);box(e*(X-.14),-d/2,0,.04,op,d-.1,wh,[B])}wall(0,-d+.08,w-.1,h-dn,.16,CONC,dn);box(0,-d+.19,0,w-.2,op,.05,wh,[B]);box(0,-d/2,op,w,h-op,d,dark,both,CONC);box(0,-d/2,op-.03,w-.2,.05,d-.1,wh,[B]);solid(0,-d/2,w,d,op,h);
       /* front: dark panels, a line of light, the lit board, marble step, glass in slim frames */
       box(0,.07,op-.02,w+.04,h-op+.06,.16,dark);for(const y of[op+.02,h-.05])box(0,.17,y,w,.035,.035,LED,both);for(const e of[-1,1]){box(e*(X-.12),.07,0,.26,op,.16,dark);box(e*(X-.02),.165,.05,.035,h-.1,.03,LED,both)}
-      sign(0,.175,op+(h-op)/2+.0,w-.22,h-op-.26,'کامێرای چاودێری|SECURITY CAMERAS','cam/black');
+      sign(0,.175,op+(h-op)/2+.0,w-.22,h-op-.26,'کامێرای چاودێری هاوکار|SECURITY CAMERAS','cam/black');
       box(0,.45,dn,w,-dn-.02,.75,CONC,both,marb);solid(0,.45,w,.75,dn,-.02);{const g=gr(0,1.1)-Y;if(g<-.3){box(0,.98,dn,w,g/2-dn,.35,CONC,both,marb);solid(0,.98,w,.35,dn,g/2)}}
       const a0=-X+.24,a1=.32,a2=X-.24;for(const u of[a0,(a0+a1)/2,a1,a2])box(u,-.02,0,.05,op,.07,alu,both);for(const y of[0,.02,op-.06])box((a0+a1)/2,-.02,y,a1-a0,.06,.07,alu,both);box((a1+a2)/2,-.02,op-.42,a2-a1,.05,.07,alu,both);solid((a0+a1)/2,-.02,a1-a0,.06,-.1,op);hard((a0+a1)/2,-.02,a1-a0,op,.06,0,0,1);
       /* the door stands open inwards */bar([a2-.02,-.05,.05],[a2-.02,-1.0,.05],.025,alu,[B]);bar([a2-.02,-.05,2.35],[a2-.02,-1.0,2.35],.025,alu,[B]);bar([a2-.02,-1.0,.05],[a2-.02,-1.0,2.35],.025,alu,[B]);
