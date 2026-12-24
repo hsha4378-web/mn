@@ -61,6 +61,9 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     /* tw: the legs go another way than the chest looks; sp: the back bends forwards (+) or backwards */
     if(p.tw){const h=p.tw/2,s=Math.sin(h),c=Math.cos(h);for(const[i,k]of[[0,s],[4,-s]]){const x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+k*z;A[i+1]=c*y+k*w;A[i+2]=c*z-k*x;A[i+3]=c*w-k*y}}
     if(p.sp)for(const i of[4,8,12]){const h=p.sp/6,s=Math.sin(h),c=Math.cos(h),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*w;A[i+1]=c*y-s*z;A[i+2]=c*z+s*y;A[i+3]=c*w-s*x}
+    /* pr: lying on the belly, the head forwards; cw = the crawl */
+    const pr=p.pr||0,cr=p.cr||0;if(pr>.001){const e=pr*pr*(3-2*pr),a=(Math.PI/2+(p.sl||0))*e/2,s=Math.sin(a),c=Math.cos(a),Y=Math.sin(p.yaw/2),K=Math.cos(p.yaw/2),lg=p.t.leg,rot=(b,k,g)=>{const i=b*4,h=g*e/2,s=Math.sin(h),c=Math.cos(h),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];if(k){A[i]=c*x-s*y;A[i+1]=c*y+s*x;A[i+2]=c*z+s*w;A[i+3]=c*w-s*z}else{A[i]=c*x+s*w;A[i+1]=c*y-s*z;A[i+2]=c*z+s*y;A[i+3]=c*w-s*x}};
+      p.q=p.qp||(p.qp=[0,0,0,1]);p.q[0]=K*s;p.q[1]=Y*c;p.q[2]=-Y*s;p.q[3]=K*c;R[1]-=.95*e/lg;R[2]-=.045*e/lg;const w=Math.sin((p.cw||0)*6.283);rot(1,0,-.12);rot(2,0,-.12);rot(4,0,-.45);rot(5,0,-.45);rot(14,1,.14+.14*w);rot(18,1,-.14+.14*w);for(const b of[14,18]){rot(b,0,-.21);rot(b+2,0,1)}}
     /* head and neck look around a little on their own */
     if(p.hy||p.hp){for(const[b,s]of[[BN.neck,.4],[BN.head,.6]]){const y=p.hy*s/2,x=p.hp*s/2;tq[0]=Math.sin(x)*Math.cos(y);tq[1]=Math.cos(x)*Math.sin(y);tq[2]=-Math.sin(x)*Math.sin(y);tq[3]=Math.cos(x)*Math.cos(y);t2.set(A.subarray(b*4,b*4+4));qm(A,b*4,tq,0,t2,0)}}
     const G=this.gq,X=this.gp,J=p.t.J,par=this.par,lg=p.t.leg;
@@ -68,6 +71,8 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     if(p.q)tq.set(p.q);else{tq[0]=0;tq[1]=Math.sin(p.yaw/2);tq[2]=0;tq[3]=Math.cos(p.yaw/2);if(p.lean){t2[0]=0;t2[1]=0;t2[2]=Math.sin(p.lean/2);t2[3]=Math.cos(p.lean/2);const c=[...tq];qm(tq,0,c,0,t2,0)}}
     qm(G,0,tq,0,A,0);rot(tq,0,J[0]+R[0]*lg,J[1]+R[1]*lg,J[2]+R[2]*lg,v3);X[0]=p.x+v3[0];X[1]=p.y+v3[1];X[2]=p.z+v3[2];
     for(let b=1;b<NB;b++){const a=par[b];qm(G,b*4,G,a*4,A,b*4);rot(G,a*4,J[b*3]-J[a*3],J[b*3+1]-J[a*3+1],J[b*3+2]-J[a*3+2],v3);X[b*3]=X[a*3]+v3[0];X[b*3+1]=X[a*3+1]+v3[1];X[b*3+2]=X[a*3+2]+v3[2]}
+    /* cr: the knees bend, the feet stay where the step has them */
+    if(cr>.01&&pr<.99){const D=.43*cr*(1-pr),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),f=[14,18].map(b=>({b,p:[X[b*3+6],X[b*3+7],X[b*3+8]],d:[fx*1.4,.2,fz*1.4],w:1,q:[...G.subarray(b*4+8,b*4+12)]}));for(let b=0;b<NB;b++){X[b*3]-=fx*D*.3;X[b*3+1]-=D;X[b*3+2]-=fz*D*.3}for(const k of f)this.reach(p,k)}
     if(p.ik)for(const k of p.ik)if(k.w>0)this.reach(p,k)}
   /* bend an arm or a leg so that its end comes to k.p; k.b = first bone, k.d = side to which elbow or knee points */
   reach(p,k){const G=this.gq,X=this.gp,J=p.t.J,a=k.b,b=a+1,c=a+2,w=k.w,S=[X[a*3],X[a*3+1],X[a*3+2]],H=[X[c*3],X[c*3+1],X[c*3+2]],E=[X[b*3],X[b*3+1],X[b*3+2]],z=1/p.sc,t=[lerp(H[0],p.x+(k.p[0]-p.x)*z,w),lerp(H[1],p.y+(k.p[1]-p.y)*z,w),lerp(H[2],p.z+(k.p[2]-p.z)*z,w)],l1=Math.hypot(J[b*3]-J[a*3],J[b*3+1]-J[a*3+1],J[b*3+2]-J[a*3+2]),l2=Math.hypot(J[c*3]-J[b*3],J[c*3+1]-J[b*3+1],J[c*3+2]-J[b*3+2]);
