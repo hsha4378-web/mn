@@ -1,0 +1,30 @@
+name: Berdistan APK
+
+on:
+  push:
+    paths: ["berdistan/**", ".github/workflows/berdistan.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: berdistan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Rule checks
+        run: |
+          ./gradlew --no-daemon -q :desktop:cp
+          cd assets && java -cp "$(cat ../desktop/build/cp.txt)" krd.berdistan.desktop.Checks
+      - name: Build APK
+        run: ./gradlew --no-daemon :android:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: berdistan-apk
+          path: berdistan/android/build/outputs/apk/release/*.apk

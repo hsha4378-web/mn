@@ -1,0 +1,7 @@
+// Google's official mirror of Maven Central comes first: the main site is often rate limited on shared networks
+pluginManagement { repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }; mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }; mavenCentral() } }
+rootProject.name = 'berdistan'
+include 'core', 'desktop'
+// the desktop build (used for tests) works without an Android SDK
+if (System.getenv('ANDROID_HOME') != null || System.getenv('ANDROID_SDK_ROOT') != null || file('local.properties').exists()) include 'android'

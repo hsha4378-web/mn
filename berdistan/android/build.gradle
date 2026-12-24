@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+configurations { natives }
+android {
+    namespace 'krd.berdistan.android'
+    compileSdk 35
+    defaultConfig { applicationId 'krd.berdistan'; minSdk 24; targetSdk 35; versionCode 1; versionName '1.0' }
+    sourceSets { main { assets.srcDirs = ['../assets']; jniLibs.srcDirs = [layout.buildDirectory.dir('natives')] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+    // The game's own key is not in the repository. Give it with BERDISTAN_KEYSTORE and BERDISTAN_KEY_PASS; without it the debug key signs.
+    def ks = System.getenv('BERDISTAN_KEYSTORE')
+    if (ks) signingConfigs { game { storeFile file(ks); storePassword System.getenv('BERDISTAN_KEY_PASS'); keyAlias 'berdistan'; keyPassword System.getenv('BERDISTAN_KEY_PASS') } }
+    buildTypes { release { minifyEnabled false; signingConfig ks ? signingConfigs.game : signingConfigs.debug } }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
+}
+tasks.register('copyNatives') {
+    def out = layout.buildDirectory.dir('natives'); outputs.dir(out); inputs.files(configurations.natives)
+    doLast { configurations.natives.files.each { jar ->
+        def abi = jar.name.substring(jar.name.lastIndexOf('natives-') + 8, jar.name.length() - 4)
+        copy { from zipTree(jar); into out.get().dir(abi); include '*.so' } } }
+}
+tasks.matching { it.name.startsWith('merge') && it.name.contains('JniLib') }.configureEach { dependsOn 'copyNatives' }

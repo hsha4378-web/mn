@@ -1,0 +1,13 @@
+plugins { id 'application' }
+java { sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11 }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs << '-Xlint:-options' }
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+application { mainClass = 'krd.berdistan.desktop.DesktopLauncher' }
+run { workingDir = rootProject.file('assets') }
+// writes the runtime class path so tests can start the game directly with java
+tasks.register('cp') { dependsOn 'classes', ':core:jar'; def f = layout.buildDirectory.file('cp.txt'); def c = sourceSets.main.runtimeClasspath
+    doLast { f.get().asFile.text = c.asPath } }
