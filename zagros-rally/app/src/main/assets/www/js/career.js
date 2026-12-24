@@ -10,7 +10,7 @@ const SAY=[[.95,['دەستت خۆش بێت، کارێکی زۆر جوانە!','�
 /* what is paid for a job of quality q */
 export const share=q=>q>=.95?1.15:q>=.8?q:q>=.5?q*.7:q>=.3?q*.35:0;
 export class Career{
-  constructor(h){this.h=h;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.rep_.onclick=()=>this.hide()}
+  constructor(h){this.h=h;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.rep_.onclick=()=>{if(this.rep_.className==='op')this.hide();else{this.rep_.className='op';this.hd=9}}}
   get C(){const S=this.h.S,C=S.career=S.career||{};if(C.trust===undefined)Object.assign(C,{trust:70,xp:{},q:{},n:{},log:[],ban:{}});return C}
   /* ── levels ── */
   lv(k){return Math.min(10,Math.floor((1+Math.sqrt(1+8*(this.C.xp[k]||0)/60))/2))}
@@ -30,7 +30,7 @@ export class Career{
   finish(k,q,base,o={}){const C=this.C,h=this.h;q=clamp(q,0,1);const t0=C.trust,pay=Math.round(this.fee(k,base)*share(q)/5)*5;C.trust=clamp(t0+(q*100-t0)*.16-(o.left?6:0),0,100);C.n[k]=(C.n[k]||0)+1;C.q[k]=C.n[k]===1?q:C.q[k]*.7+q*.3;
     if(o.id&&q<.8)C.ban[o.id]=Date.now()+(q<.3?40:q<.5?25:10)*MIN;if(pay)h.earn(pay);C.log.unshift([k,o.who||'',+q.toFixed(2),pay]);C.log.length=Math.min(C.log.length,10);if(!o.left)this.xp(k,Math.round(8+32*q));
     if(q>=.8)this.count(k==='farm'?'plough':k,1);if(q>=.95)this.count('good',1);h.sfx(q>=.8?'check':q>=.5?'coin':'no');this.show(k,q,pay,t0,o);h.save();return pay}
-  show(k,q,pay,t0,o){const s=pick(SAY.find(s=>q>=s[0])[1]),d=Math.round(this.trust)-Math.round(t0),c=q>=.8?'#2fbf62':q>=.5?'#ffc21a':'#ff5a4a';this.rep_.innerHTML=`<header><b style="color:${c}">${fa(q*100)}٪</b><div><strong>${o.left?'کارەکە جێهێڵرا':'ڕێژەی کاری جوان'}</strong><span>${o.who||TRADE[k]}</span></div><em>${pay?'+'+this.h.ku(pay):'پارەی نەدا'}</em></header>${(o.parts||[]).map(([n,v])=>`<p><span>${n}</span><i><u style="width:${clamp(v,0,1)*100}%"></u></i><span>${fa(clamp(v,0,1)*100)}٪</span></p>`).join('')}<footer>«${s}»<br>دەستپاکی: ${fa(this.trust)}٪ ${d?`<b style="color:${d>0?'#2fbf62':'#ff5a4a'}">${d>0?'+':'−'}${fa(Math.abs(d))}</b>`:''}</footer>`;this.rep_.hidden=false;document.body.classList.add('rp');this.hd=9}
+  show(k,q,pay,t0,o){const s=pick(SAY.find(s=>q>=s[0])[1]),d=Math.round(this.trust)-Math.round(t0),c=q>=.8?'#2fbf62':q>=.5?'#ffc21a':'#ff5a4a';/* one thin line under the top edge; a tap on it shows the rest */this.rep_.className='';this.rep_.innerHTML=`<div class="mi"><b style="color:${c}">${fa(q*100)}٪</b><em>${pay?'+'+this.h.ku(pay):'پارەی نەدا'}</em>${d?`<span>دەستپاکی <b style="color:${d>0?'#2fbf62':'#ff5a4a'}">${d>0?'+':'−'}${fa(Math.abs(d))}</b></span>`:''}</div><div class="mo">${(o.parts||[]).map(([n,v])=>`<p><span>${n}</span><i><u style="width:${clamp(v,0,1)*100}%"></u></i><span>${fa(clamp(v,0,1)*100)}٪</span></p>`).join('')}<footer>${o.who||TRADE[k]}: «${s}»</footer></div>`;this.rep_.hidden=false;document.body.classList.add('rp');this.hd=3.5}
   hide(){this.rep_.hidden=true;document.body.classList.remove('rp');this.hd=0}
   /* said no before anything was begun: only a small loss */
   skip(){const C=this.C;C.trust=clamp(C.trust-3,0,100);this.h.toast('وازت لێ هێنا','دەستپاکی −'+fa(3));this.h.save()}
