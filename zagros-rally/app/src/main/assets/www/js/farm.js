@@ -123,7 +123,7 @@ export class Farm{
     if(k&&tr){const C=1/f.n*100,bx=me.x-me.fx*3.1,bz=me.z-me.fz*3.1,on=me.y-this.h.ground(me.x,me.z)<2.5&&f.dist(bx,bz)<.6,mv=me.v>.4&&me.dir>0;this.up=lerp(this.up,on?0:.3,1-Math.exp(-dt*5));this.tl.position.y=this.up;msg=(f.own?'':'زەویی دراوسێ · ')+DOING[f.own?st:PLOUGH]+' '+fa(f.own?Math.min(100,f.c*C/ENOUGH):this.cover(f)*100)+'٪'+(f.own||!f.o.j?'':' · ڕێکی '+fa(this.neat(f)*100)+'٪');/* done and paid: nothing more to say */if(!f.own&&!f.o.j&&this.cover(f)>=.9)msg='';
       if(on&&mv){if(me.v>FAST)msg='هێواشتر بڕۆ';else if(f.work(bx,bz,me.fx,me.fz,HALF*wide)){if(!f.own){const j=f.o.j=f.o.j||{a:0,s:0};j.a+=dt;if(Math.max(Math.abs(me.fx),Math.abs(me.fz))>.96)j.s+=dt}this.sv=1;if(Math.random()<dt*22)this.h.dust(bx+(Math.random()-.5)*3.4,this.h.ground(bx,bz)+.2,bz)}if(f.c>=f.n*(f.own?ENOUGH:FULL))this.done(f)}if(!f.own&&f.o.j)B=[['finish',this.cover(f)>=.9?'ڕادەستی بکە':'بەم شێوەیە جێی بهێڵە',this.cover(f)>=.9?'':'r']]}
     else if(f&&!me.fly){if(k){msg=f.own?'کێڵگەکەت: '+DOING[st]:'جووتکردن بۆ دراوسێ: '+this.h.ku(this.h.cr.fee('farm',NB[f.id][0]));B=[['tractor','تراکتۆر بهێنە']]}
-      else if(!f.own)msg=no?'دراوسێ: '+no:'زەویی دراوسێ جووت کراوە';
+      else if(!f.own)msg=!me.foot?'':no?'دراوسێ: '+no:'زەویی دراوسێ جووت کراوە';
       else if(!f.mine){msg='زەوی بۆ فرۆشتن';B=[['buy','بیکڕە · '+this.h.ku(LAND2)]]}
       else if(st===CHOOSE)B=Object.keys(CROP).map(q=>[q,CROP[q].n+' · '+this.h.ku(CROP[q].cost)]);
       else if(st===DRY||st===THIRST){if(f.pour)msg='ئاو دەدرێت '+fa(f.pour*100)+'٪';else B=[['water','ئاوی بدە']]}
