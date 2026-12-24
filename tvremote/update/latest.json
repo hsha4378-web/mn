@@ -1,0 +1,16 @@
+{
+ "ver": 11,
+ "name": "2.8",
+ "apks": {
+  "arm64-v8a": {
+   "url": "kurdcast-2.8-arm64-v8a.apk",
+   "size": 28890166,
+   "sha256": "060793ea8dc0d280dc2d0d1a90b96e5f2df935054846bbc22828822e176b249d"
+  },
+  "armeabi-v7a": {
+   "url": "kurdcast-2.8-armeabi-v7a.apk",
+   "size": 28724700,
+   "sha256": "f4be245955faf54a441f3621224fbe6ff6fda57c328d6d9c3e52f07744a9b912"
+  }
+ }
+}

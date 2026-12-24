@@ -16,6 +16,7 @@ class UpdateFeedTest {
         assertEquals("https://x/b.apk", f.pick(listOf("arm64-v8a", "armeabi-v7a"))!!.url)
         assertEquals("https://x/a.apk", f.pick(listOf("armeabi-v7a", "armeabi"))!!.url)
         assertNull(f.pick(listOf("mips")))
+        assertEquals("https://h/u/k.apk", UpdateFeed.parse(feed("k.apk"), "https://h/u/")!!.pick(listOf("armeabi-v7a"))!!.url)
         assertNull(UpdateFeed.parse(feed("http://x/a.apk"))!!.pick(listOf("armeabi-v7a")))
         for (bad in listOf("", "<html>", "{}", feed(s = "zz"))) assertNull(UpdateFeed.parse(bad))
     }

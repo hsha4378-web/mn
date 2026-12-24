@@ -9,7 +9,7 @@ import java.security.MessageDigest
 
 /**
  * Where new versions of KurdCast are published: a small JSON with one APK for each kind of processor.
- * {"ver":11,"name":"2.8","apks":{"arm64-v8a":{"url":"https://…","size":1,"sha256":"…"}}}
+ * {"ver":11,"name":"2.8","apks":{"arm64-v8a":{"url":"kurdcast-2.8-arm64-v8a.apk","size":1,"sha256":"…"}}}
  * The checksum catches a broken download; Android itself refuses an APK signed with another key.
  */
 class UpdateFeed private constructor(val ver: Int, val name: String, private val apks: Map<String, Apk>) {
@@ -19,23 +19,27 @@ class UpdateFeed private constructor(val ver: Int, val name: String, private val
     fun pick(abis: List<String>): Apk? = abis.firstNotNullOfOrNull { apks[it] }
 
     companion object {
-        const val URL_LATEST = "https://github.com/hsha4378-web/mn/releases/download/kurdcast/latest.json"
+        /** The repository's working branch, and its default branch in case the work has been merged. */
+        private val PLACES = listOf("claude/ecstatic-franklin-0jclcf", "HEAD").map { "https://raw.githubusercontent.com/hsha4378-web/mn/$it/tvremote/update/latest.json" }
         private const val MAX_SIZE = 300L * 1024 * 1024
 
-        fun parse(text: String): UpdateFeed? = try {
+        /** File names in it are next to the JSON itself, at [base]. */
+        fun parse(text: String, base: String = ""): UpdateFeed? = try {
             val o = JSONObject(text)
             val a = o.getJSONObject("apks")
             val m = a.keys().asSequence().associateWith { k ->
-                a.getJSONObject(k).let { Apk(it.getString("url"), it.getLong("size"), it.getString("sha256").lowercase()) }
+                a.getJSONObject(k).let { Apk(it.getString("url").let { u -> if ("://" in u) u else base + u }, it.getLong("size"), it.getString("sha256").lowercase()) }
             }.filterValues { it.url.startsWith("https://") && it.size in 1..MAX_SIZE && it.sha256.length == 64 }
             if (o.getInt("ver") > 0 && m.isNotEmpty()) UpdateFeed(o.getInt("ver"), o.optString("name"), m) else null
         } catch (e: org.json.JSONException) { null }
 
         /** Null when there is no internet or nothing is published. Not on the main thread. */
-        fun fetch(url: String = URL_LATEST): UpdateFeed? = try {
+        fun fetch(): UpdateFeed? = PLACES.firstNotNullOfOrNull { fetch(it) }
+
+        private fun fetch(url: String): UpdateFeed? = try {
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 8000; c.useCaches = false
-            if (c.responseCode == 200) parse(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+            if (c.responseCode == 200) parse(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }, url.substringBeforeLast('/') + "/")
             else { Diag.log("update", "feed: HTTP ${c.responseCode}"); null }
         } catch (e: IOException) { Diag.log("update", "feed: ${e.javaClass.simpleName}"); null }
 
