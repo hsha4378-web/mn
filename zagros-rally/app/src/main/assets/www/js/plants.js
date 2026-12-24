@@ -18,6 +18,8 @@ class Grow{
   card(p,d,w,h,R,roll=this.r()*TAU,o={}){d=nrm(d);let s=Math.abs(d[1])>.95?[1,0,0]:nrm(cross([0,1,0],d)),t=cross(d,s);const c=Math.cos(roll),e=Math.sin(roll),x=[s[0]*c+t[0]*e,s[1]*c+t[1]*e,s[2]*c+t[2]*e],b0=this.p.length/3,sg=this.lod?1:2,fl=this.r()<.5;let q=p;const m=.004;
     for(let k=0;k<=sg;k++){const f=k/sg,g=[d[0],d[1]-(o.dr??.32)*f*f,d[2]];if(k)q=add(q,nrm(g),h/sg);for(const z of[-1,1]){const v=add(q,x,z*w/2);this.p.push(...v);const n=nrm([(v[0]-this.ctr[0])/this.rad[0],(v[1]-this.ctr[1])/this.rad[1]*.9+.28,(v[2]-this.ctr[2])/this.rad[2]]);this.n.push(...n);const U_=(z<0)!==fl?R[0]+m:R[2]-m;this.u.push(U_,lerp(R[1]+m/2,R[3]-m,f));this.b.push(-99,f,this.ao(v,o.lo),clamp(v[1]-.6,.12,20))}}
     for(let k=0;k<sg;k++){const a=b0+k*2;this.i.push(a,a+1,a+3,a,a+3,a+2)}}
+  /* a pomegranate: eight faces and its little crown */
+  ball(p,r,t){const o=this.p.length/3,V=[[0,1,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1,0]];for(const v of V){this.p.push(p[0]+v[0]*r,p[1]+v[1]*r*(v[1]<0?1.25:1),p[2]+v[2]*r);this.n.push(...v);this.u.push(...SOLID);this.b.push(200,t,.9,1)}for(let k=0;k<4;k++){const a=1+k,b=1+(k+1)%4;this.i.push(o,o+b,o+a,o+5,o+a,o+b)}}
   done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));g.setAttribute('aB',new T.Float32BufferAttribute(this.b,4));g.setIndex(this.i);g.computeBoundingBox();return g}
 }
 /* spreading crown: mulberry, plane, oak, fig */
@@ -25,7 +27,7 @@ function broad(seed,o){return lod=>{const g=new Grow(seed,lod),r=g.r,{H,clear,rx
     const top=[(r()-.5)*.7,H*.70,(r()-.5)*.7],k1=[(r()-.5)*.34,clear*.55,(r()-.5)*.34],k2=[(k1[0]+top[0])*.6,clear,(k1[2]+top[2])*.6];g.stem([[0,-.25,0],[k1[0]*.3,clear*.2,k1[2]*.3],k1,k2,[lerp(k2[0],top[0],.5)+(r()-.5)*.2,lerp(clear,H*.7,.5),lerp(k2[2],top[2],.5)],top],[tr*1.18,tr*.98,tr*.86,tr*.78,tr*.45,tr*.15],far?5:9,.42);
     const nb=far?4:o.nb||7,tips=[];for(let i=0;i<nb;i++){const t=i/(nb-1),az=i*GA+seed,y0=lerp(clear*.92,H*.56,t),b0=[lerp(k2[0],top[0],clamp((y0-clear)/(H*.7-clear),0,1)),y0,lerp(k2[2],top[2],clamp((y0-clear)/(H*.7-clear),0,1))],el=lerp(-.05,.75,t)+r()*.2,dir=[Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)],L=rx*.80*lump(...dir),e=add([0,cy,0],[dir[0]*rx/ (rx),dir[1]*ry/rx,dir[2]],L),m1=[lerp(b0[0],e[0],.38)+(r()-.5)*.2,lerp(b0[1],e[1],.52)+.12*rx*.3,lerp(b0[2],e[2],.38)+(r()-.5)*.2],r0=tr*lerp(.60,.40,t);g.stem([b0,m1,[lerp(m1[0],e[0],.6),lerp(m1[1],e[1],.62),lerp(m1[2],e[2],.6)],e],[r0,r0*.72,r0*.42,r0*.16],far?4:6);tips.push(e);
       if(!far)for(let k=0;k<3;k++){const f=.42+k*.22,s=add(m1,add(e,m1,-1),f),a2=az+(k%2?1:-1)*(.7+r()*.5),q=[Math.cos(a2)*.8,.25+r()*.5,Math.sin(a2)*.8],E=add(s,nrm(q),rx*(.36+r()*.16));g.stem([s,add(add(s,add(E,s,-1),.5),[0,.06,0]),E],[r0*.36,r0*.24,r0*.1],4);tips.push(E)}}
-    const N=far?o.nc*.40|0:o.nc,sz=o.size*(far?1.42:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*1.72,q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed*.7,D=[Math.cos(a)*q,y,Math.sin(a)*q],k=lump(...D),f=(i%5===0?.22:i%5===1?.42:.60)+r()*.12,P=[D[0]*rx*k*f,cy+D[1]*ry*k*f,D[2]*rx*k*f],s=sz*(.82+r()*.42);g.card(P,[D[0]+(r()-.5)*.7,D[1]*.75+.42+(r()-.5)*.5,D[2]+(r()-.5)*.7],s,s,cell,undefined,{dr:o.dr})}
+    const N=far?o.nc*.27|0:o.nc,sz=o.size*(far?1.75:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*1.72,q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed*.7,D=[Math.cos(a)*q,y,Math.sin(a)*q],k=lump(...D),f=(i%5===0?.22:i%5===1?.42:.60)+r()*.12,P=[D[0]*rx*k*f,cy+D[1]*ry*k*f,D[2]*rx*k*f],s=sz*(.82+r()*.42);g.card(P,[D[0]+(r()-.5)*.7,D[1]*.75+.42+(r()-.5)*.5,D[2]+(r()-.5)*.7],s,s,cell,undefined,{dr:o.dr})}
     if(!far)for(const e of tips){const d=nrm(add(e,[0,cy-.4*ry,0],-1)),s=sz*(.75+r()*.3);g.card(add(e,d,-.35*s),[d[0],d[1]+.3,d[2]],s,s,cell,undefined,{dr:o.dr})}
     return g.done()}}
 /* tall and narrow: poplar and cypress */
@@ -41,31 +43,31 @@ function pine(seed,o){return lod=>{const g=new Grow(seed,lod),r=g.r,{H,R,tr}=o,f
     for(let i=0;i<(far?2:4);i++)g.card([0,H*.83,0],[(r()-.5)*.3,1,(r()-.5)*.3],1.15,H*.2,cell,i*.8,{dr:0});return g.done()}}
 /* several stems from the ground: pomegranate, fig, garden shrubs */
 function shrub(seed,o){return lod=>{const g=new Grow(seed,lod),r=g.r,{H,R,cell}=o,far=lod===1;g.ctr=[0,H*.45,0];g.rad=[R*1.05,H*.62,R*1.05];const st=o.stems||0;if(!far||st)for(let i=0;i<(far?2:st);i++){const a=i/st*TAU+seed,e=[Math.cos(a)*R*.55,H*.68,Math.sin(a)*R*.55];g.stem([[Math.cos(a)*.05,-.1,Math.sin(a)*.05],[Math.cos(a+.4)*R*.2,H*.3,Math.sin(a+.4)*R*.2],e],[o.tr,o.tr*.7,o.tr*.2],far?4:6)}
-    /* thousands of shrubs stand side by side in an orchard: there the coarse form keeps more and smaller leaves */const N=far?Math.max(5,o.nc*(o.many?.8:.36)|0):o.nc,sz=o.size*(far?o.many?1.06:1.4:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*(st?1.55:1.02),q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed,k=.8+.3*r(),f=.22+r()*.36,D=[Math.cos(a)*q,y,Math.sin(a)*q],s=sz*(.8+r()*.4);g.card([D[0]*R*k*f,Math.max(st?.3:-.16*s,H*(st?.56:.10)+D[1]*H*(st?.46:.42)*k*f),D[2]*R*k*f],[D[0]*(o.out||1)+(r()-.5)*.5,D[1]*(st?1:.6)+(st?.3:.6),D[2]*(o.out||1)+(r()-.5)*.5],s,s,cell,undefined,{dr:o.dr??.25})}return g.done()}}
+    /* thousands of shrubs stand side by side in an orchard: there the coarse form keeps more and smaller leaves */const N=far?Math.max(5,o.nc*(o.many?.52:.3)|0):o.nc,sz=o.size*(far?o.many?1.24:1.55:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*(st?1.55:1.02),q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed,k=.8+.3*r(),f=.22+r()*.36,D=[Math.cos(a)*q,y,Math.sin(a)*q],s=sz*(.8+r()*.4);g.card([D[0]*R*k*f,Math.max(st?.3:-.16*s,H*(st?.56:.10)+D[1]*H*(st?.46:.42)*k*f),D[2]*R*k*f],[D[0]*(o.out||1)+(r()-.5)*.5,D[1]*(st?1:.6)+(st?.3:.6),D[2]*(o.out||1)+(r()-.5)*.5],s,s,cell,undefined,{dr:o.dr??.25})}if(o.pom&&!far)for(let i=0;i<o.pom;i++){const a=i*GA+1,y=.36+.42*r(),q=R*(.72+.22*r())*Math.sqrt(Math.max(.1,1-(y*2-1.05)**2));g.ball([Math.cos(a)*q,H*y,Math.sin(a)*q],.048+.022*r(),r())}return g.done()}}
 /* the small trees of an orchard, thousands of them: a short trunk, three branches, a round crown */
 function orch(seed,o){return lod=>{const g=new Grow(seed,lod),r=g.r,{H,R,clear,cell,tr}=o,far=lod===1,cy=(H+clear)/2,ry=(H-clear)/2;g.ctr=[0,cy-.1,0];g.rad=[R,ry*1.05,R];g.stem([[0,-.15,0],[.03,clear*.6,-.02],[0,clear,.02],[.02,cy+ry*.2,0]],[tr*1.2,tr,tr*.85,tr*.3],far?4:6,.3);
     if(!far)for(let i=0;i<4;i++){const a=i*GA+seed,e=[Math.cos(a)*R*.62,cy+ry*(.15+.25*r()),Math.sin(a)*R*.62];g.stem([[0,clear*(.7+.1*i),0],[e[0]*.45,lerp(clear,e[1],.55),e[2]*.45],e],[tr*.6,tr*.4,tr*.14],4)}
-    const N=far?24:o.nc,sz=o.size*(far?1.1:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*1.8,q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed,k=.82+.3*r(),f=(i%4===0?.2:.5)+r()*.16,D=[Math.cos(a)*q,y,Math.sin(a)*q],s=sz*(.8+r()*.4);g.card([D[0]*R*k*f,cy+D[1]*ry*k*f,D[2]*R*k*f],[D[0]+(r()-.5)*.6,D[1]*.7+.4+(r()-.5)*.4,D[2]+(r()-.5)*.6],s,s,cell,undefined,{dr:.35})}return g.done()}}
+    const N=far?24:o.nc,sz=o.size*(far?1.42:1);for(let i=0;i<N;i++){const y=1-(i+.5)/N*1.8,q=Math.sqrt(Math.max(0,1-y*y)),a=i*GA+seed,k=.82+.3*r(),f=(i%4===0?.2:.5)+r()*.16,D=[Math.cos(a)*q,y,Math.sin(a)*q],s=sz*(.8+r()*.4);g.card([D[0]*R*k*f,cy+D[1]*ry*k*f,D[2]*R*k*f],[D[0]+(r()-.5)*.6,D[1]*.7+.4+(r()-.5)*.4,D[2]+(r()-.5)*.6],s,s,cell,undefined,{dr:.35})}return g.done()}}
 function stone(seed){return lod=>{const g=new T.IcosahedronGeometry(1,lod?1:3),q=g.attributes.position,n=q.count,b=new Float32Array(n*4),u=new Float32Array(n*2);for(let i=0;i<n;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),k=.82+.42*noise2(x*1.3+4,y*1.3+z*1.7,seed)+.14*noise2(x*3.4,y*3.4+z*3.4,seed+1)+.05*noise2(x*9,y*9+z*9,seed+2);q.setXYZ(i,x*k*1.2,y*k*.8+.2,z*k);b[i*4]=99;b[i*4+2]=clamp(.55+y*.5,.3,1);u[i*2]=SOLID[0];u[i*2+1]=SOLID[1]}g.computeVertexNormals();
     /* round the edges off */const N=g.attributes.normal,m=new Map();for(let i=0;i<n;i++){const k=q.getX(i).toFixed(3)+q.getY(i).toFixed(3)+q.getZ(i).toFixed(3),a=m.get(k)||[0,0,0,[]];a[0]+=N.getX(i);a[1]+=N.getY(i);a[2]+=N.getZ(i);a[3].push(i);m.set(k,a)}for(const a of m.values()){const l=nrm(a);for(const i of a[3])N.setXYZ(i,...l)}g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('aB',new T.BufferAttribute(b,4));g.computeBoundingBox();return g}}
 /* every kind: how it grows, how wide and tall its photograph is, its colour */
 const F=LEAFR,KIND=[
- {n:'mulberry',f:broad(3,{H:6.5,clear:1.9,rx:2.75,tr:.19,cell:F.round,nc:120,size:1.62,dr:.35}),c:[.92,1.02,.80]},
- {n:'ash',f:broad(8,{H:7.0,clear:2.0,rx:2.6,tr:.17,cell:F.ash,nc:128,size:1.62,dr:.4}),c:[1,1.02,.92]},
- {n:'oak',f:broad(21,{H:6.3,clear:1.8,rx:2.9,tr:.21,cell:F.oak,nc:116,size:1.66,dr:.3}),c:[1,1,.95]},
- {n:'elm',f:broad(34,{H:6.9,clear:2.3,rx:2.3,tr:.16,cell:F.ash,nc:112,size:1.5,dr:.55}),c:[.98,.92,.66]},
+ {n:'mulberry',f:broad(3,{H:6.5,clear:1.9,rx:2.75,tr:.19,cell:F.round,nc:210,size:1.22,dr:.35}),c:[.92,1.02,.80]},
+ {n:'ash',f:broad(8,{H:7.0,clear:2.0,rx:2.6,tr:.17,cell:F.ash,nc:215,size:1.22,dr:.4}),c:[1,1.02,.92]},
+ {n:'oak',f:broad(21,{H:6.3,clear:1.8,rx:2.9,tr:.21,cell:F.oak,nc:200,size:1.25,dr:.3}),c:[1,1,.95]},
+ {n:'elm',f:broad(34,{H:6.9,clear:2.3,rx:2.3,tr:.16,cell:F.ash,nc:190,size:1.15,dr:.55}),c:[.98,.92,.66]},
  {n:'poplar',f:column(5,{H:12.4,R:1.35,clear:1.5,tr:.17,cell:F.round,nc:120,size:1.55,out:.42}),c:[.98,1.04,.84]},
  {n:'poplar2',f:column(15,{H:11.4,R:1.75,clear:1.9,tr:.18,cell:F.round,nc:120,size:1.6,out:.62,pw:.7}),c:[1.06,1.06,.86]},
  {n:'cypress',f:column(7,{H:9.2,R:1.12,clear:.25,tr:.15,cell:F.cyp,nc:104,size:1.62,out:.34,pw:.5,wd:.92}),c:[.95,1,.92]},
  {n:'pine',f:pine(9,{H:9.4,R:2.6,tr:.2}),c:[1,1,.92]},
- {n:'fruit',f:shrub(11,{H:3.1,R:1.05,cell:F.ash,nc:74,size:.92,stems:4,tr:.055,dr:.5}),c:[1.06,1.06,.8]},
+ {n:'fruit',f:shrub(11,{H:3.1,R:1.05,cell:F.ash,nc:96,size:.8,stems:4,tr:.055,dr:.5}),c:[1.06,1.06,.8]},
  {n:'bush',f:shrub(12,{H:1.15,R:.95,cell:F.oak,nc:26,size:.86}),c:[.95,1.05,.9]},
  {n:'oleander',f:shrub(13,{H:1.75,R:.85,cell:F.ole,nc:20,size:1.35,out:.62,dr:.12}),c:[1,1,1]},
- {n:'olive',f:broad(41,{H:4.6,clear:1.2,rx:2.0,tr:.17,cell:F.ash,nc:92,size:1.15,dr:.35}),c:[.92,.98,1.12]},
+ {n:'olive',f:broad(41,{H:4.6,clear:1.2,rx:2.0,tr:.17,cell:F.ash,nc:150,size:.9,dr:.35}),c:[.92,.98,1.12]},
  {n:'rock',f:stone(5),c:[1,1,1],st:1},
  /* orchards: pomegranate, and other young fruit trees */
- {n:'pome',f:shrub(17,{H:2.6,R:1.15,cell:F.ash,nc:40,size:.98,stems:3,tr:.05,dr:.45,many:1}),c:[.98,1.03,.78],or:1},
- {n:'orch',f:orch(23,{H:3.0,R:1.3,clear:.7,tr:.075,cell:F.round,nc:30,size:1.2}),c:[.98,1,.86],or:1}];
+ {n:'pome',f:shrub(17,{H:2.6,R:1.15,cell:F.ash,nc:58,size:.84,stems:4,tr:.05,dr:.45,many:1,pom:15}),c:[.98,1.03,.78],or:1},
+ {n:'orch',f:orch(23,{H:3.0,R:1.3,clear:.7,tr:.075,cell:F.round,nc:54,size:.92}),c:[.98,1,.86],or:1}];
 const KI={};KIND.forEach((k,i)=>KI[k.n]=i);const OR0=KI.pome;
 /* the older names of the map → kinds, with their share */
 const SHARE={oak:[[.36,'mulberry'],[.58,'ash'],[.76,'elm'],[.9,'olive'],[1,'oak']],wood:[[.62,'oak'],[.8,'olive'],[1,'ash']],poplar:[[.6,'poplar'],[1,'poplar2']],pine:[[.55,'cypress'],[1,'pine']],bush:[[.66,'bush'],[1,'oleander']],fruit:[[1,'fruit']],ole:[[1,'oleander']],olive:[[1,'olive']],shrub:[[1,'bush']],cyp:[[1,'cypress']],rock:[[1,'rock']]};
@@ -79,13 +81,14 @@ export const LEAF=patch(new T.MeshStandardMaterial({roughness:.72,metalness:0,si
 #endif`,
  head:ARR+'varying vec4 vB;uniform vec3 uSunC,uSunD;uniform float uSunI,uBake,uFade;vec3 gBN;',
  color:`/* nothing green right before the lens: it melts away between the camera and what it follows */{float d=distance(cameraPosition,vWp);if(d<uFade&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(uFade*.35,uFade,d))discard;}
- gBN=vec3(0.);if(vB.x<-50.){/* leaves */vec3 th=mix(vec3(1.),uLeaf/vec3(.061,.162,.025),.45);diffuseColor.rgb*=th*vB.z*mix(.72,1.,vB.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),uSnow*smoothstep(.35,.9,normalize(vOn).y)*vB.z);}
- else{float L=vB.x>50.?20.:26.;vec2 q=vB.xy;if(L<21.){vec3 a=abs(vOn);q=a.y>a.x&&a.y>a.z?vOp.xz:a.x>a.z?vOp.zy:vOp.xy;}float s=uL[int(L)].x;vec3 c=texture(tA,vec3(q*s,L)).rgb;vec3 b=texture(tB,vec3(q*s,L)).rgb*2.-1.;gBN=vec3(b.xy,1.);
+ gBN=vec3(0.);if(vB.x<-50.){/* leaves */vec3 th=mix(vec3(1.),uLeaf/vec3(.061,.162,.025),.45);vec3 V=normalize(cameraPosition-vWp),fn=normalize(cross(dFdx(vWp),dFdy(vWp)));if(uBake<.5&&abs(dot(V,fn))<.13+.16*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
+  float tw=texture2D(tN,vOp.xz*.11+vOp.y*.07).g,tl=texture2D(tN,vOp.zx*.045+vOp.y*.031).g;diffuseColor.rgb*=th*vB.z*mix(.78,1.12,vB.y)*mix(vec3(.80,.86,.86),vec3(1.22,1.12,.80),smoothstep(.25,.75,tw*.6+tl*.4));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),uSnow*smoothstep(.35,.9,normalize(vOn).y)*vB.z);}
+ else{if(vB.x>150.){diffuseColor=vec4(mix(vec3(.62,.045,.03),vec3(.70,.12,.045),vB.y)*(.65+.5*vB.z),1.);}else{float L=vB.x>50.?20.:26.;vec2 q=vB.xy;if(L<21.){vec3 a=abs(vOn);q=a.y>a.x&&a.y>a.z?vOp.xz:a.x>a.z?vOp.zy:vOp.xy;}float s=uL[int(L)].x;vec3 c=texture(tA,vec3(q*s,L)).rgb;vec3 b=texture(tB,vec3(q*s,L)).rgb*2.-1.;gBN=vec3(b.xy,1.);
 #ifdef USE_INSTANCING_COLOR
  c*=mix(vec3(1.),vColor,.5);
 #endif
- c*=vB.z*(L<21.?1.25:1.2);diffuseColor=vec4(mix(c,vec3(.8,.84,.9),uSnow*smoothstep(.5,.85,normalize(vOn).y)),1.);}`,
- rough:'roughnessFactor=vB.x<-50.?mix(.88,.5,uWet):mix(.92,.6,uWet);',
+ c*=vB.z*(L<21.?1.25:1.2);diffuseColor=vec4(mix(c,vec3(.8,.84,.9),uSnow*smoothstep(.5,.85,normalize(vOn).y)),1.);}}`,
+ rough:'roughnessFactor=vB.x<-50.?mix(.88,.5,uWet):vB.x>150.?.45:mix(.92,.6,uWet);',
  normal:`if(vB.x<-50.)normal=normalize(vNormal);else if(gBN.z>.5){vec3 u=normalize(cross(vec3(0.,1.,.01),normalize(vNormal))),v=cross(normalize(vNormal),u);normal=normalize(vNormal+(u*gBN.x+v*gBN.y)*.8);}`,
  spec:'if(vB.x<-50.){material.specularColor*=.4+uWet*.6;material.specularF90=.06+uWet*.3;}',
  emis:`if(vB.x<-50.){/* sunlight that comes through the leaves */vec3 V=normalize(cameraPosition-vWp);float k=pow(max(dot(-V,uSunD),0.),3.)*.55+.07;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.15,1.2,.55)*uSunC*uSunI*k*vB.z*vB.z*.32;}`,
