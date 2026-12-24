@@ -15,6 +15,7 @@ B+=[rect(h) for i,h in enumerate(HO) if h and i not in D]+[rect(h) for h in J['a
 for p in J['places']:
     for q in ([p['wall']] if p.get('wall') else [])+[a['p'] for a in p['parts'] if a['s'] not in 'cf']:
         if len(q)>2:B.append(shapely.Polygon(q).buffer(0))
+CR=J['junc'][0];cu=lambda u,v:(CR['x']+u*.8829+v*.4695,CR['z']-u*.4695+v*.8829);B.append(shapely.LineString([cu(12.6,-5),cu(12.6,-26.5)]).buffer(.12))   # the blue fence of the park (js/cross.js)
 T_=STRtree(B);BZ=J['bazaar'];wk=[]
 for k in 'ns':
     w=BZ['walk'][k];wk.append(shapely.LineString([(-310+.4695*(w['u']+2*i)+.8829*v,-260+.8829*(w['u']+2*i)-.4695*v) for i,v in enumerate(w['v'])]))
@@ -65,6 +66,10 @@ def go(name,L,ix,iz,r,car=False):
         b=back(t[ix],t[iz],r,car)
         if b:t[ix],t[iz]=round(b[0],2),round(b[1],2);cnt[name]=cnt.get(name,0)+1
 if len(sys.argv)>2:sys.exit()
+# Hêmin's three-wheeler stands on the main road at the far corner of that park, where the player marked it
+x,z=cu(10.45,-34.5);BZ['cars']=[t for t in BZ['cars'] if math.dist(t[:2],(x,z))>4]
+for t in J['own']:
+    if t[0]=='fish':t[1:5]=[round(x,2),round(z,2),-2.653,-1]
 go('cars',BZ['cars'],0,1,0,True);go('trees',BZ['tr'],1,2,.6);go('things',BZ['pr'],1,2,.35)
 def loose(T,u,nm):
     X=np.asarray(T,float).reshape(-1,3);k=0
@@ -83,7 +88,7 @@ for i in DU:
         if h[k] and h[k+1]:quads.append(shapely.Polygon([p[k],p[k+1],p[k+1]-n[k+1]*h[k+1],p[k]-n[k]*h[k]]).buffer(.02))
 road=shapely.unary_union([l.buffer(E[i][4],cap_style='flat') for i,l in nl.items()]+[shapely.Polygon(a).buffer(0) for j in J['junc'] for a in j['asph']])
 jq=J['junc'][0];ax,az=np.array(jq['a'])/math.hypot(*jq['a']);nose=lambda u0,u1,v,g,e:shapely.Polygon([(jq['x']+u*az+w*ax,jq['z']-u*ax+w*az) for u,w in [(u0,e)]+[((u0+u1)/2-math.cos(t)*(u1-u0)/2,v+g*math.sin(t)*(u1-u0)/2*.8) for t in np.linspace(0,math.pi,11)]+[(u1,e)]])
-heads=[nose(-2.1,2.4,-6.6,1,-10),nose(-2.6,2.8,38.2,-1,41)]   # as in js/cross.js
+heads=[nose(-2.1,1.9,-6.6,1,-10),nose(-2.6,2.8,38.2,-1,41)]   # as in js/cross.js
 med=[x for x in shapely.get_parts(shapely.unary_union([shapely.unary_union(quads).difference(road)]+heads).buffer(1.3,join_style='mitre').buffer(-1.3,join_style='mitre')   # slits where two pieces of road meet are no openings
     ) if x.area>6]
 MA=STRtree(med);old_={'kb':[], 'rail':[]};keep=[];gone=0;ROAD_=road.buffer(-.2);shapely.prepare(ROAD_)

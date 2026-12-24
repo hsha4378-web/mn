@@ -1,7 +1,7 @@
 // The crossing in the bazaar of Sirwan as a picture taken there shows it: signals on bent masts, rails and painted kerbs along the planted median, the small island with its umbrella lamp, the blue fence of the park.
 // Runs inside the scenery worker together with map.js, so nothing here may touch three.js. u to the right, v down the main street, metres from the middle.
 export function crossShapes(g){const l=Math.hypot(...g.a),ax=g.a[0]/l,az=g.a[1]/l,to=(u,v)=>[g.x+u*az+v*ax,g.z-u*ax+v*az],nose=(u0,u1,v,s,e)=>{const c=(u0+u1)/2,r=(u1-u0)/2,p=[[u0,e]];for(let i=0;i<=10;i++){const a=Math.PI*i/10;p.push([c-Math.cos(a)*r,v+s*Math.sin(a)*r*.8])}p.push([u1,e]);return p};
-  const S={n:nose(-2.1,2.4,-6.6,1,-10),s:nose(-2.6,2.8,38.2,-1,41),e:[[14.6,5.45],[14.9,4.7],[15.6,4.25],[38.4,4.25],[38.4,6.65],[15.6,6.65],[14.9,6.2]]};return{ax,az,to,S,slabs:Object.values(S).map(p=>p.map(q=>to(...q)))}}
+  const S={n:nose(-2.1,1.9,-6.6,1,-10),s:nose(-2.6,2.8,38.2,-1,41),e:[[14.6,5.45],[14.9,4.7],[15.6,4.25],[38.4,4.25],[38.4,6.65],[15.6,6.65],[14.9,6.2]]};return{ax,az,to,S,slabs:Object.values(S).map(p=>p.map(q=>to(...q)))}}
 export function makeCross(HB,HP,K){
   const{L,MT,PK,quad2,bx,turn,bar2,prop}=HB,{ground,h2,lerp}=K;
   return function(g,o){const{ax,az,to,S}=g.sh,th=Math.atan2(ax,az),{B,BF,C:BC,cl}=o,here=(u,v)=>{const[x,z]=to(u,v),k=(x>o.X+128?1:0)+(z>o.Z+128?2:0);B.i=B.I[k];BF.i=BF.I[k];if(BC)BC.i=BC.I[k];return[x,z]};
@@ -10,7 +10,7 @@ export function makeCross(HB,HP,K){
     const pts=(a,f)=>{for(let i=0;i<a.length;i++)f(a[i],a[(i+1)%a.length],i)},q4=(m,a,b,c,d,n,t)=>{if(!m)return;const l=Math.hypot(b[0]-a[0],b[2]-a[2]),h=Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2]),e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],k=(e[1]*f[2]-e[2]*f[1])*n[0]+(e[2]*f[0]-e[0]*f[2])*n[1]+(e[0]*f[1]-e[1]*f[0])*n[2];k>=0?quad2(m,a,b,c,d,...n,[0,0],[l,0],[l,h],[0,h],t):quad2(m,a,d,c,b,...n,[0,0],[0,h],[l,h],[l,0],t)};
     /* the road goes on where the map has a median */
     {const RD=o.RD,RS=o.RS_,strip=(u0,u1,f0,f1)=>{if(!RD)return;const n=Math.max(1,Math.ceil((Math.max(f1(u0),f1(u1))-Math.min(f0(u0),f0(u1)))/2)),k=RD.p.length/3;for(let i=0;i<=n;i++)for(const u of[u0,u1]){const[x,z]=to(u,lerp(f0(u),f1(u),i/n));RD.p.push(x,Math.max(ground(x,z),ground(x-3,z),ground(x+3,z),ground(x,z-3),ground(x,z+3))+.17,z);RD.n.push(0,1,0);RD.a.push(0,0,504.6,-20);RS.push(-3);if(i<n&&u===u0){const q=k+i*2;RD.i.push(q,q+2,q+1,q+1,q+2,q+3)}}},
-      bow=(u,a,b)=>Math.sqrt(Math.max(0,1-((u-(a+b)/2)/((b-a)/2))**2))*(b-a)/2*.8,N=u=>-6.6+bow(u,-2.1,2.4)+.03,Q=u=>38.2-bow(u,-2.6,2.8)-.03,I=u=>Math.sqrt(Math.max(0,2.28**2-(u-.9)**2)),mid=()=>18;
+      bow=(u,a,b)=>Math.sqrt(Math.max(0,1-((u-(a+b)/2)/((b-a)/2))**2))*(b-a)/2*.8,N=u=>-6.6+bow(u,-2.1,1.9)+.03,Q=u=>38.2-bow(u,-2.6,2.8)-.03,I=u=>Math.sqrt(Math.max(0,2.28**2-(u-.9)**2)),mid=()=>18;
       for(let u=-4.2;u<3.19;u+=.4){const w=u+.4;strip(u,w,N,()=>1.5);strip(u,w,()=>1.5,()=>9.5);strip(u,w,()=>9.5,u=>18-I(u));strip(u,w,u=>18+I(u),Q)}
       for(let u=9;u<17;u+=2)strip(u,u+2,()=>4.2,()=>u<14?6.7:4.3)}
     /* a kerb painted in turns yellow and white: a line of points, the outside on the left of the way */
