@@ -69,7 +69,10 @@ B.camry=like('sedan',{fc:5,L:4.8,w:[[-2.4,.82],[-2.1,.885],[-1.45,.91],[0,.91],[
   {z0:-1.14,z1:1.94,y:.92,roof:[[-1.14,.95],[-.66,1.2],[-.18,1.405],[.3,1.465],[.95,1.435],[1.42,1.29],[1.94,1.1]],w:[[-1.14,.79],[0,.845],[1,.845],[1.94,.74]],r1:1.06});
 B.prado=like('suv',{fc:2,L:4.76,w:B.suv.w.map(([z,w])=>[z*1.013,w*.99]),top:[[-2.38,1.02],[-2.18,1.1],[-1.45,1.15],[-.92,1.175],[.3,1.19],[1.6,1.2],[2.25,1.2],[2.38,1.13]],bot:[[-2.38,.42],[-1.65,.37],[1.65,.37],[2.38,.46]],cap:[.92,.88,.12],bow:.14,wf:-1.42,wr:1.37,wy:.4,wR:.405,wW:.265},
   {z0:-1.18,z1:2.32,y:1.07,roof:[[-1.18,1.13],[-.85,1.4],[-.52,1.7],[-.1,1.835],[1,1.865],[1.95,1.835],[2.17,1.67],[2.32,1.22]],w:[[-1.18,.85],[0,.895],[1.7,.895],[2.32,.86]],tw:.85,r1:2,bp:.3});
-B.suv.fc=5;
+B.suv.fc=B.hatch.fc=5;
+/* tauter sheet metal: crisper shoulders, blunter noses and tails, flatter flanks */
+for(const[k,q]of Object.entries({sedan:{sec:[.05,.07,.115,.024,.018],cap:[.935,.88,.12],bow:.17},crown:{sec:[.05,.075,.12,.024,.018],cap:[.95,.9,.1],bow:.13},camry:{sec:[.05,.075,.12,.026,.018],cap:[.93,.87,.13],bow:.19},prado:{sec:[.045,.055,.09,.03,.02],cap:[.95,.92,.09],bow:.12},jeep:{sec:[.045,.055,.09,.03,.02],cap:[.96,.93,.08],bow:.09},ute:{sec:[.045,.05,.09,.03,.018],cap:[.95,.92,.09],bow:.1},pick:{sec:[.045,.055,.09,.03,.02],cap:[.95,.92,.09],bow:.12},suv:{sec:[.05,.055,.1,.028,.02],cap:[.94,.9,.11],bow:.15},hatch:{sec:[.05,.06,.115,.024,.02],cap:[.93,.88,.12],bow:.18}}))Object.assign(B[k],q);
+for(const[k,d]of[['suv',.075],['prado',.075],['jeep',.075],['pick',.02],['hatch',.05],['van',.06],['bus',.08]]){const c=B[k].cab;c.w=c.w.map(([z,w],i)=>[z,i===c.w.length-1?w-d:w])}
 export const fam=t=>B[t]?B[t].f||t:t==='tipper'?'truck':t,TWO=['coupe','gt','hyper','ute'];
 
 function wheelGeo(b,s,side,sport,n0=40){ // centred on its axle; side −1 left, +1 right
@@ -96,7 +99,7 @@ export function carGeo(type,detail=1,wheels=false,inside=null){const lod=detail<
   const bell=z=>[Math.exp(-(((z-s.wf)/.42)**2)),Math.exp(-(((z-s.wr)/.46)**2))],need=s.wy+s.wR*1.13+.085,lf=Math.max(0,need-(top(s.wf)-sd)),lr=Math.max(0,need-(top(s.wr)-sd));
   /* half cross-section, floor's middle to bonnet's middle */
   const half=z=>{const W=w(z),Y0=bot(z),Y1=top(z),H=Y1-Y0,[f,g]=bell(z),f2=f+g,X=W+f2*s.fb,up=f*lf+g*lr,tray=s.pick?smooth(s.tz||1.02,(s.tz||1.02)+.06,z)*smooth(hl-.1,hl-.16,z):0,ys=Y1-sd+up;
-    return[[0,Y0],[W*.86,Y0],[W*.952,Y0+.03],[lerp(W,X,.6)*.982,Y0+.14*H+.02],[X,Y0+.45*H],[X-.004,Y0+.7*H],[X-.004-cr,Y0+.7*H+.022],[W-si+f2*s.fb*.7,ys],[W-te,Y1-.014+up*.55],tray?[lerp(W*.5,.79,tray),Y1+cn*.7-.49*tray]:[W*.5,Y1+cn*.7+up*.1],[0,Y1+cn-.52*tray]]};
+    return[[0,Y0],[W*.86,Y0],[W*.952,Y0+.03],[lerp(W,X,.6)*.982,Y0+.14*H+.02],[X,Y0+.45*H],[X-.004,Y0+.7*H],[X-.004-cr,Y0+.7*H+.03],[W-si+f2*s.fb*.7,ys],[W-te,Y1-.014+up*.55],tray?[lerp(W*.5,.79,tray),Y1+cn*.7-.49*tray]:[W*.5,Y1+cn*.7+up*.1],[0,Y1+cn-.52*tray]]};
   const Zs=[];for(let i=0;i<CN;i++){const a=i/CN*Math.PI/2;Zs.push([-hl+rf*(1-Math.cos(a)),Math.sin(a)])}for(let i=0;i<=MN;i++)Zs.push([lerp(-hl+rf,hl-rf,i/MN),1]);for(let i=CN-1;i>=0;i--){const a=i/CN*Math.PI/2;Zs.push([hl-rf*(1-Math.cos(a)),Math.sin(a)])}
   const NR=Zs.length,secs=Zs.map(([z])=>spline(half(z),seg)),put=(r,c,sc=1)=>{const[z,k]=Zs[r],h=c-HN,P=secs[r][Math.abs(h)],Y0=bot(z),Y1=top(z),ym=lerp(Y0,Y1,.5),W=w(z);let x=Math.sign(h)*P[0]*lerp(cx,1,k)*sc,y=lerp(ym,P[1],lerp(cy,1,k)*sc),Z=z;
     const u=Math.min(1.1,Math.abs(x)/W),v=(y-ym)/Math.max(P[1]>ym?Y1-ym:ym-Y0,.05);if(z<0){const e=1-smooth(-hl+.25,-hl+1.05,z),d=1-smooth(-hl+.1,-hl+.55,z);Z+=s.bow*u**2.6*e+(v>0?.085*v*v:.05*v*v)*d}else{const e=1-smooth(hl-.2,hl-.8,z),d=1-smooth(hl-.1,hl-.5,z);Z-=s.bow*.6*u**2.6*e+(v>0?.05*v*v:.06*v*v)*d}
@@ -127,10 +130,15 @@ export function carGeo(type,detail=1,wheels=false,inside=null){const lod=detail<
   }else if(F_==='suv'){const k_=type==='jeep';if(k_){for(const q of[-1,1]){b.box(.17,.035,1.72,q*(w(0)+.03),bot(0)+.0,-.02,K.trim);b.box(.03,.012,1.6,q*(w(0)+.07),bot(0)+.024,-.02,K.chrome);for(const z of[-.35,.75,1.75])b.box(.03,.05,.08,q*.72,1.9,z,K.trim);tube(b,[q*.72,1.935,-.45],[q*.72,1.93,1.95],.016,.016,K.chrome,8)}}else{for(const q of[-1,1]){tube(b,[q*.655,1.79,-.05],[q*.655,1.8,1.65],.015,.015,K.chrome,10);for(const z of[0,.8,1.6])b.box(.03,.07,.09,q*.655,1.765,z,K.trim)}b.grid(7,15,(r,c)=>{const u=c/7-1,a=r/6*Math.PI*2;return[u*.66,1.75-.03*u*u+Math.sin(a)*.02,2-.05*u*u+Math.cos(a)*.13]},K.paint+20,true)}}
   extras(b,s,type,{w,top,bot,roof,cw,hl,lod,detail});
   if(['sedan','hatch','suv','pick','van'].includes(F_))b.grid(5,21,(r,c)=>{const u=c/10-1,q=[[-.06,-.01],[.012,.01],[.012,.085],[-.05,.1],[-.06,-.01]][r];return[u*w(hl-.12)*.86,ry+q[1]+.02,rz-s.bow*.6*Math.abs(u*.9)**2.6+q[0]]},K.trim,false);
-  b.box(.46,.11,.012,0,lerp(bot(hl),top(hl),.42),hl+.012,K.plate);
+  b.box(.46,.11,.012,0,lerp(bot(hl),top(hl),.42),hl+.012,K.plate);if(!lod&&type!=='old')b.box(.46,.11,.014,0,lerp(bot(-hl),top(-hl),.36),-hl-.012,K.plate);
+  handles(b,s,type,half,top,lod);
   if(wheels)for(const z of[s.wf,s.wr])for(const q of[-1,1]){if(lod){const R=s.wR,W=s.wW,x=q*(w(z)-W*.52);b.geo(new T.LatheGeometry([[.66,-.46],[.94,-.48],[1,-.3],[1,.3],[.94,.48],[.66,.46]].map(([r,x])=>new T.Vector2(r*R,x*W)),14),K.tyre,new T.Matrix4().makeRotationZ(-Math.PI/2).setPosition(x,s.wy,z));b.geo(new T.CircleGeometry(R*.68,12).rotateY(q*Math.PI/2),K.rim,new T.Matrix4().makeTranslation(x+q*W*.36,s.wy,z));continue}const t=new Build();wheelGeo(t,s,q,false);b.geo(t.done(),0,I);const n=t.k.length,o=b.k.length-n;for(let i=0;i<n;i++){b.k[o+i]=t.k[i];b.p[(o+i)*3]+=q*(w(z)-s.wW*.52);b.p[(o+i)*3+1]+=s.wy;b.p[(o+i)*3+2]+=z}}
   const g=b.done();g.userData={s,w,hl,hw:Math.max(...s.w.map(q=>q[1])),side:z=>spline(half(z),SEG[1])};return g;
 }
+/* door handles, one for each door */
+function handles(b,s,type,half,top,lod){if(lod||['coupe','gt','hyper'].includes(type))return;const C=s.cab,F=fam(type),z1=s.pick?C.z1-.02:C.r1+(F==='van'?-.9:F==='sedan'?.42:F==='suv'?C.bp+1.02-C.r1:F==='hatch'?C.bp+.92-C.r1:.5),y=top(0)-.115,D=[z1-.2];if(C.bp<z1-.4)D.push(C.bp-.17);
+  for(const z of D){const P=spline(half(z),SEG[1]);let x=0;for(let i=1;i<P.length;i++)if(P[i][0]>.5&&P[i][1]>=y&&P[i-1][1]<y){x=lerp(P[i-1][0],P[i][0],(y-P[i-1][1])/(P[i][1]-P[i-1][1]));break}if(!x)continue;
+    for(const q of[-1,1])b.grid(9,11,(r,c)=>{const t=r/8*2-1,a=c/10*Math.PI*2,k=Math.sqrt(Math.max(1-t**6,.001)),bow=.022*(1-t**4);return[q*(x+bow+Math.cos(a)*.0075*k),y+.004+Math.sin(a)*.0125*k,z+t*.088]},type==='old'?K.chrome:K.paint+20,q>0,true)}}
 /* things bolted on: bumpers, wipers, aerial, the rack of a pick-up and the cage of a small lorry */
 function extras(b,s,type,{w,top,bot,roof,cw,hl,lod}){const C=s.cab,F=fam(type);
   if(!lod&&!['gt','hyper'].includes(type))for(const x of[-.52,.12]){const z=C.z0+.1,y=roof(z)+.012;tube(b,[x-.06,y-.02,z-.06],[x+.4,roof(z+.05)+.012,z+.07],.007,.005,K.trim,5)}
@@ -217,11 +225,11 @@ export function truckGeo(inside=false,tip=false){
 const HEAD=`varying float vK,vDn;uniform vec4 uWh;uniform vec4 uCab;uniform vec4 uDim;uniform float uFc,uSt,uBrake,uTaxi,uLite,uInd,uRev,uHurt;uniform vec3 uCol;uniform vec4 uBrk,uDr;uniform float uDoor,uPart,uGl;uniform vec4 uX;uniform vec3 uSeat,uIn,uLn;uniform vec4 uScr;uniform vec2 uGa;uniform sampler2D tPlate,tGps,tDial;
 float bx(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.2,abs(d));}
-float kr,km;vec3 ke;float kc,kg;
+float kr,km;vec3 ke;float kc,kg,kh;uniform float uPl;
 /* the driver's door: uDr = front edge, rear edge, sill, inner width; uDoor = side −1 or 1 while it is open */
 bool dor(vec3 p,vec3 n,float k){float x=-p.x;return p.z>uDr.x&&p.z<uDr.y&&(k<1.||k>2.?p.y>uDr.z&&x>uDr.w&&(uDr.w<1.||p.y<2.78):x>.3&&(k-1.5)/.4<.012);}`;
 const COLOR=`{
- vec3 p=vOp,n=normalize(vOn);float ax=abs(p.x),k=vK+.5;kg=0.;if(uPart>.5||uDoor>0.){bool d=(k<2.||k>20.&&k<23.||k>13.&&k<14.||k>39.&&k<40.||k<3.&&p.y>uDim2.z)&&dor(p,n,k);if(uPart>.5?!d:d)discard;}kr=.32;km=.35;ke=vec3(0.);kc=1.;vec3 c=uCol;float hl=uDim.x,W=uDim.y;
+ vec3 p=vOp,n=normalize(vOn);float ax=abs(p.x),k=vK+.5;kg=0.;if(uPart>.5||uDoor>0.){bool d=(k<2.||k>20.&&k<23.||k>13.&&k<14.||k>39.&&k<40.||k<3.&&p.y>uDim2.z)&&dor(p,n,k);if(uPart>.5?!d:d)discard;}kr=.32;km=.35;ke=vec3(0.);kc=1.;kh=0.;vec3 c=uCol;float hl=uDim.x,W=uDim.y;
  /* which side blinks: uInd −1 left, 1 right, 2 both */float ind=p.x>0.?step(.5,uInd):max(step(uInd,-.5),step(1.5,uInd));
  bool body=k<1.;if(body&&k>.75)discard;/* the opening of the cabin */if(k>20.&&k<22.){k-=20.;}
  float fl=texture2D(tN,p.zy*9.+p.x*5.).b;c*=.94+.12*fl;
@@ -240,21 +248,31 @@ const COLOR=`{
    float up=smoothstep(.5,.8,n.y);
    seam=max(seam,ln(bx(vec2(p.x,p.z-(uCab.x-hl)*.5-.02),vec2(W*.76,(uCab.x+hl)*.5-.12),.12),.005)*up*step(p.z,uCab.x));
    seam=max(seam,ln(bx(vec2(p.x,p.z-(uCab.y+hl)*.5),vec2(W*.72,max(hl-uCab.y,.1)*.5+.06),.06),.005)*up*step(uCab.y,p.z));
-   c*=1.-.88*seam;kr=mix(kr,.8,seam);
-   float hd=bx(vec2(p.z-z1+.2,p.y-uDim.w+.12),vec2(.09,.014),.012);if(side>.5&&hd<0.){c=mix(c*.6,vec3(.5),.3);km=.8;}
+   if(uSt>-.3){float bl=mix(s0,uDim.w,.5),wf=uWh.x-R*1.13,wr=uWh.y+R*1.13,fr=smoothstep(wf+.02,wf-.05,p.z),re=smoothstep(wr-.02,wr+.05,p.z);bool old=uFc>.5&&uFc<1.5;
+    kh+=.011*smoothstep(.006,-.03,p.y-mix(s0,uDim.w,.76)-.022*p.z)*side*step(.5,1.5-step(uFc,1.5)*step(.5,uFc));
+    float t=smoothstep(uWh.x+R*1.25,uWh.x+R*1.25+.5,p.z)*smoothstep(uWh.y-R*1.2,uWh.y-R*1.2-.35,p.z),yd=mix(s0,uDim.w,.25)+.05*(p.z-uWh.x)/(uWh.y-uWh.x);kh-=.02*exp(-pow((p.y-yd)/(p.y>yd?.07:.028),2.))*t*side;
+    kh+=.008*smoothstep(R*1.26,R*1.2,d)*side;
+    if(!old){seam=max(seam,ln(p.y-bl,.003)*side*max(fr,re));kh+=.006*smoothstep(.006,-.008,p.y-bl)*side*max(fr,re);
+     float ry=mix(s0,uDim.w,.35);seam=max(seam,ln(p.y-ry,.003)*step(hl-.35,p.z)*smoothstep(.5,.2,abs(n.x))*step(n.y,.5));kh+=.008*smoothstep(.008,-.012,p.y-ry)*step(hl-.35,p.z)*(1.-side);}}
+   c*=1.-.88*seam;kr=mix(kr,.8,seam);kh-=.0012*seam;
+   float hd=bx(vec2(p.z-z1+.2,p.y-uDim.w+.12),vec2(.075,.024),.022);if(abs(uDim2.x+.03-z1)>.4&&uDim2.x<z1)hd=min(hd,bx(vec2(p.z-uDim2.x+.17,p.y-uDim.w+.12),vec2(.075,.024),.022));if(side>.5&&hd<.0){c*=.45;kh-=.01*smoothstep(0.,-.02,hd);}
    /* nose */
    if(uX.w>.5&&uX.w<1.5&&side>.5&&uSt>-.3&&p.y>s0+.12){float q=p.y-mix(s0,uDim.w,.5)-.035*p.z;if(abs(q)<.022||abs(q-.055)<.009)c=mix(c,vec3(.09,.1,.11),.9);}
    if(uFc>.5&&p.z<-hl+.6&&n.z<-.12){
     float T=uFc>4.5?2.2:uFc>3.5?2.:uFc,y=(p.y-s0)/(uDim.w-s0),hy=mix(s0,uDim.w,T<1.5?.7:T<2.5?.68:.66)+(T>2.5?(ax-W*.6)*.12:0.);
-    vec2 h=vec2(ax-W*(T<1.5?.74:.77),p.y-hy);float L=bx(h,T<1.5?vec2(.135,.062):T>2.1&&T<2.5?vec2(.165,.056):T<2.5?vec2(.13,.088):vec2(.155,.034),T<1.5?.012:.03);
+    vec2 h=vec2(ax-W*(T<1.5?.74:.77),p.y-hy);if(T>1.5&&T<2.5){h.x+=.6*max(0.,p.z+hl-.24);h.y-=.13*h.x;}float L=bx(h,T<1.5?vec2(.135,.062):T>2.1&&T<2.5?vec2(.165,.056):T<2.5?vec2(.13,.088):vec2(.155,.034),T<1.5?.012:.03);
     vec2 gq=vec2(p.x,p.y-(T>2.5?mix(s0,uDim.w,.3):hy));float g=bx(gq,T<1.5?vec2(W*.74-.15,.058):T>2.1&&T<2.5?vec2(W*(uFc>5.2?.44:.36),uFc>5.2?.105:.062):T<2.5?vec2(W*.77-.16,.115):vec2(W*.6,.115),T<2.5?.015:.05),g2=T>2.5?1.:bx(vec2(p.x,p.y-mix(s0,uDim.w,.2)),vec2(W*.55,.05),.03);
-    if(g2<0.){c=vec3(.012);kr=.5;kc=0.;}
+    if(g2<0.){c=vec3(.006+.03*step(.42,fract(p.y*46.)));kr=.5;kc=0.;}if(T>1.5&&T<2.5){float fg=bx(vec2(ax-W*.74,p.y-mix(s0,uDim.w,.21)),vec2(.085,.05),.03),fo=length(vec2(ax-W*.74,p.y-mix(s0,uDim.w,.21)));if(fg<0.){c=vec3(.012);kr=.5;kc=0.;kh-=.006;if(fo<.036){c=vec3(.6);kr=.12;km=1.;kc=1.;}if(fo<.03){c=vec3(.16)*(.8+.4*step(.5,fract(p.x*60.)));ke=vec3(1.,.95,.85)*uLite*2.5;}}}
     if(g<.016&&T<2.5){c=vec3(.6);kr=.16;km=1.;}if(g<0.){c=vec3(.01);kr=.45;km=.3;kc=0.;if(T<1.5){if(fract(gq.y*52.)>.62){c=vec3(.5);kr=.2;km=1.;}}else if(T<2.5){if(abs(fract(gq.y*13.+.5)-.5)<.13){c=vec3(.6);kr=.18;km=1.;}else c*=.5+step(.4,fract(p.x*40.));}else c*=.5+2.5*step(.5,fract(p.x*24.+floor(p.y*30.)*.5))*step(.35,fract(p.y*30.));}
-    if(T<2.5&&abs(p.x)<.055&&abs(gq.y)<.045){c=vec3(.62);kr=.12;km=1.;}
-    if(L<.012&&T<2.5){c=vec3(.5);kr=.2;km=1.;}
-    if(L<0.){c=T<1.5?vec3(.3,.31,.32)*(.7+.5*step(.5,fract(p.x*36.))):vec3(.03);kr=.07;km=.5;kc=1.;float e1=length(h-vec2(-.05,0.)),e2=length(h-vec2(.055,0.));
-     if(T<1.5)ke=vec3(1.,.92,.75)*smoothstep(.055,.02,e1)*(.25+uLite*6.);else ke=vec3(1.,.96,.88)*(smoothstep(.034,.02,e1)+smoothstep(.034,.02,e2))*(.35+uLite*7.);
-     if(h.x>(T<1.5?.085:.09)){c=vec3(.45,.17,.01);ke=vec3(1.,.4,.02)*9.*ind;}}
+    if(T<2.5){float em=length(vec2(p.x,gq.y*1.3));if(em<.05){c=em>.039||abs(p.x)<.007?vec3(.7):vec3(.02);kr=.12;km=1.;kc=1.;}}
+    if(L<.006&&T<2.5){c=vec3(.02);kr=.3;km=.2;kh-=.004;}
+    if(min(L,g)<.02)kh=0.;if(L<0.){c=T<1.5?vec3(.3,.31,.32)*(.7+.5*step(.5,fract(p.x*36.))):vec3(.03);kr=.07;km=.5;kc=1.;float e1=length(h-vec2(-.05,0.)),e2=length(h-vec2(.055,0.));
+     if(T<1.5)ke=vec3(1.,.92,.75)*smoothstep(.055,.02,e1)*(.25+uLite*6.);else{/* reflector, two lenses in chrome rings, a strip of light below */
+      float hh=T>2.1?.0:.02;vec2 a1=h-vec2(-.075,hh),a2=h-vec2(.018,hh);e1=length(a1);e2=length(a2);float e=min(e1,e2),q=smoothstep(-.006,-.016,L);vec2 a=e1<e2?a1:a2;
+      c=mix(vec3(.015),vec3(.17,.175,.185)*(.75+.5*step(.5,fract(h.x*42.+h.y*9.))),q);km=.85*q;kr=.16;
+      if(e<.041){c=vec3(.72);km=1.;kr=.1;}if(e<.034){c=vec3(.012,.016,.022)+vec3(.35,.4,.45)*smoothstep(.013,.004,length(a-vec2(-.011,.012)))+vec3(.05,.06,.08)*smoothstep(.034,.026,e)*step(.028,e);km=.1;kr=.03;ke=vec3(1.,.96,.88)*smoothstep(.034,.012,e)*(.06+uLite*8.);}
+      float st=bx(h-vec2(-.03,T>2.1?-.043:-.055),vec2(.095,.0045),.004);if(st<0.){c=vec3(.6);ke=vec3(1.,.97,.92)*(.9+uLite*2.);}}
+     if(h.x>(T<1.5?.085:T>2.1?.13:.103)){c=vec3(.42,.16,.012)*(.75+.5*step(.5,fract(h.y*70.)));km=.2;ke=vec3(1.,.4,.02)*9.*ind;}}
     if(T>2.5&&abs(p.y-hy-.055)<.0075&&ax<W*.93){c=vec3(.6);ke=vec3(1.,.97,.92)*(2.4+uLite*2.);}
    }else if(p.z<-hl+.6&&n.z<-.12){
     float gy=mix(s0,uDim.w,.24);float g=bx(vec2(p.x,p.y-gy-.02),vec2(W*(uSt<0.?.62:.5),uSt>.5?.17:.085),.05);
@@ -267,12 +285,13 @@ const COLOR=`{
       ke=vec3(1.,.96,.88)*(step(dr,0.)*(2.6+uLite*2.)+(smoothstep(.032,.02,e1)+smoothstep(.032,.02,e2))*(.35+uLite*7.));ke=mix(ke,vec3(1.,.4,.02)*9.,ind*step(W*.71+.07,ax));}
    }
    /* tail */
-   if(p.z>hl-.4&&n.z>.1){
+   if(p.z>hl-.4&&(n.z>.1||uFc>1.5&&uFc<3.5&&side>.5||uFc>4.5&&side>.5)){
     float ty=mix(s0,uDim.w,.74);
-    if(uFc>.5){float T=uFc>4.5?1.2:uFc>3.5?2.:uFc;vec2 h=T<1.5?vec2(ax-W*.72,p.y-ty+.02):T<2.5?vec2(ax-W+.105,p.y-ty+.03):vec2(p.x,p.y-ty);float L=bx(h,T<1.5?vec2(W*.21,T>1.1?.072:.058):T<2.5?vec2(.052,.15):vec2(W*.9,.026),.012),u=T<1.5?h.x/(W*.21):T<2.5?h.y/.15:ax/W*1.12-.05;
+    if(uFc>.5){float T=uFc>4.5?1.2:uFc>3.5?2.:uFc;vec2 h=T<1.5?vec2(T>1.1?min(ax,W*.91)-W*.71+.5*max(0.,hl-.17-p.z):ax-W*.72,p.y-ty+.02):T<2.5?vec2(min(ax,W-.075)-W+.115+.5*max(0.,hl-.12-p.z),p.y-ty+.03):vec2(p.x,p.y-ty);float L=bx(h,T<1.5?vec2(W*(T>1.1?.27:.21),T>1.1?.074:.058):T<2.5?vec2(.052,.15):vec2(W*.9,.026),.012),u=T<1.5?h.x/(W*(T>1.1?.27:.21)):T<2.5?h.y/.15:ax/W*1.12-.05;
      if(L<.01){c=vec3(.03,.004,.004);kr=.08;km=.1;}
-     if(L<0.){float a=T>2.5?step(.72,u):step(-.35,-abs(u+.02)),wh=T>2.5?step(.42,u)*step(u,.56):step(u,-.4),rd=max(0.,1.-(T>2.5?wh:a+wh));c=T>2.5?vec3(.12,.004,.004):mix(mix(vec3(.3,.006,.006),vec3(.42,.15,.01),a),vec3(.5),wh);
-      ke=vec3(1.,.025,.012)*rd*(T>2.5?.9+uLite*1.2+uBrake*4.:.12+uLite*1.1+uBrake*4.);ke=mix(ke,vec3(1.,.4,.02)*7.5,ind*a);ke=mix(ke,vec3(1.,.97,.9)*6.,uRev*wh);}
+     if(L<0.){bool nw=T>1.1&&T<1.5;float a=nw?step(u,-.32)*step(.0,h.y):T>2.5?step(.72,u):step(-.35,-abs(u+.02)),wh=nw?step(u,-.32)*step(h.y,0.):T>2.5?step(.42,u)*step(u,.56):step(u,-.4),rd=max(0.,1.-(T>2.5?wh:a+wh));c=T>2.5?vec3(.12,.004,.004):mix(mix(vec3(.3,.006,.006),vec3(.42,.15,.01),a),vec3(.5),wh);
+      ke=vec3(1.,.025,.012)*rd*(T>2.5?.9+uLite*1.2+uBrake*4.:.12+uLite*1.1+uBrake*4.);ke=mix(ke,vec3(1.,.4,.02)*7.5,ind*a);ke=mix(ke,vec3(1.,.97,.9)*6.,uRev*wh);if(T<2.5){/* ribs of the glass, round lamps behind it, a dark joint */float rb=.7+.6*step(.5,fract((T<1.5?h.x:h.y)*62.));c*=rb;ke*=.8+.4*rb;if(nw){vec2 e=h-vec2(W*.045,0.);float q=length(e);if(q<.052){c*=q>.043?.35:1.35;ke*=q>.043?.5:1.5;}if(abs(u+.32)<.022||u<-.32&&abs(h.y)<.003){c=vec3(.02,.002,.002);ke*=.0;}}kh-=.0;}}
+     if(T>1.1&&T<1.5&&n.z>.3){if(bx(vec2(p.x,p.y-mix(s0,uDim.w,.585)),vec2(.33,.013),.008)<0.){c=vec3(.62);kr=.13;km=1.;}if(bx(vec2(ax-W*.7,p.y-mix(s0,uDim.w,.2)),vec2(.075,.016),.008)<0.){c=vec3(.3,.006,.006);kr=.1;ke=vec3(1.,.02,.01)*uLite*.25;}}
      float pr=bx(vec2(p.x,p.y-mix(s0,uDim.w,.42)),vec2(.3,.085),.03);if(pr<0.){c=vec3(.012);kr=.5;kc=0.;}
     }else{float L=bx(vec2(ax-W*.66,p.y-ty),vec2(W*.3,.05),.03),bar=bx(vec2(p.x,p.y-ty),vec2(W*.9,uSt<0.?.02:.009),.008);
     if(uSt<0.)L=bx(vec2(ax-W*.6,p.y-ty),vec2(W*.36,.034),.02);
@@ -283,7 +302,7 @@ const COLOR=`{
     float pr=bx(vec2(p.x,p.y-mix(s0,uDim.w,.42)),vec2(.3,.085),.03);if(pr<0.){c=vec3(.012);kr=.5;kc=0.;}
     if(uSt<0.&&p.y<mix(s0,uDim.w,.24)){c=vec3(.012);kr=.45;kc=.2;}}
    }
-   if(uTaxi>2.5){/* the police: dark blue below the windows, a white band along it */if(side>.5&&p.y<uDim.w*.98){c=vec3(.012,.035,.16);if(abs(p.y-uDim.w*.72)<.05)c=vec3(.8);}else if(p.z<z0-.35&&p.y>uDim.w*.86)c=vec3(.012,.035,.16);}else if(uTaxi>1.5){/* the older livery: orange wings, white between */if(p.z<z0-.02||p.z>uDim2.x+.98)c=vec3(.75,.2,.015)*(.94+.12*fl);}else if(uTaxi>.5&&side>.5){float q=step(.5,fract(p.z*4.+step(.5,fract(p.y*8.))*.5));if(abs(p.y-uDim.w*.76)<.0625)c=mix(vec3(.01),c,q);}
+   if(abs(km-.35)>.001){}else if(uTaxi>2.5){/* the police: dark blue below the windows, a white band along it */if(side>.5&&p.y<uDim.w*.98){c=vec3(.012,.035,.16);if(abs(p.y-uDim.w*.72)<.05)c=vec3(.8);}else if(p.z<z0-.35&&p.y>uDim.w*.86)c=vec3(.012,.035,.16);}else if(uTaxi>1.5){/* the older livery: orange wings, white between */if(p.z<z0-.02||p.z>uDim2.x+.98)c=vec3(.75,.2,.015)*(.94+.12*fl);}else if(uTaxi>.5&&side>.5){float q=step(.5,fract(p.z*4.+step(.5,fract(p.y*8.))*.5));if(abs(p.y-uDim.w*.76)<.0625)c=mix(vec3(.01),c,q);}
    float dirt=smoothstep(s0+.42,s0,p.y)*texture2D(tN,p.zy*.7).r;c=mix(c,vec3(.16,.12,.08),dirt*.3*(1.-uSnow*.5));kr=mix(kr,.7,dirt*.35);
    /* paint comes off only where the sheet metal has been pushed in */if(vDn>.012){float dn=smoothstep(.012,.2,vDn),q=texture2D(tN,p.zy*1.7+p.x).g,q2=texture2D(tN,vec2(p.x*.9+p.z*.35,p.y*7.)).b;float h=smoothstep(.76-dn*.22,.79-dn*.22,q),sc=smoothstep(.66-dn*.14,.7-dn*.14,q2)*min(1.,dn*2.5);c=mix(c,vec3(.16,.155,.15),h*.7);c=mix(c,vec3(.34),sc*.45*(1.-h));c*=1.-.28*dn;kr=mix(kr,.75,max(h,sc*.6));km=mix(km,.7,h*.6);kc*=(1.-h)*(1.-dn*.5);}
   }
@@ -296,8 +315,8 @@ const COLOR=`{
   else{kg=1.;c=vec3(.007,.009,.011);kr=.035;km=.0;kc=1.;if(uHurt>.3){vec2 q=vec2(p.x+p.z*.8,p.y)*5.;float v=abs(texture2D(tN,q*.06).g-.5),v2=abs(texture2D(tN,q*.15).b-.5);float cr=smoothstep(.02,0.,v)+smoothstep(.03,0.,v2)*.7;cr*=smoothstep(.3,.6,uHurt);c=mix(c,vec3(.62,.68,.7),clamp(cr,0.,1.)*.8);kr=mix(kr,.5,cr);kg=1.-.6*cr;}if(back&&n.z>.1){float h=step(.86,fract(p.y*28.));c+=h*.02;}}
  }else if(k<3.){c=vec3(.012);kr=.55;km=.1;kc=.1;}
  else if(k<6.){c=vec3(.42,.43,.46);kr=.24;km=.95;kc=.4;}
- else if(k<7.){c=vec3(.014);kr=.88;km=0.;kc=0.;}
- else if(k<8.){vec2 q=vec2(p.x/.46+.5,(p.y-uDim2.w)/.11+.5);c=n.z>.5?texture2D(tPlate,q).rgb:vec3(.02);kr=.4;km=0.;ke=c*uLite*.25;}
+ else if(k<7.){c=vec3(.014);kr=.88;km=0.;kc=0.;vec2 q=p.zy;if(length(q)>uWh.w*1.06)q=p.zy-(p.z<0.?uWh.xz:uWh.yz);float r=length(q)/uWh.w,a=atan(q.y,q.x)/6.2831853;if(r<1.03){if(r>.955){float b=fract(a*(abs(fract(p.x*13.)-.5)>.25?46.:58.)+p.x*3.);c*=mix(.35,1.,smoothstep(.1,.2,b)*smoothstep(.98,.9,b));}else{float t=step(.5,fract(a*96.))*step(.3,fract(a*4.))*step(.80,r)*step(r,.86);c+=.012*t+.008*step(abs(r-.77),.006)+.007*step(abs(r-.9),.006);}}c=mix(c,vec3(.12,.095,.07),.22*texture2D(tN,q*2.).r);}
+ else if(k<8.){vec2 q=p.z<0.?vec2(.5-p.x/.46,(p.y-uPl)/.11+.5):vec2(p.x/.46+.5,(p.y-uDim2.w)/.11+.5);c=abs(n.z)>.5?texture2D(tPlate,q).rgb:vec3(.02);kr=.4;km=0.;ke=c*uLite*.25;}
  else if(k<9.){float r=step(.86,fract(p.z*2.6+.2));c=mix(uCol,vec3(.7),.55)*(1.-r*.12);if(abs(p.y-1.75)<.22)c=vec3(.5,.06,.05);if(abs(p.y-1.98)<.03)c=vec3(.8,.5,.08);kr=.6;km=0.;kc=0.;if(n.z>.5&&abs(p.x)<.012)c*=.2;}
  else if(k<10.){c=vec3(.25);kr=.35;km=1.;kc=0.;}
  else if(k<11.){c=vec3(.6);kr=.14;km=1.;}
@@ -352,11 +371,12 @@ export function carMat(g,type,col,taxi=0){
   const F=fam(type),st=['coupe','gt','hyper'].includes(type)?-1*(type==='coupe'?.4:1):s.arch?1:0;
   const m=new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.04,roughness:.3,metalness:.4,envMapIntensity:1.15});
   const u=m.userData.u={uWh:{value:new T.Vector4(s.wf,s.wr,s.wy,s.wR)},uCab:{value:new T.Vector4(C.z0,C.z1,C.r0,C.r1)},uDim:{value:new T.Vector4(hl,s.w?Math.max(...s.w.map(q=>q[1])):1.2,s.bot?bo(0):.5,s.top?t(0):1.2)},uDim2:{value:new T.Vector4(C.bp,lerp(C.r1,C.z1,.32),C.y,s.top?lerp(bo(hl),t(hl),.42):.86)},
-    uSt:{value:st},uFc:{value:s.fc||0},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uRev:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4(0,0,0,0)},uCol:{value:new T.Color(col)},uX:{value:new T.Vector4(s.pick?C.z1-.02:['coupe','gt','hyper'].includes(type)?C.bp+.03:C.r1+(F==='van'?-.9:['sedan','hatch'].includes(F)?.42:.5),F==='van'?.62:type==='hatch'?.72:s.arch?.74:.7,['coupe','gt','hyper'].includes(type)?.5:.56,s.pick?1:F==='van'?2:0)},tPlate:{value:PLATE},uDoor:{value:0},uPart:{value:0},uGl:{value:0},uDr:{value:new T.Vector4(...doorBox(g,type))},uSeat:{value:new T.Color(SC[F]||'#2b2c30')},uIn:{value:new T.Vector3(-.37,C.y+.03,s.bot?bo(0)+.05:.4)},uLn:{value:new T.Color(LN[F]||'#6d6a64')},uScr:{value:s.truck?new T.Vector4(.05,2,.26,.15):new T.Vector4(.02,C.y+.075,.25,.145)},uMi:{value:s.truck?new T.Vector3(-9,1.36,2.3):new T.Vector3(curve(C.roof)(C.z0+(['coupe','gt','hyper'].includes(type)?.62:.66))-.1,curve(C.w)(C.z0+.62)+.13,C.y+.125)},uGa:{value:new T.Vector2(0,0)},tGps:{value:GPS.t},tDial:{value:DIAL}};
+    uPl:{value:s.bot?lerp(bo(-hl),t(-hl),.36):-9},uSt:{value:st},uFc:{value:s.fc||0},uBrake:{value:0},uLite:{value:0},uInd:{value:0},uRev:{value:0},uTaxi:{value:taxi},uHurt:{value:0},uBrk:{value:new T.Vector4(0,0,0,0)},uCol:{value:new T.Color(col)},uX:{value:new T.Vector4(s.pick?C.z1-.02:['coupe','gt','hyper'].includes(type)?C.bp+.03:C.r1+(F==='van'?-.9:F==='sedan'?.42:F==='suv'?C.bp+1.02-C.r1:F==='hatch'?C.bp+.92-C.r1:.5),F==='van'?.62:type==='hatch'?.72:s.arch?.74:.7,['coupe','gt','hyper'].includes(type)?.5:.56,s.pick?1:F==='van'?2:0)},tPlate:{value:PLATE},uDoor:{value:0},uPart:{value:0},uGl:{value:0},uDr:{value:new T.Vector4(...doorBox(g,type))},uSeat:{value:new T.Color(SC[F]||'#2b2c30')},uIn:{value:new T.Vector3(-.37,C.y+.03,s.bot?bo(0)+.05:.4)},uLn:{value:new T.Color(LN[F]||'#6d6a64')},uScr:{value:s.truck?new T.Vector4(.05,2,.26,.15):new T.Vector4(.02,C.y+.075,.25,.145)},uMi:{value:s.truck?new T.Vector3(-9,1.36,2.3):new T.Vector3(curve(C.roof)(C.z0+(['coupe','gt','hyper'].includes(type)?.62:.66))-.1,curve(C.w)(C.z0+.62)+.13,C.y+.125)},uGa:{value:new T.Vector2(0,0)},tGps:{value:GPS.t},tDial:{value:DIAL}};
   return paintPatch(m)}
 /* many standing cars in one go: the paint comes with each one */
 export function carMatI(g,type,taxi=0){return paintPatch(carMat(g,type,'#fff',taxi),1)}
-const paintPatch=(m,many)=>patch(m,{key:many?'carI':'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK,vDn;\n',vpos:'vK=aK;vDn=distance(position,aO);vOp=aO;vOn=aN;',head:HEAD+'uniform samplerCube tRef;uniform float uRef,uMir;uniform sampler2D tMir;uniform vec3 uMi;uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:many?COLOR.replace(/\buCol\b/g,'vColor'):COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);if(uRef>0.){vec3 rv=inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix);outgoingLight+=(min(textureLod(tRef,rv,0.).rgb,vec3(9.))*Fcc-clearcoatSpecularIndirect)*material.clearcoat*uRef;}'});
+const RELIEF=`if(kh!=0.||fwidth(kh)>0.){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,normal),r2=cross(normal,a);float q=dot(a,r1),f=1.-smoothstep(.012,.04,length(a)+length(b));vec2 h=vec2(clamp(dFdx(kh),-.45*length(a),.45*length(a)),clamp(dFdy(kh),-.45*length(b),.45*length(b)))*f;normal=normalize(abs(q)*normal-sign(q)*(h.x*r1+h.y*r2));nonPerturbedNormal=normal;}`;
+const paintPatch=(m,many)=>patch(m,{normal:RELIEF,key:many?'carI':'car',vhead:'attribute float aK;attribute vec3 aO,aN;varying float vK,vDn;\n',vpos:'vK=aK;vDn=distance(position,aO);vOp=aO;vOn=aN;',head:HEAD+'uniform samplerCube tRef;uniform float uRef,uMir;uniform sampler2D tMir;uniform vec3 uMi;uniform vec4 uDim2;bool sd2(vec3 n){return abs(n.x)>.7;}\n',color:many?COLOR.replace(/\buCol\b/g,'vColor'):COLOR,rough:'roughnessFactor=mix(kr,.12,uWet*.4*kc);metalnessFactor=km;',emis:'totalEmissiveRadiance+=ke;',out:'outgoingLight=mix(outgoingLight,outgoingLight*.3+diffuseColor.rgb*vec3(.55,.34,.16)*max(normalize(vOn).y,.12)*1.4+ke*.7,uTun);if(uRef>0.){vec3 rv=inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix);outgoingLight+=(min(textureLod(tRef,rv,0.).rgb,vec3(9.))*Fcc-clearcoatSpecularIndirect)*material.clearcoat*uRef;}'});
 /* depth pass must respect wheel cut-outs only visually; plain geometry is fine for shadows */
 /* ── motorcycle with its rider, and the aeroplane ── */
 const Y0=new T.Vector3(0,1,0),tube=(b,a,c,r0,r1,k,n=12)=>{const A=new T.Vector3(...a),C=new T.Vector3(...c),d=C.clone().sub(A),l=d.length();b.geo(new T.CylinderGeometry(r1,r0,l,n,1),k,new T.Matrix4().compose(A.add(C).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(Y0,d.normalize()),new T.Vector3(1,1,1)))},ball=(b,p,s,k,rx=0,n=20)=>b.geo(new T.SphereGeometry(1,n,n*.7|0),k,new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(rx,0,0)),new T.Vector3(...s)));

@@ -29,6 +29,7 @@
 - The main road (`tools/sirwan/fix5.py`): three lanes on each side up to the Halabja Gate; kerbs and rails of the medians are made from the road edges and meet in a round head at crossings and U-turns.
 - The garden at the bazaar crossing and the bus stop (`tools/sirwan/fix6.py`, kinds garden and stop in `js/spots.js`).
 - Cars (`cars.js`): saloon, pick-up and van restyled; new are a large 4x4, a one-cab pick-up with a cage, an old saloon, a minibus, a tipper, an old orange and white taxi, a cargo tricycle and a farm tractor. All can be driven; none copies a real make.
+- Car looks (6.3.0, `cars.js`): blunter noses and tails, crisper shoulders; lamps with reflector and lenses, ribbed tail lamps, fog lamps, front plate, modelled door handles and tyre tread. Creases, bumper joints and wheel-arch lips are relief in the paint shader (`kh`, `RELIEF`), so they cost no triangles.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
