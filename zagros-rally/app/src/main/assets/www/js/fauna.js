@@ -5,13 +5,14 @@ import {Feet} from './walk.js';
 const NB=20,ROW=80,W=NB*3+3,F32=Float32Array,PI=Math.PI,TAU=PI*2,{sin,cos,abs,min,max,hypot,atan2,exp,sqrt,floor}=Math;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=a=>atan2(sin(a),cos(a)),at_=(a,r)=>a[floor(r*a.length)%a.length];
 /* kind: q = four legs; r = how wide, h = how high, m = weight in kg, w = walking, u = running, f = how near somebody may come */
-const KIND={sheep:{q:1,r:.24,h:.9,m:55,w:.62,u:5,f:3.2,wool:1},goat:{q:1,r:.2,h:.95,m:45,w:.7,u:5.4,f:2.8},cow:{q:1,r:.36,h:1.4,m:420,w:.75,u:4,f:1.7},donkey:{q:1,r:.26,h:1.2,m:170,w:.8,u:5,f:1.7},dog:{q:1,r:.16,h:.65,m:28,w:1.05,u:7.5,f:1.5},cat:{q:1,r:.09,h:.3,m:4,w:.55,u:7,f:3.4},hen:{r:.1,h:.36,m:2,w:.32,u:2.9,f:2.3,feather:1},cock:{r:.11,h:.45,m:3,w:.36,u:3.1,f:2.1,feather:1},pigeon:{r:.06,h:.2,m:.4,w:.2,u:.9,f:3,feather:1},pigeonF:{r:.1,h:.1,m:.4,w:9,u:12,f:0,feather:1}};
+const KIND={sheep:{q:1,r:.24,h:.9,m:55,w:.62,u:5,f:3.2,wool:1},goat:{q:1,r:.2,h:.95,m:45,w:.7,u:5.4,f:2.8},cow:{q:1,r:.36,h:1.4,m:420,w:.75,u:4,f:1.7},donkey:{q:1,r:.26,h:1.2,m:170,w:.8,u:5,f:1.7},horse:{q:1,r:.32,h:1.55,m:430,w:.95,u:8,f:2.2},dog:{q:1,r:.16,h:.65,m:28,w:1.05,u:7.5,f:1.5},cat:{q:1,r:.09,h:.3,m:4,w:.55,u:7,f:3.4},hen:{r:.1,h:.36,m:2,w:.32,u:2.9,f:2.3,feather:1},cock:{r:.11,h:.45,m:3,w:.36,u:3.1,f:2.1,feather:1},pigeon:{r:.06,h:.2,m:.4,w:.2,u:.9,f:3,feather:1},pigeonF:{r:.1,h:.1,m:.4,w:9,u:12,f:0,feather:1}};
 /* coats: [main, second, third, pattern] — 0 plain, 1 patches of the third, 2 tabby, 3 dark back, 4 barred, 5 patches of the second, 6 two bars on the wing, 7 a dark cross on the back */
 const COAT={
  sheep:[['#d8cdb8','#2a1c15','#c9bba2',0],['#cdbfa6','#3d2719','#5a3f2b',0],['#e0d7c5','#54361f','#d6cab4',0],['#d3c7b1','#1b1512','#2a201a',0],['#3a2c24','#17120f','#231a15',0],['#d8cdb8','#8c6b4a','#d0c3ab',0]],
  goat:[['#2a221b','#3a2c21','#2a221b',0],['#2e231b','#c4b9a8','#2e231b',0],['#4a321f','#7a5a3c','#241a13',3],['#2a211a','#2a211a','#d6cec0',1],['#7a5533','#c4b9a8','#3a2718',0],['#251e19','#bfb3a0','#251e19',0]],
  cow:[['#1a1614','#1a1614','#e6e0d5',1],['#5f331b','#24140c','#5f331b',0],['#8a5c33','#3a2415','#8a5c33',0],['#b18e60','#4a3322','#b18e60',0],['#4a2716','#1f120b','#ded5c6',1]],
  donkey:[['#7f766c','#2c2621','#cfc7b9',7],['#5d534b','#1d1815','#c4baaa',7],['#917f6a','#3a2f26','#d6ccbb',7]],
+ horse:[['#5a2c15','#17100c','#1d1410',0],['#7a3f1f','#8a5530','#6b371b',0],['#2a1d16','#120d0a','#1a120e',0],['#a9a49b','#5d5852','#5a544d',0]],
  dog:[['#b3956a','#1d1713','#c9b48f',0],['#8c6a42','#2a1d14','#d9cdb8',3],['#1f1a17','#1f1a17','#d9d2c6',0],['#ddd3c2','#8a6440','#ddd3c2',5],['#6b4a2c','#33231a','#a98b62',0],['#cdbd9f','#a88657','#dfd5c4',0]],
  cat:[['#8a7a66','#2a211a','#b8a88f',2],['#bb7634','#8a4e1c','#ead9bf',2],['#181412','#181412','#181412',0],['#e8e2d6','#2a221d','#e8e2d6',5],['#e8e2d6','#b0702f','#e8e2d6',5],['#77716a','#332e2a','#e0dace',2]],
  hen:[['#8b4b22','#a8662c','#3a2013',0],['#2a201a','#3a2b1f','#17120f',0],['#ded7c9','#e8e2d5','#cfc6b5',0],['#b0752f','#c58d42','#4a2f18',4],['#5a5550','#8a847b','#2a2725',4]],
@@ -27,6 +28,7 @@ const POSE={
  sheep:{graze:PZ(-.06,0,.09,.17,1.72,1.0,1.36,.2,0,-.05),lie:PZ(-.5,0,-.02,.02,-.05,.02,1,-.15,.07,1.75,.447,.03,-1.4),down:DOWN},
  goat:{graze:PZ(-.05,0,.07,.13,1.6,1.0,1.3,.2,0,-.05),lie:PZ(-.6,0,-.02,.02,-.05,.02,1,-.2,.07,1.75,.473,.03,-1.4),down:DOWN},
  cow:{graze:PZ(-.04,0,.06,.11,1.46,.9,1.32,.14,0,-.05),lie:PZ(-.52,0,-.02,.02,-.02,.02,1,-.12,.07,1.72,.474,.035,-1.4,-.1,.5,.5),down:DOWN}};
+POSE.horse={...POSE.cow,graze:PZ(-.05,0,.06,.12,1.62,.72,1.3,.16,0,-.05)};
 POSE.donkey={...POSE.cow,graze:PZ(-.04,0,.05,.1,1.38,.75,1.22,.14,0,-.05)};
 /* small matrices: o = yaw · pitch · roll */
 function R3(o,y,p,r){const a=cos(y),b=sin(y),c=cos(p),d=sin(p),e=cos(r),f=sin(r);o[0]=a*e+b*d*f;o[1]=-a*f+b*d*e;o[2]=b*c;o[3]=c*f;o[4]=c*e;o[5]=-d;o[6]=-b*e+a*d*f;o[7]=b*f+a*d*e;o[8]=a*c;return o}
