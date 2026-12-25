@@ -3,15 +3,24 @@
 import {clamp,lerp} from './gfx.js';
 import {Walker} from './walk.js';
 import {Rider,spots} from './rider.js';
-import {JOKES,turn,more} from './jokes.js';
+import {said,voice} from './audio.js';
+import {JOKES,EXTRA,WOMEN,ALT,turn,more} from './jokes.js';
+/* the voices of snd/voice.bin: five men, two women, a policeman */
+const MEN_=['m1','m2','m3','m4','m5'],WOM=['f1','f2'],OWN=new WeakMap();
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot;
 const T={near:['هێواش! ئاگات لە خەڵک بێت!','کوێر نیت؟ ئێمە لێرەین!','وەرە خوارەوە فێری لێخوڕینت بکەم!','ئەمە شەقامە، پێشبڕکێ نییە!'],come:['دابەزە با قسە بکەین!','ئەوە چی دەکەیت؟','خەریک بوو بمکوژیت!'],hit:['ئای! لێت دام!','بە سەیارە لە خەڵک دەدەیت؟'],crowd:['چی بووە؟','ئەمە کێیە وا لێدەخوڕێت؟','بەسە، شەڕ مەکەن!','هەموو ڕۆژێک وایە','وەرن بزانن چی بووە'],ok:['باشە، ئەم جارە لێت خۆش بووم','قەیناکە، بەڵام ئاگات لە خۆت بێت'],no:['لێبوردن بەس نییە!','نا، وا بە ئاسانی نابێت!'],paid:['باشە، تەواو. خوا لەگەڵت بێت'],mid:['بەسە! نەفرەت لە شەیتان بکەن!','ئێوە هەموو خەڵکی یەک شارن، بەسە!'],away:['ڕای کرد! بزانە!','جارێکی تر بتبینمەوە!'],lost:['بەسە، بەسە!'],hello:['سڵاو!','سڵاو، چۆنیت؟','ماندوو نەبیت!'],bad:['ئەوە هەمان شۆفێرەکەیە…','ئاگات لەوە بێت'],hail:['تەکسی!','تەکسی! ڕاوەستە!'],soft:['هێواشتر تکایە!','ئۆقرەت هەبێت، پەلەمان نییە','دڵم تێک چوو!'],in:['سڵاو، بمبە بۆ '],bye:['دەستت خۆش بێت!','زۆر سوپاس، خوا لەگەڵت بێت'],nopay:['پارەت نادەمێ، خەریک بوو بمانکوژیت!']};
-more(T,{near:'near',come:'come',hit:'hit',crowd:'crowd',ok:'ok',no:'no',paid:'paid',mid:'mid',away:'away',lost:'lost'});
+more(T,{near:'near',come:'come',hit:'hit',crowd:'crowd',ok:'ok',no:'no',paid:'paid',mid:'mid',away:'away',lost:'lost'});for(const k in EXTRA)if(T[k]||k==='chat'||k==='bazaar')T[k]=[...(T[k]||[]),...EXTRA[k]];for(const k in WOMEN)if(T[k])ALT.set(T[k],WOMEN[k]);ALT.set(JOKES.car,WOMEN.car);
 export class Social{
   constructor(town,h){this.t=town;this.h=h;this.time=0;this.f=null;this.ride=null;this.hail=null;this.ht=4;this.B=[];this.say_=[];this.cool=0;this.hi=5;this.box=document.getElementById('soc');for(let i=0;i<4;i++){const e=document.createElement('span');e.className='say';e.hidden=true;document.getElementById('hud').appendChild(e);this.B.push(e)}
     this.box.onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();this.do(b.dataset.k)}}}
   /* ── words over a head ── */
-  say(a,L,t=2.6,s=''){const x=typeof L==='string'?L:turn(L);t=Math.max(t,1.3+x.length*.055);/* long enough to be read */this.say_=this.say_.filter(q=>q.a!==a);if(this.say_.length>3)this.say_.shift();this.say_.push({a,x:x+s,t})}
+  say(a,L,t=2.6,s=''){const p=a.p||a,w=/^w/.test(p.k||a.k||'');if(w)L=ALT.get(L)||L;if(!p.vc)p.vc=[pick(w?WOM:MEN_),rnd(.94,1.06)];let who=a.cop?'p':p.vc[0];
+    if(typeof L!=='string'){/* rather one that is recorded in his own voice */let o=OWN.get(L);if(!o||o.n!==L.length)OWN.set(L,o={n:L.length});const q=o[who]||said(L[0])&&(o[who]=L.filter(x=>said(x,who)));L=turn(q&&q.length?q:L)}
+    if(!said(L,who)){const q=(said(L)||[]).filter(k=>(k[0]==='f')===w);who=q[0]}
+    let n=0;if(who&&!a.kid){const[d,e]=this.h.ear(p.x,p.y+1.6,p.z);n=voice(p,L,who,a.seat?.9:Math.min(1,6/(d+1))*clamp((60-d)/25,0,1),a.seat?.25:e,p.vc[1])}
+    t=Math.max(t,1.3+L.length*.055,n+.4);/* long enough to be read and heard */this.say_=this.say_.filter(q=>q.a!==a);if(this.say_.length>3)this.say_.shift();this.say_.push({a,x:L+s,t})}
+  /* the sellers of the bazaar call out now and then */
+  market(dt,m){if((this.mk=(this.mk||6)-dt)>0)return;this.mk=2;if(this.f||this.t.late||this.t.w.m.bz(m.x,m.z)<.3)return;const L=this.t.L.filter(a=>this.calm(a)&&a.st==='spot'&&!a.cop&&!/^w/.test(a.p.k)&&hyp(a.w.x-m.x,a.w.z-m.z)<24);if(!L.length)return;this.mk=rnd(11,22);this.say(pick(L),T.bazaar,2.4)}
   words(dt){let i=0;for(const q of this.say_){q.t-=dt;if(q.t<=0)continue;const p=q.a.p,s=this.h.screen(p.x,p.y+(q.a.seat?1.25:2.0),p.z),e=this.B[i];if(!s||!p.vis&&!q.a.seat)continue;i++;if(e.hidden)e.hidden=false;if(e.textContent!==q.x)e.textContent=q.x;e.style.transform=`translate(${s[0]|0}px,${s[1]|0}px) translate(-50%,-100%) scale(${clamp(1.25-s[2]*.014,.62,1.1).toFixed(2)})`}for(;i<4;i++)if(!this.B[i].hidden)this.B[i].hidden=true;this.say_=this.say_.filter(q=>q.t>0)}
   ui(L){const k=L.map(q=>q[0]).join();if(k===this.k_)return;this.k_=k;this.box.hidden=!L.length;this.box.innerHTML=L.map(([k,t,c])=>`<button data-k="${k}" class="${c||''}">${t}</button>`).join('')}
   /* ── arms: a target for the right or left hand, before the chest (+z), beside it (x to the right) and up ── */
@@ -81,12 +90,12 @@ export class Social{
     const D=this.h.dest(m.x,m.z);this.ride={a,R,car:m.car,D,hap:1,t:0,v:m.v,dm:m.dmg,re:0,sy:0,on:0};this.say(a,T.in,5,D[0]);this.h.nav(D);this.ride.len=this.h.left()||600;this.ride.max=this.ride.len/5.5+45}
   /* after the car has been moved */
   pose(dt){const r=this.ride;if(r&&r.R.car)r.R.update(dt)}
-  trip(dt,m,r){const a=r.a;if(m.foot||m.car!==r.car||m.dead){this.off(m,r,m.foot&&!m.dead);if(!m.dead){this.h.cr.finish('taxi',.1,0,{who:r.D[0],left:1});this.rep(-.1)}return}r.t+=dt;r.sy-=dt;const acc=Math.abs(m.v-r.v)/Math.max(dt,.004);r.v=m.v;r.ac=lerp(r.ac||0,acc,Math.min(1,dt*6));let bad=0;if(r.ac>8.5)bad=dt*.22;if(m.v>25)bad=dt*.05;if(m.dmg>r.dm+.004){bad+=.12+(m.dmg-r.dm);r.dm=m.dmg}r.hap=clamp(r.hap-bad,0,1);if(bad&&r.sy<0){r.sy=6;this.say(a,T.soft,2.6)}
+  trip(dt,m,r){const a=r.a;if(m.foot||m.car!==r.car||m.dead){this.off(m,r,m.foot&&!m.dead);if(!m.dead){this.h.cr.finish('taxi',.1,0,{who:r.D[0],left:1});this.rep(-.1)}return}r.t+=dt;r.sy-=dt;const acc=Math.abs(m.v-r.v)/Math.max(dt,.004);r.v=m.v;r.ac=lerp(r.ac||0,acc,Math.min(1,dt*6));let bad=0;if(r.ac>8.5)bad=dt*.22;if(m.v>25)bad=dt*.05;if(m.dmg>r.dm+.004){bad+=.12+(m.dmg-r.dm);r.dm=m.dmg}r.hap=clamp(r.hap-bad,0,1);if(bad&&r.sy<0){r.sy=6;r.ch=14;this.say(a,T.soft,2.6)}/* a calm ride: he tells something */if((r.ch=(r.ch||13)-dt)<0){r.ch=rnd(17,28);if(r.hap>.5&&m.v>2&&!r.on)this.say(a,T.chat,3)}
     if(!this.h.has(r.D)&&(r.re-=dt)<0){r.re=4;this.h.nav(r.D)}
     if(r.hap<.15&&m.v<1){this.say(a,T.nopay,4);this.off(m,r,1);this.h.cr.finish('taxi',.15,0,{who:r.D[0],parts:[['لێخوڕینی ئارام',r.hap]]});this.rep(-.3);return}
     const d=hyp(r.D[1]-m.x,r.D[2]-m.z),l=this.h.left();if(d<30||l!==null&&l<22){if(!r.on){r.on=1;this.h.toast('گەیشتیت','بوەستە با دابەزێت')}if(m.v<.7){const late=clamp(1-(r.t-r.max)/r.max,.6,1),tm=(late-.6)/.4;this.h.cr.finish('taxi',.7*r.hap+.3*tm,(20+r.len/1000*45)*1.1,{who:r.D[0],parts:[['لێخوڕینی ئارام',r.hap],['لە کاتی خۆیدا',tm]]});this.say(a,T.bye,3);this.off(m,r,1);const S=this.h.S;S.taxi=(S.taxi||0)+1;this.rep(r.hap>.5?.15:-.1)}}else r.on=0}
   off(m,r,out){this.ride=null;this.ht=6;this.h.endNav();const a=r.a,t=this.t,p=a.p;r.R.stand();p.ik=p.mod=p.after=null;a.seat=0;if(!out||t.L.length>60){t.P.del(p);return}const o={x:m.x-m.lx*(m.hw+.75),z:m.z-m.lz*(m.hw+.75)};t.F.at(o.x,o.z);t.F.push(o,m.y);a.w=new Walker(t.P,p,{clear(){},L:{},R:{},F:{},G:{}},t.F);a.w.snd=(n,v)=>{if(n!=='step')t.snd(n,v,a)};a.w.put(o.x,m.y,o.z,Math.atan2(-m.lx,-m.lz));a.act=null;a.cb=a.gt=a.go=0;a.st='walk';a.next=30;t.join(a);t.L.push(a);this.h.sfx('open');setTimeout(()=>this.h.sfx('close'),500)}
   reset(){if(this.ride)this.off(this.me||{},this.ride,0);this.f=this.hail=this.mb=null;this.say_=[];this.ui([]);this.cool=this.time+3}
-  update(dt,me){dt_=dt;this.time+=dt;this.me=me;this.cars(dt,me);this.quarrel(dt);this.mine(dt);this.taxi(dt,me);this.hello(dt,me);this.words(dt)}
+  update(dt,me){dt_=dt;this.time+=dt;this.me=me;this.cars(dt,me);this.quarrel(dt);this.mine(dt);this.taxi(dt,me);this.hello(dt,me);this.market(dt,me);this.words(dt)}
 }
 let dt_=.016;

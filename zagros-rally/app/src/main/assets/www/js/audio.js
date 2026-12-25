@@ -13,11 +13,20 @@ export function init(){
   A.e1=run(loop(56,[.35,1,.3,.75,.25,.5,.15,.35,.1,.2]),A.g1);A.e2=run(loop(56,[.1,.6,.2,1,.2,.9,.25,.8,.2,.6,.15,.5,.1,.4]),A.g2);
   const band=(f,q)=>{const b=x.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=G(0,A.fx);b.connect(g);run(nb,b);return[b,g]};
   A.wind=band(700,.5);A.tyre=band(1900,3);A.nos=band(2600,1);A.rain=band(5200,.4);
-  A.pl={};A.next=x.currentTime+.1;A.st=0;A.d=14;setInterval(mus,60);records();
+  A.pl={};A.next=x.currentTime+.1;A.st=0;A.d=14;setInterval(mus,60);records();speech();
 }
 /* recordings: short ones stand one after the other in fx.ogg, the others are loops for the surroundings, heard twice so that they lie around the listener */
 let FX=null,TB=null;const LO={};
 async function records(){const get=async n=>x.decodeAudioData(await(await fetch('snd/'+n+'.ogg')).arrayBuffer());try{const t=await(await fetch('snd/snd.json')).json();FX=await get('fx');TB=t;for(const n of['wind','birds','rain','roof','stream','night']){const b=await get(n),g=x.createGain();g.gain.value=0;g.connect(A.fx);for(const s of[-1,1]){const q=x.createBufferSource(),p=x.createStereoPanner();q.buffer=b;q.loop=true;q.loopStart=t[n][0];q.loopEnd=t[n][0]+t[n][1];p.pan.value=s*.8;q.connect(p);p.connect(g);q.start(0,t[n][0]+(s>0?t[n][1]*.47:0))}LO[n]=g}}catch(e){}}
+/* people speaking: every line is a small recording of its own in voice.bin, unpacked only when it is said. voice.json: words → who has read them → place, size, seconds */
+let VT=null,VB=null;const VQ=new Map(),VP=new Map();
+async function speech(){try{const[t,b]=await Promise.all([fetch('snd/voice.json').then(r=>r.json()),fetch('snd/voice.bin').then(r=>r.arrayBuffer())]);VT=t;VB=b}catch(e){}}
+export const said=(t,who)=>VT&&VT[t]&&(who?VT[t][who]:Object.keys(VT[t]));
+/* key: who speaks (he breaks off what he was saying); v 0..1, p from left to right; gives the seconds it takes, 0 when it is not heard */
+export function voice(key,t,who,v,p,r=1){const e=said(t,who);if(!x||x.state!=='running'||!e||!snd.on||v<.02)return 0;const o=VP.get(key);if(!o&&VP.size>3)return 0;hush(key);const c={};VP.set(key,c);
+  const id=who+t,go=b=>{if(VP.get(key)!==c)return;const s=c.s=x.createBufferSource(),g=c.g=x.createGain(),q=x.createStereoPanner();s.buffer=b;s.playbackRate.value=r;g.gain.value=v*1.5;q.pan.value=p*.8;s.connect(g);g.connect(q);q.connect(A.fx);s.onended=()=>{if(VP.get(key)===c)VP.delete(key)};s.start()};
+  const b=VQ.get(id);if(b)go(b);else x.decodeAudioData(VB.slice(e[0],e[0]+e[1])).then(b=>{VQ.set(id,b);if(VQ.size>24)VQ.delete(VQ.keys().next().value);go(b)}).catch(()=>VP.delete(key));return e[2]/r}
+export function hush(key){const c=VP.get(key);if(!c)return;VP.delete(key);if(c.s){c.g.gain.setTargetAtTime(0,x.currentTime,.03);c.s.stop(x.currentTime+.15)}}
 function rec(k,v,r=1,cut=0,d=0){if(!TB||!TB[k]||v<.004)return;const[o,l]=TB[k],s=x.createBufferSource(),g=x.createGain();s.buffer=FX;s.playbackRate.value=r;g.gain.value=v;let e=s;if(cut){const b=x.createBiquadFilter();b.type='lowpass';b.frequency.value=cut;s.connect(b);e=b}e.connect(g);g.connect(A.fx);s.start(x.currentTime+d,o,l)}
 const rr=(a,b)=>a+Math.random()*(b-a);let foot_=0,thun=20;
 /* what is heard around: day, night, rain, snow 0..1, stream = nearness of water, in = inside a car, up = height in the air, v = speed 0..1 */

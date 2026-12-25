@@ -3,10 +3,10 @@
 // The policemen have no weapons: they run after whoever does not stop, take hold of him and pull him to the ground. h: what main.js lends (see LAW there); the words and the fists are those of js/social.js.
 import * as T3 from './three.module.min.js';
 import {clamp} from './gfx.js';
-import {more} from './jokes.js';
+import {EXTRA,WOMEN,ALT,more} from './jokes.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const W={car:['سەیارەکەمت شکاند!','ئەوە چیت کرد؟ سەیارەکەم!','کوێر نیت؟ پارەی چاککردنەوەکەی دەدەیت!'],own:['ئەوە سەیارەی منە! چیت لێ کرد؟','وەرە پارەی چاککردنەوەکەی بدە!'],mine:['ببورە، هەڵەی من بوو. ئەمە پارەی زیانەکەت'],stop:['پۆلیس! ڕاوەستە!','ڕاوەستە! مەجووڵێ!'],talk:['سزاکەت بدە، یان لەگەڵمان وەرە','بۆچی ڕات کرد؟ سزاکەت بدە'],arr:['تۆ دەستگیر کرایت'],row:['تۆ بووی!','نا، تۆ بووی!','پارەکەم بدەرەوە!','بڕۆ لێرە!','بەس درۆ بکە!'],peace:['باشە، لەبەر خاتری تۆ','ڕاست دەکەیت، بەسە'],fail:['تۆ خۆت تێکەڵ مەکە!','قسەی تۆ نابیستم!'],bully:['بۆ سەیری من دەکەیت؟','هۆ! لێرە بڕۆ!','پارەت پێیە؟ بیهێنە!'],thief:['دز! دز! بیگرن!','جزدانەکەمی دزی! بیگرن!'],got:['باشە، باشە! بەرم بدە!'],take:['لەگەڵمان وەرە!'],warn:['ڕاوەستە! دەستگیرت دەکەم!','دوا جارە! ڕاوەستە!'],hands:['دەستت بەرز بکەرەوە!'],sur:['باشە، باشە! دێم لەگەڵت!','خۆم بەدەستەوە دەدەم!'],run:['ناتوانن بمگرن!','ڕاکەن!'],thx:['دەستت خۆش بێت!','زۆر سوپاس!']};
-more(W,{car:'hitcar',own:'hitown',mine:'mine',row:'row',peace:'peace',fail:'fail',bully:'bully',thief:'thief',got:'got',sur:'sur',run:'run'});
+more(W,{car:'hitcar',own:'hitown',mine:'mine',row:'row',peace:'peace',fail:'fail',bully:'bully',thief:'thief',got:'got',sur:'sur',run:'run'});for(const k of['stop','talk','arr','take','warn','hands'])W[k]=[...W[k],...EXTRA[k]];ALT.set(W.car,WOMEN.car);ALT.set(W.own,WOMEN.car);
 export class Law{
   constructor(h){this.h=h;this.time=0;this.w=0;this.U=[];this.ac=null;this.ev=null;this.nx=rnd(80,130);this.lost=0;this.talk=null;this.pv=0;this.km=0;this.cool=0;this.bars_=new Map();this.el=document.getElementById('law')}
   get busy(){return!!(this.w||this.ac||this.ev&&this.ev.st)}
