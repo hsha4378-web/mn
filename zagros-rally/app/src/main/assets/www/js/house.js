@@ -103,7 +103,7 @@ export class House{
     else if(k==='give'){if(!h.pay(25))return h.sfx('no');s.n=s.give=1;h.toast('یارمەتیی پرسەت دا','خوا قبووڵی بکات')}}
   /* the box for the place where the player stands */
   at(){const o=this.o,me=this.me,s=this.st,R=this.R,x=me.x-o[0],z=me.z-o[2],ku=this.h.ku,L=[];let b=null,bd=9;for(const q of this.E){const d=hyp(q.x-x,q.z-z);if(d<q.r+.35&&d/q.r<bd){bd=d/q.r;b=q}}const k=b&&b.id,ev=this.ev&&this.ev.k===this.on;
-    if(this.sit)return[this.sit.clip==='lie'?'دەخەویت…':this.on==='hall'?'فاتیحە دەخوێنیت…':'بۆ هەستان بازنەکە بجووڵێنە',this.on==='home'&&this.sit.clip!=='lie'&&R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[]];
+    if(this.sit)return[this.sit.clip==='lie'?'دەخەویت…':this.on==='hall'?'فاتیحە دەخوێنیت…':'بۆ هەستان لای چەپی شاشەکە ڕابکێشە',this.on==='home'&&this.sit.clip!=='lie'&&R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[]];
     if(k==='door')return['',[['h:out','بڕۆ دەرەوە']]];if(k==='bed')return['',[['h:sleep','بخەوە تا بەیانی']]];if(k==='fit')return['جل: '+FIT[R.fit][0],[['h:fit','جل بگۆڕە']]];
     if(k==='eat')return['ژەمی خواردن: '+fa(R.meal),[...(R.meal?[['h:eat','نان بخۆ']]:[]),['h:food','خواردن بکڕە · '+ku(25)]]];
     if(k==='rest')return['',[['h:sit','دابنیشە'],...(R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[])]];
