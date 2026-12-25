@@ -54,3 +54,4 @@ python3 $T/fix25.py $M
 python3 $T/fix26.py $M
 python3 $T/fix27.py $M
 python3 $T/fix28.py $M
+python3 $T/fix29.py $M
