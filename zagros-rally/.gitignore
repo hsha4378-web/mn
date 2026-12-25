@@ -5,3 +5,5 @@ local.properties
 .idea/
 captures/
 .cxx/
+# a real picture of a person: only in the game the user installs, not in the public repository
+app/src/main/assets/www/mat/saman.webp
