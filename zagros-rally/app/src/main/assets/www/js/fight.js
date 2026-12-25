@@ -9,7 +9,7 @@ const PUNCH=[{k:'jab',t:.34,hit:.13,v:.8},{k:'cross',t:.4,hit:.16,v:1.1},{k:'hoo
 export class Fight{
   constructor(h){this.h=h;this.time=0;this.b=null;this.cd=0;this.n=0;this.lt=-9;this.q=0;this.guard=0;this.g=0;this.cc=-99;
     const on=(id,f,up)=>{const e=$(id);let p=null;e.addEventListener('pointerdown',q=>{q.preventDefault();q.stopPropagation();p=q.pointerId;try{e.setPointerCapture(p)}catch(z){}e.classList.add('on');f()});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,()=>{if(p===null)return;p=null;e.classList.remove('on');up&&up()})};
-    on('fa',()=>this.strike());on('fa2',()=>{this.guard=1},()=>{this.guard=0})}
+    on('fa',()=>this.strike());on('fa2',()=>{if(!this.h.play(2))this.guard=1},()=>{this.guard=0})}
   /* his hands are up: a blow does little */
   get safe(){return this.g>.6&&!this.b}
   cop(a){return!!a.cop||a.clip==='police'}
@@ -17,7 +17,7 @@ export class Fight{
   /* the one in front of the player: near the middle of the view, nothing in between */
   find(r,ang){const m=this.me,y=this.h.view(),vx=-Math.sin(y),vz=-Math.cos(y);let b=null,bs=1e9;for(const a of this.h.town.L){if(!this.can(a)||a.w.st==='down')continue;const x=a.w.x-m.x,z=a.w.z-m.z,d=hyp(x,z);if(d>r||d<.05||Math.abs(a.w.y-m.y)>1.5)continue;const e=Math.acos(clamp((x*vx+z*vz)/d,-1,1));if(e>ang&&d>1.3)continue;const s=d*(1+e);if(s<bs){bs=s;b=a}}return b}
   free_(){const m=this.me;return!!m&&m.foot&&!m.dead&&m.wk.st==='foot'&&this.h.ready()}
-  strike(){if(!this.free_())return;if(this.b){if(this.b.t>.1)this.q=1;return}if(this.cd>0)return;
+  strike(){if(this.h.play(1))return;if(!this.free_())return;if(this.b){if(this.b.t>.1)this.q=1;return}if(this.cd>0)return;
     const a=this.find(2,1.2),m=this.me,y=a?Math.atan2(a.w.x-m.x,a.w.z-m.z):this.h.view()+Math.PI;if(m.wk.v<.6||a)m.wk.yaw=y;
     this.n=this.time-this.lt<1?(this.n+1)%4:0;this.lt=this.time;const P=PUNCH[this.n];this.b={...P,t:0,T:P.t,l:this.n%2===0,a};this.h.sfx('jump',.18)}
   crime(n,t){if(this.time-this.cc<4&&n<2)return;this.cc=this.time;this.h.law.crime(n,t)}

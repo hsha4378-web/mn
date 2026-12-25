@@ -8,10 +8,10 @@ const PLACE={sirwan:{barn:[-206.5,-862.5,16],herd:[[-198.5,-861.4],[-199.4,-866.
 const MIN=60e3,FED=12*MIN,MILKT=5*MIN,EGGT=2.5*MIN,WOOLT=8*MIN,LITRES=12,hyp=Math.hypot;
 export const GOODS={milk:{n:'شیر',u:'لیتر',pay:1.6},egg:{n:'هێلکە',u:'دانە',pay:1.5},wool:{n:'خوری',u:'کیلۆ',pay:9}};
 /* [price, name] */
-const BUY={cow:[600,'مانگایەک'],sheep:[220,'مەڕێک'],hen:[40,'مریشکێک'],hay:[30,'ئالیک'],grain:[20,'دان'],milker:[450,'ئامێری شیردۆشین'],hatch:[300,'ئامێری جووجکەهەڵهێنان'],lamp:[120,'گڵۆپی کولانە'],food:[10,'خواردن'],cams:[60,'کامێرا']},
+const BUY={cow:[600,'مانگایەک'],sheep:[220,'مەڕێک'],hen:[40,'مریشکێک'],hay:[30,'ئالیک'],grain:[20,'دان'],milker:[450,'ئامێری شیردۆشین'],hatch:[300,'ئامێری جووجکەهەڵهێنان'],lamp:[120,'گڵۆپی کولانە'],food:[10,'خواردن'],cams:[60,'کامێرا'],rod:[45,'قولاپی ماسیگرتن']},
   MAX={cow:6,sheep:8,hen:20},CALF=350,JOB=160,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0];
 /* shops: a piece of the name on the board, what is sold there */
-const SHOP=[['مسعود',['hen','grain'],'مریشک فرۆشی مسعود'],['یاسین',['milker','hatch','lamp','cams'],'ئەلیکترۆنی یاسین'],['هەفتە بازاڕی سیروان',['food'],'هەفتە بازاڕی سیروان'],['کشتوکاڵی',['hay','grain','sheep','cow'],'پێداویستی کشتوکاڵی']];
+const SHOP=[['مسعود',['hen','grain'],'مریشک فرۆشی مسعود'],['یاسین',['milker','hatch','lamp','cams'],'ئەلیکترۆنی یاسین'],['هەفتە بازاڕی سیروان',['food'],'هەفتە بازاڕی سیروان'],['مارکێتی محەممەد',['food','rod'],'مارکێتی محەممەد'],['کشتوکاڵی',['hay','grain','sheep','cow'],'پێداویستی کشتوکاڵی']];
 const COL={white:0xe9ebe8,steel:0xa9b0b5,hay:0xb89a4c,straw:0xd2b768,blue:0x2a62a8,water:0x4c86a6,dark:0x24272a,egg:0xf1e3cf,red:0xc0281e};
 const mk=(c,g,o={})=>new T.Mesh(g,new T.MeshStandardMaterial({color:COL[c],roughness:o.r??.8,metalness:o.m??0,...(o.e?{emissive:COL[c],emissiveIntensity:o.e}:{})})),B3=(w,h,d,x=0,y=0,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
 const drop=o=>{o.parent&&o.parent.remove(o);o.traverse(q=>{if(q.geometry){q.geometry.dispose();q.material.dispose()}})};
@@ -51,11 +51,11 @@ export class Ranch{
   rest(){const ik=this.h.body().ik;if(ik&&this.arm)for(const k of ik)k.w=0;this.arm=0}
   /* ── buying ── */
   cost(k,far){return Math.round(BUY[k][0]*(far?1.2:1)/5)*5}
-  full(k){const R=this.R;return MAX[k]&&R[k]>=MAX[k]||(k==='milker'||k==='hatch'||k==='lamp')&&R[k]}
-  buy(k,far){const R=this.R,h=this.h;if(this.full(k)){h.sfx('no');h.toast('شوێنت نەماوە یان هەتە');return}if(!h.pay(this.cost(k,far))){h.sfx('no');return}R[k]=(R[k]||0)+(k==='hay'||k==='grain'||k==='cams'?2:1);if(k==='cow')R.milk[R.cow-1]=Date.now();if(k==='cow'||k==='sheep'||k==='hen')this.again();h.save();h.toast(BUY[k][1]+(k==='hay'||k==='grain'||k==='cams'?' ×٢':'')+' کڕدرا',k==='cow'||k==='sheep'?'لە گەوڕەکەتە':k==='hen'?'لە کولانەکەیە':k==='food'?'لە «کارەکانم» دەیخۆیت':'');this.look=1}
+  full(k){const R=this.R;return MAX[k]&&R[k]>=MAX[k]||(k==='milker'||k==='hatch'||k==='lamp'||k==='rod')&&R[k]}
+  buy(k,far){const R=this.R,h=this.h;if(this.full(k)){h.sfx('no');h.toast('شوێنت نەماوە یان هەتە');return}if(!h.pay(this.cost(k,far))){h.sfx('no');return}R[k]=(R[k]||0)+(k==='hay'||k==='grain'||k==='cams'?2:1);if(k==='cow')R.milk[R.cow-1]=Date.now();if(k==='cow'||k==='sheep'||k==='hen')this.again();h.save();h.toast(BUY[k][1]+(k==='hay'||k==='grain'||k==='cams'?' ×٢':'')+' کڕدرا',k==='cow'||k==='sheep'?'لە گەوڕەکەتە':k==='hen'?'لە کولانەکەیە':k==='food'?'لە «کارەکانم» دەیخۆیت':k==='rod'?'بڕۆ لێواری گۆماوێک یان چەمێک':'');this.look=1}
   eat(){const R=this.R;if(!R.food||this.h.hp()>.97)return this.h.toast(R.food?'برسی نیت':'خواردنت پێ نییە');R.food--;this.h.heal(.35);this.h.sfx('heal');this.h.save()}
   /* ── which shop is this? the boards tell ── */
-  shop(me){if((this.sT=(this.sT||0)-1)<0||!this.SH){this.sT=60;this.SH=[];{const w=this.D.week;this.SH.push([w[0]-Math.sin(w[2])*4,w[1]-Math.cos(w[2])*4,w[2],SHOP[2]])}for(const o of this.h.tiles())for(const q of o.nl||[]){const s=SHOP.find(s=>String(q[6]).includes(s[0]));if(s)this.SH.push([q[0],q[2],q[3],s])}}let b=null,bd=6;for(const q of this.SH){const x=q[0]+Math.sin(q[2])*1.6,z=q[1]+Math.cos(q[2])*1.6,d=hyp(x-me.x,z-me.z);if(d<bd){bd=d;b=q[3]}}return b}
+  shop(me){if((this.sT=(this.sT||0)-1)<0||!this.SH){this.sT=60;this.SH=[];{const w=this.D.week;this.SH.push([w[0]-Math.sin(w[2])*4,w[1]-Math.cos(w[2])*4,w[2],SHOP[2]]);const M=[-329.35,-368.1,-1.0821];for(const v of[1.5,4.5,9])this.SH.push([M[0]-Math.sin(M[2])*v,M[1]-Math.cos(M[2])*v,M[2],SHOP[3]])}for(const o of this.h.tiles())for(const q of o.nl||[]){const s=SHOP.find(s=>String(q[6]).includes(s[0]));if(s)this.SH.push([q[0],q[2],q[3],s])}}let b=null,bd=6;for(const q of this.SH){const x=q[0]+Math.sin(q[2])*1.6,z=q[1]+Math.cos(q[2])*1.6,d=hyp(x-me.x,z-me.z);if(d<bd){bd=d;b=q[3]}}return b}
   /* ── the camera shop ── */
   order(){const h=this.h,no=h.cr.shut('cam',35);if(no){h.sfx('no');h.toast('ئێستا کەس داواکاری ناکات',no);return}const c=this.D.cam;let g=null,n=0;h.gates({x:c[0],z:c[1]},420,(x,z)=>{const d=hyp(x-c[0],z-c[1]);if(d>90&&d<420&&!this.R.put.some(p=>hyp(p[0]-x,p[1]-z)<6)&&Math.random()<1/++n)g=[x,z]});if(!g){h.toast('ئێستا داواکاری نییە');return}const D=['ماڵی کڕیارەکە',g[0],g[1]];if(!h.nav(D))return;this.work={g,D,st:0,t:0,sc:[]};h.toast('داواکارییەکی نوێ','کامێراکە ببە بۆ ماڵی کڕیارەکە')}
   pay_(){return this.h.cr.fee('cam',JOB)}

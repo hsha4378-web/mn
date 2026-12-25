@@ -42,6 +42,7 @@ export class Career{
   fine(t,step,done){this.sk={t,n:0,a:Math.random()*6,w:(2.5+step*.55)*(this.lv('cam')>=3?.75:1),done};this.dial(1)}
   dial(on){this.gg.hidden=!on;document.body.classList.toggle('gg',!!on)}
   stop(){const s=this.sk;if(!s||s.n<.25)return;/* the same finger that asked for it */const v=clamp(1-(Math.abs(Math.sin(s.a))-.2)/.8,0,1);this.sk=null;this.dial(0);this.h.sfx(v>.9?'coin':'tap');this.h.toast(v>.95?'زۆر ڕێک!':v>.7?'باشە':'لارە');s.done(v)}
+  cancel(){if(this.sk){this.sk=null;this.dial(0)}}
   /* ── what people ask for ── */
   call(me){const h=this.h,r=Math.random();let D=null;if(this.trust<40)return;
     if(r<.45){let n=0,g=null;h.cars(me,450,(x,z,yaw)=>{const d=hyp(x-me.x,z-me.z);if(d>110&&Math.random()<1/++n)g=[x,z,yaw]});if(g){const s=Math.sin(g[2]),c=Math.cos(g[2]);D={k:'tyre',x:g[0]+c*1.7-s*1.1,z:g[1]-s*1.7-c*1.1,cx:g[0],cz:g[1],n:'کەسێک تایەی سیارەکەی تەقیوە',b:130,m:5}}}

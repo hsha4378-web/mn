@@ -181,7 +181,7 @@ export function makeBazaar(HB,HP,K){
     else if(k==='bike'){for(const e of[-.8,.2,1.1])if(uc+e<R_-.3)st('mbike',uc+e,dp/2+.15,y0+Math.PI,.7,1.9,1,1,1,1,[[.42,.04,.04],[.04,.10,.32],[.05,.05,.055]][Math.round(e+1)%3]);kp=[uc+.6,dp-.6]}
     else{/* a counter at the back, a second shelf or things on the floor */cnt();if(k==='market'){if(R(24)<.8)st('fridge',en>uc?L_+.42:R_-.42,1.0,en>uc?y0+Q:y0-Q,.66,.74,2)}if(k==='nuts')st('osack',uc,dp/2-.2,y0,1.8,1.2,.55,.85,1,.8);if(k==='build'||k==='elec')st('paintc',L_+.62,dp/2-.4,y0,1.1,.55,1);if(k==='home')st('potst',uc,dp/2-.35,y0,1.7,.45,1.5,.8);if(k==='men'||k==='kids'||k==='women'||k==='kurdi'){if(ww>2.6)st('rack',uc,dp/2-.35,y0+Q,.55,1.6,1.5)}if(k==='toy')st('toycar',uc-.4,.9,y0+.5,.6,.9,.5,1,1,1,[.5,.05,.04]);if(k==='oil'||k==='parts')st('drums',uc+.2,dp/2-.3,y0,1.2,1.2,.9,.8,.9,.8);if(k==='farm')st('sacks',uc,dp/2-.2,y0+Q,.8,1,.6,1.2,1.3,1.2)}
     if(V.R(26)<T[3]*.9)prop(o,PK.front,at(W0,uc,0,-.16),y0,ww/3.2,op/2.7,1,pick([[.66,.66,.65],[.16,.09,.05],[.05,.05,.055]],R(27)),R(28));
-    if(o.sp){const p=g(...kp);o.sp.push(p[0],p[1],p[2],kd2?y0:y0-Q,1)}}
+    if(o.sp){const p=g(...kp);o.sp.push(p[0],p[1],p[2],kd2?y0:y0-Q,/^(tea|cafe|kebab|falafel|pharm)$/.test(k)?61:41)}}
 
   /* goods before a shop, with a way in between them */
   const TINT=[[.42,.05,.04],[.05,.16,.40],[.06,.28,.12],[.55,.32,.05],[.28,.08,.26],[.45,.44,.42],[.04,.045,.05],[.30,.18,.10]];
@@ -196,6 +196,7 @@ export function makeBazaar(HB,HP,K){
       hold=Math.max(hold,S[1]);any=any?[Math.min(any[0],u-w/2),Math.max(any[1],u+w/2)]:[u-w/2,u+w/2]}
     if(any){const p=at(W0,(any[0]+any[1])/2,.45,hold/2+.12),e=[p[0],p[1],p[2],(any[1]-any[0])/2,.5,hold/2*.8,c,s,0];e.own=1;o.cl.push(e)}
     /* somebody looks at the goods */
+    if(o.sp&&any&&R(39)>=.42){const w_=(any[0]+any[1])/2,n=R(39)<.72?2:1;for(let i=0;i<n;i++){const p=at(W0,w_+(R(40)-.5)*.8+(n>1?(i-.5)*.75:0),0,Math.min(hold+.7,wk+.6));o.sp.push(p[0],Math.max(yg(p[0],p[2]),hold+.75<wk?y:-1e9),p[2],yaw+Math.PI+(R(41+i)-.5)*.8,49)}}
     if(o.sp&&any&&R(39)<.42){const p=at(W0,(any[0]+any[1])/2+(R(40)-.5)*.8,0,Math.min(hold+.75,wk+.6));o.sp.push(p[0],p[2]===undefined?y:Math.max(yg(p[0],p[2]),hold+.75<wk?y:-1e9),p[2],yaw+Math.PI+(R(41)-.5)*.6,8)}}
 
   /* a roof that stands by itself: [kind, four corners (first two in front), height in front, height at the back, colour, posts] */

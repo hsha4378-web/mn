@@ -2,7 +2,7 @@
 import * as T from './three.module.min.js';
 import {patch,clamp,lerp} from './gfx.js';
 const SHD=.17;
-const NB=24,ROW=96,W=NB*3+3,F32=Float32Array;
+const NB=24,ROW=160,W=NB*3+3,F32=Float32Array;
 export const BN={pelvis:0,spine:1,chest:3,neck:4,head:5,ual:7,lal:8,hal:9,uar:11,lar:12,har:13,tl:14,cl:15,fl:16,bl:17,tr:18,cr:19,fr:20,br:21,gl:22,gr:23};
 /* q = a·b */
 const qm=(o,k,a,i,b,j)=>{const x=a[i],y=a[i+1],z=a[i+2],w=a[i+3],X=b[j],Y=b[j+1],Z=b[j+2],V=b[j+3];o[k]=w*X+x*V+y*Z-z*Y;o[k+1]=w*Y-x*Z+y*V+z*X;o[k+2]=w*Z+x*Y-y*X+z*V;o[k+3]=w*V-x*X-y*Y-z*Z};
@@ -101,7 +101,7 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     const c=cam.position,o=this.o;o.x=Math.round(c.x/32)*32;o.y=Math.round(c.y/32)*32;o.z=Math.round(c.z/32)*32;this.root.matrix.makeTranslation(o.x,o.y,o.z);this.root.matrixWorldNeedsUpdate=true;
     this.fr.setFromProjectionMatrix(this.fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const k in this.t)for(const l of this.t[k].lod)l.n=0;let any=false;
     for(const p of this.list){if(!p.vis)continue;const d=Math.hypot(p.x-c.x,p.y+1-c.y,p.z-c.z);p.d=d;this.sp.center.set(p.x,p.y+.9,p.z);this.sp.radius=d<30?5:1.6;const see=this.fr.intersectsSphere(this.sp);
-      /* far or unseen people are moved less often */p.sk=(p.sk||0)+dt;p.fn=(p.fn||0)+1;if(!p.me&&!see&&d>8&&p.fn<8||!p.me&&d>70&&p.fn<2)continue_(p);else{this.pose(p,p.sk);p.sk=0;p.fn=0;if(p.after)p.after(p,this);if(p.hold)p.hold(p,this);this.write(p)}
+      /* far or unseen people are moved less often */p.sk=(p.sk||0)+dt;p.fn=(p.fn||0)+1;/* the origin has moved: everybody anew */const mv=p.ox!==o.x||p.oz!==o.z||p.oy!==o.y;if(!p.me&&!mv&&(!see&&d>8&&p.fn<8||p.fn<(d>70?4:d>42?3:d>20&&this.list.length>40?2:1)))continue_(p);else{this.pose(p,p.sk);p.sk=0;p.fn=0;p.ox=o.x;p.oy=o.y;p.oz=o.z;if(p.after)p.after(p,this);if(p.hold)p.hold(p,this);this.write(p)}
       if(!see)continue;const L=p.t.lod[p.me?0:d<this.near[q]?0:d<this.mid[q]?1:2];if(L.n<ROW)L.r.array[L.n++]=p.i;any=true}
     for(const k in this.t)for(const l of this.t[k].lod){l.G.instanceCount=l.n;l.e.visible=l.n>0;if(l.n){l.r.needsUpdate=true}}if(any)this.x.needsUpdate=true}
 }
