@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -48,7 +51,9 @@ public class MainActivity extends Activity {
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
     private static final int PICK = 7;
+    private static final int WHERE = 8;
     private final Log log = new Log();
+    private final Place place = new Place();
     private Update update;
     private volatile boolean looking;
     private final java.util.Set<String> refused = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -71,6 +76,7 @@ public class MainActivity extends Activity {
     }
 
     private void open() {
+        place.end();
         if (update.starting()) {
             log.add("E 0 update taken back: it did not start\n");
             say("نوێکردنەوەکە کاری نەکرد، یارییەکە گەڕایەوە بۆ وەشانی پێشوو");
@@ -87,6 +93,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         web.addJavascriptInterface(log, "AndroidLog");
         web.addJavascriptInterface(new Updates(), "AndroidUpdate");
+        web.addJavascriptInterface(place, "AndroidPlace");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -169,6 +176,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         web.evaluateJavascript("window.onAndroidPause&&window.onAndroidPause()", null);
         web.onPause();
+        place.quiet();
         super.onPause();
     }
 
@@ -176,6 +184,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        place.go();
         web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         hideBars();
         look();
@@ -338,6 +347,113 @@ public class MainActivity extends Activity {
                     say("هیچ ئەپێک بۆ هەڵبژاردنی فایل نییە");
                 }
             });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] given) {
+        super.onRequestPermissionsResult(code, names, given);
+        if (code == WHERE) place.answered();
+    }
+
+    /** Where the phone is (js/gps.js): only between the player's touch on the button and the end of the search. Never saved, never logged. */
+    private final class Place implements LocationListener {
+        private boolean wanted;
+        private boolean asking;
+        private boolean running;
+
+        private boolean may() {
+            return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        }
+
+        private LocationManager man() {
+            return (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        }
+
+        private void tell(String js) {
+            if (!isDestroyed()) web.evaluateJavascript(js, null);
+        }
+
+        private void no(String why) {
+            end();
+            tell("window.onPlaceNo&&window.onPlaceNo('" + why + "')");
+        }
+
+        @JavascriptInterface
+        public void start() {
+            runOnUiThread(() -> {
+                wanted = true;
+                if (may()) go();
+                else if (!asking) {
+                    asking = true;
+                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, WHERE);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(this::end);
+        }
+
+        void answered() {
+            asking = false;
+            if (!wanted) return;
+            if (!may()) {
+                boolean rough = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                no(rough ? "rough" : "deny");
+                return;
+            }
+            tell("window.onPlaceNo&&window.onPlaceNo('wait')"); // the time for the question does not count
+            go();
+        }
+
+        /** Listens to every source the phone has switched on. */
+        void go() {
+            if (!wanted || running || asking || !may()) return;
+            LocationManager m = man();
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, "fused"}) {
+                try {
+                    if (m.getAllProviders().contains(p) && m.isProviderEnabled(p)) {
+                        m.requestLocationUpdates(p, 1000, 0, this, android.os.Looper.getMainLooper());
+                        running = true;
+                    }
+                } catch (SecurityException | IllegalArgumentException e) {
+                    log.add("E 0 place " + e.getClass().getSimpleName() + "\n");
+                }
+            }
+            if (!running) no("off");
+        }
+
+        /** No listening while the game is not in front. */
+        void quiet() {
+            if (running) man().removeUpdates(this);
+            running = false;
+        }
+
+        void end() {
+            wanted = false;
+            quiet();
+        }
+
+        @Override
+        public void onLocationChanged(Location l) {
+            long age = (android.os.SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1_000_000;
+            if (!wanted || age > 10_000 || !l.hasAccuracy()) return;
+            tell(String.format(Locale.US, "window.onPlace&&window.onPlace(%.7f,%.7f,%.1f)", l.getLatitude(), l.getLongitude(), l.getAccuracy()));
+        }
+
+        // Android 10 and older call these; without them the game would stop there
+        @Override
+        public void onStatusChanged(String p, int s, Bundle b) {
+        }
+
+        @Override
+        public void onProviderEnabled(String p) {
+        }
+
+        @Override
+        public void onProviderDisabled(String p) {
         }
     }
 
