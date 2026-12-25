@@ -126,6 +126,8 @@ export class Gfx{
   constructor(canvas){
     const r=this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
     r.outputColorSpace=T.LinearSRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.info.autoReset=false;
+    /* shadows: the wide far picture leaves out crates, chairs and whatever else is too small to be seen in it (Gfx.small) */
+    {const M=r.shadowMap,f0=M.render.bind(M),A=[null];M.render=(L,sc,cam)=>{if(!M.autoUpdate&&!M.needsUpdate)return;const f=this.far,k=L.indexOf(f);if(k<0||!f.shadow.needsUpdate&&!f.shadow.autoUpdate)return this.slim(f0,L,sc,cam,.6,this.lean);f.shadow.needsUpdate=false;const n=L.filter(l=>l!==f);if(n.length)this.slim(f0,n,sc,cam,.6,this.lean);if(!f.castShadow)return;/* the one before stays until this is drawn */f.shadow.needsUpdate=true;M.needsUpdate=true;A[0]=f;this.slim(f0,A,sc,cam,this.lean?2.4:1.3,true);M.needsUpdate=false}}
     this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0xffffff,.001);
     this.cam=new T.PerspectiveCamera(62,1,.35,24000);
     this.sky=new T.Mesh(new T.SphereGeometry(9000,48,24),skyMat(0));this.sky.frustumCulled=false;this.sky.renderOrder=-10;this.scene.add(this.sky);
@@ -207,6 +209,8 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;
   brightGet(){const gl=this.r.getContext(),f=this.pf;if(!f)return 255;const s=gl.clientWaitSync(f,0,0);if(s===gl.TIMEOUT_EXPIRED)return null;gl.deleteSync(f);this.pf=null;if(s===gl.WAIT_FAILED)return 255;const n=this.pn,a=this._br&&this._br.length===n?this._br:(this._br=new Uint8Array(n));gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pb);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,a);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);let b=0;for(let i=0;i<n;i+=4)b=Math.max(b,Math.min(255,(a[i]+a[i+1]+a[i+2])/3));return b}
   /* what stood in each step of a black picture, for the log */
   probe(){const o={},px=(k,t)=>{if(!t)return;try{const a=new Uint16Array(4);this.r.readRenderTargetPixels(t,t.width>>1,t.height>>1,1,1,a);o[k]=[...a].map(v=>v.toString(16)).join('.')}catch(e){o[k]='?'}};for(const k of['rt','a1','c1','o2','s1'])px(k,this[k]);for(const k in this.cu){const v=this.cu[k].value;if(typeof v==='number')o[k]=+v.toFixed(3)}const c=this.cam;o.cam=[...c.position.toArray(),c.fov,c.near].map(v=>+v.toFixed(1)).join(' ');o.q=c.quaternion.toArray().map(v=>+v.toFixed(2)).join(' ');return JSON.stringify(o)}
+  /* draws shadows without the instanced things whose shape is smaller than R metres */
+  slim(f,L,sc,cam,R,on){if(!on)return f(L,sc,cam);const H=this._h||(this._h=[]);H.length=0;sc.traverseVisible(o=>{if(o.isInstancedMesh&&o.castShadow&&o.count){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<R){o.castShadow=false;H.push(o)}}});f(L,sc,cam);for(const o of H)o.castShadow=true}
   pass(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.qs,this.oc)}
   render(){
     {const on=this.rt.samples>1;for(const m of A2C)if(m.alphaToCoverage!==on){m.alphaToCoverage=on;m.needsUpdate=true}}

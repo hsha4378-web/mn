@@ -43,7 +43,7 @@ export class Walker{
   /* one step; (dx,dz) = where to go, mag 0…1 = how far the stick is pushed, run = sprint */
   step(dt,dx,dz,mag,run){
     if(this.st==='climb')return this.climb(dt);if(this.st==='down')return this.fallen(dt);
-    const P=this.P,p=this.p,F=this.F;if(this.weak)run=false;let want=mag<.08?0:run?lerp(3.6,6.4,smooth(.3,.9,mag)):mag<.62?lerp(.7,1.65,(mag-.08)/.54):lerp(1.65,3.5,(mag-.62)/.33);want=Math.min(want,run?6.4:this.weak?2.1:3.5)*(this.fast||1);const v0=this.v,me=!!this.fast;
+    const P=this.P,p=this.p,F=this.F;if(this.weak)run=false;let want=mag<.08?0:run?lerp(3.6,6.4,smooth(.3,.9,mag)):mag<.62?lerp(.7,1.65,(mag-.08)/.54):lerp(1.65,this.fast?2.05:3.5,(mag-.62)/.33);want=Math.min(want,run?6.4:this.weak?2.1:this.fast?2.05:3.5)*(this.fast||1);const v0=this.v,me=!!this.fast;
     if(this.air){const k=2.2*dt;if(mag>.1){this.vx+=dx*k;this.vz+=dz*k}}
     else{const old=this.yaw;if(want>0){const e=ang(Math.atan2(dx,dz)-this.yaw),r=(me?this.v>4.5?6:this.v>.4?8.5:11:this.v>2.2?6:4)*dt;this.yaw=ang(this.yaw+clamp(e,-r,r));want*=Math.max(.0,Math.cos(clamp(e*.85,-1.57,1.57)))}const a=(want>this.v?(me?this.v<1.6?6.5:6:run?6:2.4):me?10:4.5)*dt;this.v+=clamp(want-this.v,-a,a);this.turn=lerp(this.turn,ang(this.yaw-old)/Math.max(dt,1e-3),Math.min(1,dt*8));this.vx=Math.sin(this.yaw)*this.v;this.vz=Math.cos(this.yaw)*this.v}
     const x0=this.x,z0=this.z,hit=this.move(this.vx*dt,this.vz*dt,this.air?.12:STEP);if(dt>0&&hit&&!this.air)this.v=Math.min(this.v,Math.max(.0,Math.hypot(this.x-x0,this.z-z0)/dt+.35));

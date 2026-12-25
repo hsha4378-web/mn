@@ -1,6 +1,6 @@
 // The buttons on foot: where they are and how big (moved by the player, kept in S.lay).
 import {clamp} from './gfx.js';
-const $=i=>document.getElementById(i),IDS=['fa','fa2','fj','fr','fe','st'];
+const $=i=>document.getElementById(i),IDS=['fa','fa2','fj','fe','st'];
 /* [x, y] = middle in parts of the screen, k = size */
 export class Layout{
   constructor(h){this.h=h;this.e=document.createElement('style');document.head.append(this.e);this.sel=null;const E=$('edit');let id=null,dx=0,dy=0;
