@@ -1,5 +1,5 @@
 // The numbers of the houses and the names the player gives them: plates beside the gates, touching a house, who asks for something.
-// Numbers: map/sirwan/numbers.json (tools/sirwan/numbers.py), put on each house as h[16] by world.js. Names: S.names {number: name}.
+// Numbers: map/sirwan/numbers.json (tools/sirwan/housenos.py), put on each house as h[16] by world.js. Names: S.names {number: name}.
 // The workers tell where a plate hangs: r.no = [x, y, z, yaw, number, top of the wall] (homes.js). h: what main.js lends.
 import {T} from './gfx.js';
 const $=i=>document.getElementById(i),hyp=Math.hypot,C=24,fa=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().replace(/^(ماڵی|ماڵ)\s+/,'').slice(0,28);
