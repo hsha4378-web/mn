@@ -1,0 +1,25 @@
+// Writes the text that is to be spoken: node script.mjs <out folder>. lines.json keeps the order of the lines, by which the recording is cut later.
+import fs from'fs';import{fileURLToPath}from'url';
+const D=fileURLToPath(new URL('.',import.meta.url)),JS=D+'../../app/src/main/assets/www/js/',out=process.argv[2];
+const get=(f,n)=>{const s=fs.readFileSync(JS+f,'utf8'),i=s.search(new RegExp('const '+n+'=[\\[{]'));if(i<0)throw f+' '+n;const e=s.indexOf(';\n',i);return Function('return '+s.slice(i+7+n.length,e))()};
+const {JOKES:J}=await import('data:text/javascript;base64,'+fs.readFileSync(JS+'jokes.js').toString('base64'));
+const T=get('social.js','T'),L=get('law.js','W'),F=get('fight.js','W'),B=get('jobs.js','SAY'),P=get('porter.js','SAY'),H=get('phone.js','HI'),C=get('career.js','SAY');
+const g=(o,...k)=>k.flatMap(n=>{if(!o[n])throw n;return o[n]});
+const V=[
+['angry','شۆفێری تووڕە','Middle-aged Kurdish man, about 45, deep and slightly rough voice. Hot-tempered but funny, like a comedy actor in a street quarrel. Loud, fast, expressive. Clean studio recording, no music, no background noise.','[angry]',[...g(J,'near','come','hit','car','hitcar','hitown'),...g(T,'near','come','hit','no'),...g(J,'no'),...g(L,'car','own')]],
+['fighter','شەڕکەر','Young Kurdish man, about 25, strong confident voice, boastful and cheeky, trying to sound tough but really a clown. Fast comic timing, energetic. Clean studio recording, no music, no background noise.','[shouting]',[...g(J,'row','bully','bullyon','strike','ouch','back','run','fail','lost'),...g(L,'row','bully','fail','run'),...g(F,'ouch','back'),...g(T,'lost')]],
+['crowd','خەڵکی سەیرکەر','Older Kurdish man, about 60, warm raspy voice, amused storyteller in a tea house, dry humour, relaxed pace. Clean studio recording, no music, no background noise.','[laughing]',[...g(J,'crowd','mid','away','thief','peace'),...g(T,'crowd','mid','away','bad'),...g(L,'thief','peace')]],
+['police','پۆلیس','Kurdish police officer, man, about 35, firm, clear, commanding voice, serious and calm authority. Clean studio recording, no music, no background noise.','[serious]',[...g(L,'stop','talk','arr','take','warn','hands'),...g(F,'cop'),'باشە. جارێکی تر ئاگات لە خۆت بێت']],
+['kind','خەڵکی میهرەبان','Friendly Kurdish man, about 35, soft warm smiling voice, polite, neighbourly, natural conversational pace. Clean studio recording, no music, no background noise.','[warmly]',[...g(J,'ok','paid','mine','got','sur'),...g(T,'ok','paid','hello','hail','soft','bye','nopay'),...g(L,'mine','got','sur','thx'),...g(B,...Object.keys(B)),...g(P,...Object.keys(P)),...H.flat(),...C.flatMap(q=>q[1])]]];
+const parts=[];let n=0;for(const[id,name,voice,tag,l]of V){const u=[...new Set(l)];let c=[],k=0;const end=()=>{if(c.length){parts.push({file:id+(++k),name:name+' '+k,voice,tag,lines:c});c=[]}};for(const x of u){if(c.length>=26)end();c.push(x);n++}end()}
+fs.writeFileSync(D+'lines.json',JSON.stringify(parts.map(({file,lines})=>({file,lines})),null,1)+'\n');
+const text=p=>p.lines.map(x=>p.tag+' '+x).join('\n\n[long pause]\n\n');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+fs.writeFileSync(out,`<!doctype html><html lang="ckb" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دەقی دەنگەکان</title><style>
+body{font:17px/1.7 system-ui,sans-serif;margin:0;padding:18px;background:#f5f3ee;color:#22201c;max-width:680px;margin:auto}h1{font-size:23px}h2{font-size:19px;margin:0 0 6px}section{background:#fff;border-radius:14px;padding:16px;margin:16px 0}
+textarea{width:100%;box-sizing:border-box;height:120px;border:1px solid #cfc9bd;border-radius:9px;padding:10px;font:15px/1.6 system-ui;background:#fbfaf7;color:inherit}.en{direction:ltr;text-align:left;height:88px}
+button{font:600 16px system-ui;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#1f6b4a;color:#fff;margin:6px 0 14px}small{color:#6a645a}</style>
+<h1>دەقی دەنگەکانی یاریەکە</h1><p>${parts.length} بەش، ${n} قسە. هەر بەشێک بە جیا بکە بە دەنگ و فایلەکەی بە هەمان ناو پاشەکەوت بکە.</p>
+${parts.map((p,i)=>`<section><h2>${i+1}. ${p.name}</h2><small>ناوی فایل: <b dir="ltr">${p.file}.mp3</b> · ${p.lines.length} قسە</small><br><small>وەسفی دەنگ (Voice Design)</small><textarea class="en" readonly>${p.voice}</textarea><button>کۆپی وەسفی دەنگ</button><br><small>دەقی قسەکان</small><textarea readonly>${esc(text(p))}</textarea><button>کۆپی دەقەکە</button></section>`).join('\n')}
+<script>document.onclick=e=>{const b=e.target;if(b.tagName!=='BUTTON')return;let t=b.previousElementSibling;t.focus();t.select();t.setSelectionRange(0,1e6);let ok=false;try{ok=document.execCommand('copy')}catch{}const o=b.dataset.o||(b.dataset.o=b.textContent),d=v=>{b.textContent=v?'کۆپی کرا ✓':'دەقەکە دیاری کراوە، کۆپی بکە';setTimeout(()=>b.textContent=o,2500)};if(ok)d(1);else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>d(1),()=>d(0));else d(0)}</script></html>`);
+console.log(n,parts.map(p=>[p.file,p.lines.length,text(p).length].join(' ')));console.log(text(parts.find(p=>p.file==='police1')))
