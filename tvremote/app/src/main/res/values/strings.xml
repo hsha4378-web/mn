@@ -67,7 +67,7 @@
     <string name="dev_title">تیڤی بۆکسەکان</string>
     <string name="dev_help">لەسەر تیڤی بۆکسەکە کوردکاست بکەرەوە. هەردووکیان دەبێت لەسەر هەمان Wi-Fi بن.</string>
     <string name="dev_searching">گەڕان بەدوای تیڤیدا…</string>
-    <string name="dev_none">هیچ تیڤییەک نەدۆزرایەوە. دڵنیابە کوردکاست لەسەر تیڤییەکە کراوەتەوە، یان ناونیشانەکە بە دەست بنووسە.</string>
+    <string name="dev_none">هێشتا هیچ تیڤییەک نەدۆزراوەتەوە، گەڕان بەردەوامە…\n\n١. لەسەر تیڤی کوردکاست بکەرەوە.\n٢. IP ـی ئەم مۆبایلە \u2066%1$s\u2069 ـە. IP ـی سەر شاشەی تیڤی دەبێت بە هەمان سێ ژمارەی یەکەم دەست پێبکات.\n٣. ئەگەر وا بوو، «نووسینی IP» دابگرە و IP ـی تیڤی بنووسە.</string>
     <string name="dev_scan">⟳ گەڕانەوە</string>
     <string name="dev_manual">✎ نووسینی IP</string>
     <string name="dev_not_found">لەو ناونیشانەدا کوردکاست نەدۆزرایەوە</string>
@@ -406,4 +406,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="bar_vol_up">زیادکردنی دەنگ</string>
     <string name="bar_back_min">١ خولەک بۆ دواوە</string>
     <string name="bar_fwd_min">١ خولەک بۆ پێشەوە</string>
+    <string name="dev_closed">📺 تیڤی لێرەیە، بەڵام کوردکاستی تێدا نەکراوەتەوە: دەستی لێبدە بۆ کردنەوەی</string>
+    <string name="dev_no_wifi">ئەم مۆبایلە بە Wi-Fi ـەوە پەیوەست نییە. بە هەمان Wi-Fi ـی تیڤییەوە پەیوەستی بکە.</string>
 </resources>

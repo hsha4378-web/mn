@@ -10,13 +10,15 @@ import java.security.MessageDigest
 /**
  * Where new versions of KurdCast are published: a small JSON with one APK for each kind of processor.
  * {"ver":11,"name":"2.8","apks":{"arm64-v8a":{"url":"kurdcast-2.8-arm64-v8a.apk","size":1,"sha256":"…"}}}
+ * "phone" has the APKs made for phones; "apks" the ones for TV boxes (versions before 2.11 read only these).
  * The checksum catches a broken download; Android itself refuses an APK signed with another key.
  */
-class UpdateFeed private constructor(val ver: Int, val name: String, private val apks: Map<String, Apk>) {
+class UpdateFeed private constructor(val ver: Int, val name: String, private val apks: Map<String, Apk>, private val phone: Map<String, Apk>) {
     class Apk(val url: String, val size: Long, val sha256: String)
 
     /** The first of the device's processor kinds, best first, that has an APK. */
     fun pick(abis: List<String>): Apk? = abis.firstNotNullOfOrNull { apks[it] }
+    fun pickPhone(abis: List<String>): Apk? = abis.firstNotNullOfOrNull { phone[it] }
 
     companion object {
         /** The repository's working branch, and its default branch in case the work has been merged. */
@@ -26,11 +28,11 @@ class UpdateFeed private constructor(val ver: Int, val name: String, private val
         /** File names in it are next to the JSON itself, at [base]. */
         fun parse(text: String, base: String = ""): UpdateFeed? = try {
             val o = JSONObject(text)
-            val a = o.getJSONObject("apks")
-            val m = a.keys().asSequence().associateWith { k ->
+            fun read(a: JSONObject) = a.keys().asSequence().associateWith { k ->
                 a.getJSONObject(k).let { Apk(it.getString("url").let { u -> if ("://" in u) u else base + u }, it.getLong("size"), it.getString("sha256").lowercase()) }
             }.filterValues { it.url.startsWith("https://") && it.size in 1..MAX_SIZE && it.sha256.length == 64 }
-            if (o.getInt("ver") > 0 && m.isNotEmpty()) UpdateFeed(o.getInt("ver"), o.optString("name"), m) else null
+            val m = read(o.getJSONObject("apks"))
+            if (o.getInt("ver") > 0 && m.isNotEmpty()) UpdateFeed(o.getInt("ver"), o.optString("name"), m, o.optJSONObject("phone")?.let { read(it) } ?: emptyMap()) else null
         } catch (e: org.json.JSONException) { null }
 
         /** Null when there is no internet or nothing is published. Not on the main thread. */

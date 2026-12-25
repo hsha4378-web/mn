@@ -165,7 +165,7 @@ class Adb private constructor(private val sock: Socket) : Closeable {
 
         /** Blocks; [onAsk] is called when the TV shows its question and someone has to press OK there. */
         fun connect(host: String, port: Int, key: PrivateKey, name: String, onAsk: () -> Unit = {}): Adb {
-            val s = Socket()
+            val s = Net.socket()
             try { s.connect(InetSocketAddress(host, port), 4000) }
             catch (e: SocketTimeoutException) { s.close(); throw Failed("timeout", "no answer") }
             catch (e: java.net.ConnectException) { s.close(); throw Failed("refused", e.message ?: "refused") }

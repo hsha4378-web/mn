@@ -595,8 +595,8 @@ class RemoteActivity : AppCompatActivity() {
                 SetRow(2, R.drawable.ic_language, R.string.menu_language, { getString(R.string.lang_current) }),
                 SetRow(5, R.drawable.ic_share, R.string.menu_ask_share, switch = { prefs.askModeOnShare }),
                 SetRow(6, R.drawable.ic_folder, R.string.menu_stop_file)),
-            R.string.set_tools to listOf(
-                SetRow(7, R.drawable.ic_desktop, R.string.menu_tv_mode),
+            R.string.set_tools to listOfNotNull(
+                if (BuildConfig.FLAVOR == "tv") SetRow(7, R.drawable.ic_desktop, R.string.menu_tv_mode) else null,
                 SetRow(8, R.drawable.ic_info, R.string.menu_about, { BuildConfig.VERSION_NAME })))
         val dp = resources.displayMetrics.density
         for ((head, rows) in groups) {
@@ -801,7 +801,7 @@ class RemoteActivity : AppCompatActivity() {
         val id = TvClient.id ?: return
         rediscovery?.stop()
         rediscovery = Discovery(this) { d -> if (d.id == id && d.host != TvClient.host) { TvClient.updateHost(d.host); poll() } }.also { it.start() }
-        h.postDelayed({ rediscovery?.stop(); rediscovery = null }, 10000)
+        h.postDelayed({ rediscovery?.stop(); rediscovery = null }, 20000)
     }
 
     override fun onResume() {

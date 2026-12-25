@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.Net
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.UrlUtil
 import org.json.JSONObject
@@ -34,7 +35,6 @@ class DevicesActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_scan).setOnClickListener { scan() }
         findViewById<Button>(R.id.btn_manual).setOnClickListener { manual() }
         findViewById<View>(R.id.btn_close).setOnClickListener { finish() }
-        scan()
     }
 
     private fun scan() {
@@ -43,14 +43,53 @@ class DevicesActivity : AppCompatActivity() {
         empty.visibility = View.VISIBLE
         empty.setText(R.string.dev_searching)
         progress.visibility = View.VISIBLE
-        discovery = Discovery(this) { add(it) }.also { it.start() }
+        val d = Discovery(this, { addClosed(it) }) { add(it) }
+        discovery = d
+        d.start()
+        // it keeps looking; this only says what to check meanwhile
         list.postDelayed({
+            if (discovery !== d || isDestroyed) return@postDelayed
             progress.visibility = View.GONE
-            if (list.childCount == 0) empty.setText(R.string.dev_none)
+            if (list.childCount == 0) empty.text = if (Net.onLan) getString(R.string.dev_none, Net.localIp() ?: "-") else getString(R.string.dev_no_wifi)
         }, 9000)
     }
 
+    /** The TV is there, but KurdCast is not open on it: open it from here, over ADB. The search then finds it. */
+    private fun addClosed(host: String) {
+        empty.visibility = View.GONE
+        val row = LayoutInflater.from(this).inflate(R.layout.item_device, list, false)
+        row.tag = host
+        row.findViewById<TextView>(R.id.title).setText(R.string.dev_closed)
+        row.findViewById<TextView>(R.id.subtitle).text = host
+        row.setOnClickListener { openClosed(host) }
+        list.addView(row)
+    }
+
+    private fun openClosed(host: String) {
+        var wait: AlertDialog? = null
+        val started = TvAdb.start(this, host, onAsk = {
+            if (!isFinishing) wait = AlertDialog.Builder(this).setTitle(R.string.adb_ask_title).setMessage(R.string.adb_ask).setPositiveButton(R.string.ok, null).show()
+        }) { e ->
+            if (isFinishing || isDestroyed) return@start
+            wait?.dismiss()
+            if (e == null) {
+                com.mn.kurdcast.Prefs(this).adbAddr = host
+                com.mn.kurdcast.Prefs(this).adbOk = true
+                Toast.makeText(this, R.string.adb_opened, Toast.LENGTH_LONG).show()
+            } else AlertDialog.Builder(this).setTitle(R.string.adb_failed).setMessage(when (e.kind) {
+                "refused" -> getString(R.string.adb_e_refused)
+                "timeout" -> getString(R.string.adb_e_timeout, host)
+                "tls" -> getString(R.string.adb_e_tls)
+                "denied" -> getString(R.string.adb_e_denied)
+                "missing" -> getString(R.string.adb_e_missing)
+                else -> getString(R.string.adb_e_other, e.message)
+            }).setPositiveButton(R.string.ok, null).show()
+        }
+        Toast.makeText(this, R.string.adb_opening, if (started) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+    }
+
     private fun add(d: Discovery.Dev) {
+        list.findViewWithTag<View>(d.host)?.let { list.removeView(it) }
         empty.visibility = View.GONE
         val row = LayoutInflater.from(this).inflate(R.layout.item_device, list, false)
         row.findViewById<TextView>(R.id.title).text = "📺 " + d.name
@@ -137,5 +176,6 @@ class DevicesActivity : AppCompatActivity() {
         finish()
     }
 
-    override fun onDestroy() { discovery?.stop(); super.onDestroy() }
+    override fun onStart() { super.onStart(); scan() }
+    override fun onStop() { discovery?.stop(); discovery = null; super.onStop() }
 }

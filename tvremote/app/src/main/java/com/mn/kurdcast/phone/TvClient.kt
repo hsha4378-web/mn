@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.mn.kurdcast.Prefs
 import com.mn.kurdcast.common.Diag
+import com.mn.kurdcast.common.Net
 import com.mn.kurdcast.common.Protocol
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -12,9 +13,7 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONObject
-import java.net.HttpURLConnection
 import java.net.Proxy
-import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -26,7 +25,7 @@ object Http {
     }
 
     fun request(url: String, body: String? = null, token: String? = null, timeout: Int = 4000): Result {
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = Net.open(url)
         try {
             c.connectTimeout = timeout
             c.readTimeout = timeout + 2000
@@ -52,7 +51,7 @@ object Http {
     }
 
     fun bytes(url: String, token: String?, timeout: Int = 5000): ByteArray? = try {
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = Net.open(url)
         c.connectTimeout = timeout; c.readTimeout = timeout
         if (token != null) c.setRequestProperty(Protocol.HEADER_TOKEN, token)
         if (c.responseCode == 200) c.inputStream.use { it.readBytes() } else null
@@ -77,6 +76,7 @@ object TvClient {
     fun init(ctx: Context) {
         if (::prefs.isInitialized) return
         prefs = Prefs(ctx)
+        Net.watch(ctx)
         host = prefs.deviceHost
         port = prefs.devicePort
         name = prefs.deviceName
@@ -84,7 +84,7 @@ object TvClient {
     }
 
     // ---------- WebSocket: commands out, live status in ----------
-    private val ok = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).pingInterval(4, TimeUnit.SECONDS)
+    private val ok = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).socketFactory(Net.factory).pingInterval(4, TimeUnit.SECONDS)
         .connectTimeout(4, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).build()
     private var ws: WebSocket? = null
     @Volatile var wsOpen = false; private set

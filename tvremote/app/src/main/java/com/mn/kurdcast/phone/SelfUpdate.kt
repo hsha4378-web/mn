@@ -33,13 +33,16 @@ object SelfUpdate {
         val now = System.currentTimeMillis()
         val found = dir.walkTopDown().maxDepth(2).filter { it.isFile && it.name.endsWith(".apk", true) && sig(it) !in skip }.mapNotNull { f ->
             @Suppress("DEPRECATION")
-            val p = try { ctx.packageManager.getPackageArchiveInfo(f.path, 0) } catch (e: Exception) { null }
+            val p = try { ctx.packageManager.getPackageArchiveInfo(f.path, PackageManager.GET_SERVICES) } catch (e: Exception) { null }
             @Suppress("DEPRECATION")
-            if (p != null && p.packageName == ctx.packageName && p.versionCode > BuildConfig.VERSION_CODE) Found(f, p.versionCode, p.versionName ?: "")
+            if (p != null && p.packageName == ctx.packageName && p.versionCode > BuildConfig.VERSION_CODE && forTvBox(p) == (com.mn.kurdcast.Prefs(ctx).role == "tv")) Found(f, p.versionCode, p.versionName ?: "")
             else { if (now - f.lastModified() > 60_000) skip.add(sig(f)); null } // a fresh one may still be downloading
         }.toList()
         return found.maxWithOrNull(compareBy({ it.code }, { it.file.length() }))?.also { Diag.log("update", "found ${it.file.name} ${it.name}") }
     }
+
+    /** Only the TV's APK has the accessibility service. */
+    private fun forTvBox(p: android.content.pm.PackageInfo) = p.services.orEmpty().any { it.name.endsWith(".KcAccessibilityService") }
 
     private fun dir(ctx: Context) = File(ctx.cacheDir, "updates")
 
@@ -47,18 +50,19 @@ object SelfUpdate {
     fun online(ctx: Context, onProgress: (Int) -> Unit = {}): Found? {
         val feed = UpdateFeed.fetch() ?: return null
         if (feed.ver <= BuildConfig.VERSION_CODE) return null
-        val a = feed.pick(Build.SUPPORTED_ABIS.toList()) ?: return null
+        val a = Build.SUPPORTED_ABIS.toList().let { feed.pickPhone(it) } ?: return null
         val f = UpdateFeed.download(a, dir(ctx), onProgress)
         Diag.log("update", "downloaded ${feed.name}")
         return Found(f, feed.ver, feed.name)
     }
 
-    /** The APK for a TV with these processor kinds: the published one, or this phone's own when it fits. */
+    /** The APK for a TV with these processor kinds: the published one, or this device's own when it is the TV's kind and fits. */
     fun forTv(ctx: Context, abis: List<String>): Found? {
         val feed = UpdateFeed.fetch()
         if (feed != null && feed.ver >= BuildConfig.VERSION_CODE) feed.pick(abis)?.let {
             try { return Found(UpdateFeed.download(it, dir(ctx)), feed.ver, feed.name) } catch (e: Exception) { Diag.log("update", "for TV: $e") }
         }
+        if (BuildConfig.FLAVOR != "tv") return null
         val own = File(ctx.applicationInfo.sourceDir)
         return if (abisOf(own).any { it in abis }) Found(own, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) else null
     }

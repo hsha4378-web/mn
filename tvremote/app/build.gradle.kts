@@ -12,8 +12,8 @@ android {
         minSdk = 21
         targetSdk = 36
         // raise versionCode with every release: the phone updates the TV only to a newer version
-        versionCode = 13
-        versionName = "2.10"
+        versionCode = 14
+        versionName = "2.11"
     }
 
     // A fixed key (kept out of git) so a new APK installs over the old one; without it, the debug key.
@@ -34,6 +34,13 @@ android {
             isMinifyEnabled = false
             signingConfig = signing
         }
+    }
+
+    // same app and key; the phone's APK leaves out what only a TV box needs (src/phone/AndroidManifest.xml)
+    flavorDimensions += "device"
+    productFlavors {
+        create("tv") { dimension = "device" }
+        create("phone") { dimension = "device" }
     }
 
     // one APK per CPU type keeps the download small (VLC is large), plus one universal APK for any device

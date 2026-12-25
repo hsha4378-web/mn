@@ -63,7 +63,7 @@
     <string name="dev_title">TV boxes</string>
     <string name="dev_help">Open KurdCast on the TV box. Both must be on the same Wi-Fi.</string>
     <string name="dev_searching">Looking for TVs…</string>
-    <string name="dev_none">No TV found. Make sure KurdCast is open on the TV, or type its address.</string>
+    <string name="dev_none">No TV found yet, still looking…\n\n1. Open KurdCast on the TV.\n2. This phone\'s IP is %1$s. The IP on the TV\'s screen must start with the same three numbers.\n3. If it does, tap the IP button and type the TV\'s IP.</string>
     <string name="dev_scan">⟳ Search again</string>
     <string name="dev_manual">✎ Type IP</string>
     <string name="dev_not_found">KurdCast was not found at that address</string>
@@ -394,4 +394,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="bar_vol_up">Volume up</string>
     <string name="bar_back_min">Back 1 minute</string>
     <string name="bar_fwd_min">Forward 1 minute</string>
+    <string name="dev_closed">📺 A TV is here, but KurdCast is not open on it: tap to open it</string>
+    <string name="dev_no_wifi">This phone is not on Wi-Fi. Connect it to the same Wi-Fi as the TV.</string>
 </resources>

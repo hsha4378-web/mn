@@ -74,6 +74,10 @@ class TvService : Service() {
                 com.mn.kurdcast.common.Diag.log("acc", line)
                 if (AccBridge.repair(this@TvService)) p.sp.edit().putBoolean("acc_seen", true).apply()
             }
+            // phones find this TV only while the server answers and its name is announced on the network it is in now
+            val ip = com.mn.kurdcast.common.Net.localIp()
+            if (server?.isAlive != true) { com.mn.kurdcast.common.Diag.log("server", "not running: started again"); startServer() }
+            else if (ip != null && ip != announcedIp) register()
             h.postDelayed(this, 15_000)
         }
     }
@@ -111,8 +115,10 @@ class TvService : Service() {
         dial = if (running) DialDiscovery(this).also { it.start() } else null
     }
 
+    private var announcedIp: String? = null
     private fun register() {
         unregister()
+        announcedIp = com.mn.kurdcast.common.Net.localIp()
         try {
             val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             lock = wifi.createMulticastLock("kurdcast").apply { setReferenceCounted(false); acquire() }

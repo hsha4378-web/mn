@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's KurdCast: without what only a TV box needs (accessibility, drawing over apps, system settings, the list of apps). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <application>
+        <service android:name=".tv.KcAccessibilityService" tools:node="remove" />
+        <provider android:name=".tv.AccProvider" android:authorities="${applicationId}.acc" tools:node="remove" />
+    </application>
+</manifest>

@@ -106,4 +106,11 @@ class AssTest {
         assertEquals(1500L, cues[0].start)
         assertEquals("Hello, world\nline two", cues[0].text)
     }
+
+    @Test fun homeNetworks() {
+        val n = com.mn.kurdcast.common.Net
+        assertEquals(listOf("192.168.0", "10.0.5"), n.prefixesOf(listOf("192.168.0.103", "10.0.5.2", "192.168.0.103")))
+        assertTrue(n.isMobile("rmnet_data0") && n.isMobile("tun0")); assertFalse(n.isMobile("wlan0") || n.isMobile("swlan0") || n.isMobile("eth0"))
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { s -> n.factory.createSocket("127.0.0.1", s.localPort).use { assertTrue(it.isConnected) } }
+    }
 }

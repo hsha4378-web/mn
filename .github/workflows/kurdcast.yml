@@ -19,13 +19,13 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
       - name: Unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
+        run: ./gradlew --no-daemon testTvDebugUnitTest
       - name: Build APK
         run: ./gradlew --no-daemon assembleRelease
       - name: Rename APK
         run: |
           mkdir -p out
-          for f in app/build/outputs/apk/release/app-*-release.apk; do
+          for f in app/build/outputs/apk/*/release/app-*-release.apk; do
             n=$(basename "$f" | sed 's/^app-//; s/-release.apk$//')
             cp "$f" "out/kurdcast-$n.apk"
           done

@@ -18,6 +18,9 @@ class UpdateFeedTest {
         assertNull(f.pick(listOf("mips")))
         assertEquals("https://h/u/k.apk", UpdateFeed.parse(feed("k.apk"), "https://h/u/")!!.pick(listOf("armeabi-v7a"))!!.url)
         assertNull(UpdateFeed.parse(feed("http://x/a.apk"))!!.pick(listOf("armeabi-v7a")))
+        assertNull(f.pickPhone(listOf("arm64-v8a")))
+        val both = UpdateFeed.parse(feed().dropLast(1) + ""","phone":{"arm64-v8a":{"url":"https://x/p.apk","size":6,"sha256":"$sha"}}}""")!!
+        assertEquals("https://x/p.apk", both.pickPhone(listOf("arm64-v8a"))!!.url); assertEquals("https://x/b.apk", both.pick(listOf("arm64-v8a"))!!.url)
         for (bad in listOf("", "<html>", "{}", feed(s = "zz"))) assertNull(UpdateFeed.parse(bad))
     }
 
