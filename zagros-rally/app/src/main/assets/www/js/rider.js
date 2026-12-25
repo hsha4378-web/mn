@@ -10,6 +10,7 @@ export function spots(car){
   if(car.type==='moto')return car.sp={k:'moto',hip:[0,.965,.2],rec:-.52,stand:[-.62,.18],step:[-.42,.2],yaw:-PI/2,peg:[.235,.42,.2],grip:[.325,1.035,-.375],sc:1};
   if(car.type==='trike')return car.sp={k:'moto',tri:1,dz:-.4,hip:[0,.965,-.2],rec:-.4,stand:[-.75,-.22],step:[-.5,-.2],yaw:-PI/2,peg:[.25,.42,-.2],grip:[.325,1.035,-.775],sc:1};
   if(car.type==='tractor')return car.sp={k:'car',nd:1,hip:[0,1.17,.62],rec:.02,stand:[-1.45,.05],step:[-1.05,.1],yaw:-PI/2,w:1,z0:-.4,len:.6,hy:1.3,hx:-.8,wheel:[0,1.5,.16],tilt:.6,R:.2,gas:[.2,.95,-.05],rest:[-.2,.95,-.05],climb:1,sc:.98};
+  if(car.type==='jet')return car.sp={k:'plane',hip:[0,1.45,-2.2],rec:.25,stand:[-1.35,-2.2],step:[-.8,-2.2],yaw:-PI/2,climb:1,sc:.96};
   if(car.type==='plane')return car.sp={k:'plane',hip:[-.27,1.2,-.1],rec:.2,stand:[-1.25,.35],step:[-.8,.1],yaw:-PI/2,sc:.96};
   const L=car.L,D=car.u.uDr.value,truck=!!s.truck,w=truck?1.2:u.w((D.x+D.y)/2),by=truck?1.75:s.cab.y-.09;
   return car.sp={k:'car',hip:[L.x,L.y,L.z],rec:L.rec-.18,stand:[-w-.46,D.y+.1],step:[-w-.3,lerp(D.x,D.y,.78)],yaw:-PI/2,w,z0:D.x,len:D.y-D.x,hy:by,hx:car.hx,wheel:[L.x,L.wy,L.wz],tilt:L.tilt,R:L.wr,gas:[L.x+.17,L.fl+.115,L.z-.75],rest:[L.x-.13,L.fl+.105,L.z-.72],climb:truck?1:0,sc:L.sc}}

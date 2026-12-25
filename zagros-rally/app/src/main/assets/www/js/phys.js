@@ -108,7 +108,7 @@ export class Vehicle{
 /* A light aeroplane. The nose goes where the stick points and the machine follows it: easy to fly, still has weight, stalls when slow. */
 export class Plane extends Vehicle{
   constructor(ph,s,hw,hl,c,x,y,z,yaw){super(ph,s,hw,hl,c,x,y,z,yaw);this.plane=true;this.fly=0;this.in.pi=0;this.spin=0;
-    const wing=R.ColliderDesc.cuboid(4.3,.09,.62).setTranslation(0,s.wing,s.wz).setDensity(0).setFriction(.3).setRestitution(.1).setCollisionGroups(grp(G_CAR,0xffff)).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(c.m*14),k=ph.w.createCollider(wing,this.b);this.cols.push(k);ph.own.set(k.handle,{t:'car',car:this});
+    const wing=R.ColliderDesc.cuboid(s.span||4.3,.09,s.span?1.1:.62).setTranslation(0,s.wing,s.wz).setDensity(0).setFriction(.3).setRestitution(.1).setCollisionGroups(grp(G_CAR,0xffff)).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(c.m*14),k=ph.w.createCollider(wing,this.b);this.cols.push(k);ph.own.set(k.handle,{t:'car',car:this});
     this.w=[[0,s.wf],[-1.05,s.wr],[1.05,s.wr]].map(([x,z],i)=>({x,y:s.wy+.24,z,R:s.wR,f:!i,o:0,a:0,len:.24,c:0,on:false,sl:0,k:0,fz:0}))}
   belly(){}
   launch(v){rot(this.b.rotation(),0,0,-1,fw);this.b.setLinvel({x:fw.x*v,y:0,z:fw.z*v},true);this.b.setAngvel({x:0,y:0,z:0},true);this.fly=.6;this.alt=99}
@@ -123,15 +123,16 @@ export class Plane extends Vehicle{
     else for(const k of this.w){k.on=false;k.len=this.L0}
     this.onW=on;this.air=on?0:this.air+dt;
     /* engine: it cruises by itself in the air, the pedals push it up or down */
+    /* straight up out of an orchard or a narrow street: branches, posts and wires let it pass */const hv=!!(this.cmd&&this.cmd.hov);if(hv!==!!this.hv){this.hv=hv;for(const k of this.cols)k.setCollisionGroups(grp(G_CAR,hv?0xffff&~G_FIX:0xffff))}
     const C=this.cmd,want=dead?0:C?clamp(.35+(C.v-26)/70,.3,1):on&&this.alt<4?I.th:I.th?1:I.br?.12:.62;this.fly+=(want-this.fly)*Math.min(1,dt*2.2);this.nosOn=!!(I.n&&this.nos>0&&!dead);this.nos=clamp(this.nos+(this.nosOn?-dt*.15/(c.nos||1):dt*.03),0,1);
     this.rpm=900+this.fly*5600+(this.nosOn?700:0);this.thr=this.fly;this.brk=on?I.br:0;this.spin+=dt*(12+this.fly*50);
     this.jolt=Math.max(0,(this.jolt||0)-dt);
-    if(C&&!dead&&!this.deep&&up.y>.1&&!(this.jolt>0)&&(!on||C.up)){/* easy flying (fly.js): it says how fast to turn, to climb and to fly, and the machine does just that */
-      const h0=Math.hypot(v.x,v.z),yb=Math.atan2(-fw.x,-fw.z),V=clamp(sp,8,130),V1=V+clamp((C.v-V)*.9,-7,10)*dt,vy=v.y+clamp((C.c-v.y)*2.6,-11,15)*dt,D=a=>Math.atan2(Math.sin(a),Math.cos(a));this.tw=(this.tw||0)+(C.w-(this.tw||0))*(1-Math.exp(-dt*3.6));
-      const y=(h0>5?Math.atan2(-v.x,-v.z):yb)+this.tw*dt,h=Math.sqrt(Math.max(V1*V1-vy*vy,V1*V1*.3));b.setLinvel({x:-Math.sin(y)*h,y:vy+GR*dt,z:-Math.cos(y)*h},true);
-      const bank=Math.atan2(-rt.y,up.y),pitch=Math.asin(clamp(fw.y,-1,1)),fl=Math.hypot(fw.x,fw.z)||1,hx=-fw.z/fl,hz=fw.x/fl,bT=on?0:clamp(-Math.atan(this.tw*V/GR)*.62,-.7,.7),pT=Math.atan2(vy,h)*.9+(on?.05:.02),wr=clamp((bT-bank)*3.6,-2.4,2.4),wp=clamp((pT-pitch)*3,-1.4,1.4),wy=this.tw+clamp(D(y-yb)*3,-1.5,1.5),k=1-Math.exp(-dt*10),e=b.angvel(),X=fw.x*wr+hx*wp,Y=fw.y*wr+wy,Z=fw.z*wr+hz*wp;b.setAngvel({x:e.x+(X-e.x)*k,y:e.y+(Y-e.y)*k,z:e.z+(Z-e.z)*k},true);this.slip=0;return}
+    if(C&&!dead&&!this.deep&&up.y>.1&&(C.hov||!(this.jolt>0))&&(!on||C.up)){/* easy flying (fly.js): it says how fast to turn, to climb and to fly, and the machine does just that */
+      const h0=Math.hypot(v.x,v.z),yb=Math.atan2(-fw.x,-fw.z),V=clamp(sp,8,260),J=c.jet,V1=V+clamp((C.v-V)*.9,J?-34:-7,J?38:10)*dt,vy=v.y+clamp((C.c-v.y)*2.6,J?-55:-11,J?70:15)*dt,D=a=>Math.atan2(Math.sin(a),Math.cos(a));this.tw=(this.tw||0)+(C.w-(this.tw||0))*(1-Math.exp(-dt*(J?7:3.6)));
+      const y=(h0>5?Math.atan2(-v.x,-v.z):yb)+this.tw*dt,h=C.hov?Math.max(0,h0-dt*12):Math.sqrt(Math.max(V1*V1-vy*vy,V1*V1*.3));b.setLinvel({x:-Math.sin(y)*h,y:vy+GR*dt,z:-Math.cos(y)*h},true);
+      const bank=Math.atan2(-rt.y,up.y),pitch=Math.asin(clamp(fw.y,-1,1)),fl=Math.hypot(fw.x,fw.z)||1,hx=-fw.z/fl,hz=fw.x/fl,bT=on?0:J?clamp(-Math.atan(this.tw*V/GR)*.85,-1.25,1.25):clamp(-Math.atan(this.tw*V/GR)*.62,-.7,.7),pT=C.hov?.06:Math.atan2(vy,h)*.9+(on?.05:.02),wr=clamp((bT-bank)*(J?6:3.6),J?-5:-2.4,J?5:2.4),wp=clamp((pT-pitch)*3,-1.4,1.4),wy=this.tw+clamp(D(y-yb)*3,-1.5,1.5),k=1-Math.exp(-dt*10),e=b.angvel(),X=fw.x*wr+hx*wp,Y=fw.y*wr+wy,Z=fw.z*wr+hz*wp;b.setAngvel({x:e.x+(X-e.x)*k,y:e.y+(Y-e.y)*k,z:e.z+(Z-e.z)*k},true);this.slip=0;return}
     this.tw=0;
-    const A0=c.P/22,th=m*A0*this.fly*(this.nosOn?1.7:1),dr=m*A0/(c.v*c.v)*sp*(I.br&&!I.th?2.6:1);Fx+=fw.x*th-v.x*dr;Fy+=fw.y*th-v.y*dr;Fz+=fw.z*th-v.z*dr;if(on&&I.br&&!I.th&&vf<2){Fx-=fw.x*m*1.6;Fz-=fw.z*m*1.6}
+    const A0=c.P/(c.jet?140:22),th=m*A0*this.fly*(this.nosOn?1.7:1),dr=m*A0/(c.v*c.v)*sp*(I.br&&!I.th?2.6:1);Fx+=fw.x*th-v.x*dr;Fy+=fw.y*th-v.y*dr;Fz+=fw.z*th-v.z*dr;if(on&&I.br&&!I.th&&vf<2){Fx-=fw.x*m*1.6;Fz-=fw.z*m*1.6}
     /* wings */
     const au=dead?.25:smooth(15,27,sp)*(on&&!I.th&&(I.br||this.ez)?.2:1);Fy+=m*GR*au;const sl=2.6*au*m,px=v.x-fw.x*vf,py=v.y-fw.y*vf,pz=v.z-fw.z*vf;Fx-=px*sl;Fy-=(on?Math.min(py,0)*.5:py)*sl;Fz-=pz*sl;/* a turn trades direction, not speed */if(vf>8&&!on){const k=sl*(px*px+py*py+pz*pz)/vf*.86;Fx+=fw.x*k;Fy+=fw.y*k;Fz+=fw.z*k}const g_=m*GR*.55*fw.y*au;Fx-=fw.x*g_;Fz-=fw.z*g_;Fy-=fw.y*g_;
     if(this.deep){Fx-=v.x*m*2;Fz-=v.z*m*2;Fy-=v.y*m*2.4;Fy+=m*GR*.6}
@@ -139,7 +140,7 @@ export class Plane extends Vehicle{
     if(!dead&&up.y>-.2){
       const bank=Math.atan2(-rt.y,up.y),pitch=Math.asin(clamp(fw.y,-1,1)),fl=Math.hypot(fw.x,fw.z)||1,hx=-fw.z/fl,hz=fw.x/fl,ag=c.h||1;
       if(!on||sp>24&&(I.pi>.05||I.th&&sp>31)){let pT=I.pi*(I.pi>0?.62:.7);if(on||this.alt<16&&I.th&&I.pi>-.05)pT=Math.max(pT,.16);if(this.alt>620)pT=Math.min(pT,(700-this.alt)/250);if(sp<25)pT=Math.min(pT,-.4*(1-sp/25));if(!on&&this.alt<9&&I.pi>-.3)pT=Math.max(pT,I.br?-.03:.0);
-        const bT=clamp(I.st*1.08*ag,-1.25,1.25),wr=clamp((bT-bank)*3.4,-2.8,2.8)*ag,wp=clamp((pT-pitch)*2.6,-1.4,1.4),wy=-GR*Math.tan(clamp(bank,-1.2,1.2))/Math.max(sp,20)*2,k=1-Math.exp(-dt*9*ctl);
+        const bT=clamp(I.st*1.08*ag,-1.25,1.25),wr=clamp((bT-bank)*3.4,-2.8,2.8)*ag,wp=clamp((pT-pitch)*2.6,-1.4,1.4),wy=-GR*Math.tan(clamp(bank,-1.2,1.2))/Math.max(sp,20)*2*(c.jet?clamp(sp/40,1,4):1),k=1-Math.exp(-dt*9*ctl);
         const X=fw.x*wr+hx*wp,Y=fw.y*wr+wy,Z=fw.z*wr+hz*wp;b.setAngvel({x:e.x+(X-e.x)*k,y:e.y+(Y-e.y)*k,z:e.z+(Z-e.z)*k},true)}
       else if(on){const wy=-I.st*clamp(vf,-6,10)/10*1.3;Ty+=(wy-w.y)*this.I.y*7;Tx-=w.x*this.I.x*2;Tz-=w.z*this.I.z*2}}
     b.applyImpulse({x:Fx*dt,y:Fy*dt,z:Fz*dt},true);b.applyTorqueImpulse({x:Tx*dt,y:Ty*dt,z:Tz*dt},true);this.slip=0;

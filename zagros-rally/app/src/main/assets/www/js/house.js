@@ -83,7 +83,7 @@ export class House{
     if(k==='take'){const w=this.worth();if(!w)return;R.bt=Date.now();h.earn(w);h.sfx('coin');h.toast('داهاتی دوکانەکەت','+'+h.ku(w));h.save()}
     else if(k==='hire'){if(!(R.biz<HIRE.length)||!h.pay(HIRE[R.biz]))return h.sfx('no');const w=this.worth();if(w)h.earn(w);R.biz++;R.bt=Date.now();h.save();h.toast('کرێکارێکی نوێ دەستی پێ کرد','بڕۆ و داهاتەکە کۆبکەرەوە')}
     else if(k==='home'||k==='ward'||k==='hall')this.enter(k);
-    else if(k==='own'){const c=h.car();if(!c||!h.pay(c[1]))return h.sfx('no');R.car=c[0];h.save();h.toast('پیرۆزە! ئەمە سیارەی خۆتە','لە بەردەم ماڵ هەمیشە دەتوانیت بیهێنیت')}
+    else if(k==='own'){const c=h.car();if(!c||c[1]&&!h.pay(c[1]))return h.sfx('no');if(c[1]&&!h.S.own.includes(c[0]))h.S.own.push(c[0]);R.car=c[0];h.save();h.toast('پیرۆزە! ئەمە سیارەی خۆتە','لە بەردەم ماڵ هەمیشە دەتوانیت بیهێنیت')}
     else if(k==='bring')h.bring(R.car,...this.D.home);
     else if(k==='out')this.veil('',()=>this.leave());
     else if(k==='sleep')this.rest('lie',-3.95,.66,-1.85,PI,2.2,()=>this.veil('خەوت لێکەوت…',()=>{h.heal(1);h.morning();h.toast('بەیانیت باش','تەواو پشوویەکت دا')}));
@@ -118,6 +118,6 @@ export class House{
     this.call(dt);if(this.aim&&hyp(me.x-this.aim[1],me.z-this.aim[2])<(me.foot?6:16)){h.endNav(this.aim);this.aim=null}
     if(!me.foot||me.fly||me.y>h.ground(me.x,me.z)+2)return null;
     for(const k of['home','ward','hall']){const D=this.D[k];if(hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
-      const c=h.car(),L=[['h:home','بچۆ ژوورەوە']];if(this.R.car)L.push(['h:bring','سیارەکەم بهێنە']);if(c&&c[0]!==this.R.car)L.push(['h:own',h.cname(c[0])+' بکڕە · '+h.ku(c[1])]);return['ماڵی خۆت',L]}
+      const c=h.car(),L=[['h:home','بچۆ ژوورەوە']];if(this.R.car)L.push(['h:bring','سیارەکەم بهێنە']);if(c&&c[0]!==this.R.car)L.push(['h:own',h.cname(c[0])+(c[1]?' بکڕە · '+h.ku(c[1]):' لێرە دابنێ')]);return['ماڵی خۆت',L]}
     return null}
 }
