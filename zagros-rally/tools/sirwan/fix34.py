@@ -1,6 +1,6 @@
 # The owner of the game found houses missing opposite the mosque Salahaddin and asked for all of Sirwan to be looked over again. Every roof of the satellite picture that no house
 # covers was looked at by eye: the real houses among them are SEEN. On the paved alley opposite the mosque the picture (April 2025) still shows grass where the owner
-# knows houses: there the free plots get a house in line with their row (ROWS); how those look is a guess. Three houses were drawn much smaller than their roofs (WIDER).
+# knows houses: there the free plots get a house in line with their row (ROWS); how those look is a guess. Two houses were drawn much smaller than their roofs (WIDER).
 #   fix34.py <map folder>       after fix33.py, before housenos.py. Happens once (map.json city.fix34).
 import sys,json,math,copy,numpy as np,shapely
 W=sys.argv[1]+'/';rd=lambda f:json.load(open(W+f));M=rd('map.json');J=rd('places.json');H=rd('houses.json');C=M['city']
