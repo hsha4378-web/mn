@@ -3,8 +3,10 @@
 // The policemen have no weapons: they run after whoever does not stop, take hold of him and pull him to the ground. h: what main.js lends (see LAW there); the words and the fists are those of js/social.js.
 import * as T3 from './three.module.min.js';
 import {clamp} from './gfx.js';
+import {more} from './jokes.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const W={car:['سەیارەکەمت شکاند!','ئەوە چیت کرد؟ سەیارەکەم!','کوێر نیت؟ پارەی چاککردنەوەکەی دەدەیت!'],own:['ئەوە سەیارەی منە! چیت لێ کرد؟','وەرە پارەی چاککردنەوەکەی بدە!'],mine:['ببورە، هەڵەی من بوو. ئەمە پارەی زیانەکەت'],stop:['پۆلیس! ڕاوەستە!','ڕاوەستە! مەجووڵێ!'],talk:['سزاکەت بدە، یان لەگەڵمان وەرە','بۆچی ڕات کرد؟ سزاکەت بدە'],arr:['تۆ دەستگیر کرایت'],row:['تۆ بووی!','نا، تۆ بووی!','پارەکەم بدەرەوە!','بڕۆ لێرە!','بەس درۆ بکە!'],peace:['باشە، لەبەر خاتری تۆ','ڕاست دەکەیت، بەسە'],fail:['تۆ خۆت تێکەڵ مەکە!','قسەی تۆ نابیستم!'],bully:['بۆ سەیری من دەکەیت؟','هۆ! لێرە بڕۆ!','پارەت پێیە؟ بیهێنە!'],thief:['دز! دز! بیگرن!','جزدانەکەمی دزی! بیگرن!'],got:['باشە، باشە! بەرم بدە!'],take:['لەگەڵمان وەرە!'],warn:['ڕاوەستە! دەستگیرت دەکەم!','دوا جارە! ڕاوەستە!'],hands:['دەستت بەرز بکەرەوە!'],sur:['باشە، باشە! دێم لەگەڵت!','خۆم بەدەستەوە دەدەم!'],run:['ناتوانن بمگرن!','ڕاکەن!'],thx:['دەستت خۆش بێت!','زۆر سوپاس!']};
+more(W,{car:'hitcar',own:'hitown',mine:'mine',row:'row',peace:'peace',fail:'fail',bully:'bully',thief:'thief',got:'got',sur:'sur',run:'run'});
 export class Law{
   constructor(h){this.h=h;this.time=0;this.w=0;this.U=[];this.ac=null;this.ev=null;this.nx=rnd(80,130);this.lost=0;this.talk=null;this.pv=0;this.km=0;this.cool=0;this.bars_=new Map();this.el=document.getElementById('law')}
   get busy(){return!!(this.w||this.ac||this.ev&&this.ev.st)}
@@ -28,7 +30,9 @@ export class Law{
   over(f,how){if(f.bully){if(how==='away'||how==='ok'){this.trust(2);this.h.toast('ئارام مایتەوە','دەستپاکی +'+fa(2))}else if(how==='won'||how==='mid')this.h.toast('شەڕەکە تەواو بوو');return}
     if(how==='away'&&(f.car||f.hurt))this.crime(f.hurt?2:1,'لە ڕووداوەکە ڕات کرد');else if(how==='won')this.crime(1,'کەسێکت خستە زەوی');else if(how==='paid'&&f.car)this.trust(1)}
   /* ── wanted ── */
-  crime(n,why){const me=this.me;if(!me||me.dead)return;if(!this.city){this.h.fine(60*n);return}if(me.fly)return;const o=this.w;this.w=Math.min(3,this.w+n);this.lost=0;this.trust(-3*n);this.h.toast(why||'پۆلیس بەدواتەوەیە','پۆلیس بەدواتدا دێت');this.h.sfx('siren',.5);if(!o)this.ut=1.5;this.draw()}
+  crime(n,why){const me=this.me;if(!me||me.dead||this.off)return;if(!this.city){this.h.fine(60*n);return}if(me.fly)return;const o=this.w;this.w=Math.min(3,this.w+n);this.lost=0;this.trust(-3*n);this.h.toast(why||'پۆلیس بەدواتەوەیە','پۆلیس بەدواتدا دێت');this.h.sfx('siren',.5);if(!o)this.ut=1.5;this.draw()}
+  /* switched off on the page for trying things out: nothing the player does brings the police */
+  get off(){const S=this.h.S;return!!(S.test&&S.tst.cop===false)}
   get price(){return[0,80,180,350][this.w]}
   /* the player has struck a policeman: no more talking for a while */
   alarm(t){this.hos=Math.max(this.hos||0,this.time+t);this.giv=0;this.talk=null}
@@ -66,9 +70,9 @@ export class Law{
     else{const a=add(1,x,z,x+tx,z+tz),b=add(0,x-tx*3,z-tz*3,x,z);if(!a||!b){this.end();return false}E.th=a;E.vi=b;a.st='flee';a.t=999;h.town.join(a);b.act=()=>h.soc.stand(b,a.w.x,a.w.z,'wave',this.dt);h.soc.say(b,W.thief,5);h.toast('دزێک هەڵدێت!','بە پێ دوای بکەوە و بیگرە')}
     h.sfx('horn',.2);return true}
   /* on demand, from the page for trying things out */
-  try(k){const h=this.h,me=this.me;if(!me||!this.city)return;if(k==='cop'){this.crime(1,'تاقیکردنەوە');return}if(h.soc.f||this.ev||this.w){h.toast('سەرەتا ئەوەی ئێستا تەواو بکە');return}if(k==='bully'){const a=h.person(me.x+me.fx*7,me.z+me.fz*7,0,1);if(a)h.soc.begin(a,W.bully,{bully:1,need:20,next:7})}else if(!this.start(k))h.toast('لێرە شوێن نییە','کەمێک بڕۆ و دووبارە تاقی بکەرەوە')}
+  try(k){const h=this.h,me=this.me;if(!me||!this.city)return;if(k==='cop'){if(this.off){h.toast('پۆلیس داخراوە','لە تاقیکردنەوەکان بیکەرەوە');return}this.crime(1,'تاقیکردنەوە');return}if(h.soc.f||this.ev||this.w){h.toast('سەرەتا ئەوەی ئێستا تەواو بکە');return}if(k==='bully'){const a=h.person(me.x+me.fx*7,me.z+me.fz*7,0,1);if(a)h.soc.begin(a,W.bully,{bully:1,need:20,next:7})}else if(!this.start(k))h.toast('لێرە شوێن نییە','کەمێک بڕۆ و دووبارە تاقی بکەرەوە')}
   scuffle(a){const s=this.h.soc,E=this.ev,o=a.o,p=a.p;if(!E||!this.h.town.L.includes(o)){s.free(a);return null}if(E.st==='calm')return s.stand(a,this.me.x,this.me.z,'talk',this.dt);if(E.st==='held'){s.arms(a,false);return s.stand(a,o.w.x,o.w.z,'idle',this.dt)}
-    if(o.w.st==='foot'){const g=s.to(a,o.w.x,o.w.z,1.15);if(g)return g}s.arms(a,true);if(a.rk){if(a.b){a.b.t+=this.dt;s.blow(p,p.ik,a.b);if(!a.b.done&&a.b.t>.2){a.b.done=1;this.h.town.snd('hit',.2,a)}if(a.b.t>.45){a.b=null;a.nb=rnd(1.1,2.8);for(const k of p.ik)k.w=0}}else{s.arm(p,p.ik,.17,1.36,.3,1);s.arm(p,p.ik,-.17,1.32,.34,1);if((a.nb-=this.dt)<0){a.b={k:Math.random()<.6?'push':'fist',t:0,l:Math.random()<.4};if(Math.random()<.35)s.say(a,W.row,2.2)}}}return s.stand(a,o.w.x,o.w.z,'arms',this.dt)}
+    if(o.w.st==='foot'){const g=s.to(a,o.w.x,o.w.z,1.15);if(g)return g}s.arms(a,true);if(a.rk){if(a.b){a.b.t+=this.dt;s.blow(p,p.ik,a.b);if(!a.b.done&&a.b.t>.2){a.b.done=1;this.h.town.snd('hit',.2,a)}if(a.b.t>.45){a.b=null;a.nb=rnd(1.1,2.8);for(const k of p.ik)k.w=0}}else{s.arm(p,p.ik,.17,1.36,.3,1);s.arm(p,p.ik,-.17,1.32,.34,1);if((a.nb-=this.dt)<0){a.b={k:Math.random()<.6?'push':'fist',t:0,l:Math.random()<.4};if(Math.random()<.5)s.say(a,W.row,2.2)}}}return s.stand(a,o.w.x,o.w.z,'arms',this.dt)}
   /* the police take somebody along */
   fetch(a,u){const E=this.ev,s=this.h.soc;if(!E){return null}const L=E.k==='thief'?[E.th]:E.L.slice(0,2),gone=q=>!q||q.tk||!this.h.town.L.includes(q);let q=L[a.sd>0?0:L.length-1];if(gone(q)){E.done=1;return null}if(a.q!==q){a.q=q;a.got=0}
     if(q.res){const d=hyp(q.w.x-a.w.x,q.w.z-a.w.z);if(q.w.st==='down'||d<1.4)this.yield(q);else if(this.seize(a,q.w,d))this.yield(q)}const g=s.to(a,q.w.x,q.w.z,.9,true);if(g&&!a.got)return g;if(!a.got){a.got=1;s.arms(q,false);q.act=()=>s.to(q,u.t.x+u.t.hz*(u.t.hw+.5)*a.sd,u.t.z-u.t.hx*(u.t.hw+.5)*a.sd,.6)||(E.done=1,null)}if(E.done)return s.stand(a,q.w.x,q.w.z,'idle',this.dt);return s.to(a,q.w.x,q.w.z,1.1)}

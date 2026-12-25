@@ -1,9 +1,11 @@
 // Boxing: the player's fists. A tap strikes; taps in a row make a series (left straight, right straight, hook, uppercut), the other button holds the guard up.
 // Nobody dies of it: whoever has had enough goes down, stays there a while and gets up again. There are no weapons in the game.
 // h: what main.js lends (see FGT there); the arms themselves are moved by js/social.js.
+import {more} from './jokes.js';
 import {clamp} from './gfx.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot,$=i=>document.getElementById(i);
 const W={ouch:['ئای!','بەسە!','چی دەکەیت؟'],back:['ئەوە بۆ تۆ!','وەرە!','ئێستا پیشانت دەدەم!'],cop:['ڕاوەستە! لە پۆلیس دەدەیت؟','دەستگیر کرایت!']};
+more(W,{ouch:'ouch',back:'back'});
 /* t = length, hit = the moment it lands, v = how hard, up = height it goes to */
 const PUNCH=[{k:'jab',t:.34,hit:.13,v:.8},{k:'cross',t:.4,hit:.16,v:1.1},{k:'hook',t:.46,hit:.2,v:1.4},{k:'upper',t:.5,hit:.22,v:1.7}];
 export class Fight{
