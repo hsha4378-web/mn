@@ -1,6 +1,6 @@
 // Draws the map: terrain at several levels of detail, roads, towns, forests, rivers and lakes around the player.
 import {TRADE} from './boards.js';
-import {T,U,patch,loadSky,clamp,lerp,smooth,hash,noise2} from './gfx.js';
+import {A2C,T,U,patch,loadSky,clamp,lerp,smooth,hash,noise2} from './gfx.js';
 import {Build} from './cars.js';
 import {makeMap} from './map.js';
 import {BUILT,loadMats,ARR} from './mats.js';
@@ -273,7 +273,7 @@ export class World{
     const m=std({roughness:.95,side:T.DoubleSide,map:LEAF.map,alphaTest:.4,envMapIntensity:.8},{key:'grass3',vhead:'attribute float aH;attribute vec4 iC;varying float vH;varying vec3 vC;\n',vpos:`vH=aH;vC=iC.rgb;transformed.y*=.62;{float ka=iC.a>9.?iC.a-10.:iC.a,Rg=iC.a>9.?64.:25.;transformed*=smoothstep(Rg,Rg*.72,distance(instanceMatrix[3].xz,cameraPosition.xz));vec4 r=ka<.5?vec4(${R('grass')}):ka<1.5?vec4(${R('mix')}):ka<2.5?vec4(${R('dry')}):vec4(${R('flower')});vMapUv=mix(r.xy,r.zw,uv);float ph=instanceMatrix[3].x*.4+instanceMatrix[3].z*.3;transformed.x+=(sin(uTime*2.2+ph)+.4*sin(uTime*5.1+ph*3.))*.06*aH;transformed.z+=cos(uTime*1.7+ph)*.05*aH;}`,head:'varying float vH;varying vec3 vC;',
      color:'{vec3 t=diffuseColor.rgb;float l=dot(t,vec3(.3,.6,.1)),fl=clamp(smoothstep(1.05,1.5,t.r/max(t.g,.002))+smoothstep(.55,.85,t.b/max(t.g,.002)),0.,1.);diffuseColor.rgb=mix(vC*(.62+1.95*sqrt(l))*mix(.85,1.3,vH),t*1.35,fl);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),uSnow*vH*.8);}',spec:'material.specularColor*=.3;material.specularF90=.05;',normal:'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'});
     /* a dense ring near by and a wide one of bigger clumps behind it; both shrink away towards their edge */
-    const G=this.gr=new T.Group();this.rings=[[N,1.15,1,0],[44,3.1,1.75,10]].map(([n,st,sz,off])=>{const q=g.clone(),e=new T.InstancedMesh(q,m,n*n),c=new T.InstancedBufferAttribute(new Float32Array(n*n*4),4);q.setAttribute('iC',c);e.frustumCulled=false;e.receiveShadow=!off;e.castShadow=false;G.add(e);return{n,st,sz,off,e,c,k:new Int32Array(n*n*2).fill(1e9)}});this.sc.add(G)}
+    A2C.add(m);const G=this.gr=new T.Group();this.rings=[[N,1.15,1,0],[44,3.1,1.75,10]].map(([n,st,sz,off])=>{const q=g.clone(),e=new T.InstancedMesh(q,m,n*n),c=new T.InstancedBufferAttribute(new Float32Array(n*n*4),4);q.setAttribute('iC',c);e.frustumCulled=false;e.receiveShadow=!off;e.castShadow=false;G.add(e);return{n,st,sz,off,e,c,k:new Int32Array(n*n*2).fill(1e9)}});this.sc.add(G)}
   grassMap(){const c=document.createElement('canvas');c.width=512;c.height=464;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(this.img,0,0,512,464);this.sd=k.getImageData(0,0,512,464).data}
   greenAt(x,z){const g=this.gn,F=this.fd,M=this.meta;if(!g)return -1;if(F&&(x<g.b[0]||x>g.b[2]||z<g.b[1]||z>g.b[3])){const n=Math.sqrt(F.length),i=Math.floor((x-M.x0)/(M.W*M.C)*n),j=Math.floor((z-M.z0)/(M.H*M.C)*n);return i<0||j<0||i>=n||j>=n?-1:Math.max(0,((F[j*n+i]>>4)/15-.1)*.8)}const i=Math.floor((x-g.b[0])/(g.b[2]-g.b[0])*g.w),j=Math.floor((z-g.b[1])/(g.b[3]-g.b[1])*g.h);return i<0||j<0||i>=g.w||j>=g.h?-1:g.d[(j*g.w+i)*4]/255}
   grassUp(){if(this.gr.visible)for(const r of this.rings)this.tufts(r)}

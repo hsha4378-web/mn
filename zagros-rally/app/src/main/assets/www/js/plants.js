@@ -1,6 +1,6 @@
 // Trees, bushes and stones. Each kind is grown once from a few numbers: branches with real bark, leaves cut from a picture. Near ones are
 // drawn whole, those further off with fewer leaves, and far away a photograph of the tree stands in for it.
-import {T,U,patch,clamp,lerp,noise2} from './gfx.js';
+import {T,U,A2C,patch,clamp,lerp,noise2} from './gfx.js';
 import {ARR} from './mats.js';
 /* places in the picture of leaves, see tools/plants.py */
 export const LEAFR={ash:[0,.5,.25,1],round:[.25,.5,.5,1],oak:[.5,.5,.75,1],pine:[.75,.5,1,1],grass:[0,.25,.25,.5],dry:[0,0,.25,.25],flower:[.25,.25,.5,.5],mix:[.25,0,.5,.25],cyp:[.5,0,.75,.5],ole:[.75,0,1,.5]};
@@ -111,7 +111,7 @@ const QG=new T.PlaneGeometry(1,1).translate(0,.5,0);
 export async function loadPlants(g){if(LEAF.map)return;const gl=g.r.getContext();let x;
   if(gl.getExtension('WEBGL_compressed_texture_astc')&&!window.NOASTC){const a=await(await fetch('mat/plant.bin')).arrayBuffer(),n=new DataView(a).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,n)));const M=h.levels.map(([w,he,o,l])=>({data:new Uint8Array(a,4+n+o,l),width:w,height:he}));x=new T.CompressedTexture(M,M[0].width,M[0].height,T.RGBA_ASTC_6x6_Format);x.minFilter=T.LinearMipmapLinearFilter}
   else{const b=await createImageBitmap(await(await fetch('mat/plant.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});x=new T.Texture(b);x.flipY=false;x.generateMipmaps=true;x.minFilter=T.LinearMipmapLinearFilter}
-  x.magFilter=T.LinearFilter;x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;x.needsUpdate=true;LEAF.map=x;LEAF.needsUpdate=true}
+  x.magFilter=T.LinearFilter;x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;x.needsUpdate=true;LEAF.map=x;A2C.add(LEAF);LEAF.needsUpdate=true}
 
 const NEAR=170,MID=1100,V3=new T.Vector3(),Q=new T.Quaternion(),S3=new T.Vector3(),M4=new T.Matrix4(),UP=new T.Vector3(0,1,0);
 export class Plants{
