@@ -264,10 +264,12 @@ public class MainActivity extends Activity {
                 if (in == null) throw new IOException("no file");
                 String v = update.install(in, key());
                 done = true;
+                refused.clear(); // one that needed this one first may come now
                 text = "یارییەکە نوێ کرایەوە بۆ وەشانی " + v;
             } catch (Update.Refused e) {
                 log.add("E 0 update refused: " + e.why + "\n");
-                text = "base".equals(e.why) ? "ئەم فایلە بۆ وەشانێکی تری ئەپەکەیە"
+                text = "prev".equals(e.why) ? "سەرەتا نوێکردنەوەکەی پێش ئەمە دابنێ، پاشان ئەمە"
+                        : "base".equals(e.why) ? "ئەم فایلە بۆ وەشانێکی تری ئەپەکەیە"
                         : "room".equals(e.why) ? "شوێنی بەتاڵ لە مۆبایلەکەدا نییە" : "ئەمە فایلی نوێکردنەوەی دروست نییە";
             } catch (Exception e) {
                 log.add("E 0 update " + e + "\n");

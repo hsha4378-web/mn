@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Makes an update file for the game: every file of the game that differs from the ones in a finished APK, signed with the key of that APK.
-  update.py <base.apk> <version> <out.zip> [keystore]
+  update.py <base.apk> <version> <out.zip> [keystore] [--since <the update before.zip>]
+With --since the zip holds only what the update before did not have already; the phone takes the rest from there.
 Refuses when something outside the game's own files (assets/www) has to change: that needs a new APK. The app side is Update.java."""
 import sys,os,re,zipfile,hashlib,subprocess,tempfile
+since=None
+if '--since' in sys.argv:i=sys.argv.index('--since');since=sys.argv[i+1];del sys.argv[i:i+2]
 apk,ver,out=sys.argv[1:4];ks=sys.argv[4] if len(sys.argv)>4 else os.path.expanduser('~/.android/debug.keystore')
 here=os.path.dirname(os.path.abspath(__file__));www=os.path.join(here,'../app/src/main/assets/www');sdk=os.environ.get('ANDROID_HOME','/opt/asdk');bt=sorted(os.listdir(sdk+'/build-tools'))[-1]
 run=lambda *a,**k:subprocess.run(a,check=True,capture_output=True,**k).stdout
@@ -18,11 +21,16 @@ for d,_,fs in os.walk(www):
 files.sort()
 if not files:sys.exit('nothing has changed')
 text=(f'version {ver}\nbase {base}\n'+''.join(f'file {hashlib.sha256(b).hexdigest()} {len(b)} {n}\n' for n,b in files)).encode()
+have=set()
+if since:
+    head=zipfile.ZipFile(since).read('update.txt').decode();assert f'\nbase {base}\n' in head,'the update before is for another APK'
+    have={tuple(l.split(' ')[1::2]) for l in head.split('\n') if l.startswith('file ')}
+new=[(n,b) for n,b in files if (hashlib.sha256(b).hexdigest(),n) not in have]
 with tempfile.TemporaryDirectory() as t:
     q=lambda n:os.path.join(t,n);open(q('t'),'wb').write(text)
     run('keytool','-importkeystore','-srckeystore',ks,'-srcstorepass','android','-destkeystore',q('k'),'-deststoretype','PKCS12','-deststorepass','android')
     open(q('p'),'wb').write(run('openssl','pkcs12','-in',q('k'),'-nodes','-nocerts','-passin','pass:android'));sig=run('openssl','dgst','-sha256','-sign',q('p'),q('t'))
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     z.writestr('update.txt',text);z.writestr('update.sig',sig)
-    for n,b in files:z.writestr('www/'+n,b)
-print(ver,'for APK',base,':',len(files),'files',round(os.path.getsize(out)/1e6,2),'MB',[n for n,_ in files])
+    for n,b in new:z.writestr('www/'+n,b)
+print(ver,'for APK',base,':',len(new),'of',len(files),'files',round(os.path.getsize(out)/1e6,2),'MB',[n for n,_ in new])
