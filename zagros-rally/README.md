@@ -40,6 +40,7 @@
 - Only Sirwan (7.0.0): the map of all Kurdistan and the weapons are gone; boxing with a guard stays (`js/fight.js`). Feet that stand still while they are down, steps as long as the speed asks for (`legs()` in `js/people.js`); a phone, calls and shopkeepers who remember the player (`js/phone.js`); plots that reached into roads cut back by `tools/sirwan/fix20.py`.
 - Bus, parcels, ambulance (7.1.0): `js/jobs.js`; the cars ahead make room for the siren. On foot the player runs only while the stick is pushed out over its edge, and can jump again. When a phone is slow, small things are left out of the shadow pictures (`slim()` in `js/gfx.js`).
 - Fishing, horse riding, football, the 24-hour market, keepers in the shops and full mornings in the bazaar (7.2.0): `js/play.js`, kind `mart` in `js/spots.js`, `tools/sirwan/fix21.py`.
+- New lobby and pages with parts (7.3.0): settings, test mode and jobs have their tabs at the right (`data-t`/`data-p`, `parts()` in `js/main.js`); the buttons in the car can be moved too (`js/touch.js`); `people/face.webp` holds the 12 portraits.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
