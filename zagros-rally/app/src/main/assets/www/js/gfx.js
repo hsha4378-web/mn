@@ -85,7 +85,7 @@ const CLOUDS=`if(uNight<.5){float n=texture2D(tN,vWp.xz*.00085+uTime*vec2(.0052,
 	#endif`);if(a===b)console.warn('fog chunk');T.ShaderChunk[k]=b}
 /* leaves and grass: where the picture is drawn with several samples a pixel, their edges are smooth instead of cut */
 export const A2C=new Set();
-export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',out='',vhead='',vpos='',key}){
+export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spec='',ao='',out='',vhead='',vpos='',key}){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
@@ -93,13 +93,13 @@ export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spe
     s.fragmentShader='#define CLD\nfloat gCl=1.;uniform float uCloud;uniform vec3 uSunC,uSunD;varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+CLOUDS+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis+'\nif(uBz>0.)totalEmissiveRadiance+=gBz*diffuseColor.rgb*bzl(vWp,inverseTransformDirection(normal,viewMatrix).y);\n')
-      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+ao).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey=()=>key;return m;
 }
 
 /* ── sky ── */
-const SKYF=`varying vec3 vD;uniform sampler2D tN;uniform vec3 uTop,uMid,uHor,uFog,uSunC,uSunD,uCl;uniform float uCloud,uTime,uNight,uSunS,uEnv,uSk,uSkR,uWet;uniform sampler2D tSky;
+const SKYF=`varying vec3 vD;uniform sampler2D tN;uniform vec3 uTop,uMid,uHor,uFog,uSunC,uSunD,uCl;uniform float uCloud,uTime,uNight,uSunS,uEnv,uSk,uSkR,uWet,uSnow;uniform sampler2D tSky;
 float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
  vec3 c=mix(uHor,uMid,smoothstep(0.,.22,y));c=mix(c,uTop,smoothstep(.12,.75,y));
@@ -115,8 +115,8 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
  float disc=smoothstep(.9992,.9996,sd);if(uNight>.8)disc=smoothstep(.99965,.9998,sd)*.6;
  c+=uSunC*disc*mix(14.,3.,uEnv)*uSunS;
  c=mix(uFog,c,smoothstep(-.015,.07,d.y));
- if(uEnv>.5&&d.y<0.)c=mix(uFog*.55,uFog*.25,smoothstep(0.,-.4,d.y));
- if(uEnv>.5){float g=dot(c,vec3(.3,.5,.2));c=mix(vec3(g),c,.42)*1.25;}
+ if(uEnv>.5){float g=dot(c,vec3(.3,.5,.2));c=mix(vec3(g),c,.36)*1.25;}
+ /* sunlit earth and walls throw warm light back into the shade */if(uEnv>.5&&d.y<0.){float g=dot(uFog,vec3(.3,.5,.2)),k=(1.-uNight)*(1.-uWet*.7)*(1.-uSnow);c=mix(uFog*.55,mix(uFog*.45,g*vec3(.74,.61,.45),k),smoothstep(0.,-.25,d.y));}
  gl_FragColor=vec4(c,1.);}`;
 const skyMat=env=>new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:{...U,uEnv:{value:env}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKYF});
 

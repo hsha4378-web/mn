@@ -24,16 +24,17 @@ mat3 frame(vec3 N,vec3 p,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 s=dFdx(uv),t=dFd
 `;
 /* vertex: aU metres along the face, aC tint and layer, aX kind, dirt, seed, use the colour of the instance */
 export const BUILT=patch(new T.MeshStandardMaterial({roughness:.9,metalness:0,envMapIntensity:1}),{key:'built',
- vhead:`attribute vec2 aU;attribute vec4 aC,aX;varying vec2 vU;flat varying vec4 vC,vX;varying float vHt;
+ vhead:`attribute vec2 aU;attribute vec4 aC,aX,aO;varying vec2 vU;flat varying vec4 vC,vX;varying float vHt,vAo;
 #ifdef USE_INSTANCING
 attribute vec4 iC;
 #endif
 `,
- vpos:`vU=aU;vC=aC;vX=aX;vHt=aU.y;
+ vpos:`vU=aU;vC=aC;vX=aX;vHt=aU.y;vAo=aO.x;
 #ifdef USE_INSTANCING
 if(aX.w>.5){vC.rgb=aX.w>.75?iC.rgb:iC.rgb*(.55+.45*aC.rgb);}vX.z=fract(aX.z+iC.a);
+/* 13: the lamp of a pole, a few are broken; 14: the switch box that only some poles have; 15: a street light */if(aX.x>.049){vec4 w0=modelMatrix*instanceMatrix[3];float q=fract(w0.x*.137+w0.z*.0917);if(aX.x<.053)vX.x=q<.92?.0510:0.;else if(aX.x<.057){vX.x=0.;if(q>.42)transformed=vec3(0.,2.,0.);}}
 #endif`,
- head:ARR+`uniform sampler2D tS,tBd;uniform vec3 uTop,uMid,uHor;varying vec2 vU;flat varying vec4 vC,vX;varying float vHt;vec3 gN;float gR,gM,gE;mat3 gF;vec3 gEm;
+ head:ARR+`uniform sampler2D tS,tBd;uniform vec3 uTop,uMid,uHor;varying vec2 vU;flat varying vec4 vC,vX;varying float vHt,vAo;vec3 gN;float gR,gM,gE;mat3 gF;vec3 gEm;
 float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  color:`{int L=int(vC.a*255.+.5),K=int(vX.x*255.+.5);vec4 lp=uL[L];vec3 wn=normalize(vOn);float ds=length(cameraPosition-vWp);gEm=vec3(0.);gM=lp.z;gN=vec3(0.,0.,1.);gE=1.;
  vec3 Nv=normalize(vNormal);
@@ -41,7 +42,7 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  Nv*=gl_FrontFacing?1.:-1.;
 #endif
  gF=frame(Nv,-vViewPosition,vU);
- if(K==0||K==5||K==6){vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb,q=texture(tB,vec3(uv,float(L))).rgb;vec3 tint=vC.rgb*vC.rgb*2.;
+ if(K==0||K==5||K==6){/* dirt sits in the corners */float cav=smoothstep(.12,.75,vAo);vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb,q=texture(tB,vec3(uv,float(L))).rgb;vec3 tint=vC.rgb*vC.rgb*2.;
   float a=texture2D(tN,vWp.xz*.031+vWp.y*.043).r,b=texture2D(tN,(vWp.xz+vWp.yy)*.21).g;bool wl=K==0&&abs(wn.y)<.4&&(L==2||L==3||L==7);/* the picture's own big stains come back every three metres: take them out, keep the grain */if(wl){vec3 lo=textureLod(tA,vec3(uv,float(L)),log2(float(textureSize(tA,0).x))-3.).rgb;c*=mix(vec3(1.),uM[L]/max(lo,vec3(.03)),.85);}c*=tint*(wl?.95+.13*a+.05*b:.80+.27*a+.13*b);float nw=wl&&vX.y>.23?smoothstep(48.,14.,ds):0.,fall=0.;vec2 wq=vec2(vU.x+vX.z*37.,vU.y);
   float d=vX.y;if(d>0.){vec3 dust=vec3(.30,.235,.165);vec3 wN=normalize(inverseTransformDirection(vNormal,viewMatrix));if(abs(wN.y)<.5){/* splashes from the ground, streaks from the top */float s=smoothstep(.95,.05,vHt+(b-.5)*.9+(a-.5)*.5)*.62,t=texture2D(tN,vec2(vU.x*.31,vU.y*.035+vX.z*7.)).g;c=mix(c,c*vec3(.55,.5,.43)+dust*.12,s*d);c*=1.-(wl?.20:.42)*d*smoothstep(.52,.86,t)*(.45+.55*a);
    if(nw>0.){/* years on a plastered wall: thin runs of rain, a mended place, hairline cracks, and near the ground a piece that fell off the blocks */
@@ -50,7 +51,8 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
     float cr=abs(texture2D(tN,wq*.17+.31).g-.5)+(n3-.5)*.006;c*=1.-.45*nw*smoothstep(.0026,.0,cr)*smoothstep(.56,.68,n2)*smoothstep(26.,9.,ds);
     fall=(L==7?nw:0.)*step(.66,h1(vX.z*77.+1.))*smoothstep(.0,.02,n2+(n3-.5)*.16-.56-.34*smoothstep(.15,1.6,vHt)-(1.-d)*.10);
     if(fall>0.){vec2 bu=vU*uL[4].x;vec3 bc=texture(tA,vec3(bu,4.)).rgb*(.80+.4*n3);float rim=smoothstep(.0,.035,n2+(n3-.5)*.16-.56-.34*smoothstep(.15,1.6,vHt)-(1.-d)*.10);c=mix(c,bc*mix(.38,1.,rim),fall);q=mix(q,texture(tB,vec3(bu,4.)).rgb,fall);}}}else c=mix(c,dust*(.75+.5*b),d*.62*smoothstep(.28,.72,a*.6+b*.45));}
-  gR=clamp(q.b*lp.y,.05,1.);gN=vec3((q.rg*2.-1.)*lp.w*smoothstep(95.,18.,ds),1.);if(K==5){gM=.85;gR*=.62;}if(K==6){gR=.35;}
+  c*=1.-.42*cav;
+  gR=clamp(q.b*lp.y+.25*cav,.05,1.);gN=vec3((q.rg*2.-1.)*lp.w*smoothstep(95.,18.,ds),1.);if(K==5){gM=.85;gR*=.62;}if(K==6){gR=.35;}
   float up=smoothstep(.5,.8,normalize(inverseTransformDirection(vNormal,viewMatrix)).y);c=mix(c,vec3(.8,.84,.9),uSnow*up*.92);c*=1.-.28*uWet*(1.-.4*gM);gR=mix(gR,gR*mix(.62,.35,up),uWet);diffuseColor.rgb=c;}
  else if(K==9||K==12){/* a pavement: vU.x metres along the street, vU.y from the kerb to the wall */vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb,q=texture(tB,vec3(uv,float(L))).rgb;bool fr=K==12;float W=fr?99.:vX.y*5.,nr=smoothstep(60.,12.,ds);bool sl=L==8;
   float a=texture2D(tN,vWp.xz*.031).r,b=texture2D(tN,vWp.xz*.21).g,f=texture2D(tN,vWp.xz*1.3).b,m=texture2D(tN,vWp.xz*.083+.37).g;c*=vC.rgb*vC.rgb*2.;c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.02,1.,.95),.45);
@@ -72,6 +74,7 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
    vec3 sc=mix(uHor,mix(uMid,uTop,smoothstep(.2,.8,up)),smoothstep(.0,.3,up));float cu=smoothstep(.50,.72,texture2D(tN,R.xz/(max(up,.05)+.35)*.16+vec2(uTime*.0006,0.)).r);sc=mix(sc,uHor*1.1+uSunC*.06,cu*.55);vec3 bl=(uHor*.30+uSunC*.05)*(.6+.6*h1(floor(az*9.+s)*1.7));sc=mix(bl,sc,smoothstep(sk-.012,sk+.012,up));
    float sm=.10+.20*smoothstep(.5,.8,texture2D(tN,vU*.8+vX.z*3.).b);vec2 ed=.5-abs(vU-.5);float gd=clamp(smoothstep(.10,.0,min(ed.x,ed.y))*.35+sm*.35,0.,.5);c=mix(c,vec3(.33,.30,.25),gd*.55);gEm+=sc*clamp(fr*1.3+.05,0.,.9)*(1.-.5*gd)*(1.-.35*uSnow);}
   diffuseColor.rgb=c;gR=.09;gM=0.;float on=step(.46,h1(s+9.));gEm+=mix(vec3(1.,.72,.40),vec3(.80,.90,1.),step(.72,h1(s+4.)))*(f>.5?cl*fold*.95:vec3(.34))*on*smoothstep(.35,.9,uNight)*1.5;}
+ else if(K==13||K==15){diffuseColor.rgb=vC.rgb*vC.rgb;gR=.25;gEm=vec3(1.,.84,.60)*13.*smoothstep(.35,.9,uNight);}
  else if(K==2){diffuseColor.rgb=vec3(.86);gR=.3;gEm=vC.rgb*vC.rgb*9.*smoothstep(.35,.9,uNight);}
  else if(K==3){/* writing and pictures: names of places are drawn while the game runs, the boards of the bazaar are painted beforehand */vec4 t=vC.g>.5?texture2D(tBd,vU):texture2D(tS,vU);diffuseColor.rgb=t.rgb*(1.-.2*uWet);gR=.42;gBz=.25;gEm=t.rgb*(.03+.35*vC.b*(1.-.6*uNight)+.62*vC.r*smoothstep(.35,.9,uNight));}
  else if(K==4){/* inside a shop */vec2 uv=vU*lp.x;vec3 c=texture(tA,vec3(uv,float(L))).rgb;vec3 tint=vC.rgb*vC.rgb*2.;c*=tint;diffuseColor.rgb=c;gR=.8;gE=.55;gBz=.12;gEm=c*vec3(1.,.93,.80)*(.12+.24*smoothstep(.35,.9,uNight));}
@@ -80,5 +83,6 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  }`,
  rough:'roughnessFactor=gR;metalnessFactor=gM;',
  normal:'normal=normalize(gF*gN);',
- emis:'totalEmissiveRadiance+=gEm;'});
+ emis:'totalEmissiveRadiance+=gEm;',
+ ao:'{float k=1.-vAo;k*=k*.3+.7;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*k;reflectedLight.directDiffuse*=.45+.55*k;}'});
 export const BUILT2=BUILT;

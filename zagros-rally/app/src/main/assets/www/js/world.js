@@ -4,6 +4,7 @@ import {A2C,T,U,patch,loadSky,clamp,lerp,smooth,hash,noise2} from './gfx.js';
 import {Build} from './cars.js';
 import {makeMap} from './map.js';
 import {BUILT,loadMats,ARR} from './mats.js';
+import {KIT,loadKit} from './kit.js';
 import {Props} from './props.js';
 import {Plants,loadPlants,LEAF,LEAFR} from './plants.js';
 import {Signs} from './signs.js';
@@ -43,6 +44,7 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
   c*=mix(vec3(1.),clamp(A,.25,2.4),nk);gRg=mix(.95,clamp(nA.b*1.05,.5,1.),nk);gD=vec3((nA.rg*2.-1.)*nk*smoothstep(80.,14.,ds),lA>19.5?1.:0.);}
  /* ploughed soil lies in ridges with clods on them */
  float cl=clamp(1.-gG,0.,1.)*(1.-gR)*(1.-gv);if(fw>0.&&ds<130.){float w=(b-.5)*1.4,ph=dot(p.xz,vec2(.86,.5))*7.4+w,rd=.5+.5*sin(ph),k=fw*cl*smoothstep(130.,50.,ds);gH+=.085*rd*k;c*=mix(1.,.66+.44*rd+.34*(e2-.5),k);}
+ /* the pictures from the sky have a violet cast on bare earth */c.g=max(c.g,(c.r+c.b)*.485);c.b=min(c.b,mix(c.g*.80,c.b,gR));
  /* spring flowers in drifts: poppies, camomile, mustard; far off only their tint */
  float fz=clamp(gG,0.,1.)*(1.-gR)*(1.-gv)*smoothstep(.45,.62,uGreen)*(1.-uSnow);if(fz>.05&&ds<260.){float dr=texture2D(tN,p.xz*.0091+.3).g,dy=texture2D(tN,p.zx*.0077+.6).g;float kr=smoothstep(.6,.78,dr)*fz,ky=smoothstep(.58,.76,dy)*fz;
   float nf=smoothstep(46.,20.,ds);vec2 q=p.xz*2.3,id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(419.2,371.9))))*43758.5453);vec2 o=q-id-(.2+.6*h.xy);float R=length(o),pt=smoothstep(.115,.075,R)*nf;
@@ -182,6 +184,8 @@ const STREAM=std({roughness:.9,metalness:0,side:T.DoubleSide,envMapIntensity:1.0
 const METAL=std({roughness:.42,metalness:.75,color:0xaeb4ba},{key:'metal',vhead:'attribute vec3 aC;varying vec3 vC;\n',vpos:'vC=aC;',head:'varying vec3 vC;',
  color:'{float n=texture2D(tN,vWp.xz*.4+vWp.y).g;diffuseColor.rgb=abs(vC)*(.75+.4*n);if(uSnow>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),smoothstep(.7,.95,normalize(vOn).y)*.9);}',
  rough:'metalnessFactor=vC.x<0.?0.:.75;roughnessFactor=vC.x<0.?.85:.42;'});
+/* poles and lamps change their shape with the distance of their tile: from Blender near by, the plain ones far away */
+const POLES=(m,k,g,mt,d)=>{if(!m)return;const K=KIT[k],l=!K||d>170?2:d>14?1:0;if(m.userData.l===l)return;m.userData.l=l;m.geometry=l>1?g:K[l];m.material=l>1?mt:BUILT};
 const LAMPM=std({color:0x3c4249,roughness:.5,metalness:.6},{key:'lamp',emis:'if(vOp.y>7.62&&vOp.y<7.83&&vOp.x>1.35&&normalize(vOn).y<-.4)totalEmissiveRadiance+=vec3(1.,.74,.42)*14.*step(.8,uNight);'});
 const lampG=(()=>{const b=new Build();b.geo(new T.CylinderGeometry(.07,.12,7.8,8).translate(0,3.9,0),0);b.box(2.2,.07,.07,1,7.78,0,0,0,0,.04);b.box(.75,.1,.28,1.85,7.78,0,0);b.box(.4,.5,.4,0,.25,0,0);return b.done()})();
 METAL.side=T.DoubleSide;
@@ -191,7 +195,7 @@ const poleC=(()=>{const b=new Build(),cy=(r0,r1,h,y,x=0,z=0,n=10)=>b.geo(new T.C
   b.box(1.5,.07,.07,0,8.14,.085,0);b.box(.03,.62,.03,.28,7.86,.085,0,0,0,-.72);b.box(.03,.62,.03,-.28,7.86,.085,0,0,0,.72);for(const x of[-.66,-.24,.24,.66]){cy(.014,.014,.1,8.22,x,.085,5);cy(.032,.052,.075,8.29,x,.085,8);cy(.045,.032,.06,8.355,x,.085,8)}
   b.geo(new T.CylinderGeometry(.026,.03,1.5,7).rotateZ(1.25).translate(-.7,7.36,0),0);b.box(.6,.06,.22,-1.66,7.63,0,0,0,0,-.1);b.box(.2,.09,.16,-1.42,7.67,0,0,0,0,-.1);for(const y of[7.05,7.2])b.box(.16,.05,.16,0,y,0,0);
   b.box(.36,.52,.2,0,2.36,-.23,0);b.box(.3,.02,.24,0,2.63,-.24,0);b.box(.045,4.9,.045,.05,5.05,-.125,0);return b.done()})(),
- POLEC=std({roughness:.5,metalness:.55,color:0xffffff},{key:'polec',vhead:'varying float vQ;\n',vpos:'vQ=.2;\n#ifdef USE_INSTANCING\nvQ=fract(instanceMatrix[3].x*.137+instanceMatrix[3].z*.0917);\n#endif\nif(position.z<-.1&&position.y>1.8&&position.x>-.4&&vQ>.42)transformed=vec3(0.,2.,0.);',head:'varying float vQ;',
+ POLEC=std({roughness:.5,metalness:.55,color:0xffffff},{key:'polec',vhead:'varying float vQ;\n',vpos:'vQ=.2;\n#ifdef USE_INSTANCING\nvec4 w0=modelMatrix*instanceMatrix[3];vQ=fract(w0.x*.137+w0.z*.0917);\n#endif\nif(position.z<-.1&&position.y>1.8&&position.x>-.4&&vQ>.42)transformed=vec3(0.,2.,0.);',head:'varying float vQ;',
   color:'float pA=0.;{float n=texture2D(tN,vec2(vOp.x*1.7+vOp.z*1.3,vOp.y*.23+vQ)).g,m=texture2D(tN,vec2(vOp.y*.9,vQ*7.+vOp.x)).b;vec3 c=vec3(.33,.345,.35)*(.8+.4*n);float ru=smoothstep(.60,.72,n+.25*m*step(vOp.y,3.6)-.08);c=mix(c,vec3(.20,.085,.035),ru*.8);pA=ru;if(vOp.y<1.02+.1*m){c=vec3(.022);pA=1.;}if(vOp.y<.22&&abs(vOp.x)+abs(vOp.z)>.2){c=vec3(.36,.345,.31)*(.7+.5*n);pA=1.;}if(vOp.y>8.245&&vOp.y<8.4&&abs(vOp.x)>.1){c=vec3(.19,.075,.035);pA=1.;}if(vOp.z<-.1&&vOp.x>-.4&&vOp.y>2.05&&vOp.y<2.7){c=vec3(.42,.44,.42)*(.75+.4*n);pA=1.;}if(vOp.x<-1.2){c=vec3(.42,.43,.44);}diffuseColor.rgb=c;}',
   rough:'metalnessFactor*=1.-pA;roughnessFactor=mix(roughnessFactor,.75,pA);',emis:'if(vQ<.92&&vOp.x<-1.4&&normalize(vOn).y<-.6)totalEmissiveRadiance+=vec3(1.,.86,.64)*13.*step(.5,uNight);'});
 /* real mountains beyond the edge of a full-size map, drawn close to the eye at a small scale so that they never leave the view */
@@ -222,7 +226,7 @@ export class World{
     this.wk=[];try{const url=URL.createObjectURL(new Blob([src+';let M;onmessage=e=>{const d=e.data;if(d.D){M=makeMap(d.D);return}const r=d.t===2?M.near2(d.x,d.z,'+TS+'):d.t?M.tile(d.x,d.z,'+TS+'):M.chunk(d.x,d.z,d.s,32);r.key=d.key;const L=[];for(const o of[r,r.b,r.r,r.w,r.l,r.tr,r.c0,r.d0,r.f0,r.n0])if(o)for(const k in o)if(ArrayBuffer.isView(o[k])&&o[k].length)L.push(o[k].buffer);postMessage(r,L)}'],{type:'text/javascript'}));
       for(let i=0,n=(navigator.hardwareConcurrency||4)>5?3:2;i<n;i++){const w=new Worker(url);w.n=0;w.onmessage=e=>{w.n--;this.inbox.push(e.data)};w.onerror=e=>{this.wke=String(e&&e.message||'error');this.wk=[];this.pend.clear()};w.postMessage({D:D0});this.wk.push(w)}}catch(e){this.wke=String(e);this.wk=[]}
     for(const l of this.m.lakes){const v=a=>a.map(([x,z])=>new T.Vector2(x-l.b[0],z-l.b[1])),s=v(l.r),hs=l.i.map(v),f=T.ShapeUtils.triangulateShape(s,hs),all=[...s,...hs.flat()],g=new T.BufferGeometry(),p=[],n=[];for(const q of all){p.push(q.x,0,q.y);n.push(0,1,0)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));const ix=[];for(const[a,b,c]of f){const A=all[a],B=all[b],C_=all[c],cr=(B.x-A.x)*(C_.y-A.y)-(B.y-A.y)*(C_.x-A.x);cr>0?ix.push(a,c,b):ix.push(a,b,c)}g.setIndex(ix);const e=new T.Mesh(g,WATER);e.position.set(l.b[0],l.h,l.b[1]);this.sc.add(e);this.lk.push(e)}
-    if(far)this.mountains(far,meta.city.farR);if(!this.props){await Promise.all([loadMats(this.g),loadPlants(this.g),loadSky()]);this.props=new Props(this.sc);this.props.f=this.pf||1;this.plants=new Plants(this.g,this.sc);if(this.pd)[this.plants.d0,this.plants.d1]=this.pd;this.grassInit()}this.grassMap();say(1);
+    if(far)this.mountains(far,meta.city.farR);if(!this.props){await Promise.all([loadMats(this.g),loadKit(),loadPlants(this.g),loadSky()]);this.props=new Props(this.sc);this.props.f=this.pf||1;this.plants=new Plants(this.g,this.sc);if(this.pd)[this.plants.d0,this.plants.d1]=this.pd;this.grassInit()}this.grassMap();say(1);
   }
   /* the light of the street lamps, painted from above as their tiles come in; 2.25 m to the dot */
   lampMap(){const c=this.meta.city;if(!c){U.uLmR.value.set(0,0,0,0);this.lp=null;return}const W=1024,H=1280,s=2.25,x0=-1152,z0=-1400;let lo=1e9;for(let z=z0+40;z<z0+H*s;z+=90)for(let x=x0+40;x<x0+W*s;x+=90)lo=Math.min(lo,this.m.base(x,z));lo=Math.floor(lo)-2;const d=new Uint8Array(W*H*2),t=new T.DataTexture(d,W,H,T.RGFormat);t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;this.lp={W,H,s,x0,z0,lo,d,t,k:new Set(),dirty:true,at:0};U.uLm.value=t;U.uLmR.value.set(x0,z0,1/(W*s),1/(H*s));U.uLi.value.y=lo}
@@ -289,7 +293,7 @@ export class World{
       for(const q of this.nodes.values())q.m.visible=false;for(const q of this.show)q.m.visible=true;for(const[k,q]of this.nodes)if(this.f-q.f>500&&q.s<4096){this.root.remove(q.m);q.m.geometry.dispose();this.nodes.delete(k)}
       this.want.sort((a,b)=>a[0]-b[0]);for(const[,o]of this.want.slice(0,all?99:8))this.ask(o)}
     if(all||this.f%8===2){const R=this.R,c=Math.ceil(R/TS),tx=Math.floor(x/TS),tz=Math.floor(z/TS),L=[];for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const X=(tx+i+.5)*TS,Z=(tz+j+.5)*TS,d=Math.hypot(X-x,Z-z);if(d<R+90)L.push([Math.min(d,Math.hypot(X-this.ax,Z-this.az)),tx+i,tz+j,d])}L.sort((a,b)=>a[0]-b[0]);this.left=this.near=0;for(const[,a,b,d]of L){const key='t'+a+'_'+b;if(!this.tiles.has(key)){this.left++;if(d<430)this.near++;this.ask({t:1,key,x:a,z:b})}}
-      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}if(o.wire)o.wire.visible=d<430;if(o.nm)o.nm.visible=d<this.dr+240;for(const e of o.det)e.m.visible=Math.min(Math.hypot(e.x-x,e.z-z),Math.hypot(e.x-this.ex,e.z-this.ez))<this.dr;if(this.city)this.homes(o,x,z)}if(this.city&&this.props)this.props.update(x,z,this.tiles)}
+      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+420){this.drop(k,o);continue}if(o.wire)o.wire.visible=d<430;{const e=Math.hypot(Math.max(o.r.X-x,0,x-o.r.X-TS),Math.max(o.r.Z-z,0,z-o.r.Z-TS));POLES(o.lm,'lamp',lampG,LAMPM,e);if(this.city)POLES(o.pm,'pole',poleC,POLEC,e)}if(o.nm)o.nm.visible=d<this.dr+240;for(const e of o.det)e.m.visible=Math.min(Math.hypot(e.x-x,e.z-z),Math.hypot(e.x-this.ex,e.z-this.ez))<this.dr;if(this.city)this.homes(o,x,z)}if(this.city&&this.props)this.props.update(x,z,this.tiles)}
     {const L=this.lp;if(L&&L.dirty&&U.uNight.value>.35&&(all||this.f-L.at>24)){L.dirty=false;L.at=this.f;L.t.needsUpdate=true}}
     this.plants.update(this.tiles,TS);if(this.f%2===0||all)for(let i=0;i<(all?40:1);i++)this.grassUp();
   }
