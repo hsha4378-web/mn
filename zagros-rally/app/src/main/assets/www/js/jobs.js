@@ -29,8 +29,8 @@ export class Duty{
   kerb(s,p){const m=this.h.map(),dx=s[1]-p[1],dz=s[2]-p[2];let b=null;for(const[a,c]of[[0,0],[16,0],[-16,0],[0,16],[0,-16]]){const n=m.nearestRoad(s[1]+a,s[2]+c),i=n.i;let tx=m.TX[i],tz=m.TZ[i];if(tx*dx+tz*dz<0){if(n.e.one)continue;tx=-tx;tz=-tz}const X=m.R[i*4],Z=m.R[i*4+1],q=hyp(X-s[1],Z-s[2])-n.e.k*2;if(n.e.np||b&&b.q<=q)continue;b={q,x:X-tz*n.e.hw,z:Z+tx*n.e.hw,tx,tz,w:m.walk(n.e)}}if(!b){const n=m.nearestRoad(s[1],s[2]),i=n.i;b={x:s[1],z:s[2],tx:m.TX[i],tz:m.TZ[i],w:1}}b.n=s[0];return b}
   /* on to the next place */
   next(first){const W=this.W,h=this.h;W.t0=W.t;if(W.id==='bus'){const S=W.L[W.i];W.st='go';this.aim([S.n,S.x,S.z]);h.toast('وێستگەی '+fa(W.i+1)+'/'+fa(W.L.length),S.n+' · '+fa(W.n)+' نەفەر')}
-    else if(W.id==='post'){const g=W.L[W.i];W.st='go';this.aim(['ماڵی '+fa(W.i+1),g[0],g[1]]);h.toast('کارتۆنی '+fa(W.i+1)+'/'+fa(W.L.length),first?'ببە بۆ ماڵەکە':'بڕۆ بۆ ماڵی دواتر')}
-    else{W.st='go';this.aim(['نەخۆشەکە',W.g[0],W.g[1]]);h.toast('بانگەواز بۆ ئەمبولانس','نەخۆشێک چاوەڕێتە، زوو بگەرێ')}W.max=(W.max||0)+(h.left()||400)/8+(W.id==='amb'?25:40)}
+    else if(W.id==='post'){const g=W.L[W.i];W.st='go';const o=h.who(...g);this.aim([o||'ماڵی '+fa(W.i+1),g[0],g[1]]);h.toast('کارتۆنی '+fa(W.i+1)+'/'+fa(W.L.length),o?'بۆ '+o:first?'ببە بۆ ماڵەکە':'بڕۆ بۆ ماڵی دواتر')}
+    else{W.st='go';const o=h.who(...W.g);this.aim([o||'نەخۆشەکە',W.g[0],W.g[1]]);h.toast(o?o+' ئەمبولانسیان دەوێت':'بانگەواز بۆ ئەمبولانس','نەخۆشێک چاوەڕێتە، زوو بگەرێ')}W.max=(W.max||0)+(h.left()||400)/8+(W.id==='amb'?25:40)}
   /* clears away whoever and whatever belongs to it */
   over(){const W=this.W,h=this.h;if(!W)return;this.W=null;if(W.D)h.endNav(W.D);for(const a of W.A)if(h.town.L.includes(a)){a.keep=0;h.soc.free(a);h.town.join(a)}if(W.box){drop(W.box);this.rest()}if(W.lamp)W.lamp=null}
   quit(){const W=this.W,h=this.h;if(!W)return;const id=W.id,st=W.st,o=W.old;this.over();if(st==='to')return h.toast('وازت لێ هێنا','');h.cr.finish(id,.1,0,{who:JOB[id].n,left:1});if(o)this.end_={id,old:o}}

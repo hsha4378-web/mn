@@ -16,14 +16,14 @@ export class Phone{
   ago(k,m){return Date.now()-(this.D.at[k]||0)>m*MIN}
   wait(k,m){return'دوای '+fa(Math.max(1,Math.ceil(m-(Date.now()-this.D.at[k])/MIN)))+' خولەک'}
   /* people one has worked well for stay in the list */
-  clients(){const L=[],C=this.h.S.career;for(const[k,who,q]of C&&C.log||[])if(who&&who.length<26&&k!=='help'&&q>=.8&&!L.includes(who)&&L.length<4)L.push(who);return L}
+  clients(){const L=[],C=this.h.S.career;for(const[k,who,q]of C&&C.log||[])if(who&&who.length<48&&k!=='help'&&q>=.8&&!L.includes(who)&&L.length<4)L.push(who);return L}
   /* ── the list ── */
   html(){const D=this.D,ku=this.h.ku,row=([n,c,s],B)=>`<div><i style="background:${c}">${n[0]}</i><p><b>${n}</b><span>${s}</span></p>${B.map(([k,t,x])=>`<button data-k="${k}" class="${x||''}">${t}</button>`).join('')}</div>`,w=(k,m,b)=>this.ago(k,m)?[b]:[['',this.wait(k,m),'off']];
     return row(WHO.mum,w('mum',12,['mum','پەیوەندی']))+row(D.debt?[WHO.azad[0],WHO.azad[1],'قەرزت لایە: '+ku(D.debt)]:WHO.azad,D.debt?[['back','بیدەرەوە · '+ku(D.debt)]]:w('azad',20,['lend','قەرز · '+ku(100)]))
       +row(WHO.taxi,[['t:home','ماڵەوە · '+ku(20)],['t:shop','دوکانەکەم · '+ku(20)]])+row(WHO.fix,[['fix','چاککردنەوە · '+ku(60)]])+row(WHO.work,w('work',4,['work','کار هەیە؟']))
       +this.clients().map(n=>row([n,'#7a5cc0','پێشتر کارت بۆ کردووە'],w('cl',6,['cl','پەیوەندی']))).join('')}
-  open(){this.l.innerHTML=this.html()}
-  do(k){const h=this.h,D=this.D,now=Date.now();if(!k)return h.sfx('no');const done=(a,b)=>{h.save();h.back();h.toast(a,b)};
+  open(){this.l.innerHTML=this.html()+this.h.doors.html();this.h.doors.fill(this.l)}
+  do(k){const h=this.h,D=this.D,now=Date.now();if(!k)return h.sfx('no');if(k.startsWith('hn:'))return h.door(k.slice(3,5),+k.slice(6));const done=(a,b)=>{h.save();h.back();h.toast(a,b)};
     if(k==='mum'){D.at.mum=now;h.meal(1);h.home();done('دایکم: وەرەوە، نانت بۆ دادەنێم','ژەمێکی خواردن لە ماڵەوە')}
     else if(k==='lend'){D.at.azad=now;D.debt=100;D.due=now+10*MIN;h.earn(100);h.sfx('coin');done('ئازاد: قابیلی نییە برام','قەرز +'+h.ku(100))}
     else if(k==='back'){if(!h.pay(D.debt))return h.sfx('no');D.debt=0;D.late=0;h.trust(2);h.sfx('buy');done('ئازاد: دەستت خۆش بێت','قەرزەکەت دایەوە')}
