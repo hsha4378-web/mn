@@ -53,7 +53,6 @@ public class MainActivity extends Activity {
     private static final int PICK = 7;
     private static final int WHERE = 8;
     private static final int FILM = 9;
-    private static final int HEAR = 10;
     private final Log log = new Log();
     private final Place place = new Place();
     private final Media media = new Media();
@@ -373,13 +372,11 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] names, int[] given) {
         super.onRequestPermissionsResult(code, names, given);
         if (code == WHERE) place.answered();
-        if (code == HEAR) media.ask(); // without the sound when it was not allowed
     }
 
     /** Pictures and films of the game (js/media.js). Both land in the phone's gallery, folder "Drive Kurdistan". */
     private final class Media implements Recorder.Ear {
-        private int side = 1080, rate = 14_000_000;
-        private boolean asked;
+        private int side = 1080, rate = 14_000_000, hz;
         private boolean asking;
 
         /** 0 not on this phone, 1 pictures, 3 pictures and films. */
@@ -427,16 +424,14 @@ public class MainActivity extends Activity {
 
         /** Starts a film: Android asks the player each time whether the screen may be filmed. */
         @JavascriptInterface
-        public void film(int shortSide, int bits) {
+        public void film(int shortSide, int bits, int soundRate) {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT < 29 || asking || Recorder.now != null) return;
                 asking = true;
                 side = Math.max(480, Math.min(1440, shortSide));
                 rate = Math.max(2_000_000, Math.min(40_000_000, bits));
-                if (!asked && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    asked = true;
-                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, HEAR);
-                } else ask();
+                hz = soundRate;
+                ask();
             });
         }
 
@@ -463,10 +458,24 @@ public class MainActivity extends Activity {
             }
             Recorder.ear = this;
             try {
-                Recorder.start(MainActivity.this, result, data, side, rate, checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+                Recorder.start(MainActivity.this, result, data, side, rate, hz);
             } catch (RuntimeException e) {
                 rec("err", null, "start " + e);
             }
+        }
+
+        /** The clock of the film, in microseconds. */
+        @JavascriptInterface
+        public double clock() {
+            return System.nanoTime() / 1000.0;
+        }
+
+        /** A piece of the game's own sound: when it was heard, 16 bit samples of two channels in base64. */
+        @JavascriptInterface
+        public void sound(double at, String pcm) {
+            if (Build.VERSION.SDK_INT < 29) return;
+            Recorder r = Recorder.now;
+            if (r != null) r.sound((long) at, android.util.Base64.decode(pcm, android.util.Base64.DEFAULT));
         }
 
         @JavascriptInterface

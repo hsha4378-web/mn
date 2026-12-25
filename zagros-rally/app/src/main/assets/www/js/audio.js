@@ -39,6 +39,14 @@ export function engine(o){ // {rpm 0..1, load, v 0..1, skid, nos, rain, on}
 /* the horn sounds for as long as it is pressed; p = pitch */
 let HN=null;export function horn(on,p=1){if(!x||x.state!=='running'&&on)return;if(!on){if(HN){const t=x.currentTime;HN.g.gain.cancelScheduledValues(t);HN.g.gain.setTargetAtTime(0,t,.025);for(const o of HN.o)o.stop(t+.25);HN=null}return}if(HN)return;const g=x.createGain(),b=x.createBiquadFilter(),t=x.currentTime;b.type='lowpass';b.frequency.value=2100*Math.sqrt(p);b.Q.value=.7;g.gain.value=0;g.gain.setTargetAtTime(.17,t,.012);b.connect(g);g.connect(A.fx);const o=[415,331,p<.7?247:0].filter(f=>f).map(f=>{const q=x.createOscillator();q.type='sawtooth';q.frequency.setValueAtTime(f*p*.97,t);q.frequency.exponentialRampToValueAtTime(f*p,t+.05);const w=x.createGain();w.gain.value=.5;q.connect(w);w.connect(b);q.start(t);return q});HN={g,o}}
 export function apply(){if(!x)return;set(A.out.gain,snd.on?.9:0);set(A.mu.gain,snd.music?.34:0)}
+/* the finished sound, for a film: f(milliseconds on the clock of performance.now(), Int16 of two channels) */
+let tap_=null,mod_=null;
+export const rate=()=>{init();return x?x.sampleRate:0};
+export async function tap(f){if(!x||tap_)return;const me=tap_={};try{await(mod_=mod_||x.audioWorklet.addModule('js/tap.js'))}catch(e){mod_=tap_=null;throw e}if(tap_!==me)return;
+  const n=me.n=new AudioWorkletNode(x,'tap',{numberOfInputs:1,numberOfOutputs:1,channelCount:2,channelCountMode:'explicit'});
+  n.port.onmessage=e=>{const s=x.getOutputTimestamp?x.getOutputTimestamp():null,p=s&&s.performanceTime>0?s.performanceTime+(e.data.t-s.contextTime)*1000:performance.now()+(e.data.t-x.currentTime)*1000;f(p,new Uint8Array(e.data.b))};
+  A.out.connect(n);n.connect(x.destination)}
+export function untap(){const n=tap_&&tap_.n;tap_=null;if(!n)return;n.port.onmessage=null;n.port.postMessage(0);try{A.out.disconnect(n)}catch(e){}n.disconnect()}
 export function pause(p){if(x)p?x.suspend().catch(()=>{}):x.resume().catch(()=>{})}
 function env(g,t,v,l,a=.004){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+l)}
 function osc(f,t,l,v,ty='sine',f2,to=A.fx,cut){const o=x.createOscillator(),g=x.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+l);env(g,t,v,l);if(cut){const b=x.createBiquadFilter();b.type='lowpass';b.Q.value=6;b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(cut*.25,t+l);o.connect(b);b.connect(g)}else o.connect(g);g.connect(to);o.start(t);o.stop(t+l+.02)}

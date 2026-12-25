@@ -9,15 +9,10 @@ import android.app.Service;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
-import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioPlaybackCaptureConfiguration;
-import android.media.AudioRecord;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
@@ -42,10 +37,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Films the game while it is played: the finished picture of the screen goes straight into the phone's own video chip, so the game itself has
- * nothing more to draw. With it goes the sound of the game alone, never the microphone. The film lands in the gallery, folder "Drive Kurdistan".
+ * nothing more to draw. The sound comes piece by piece from the game itself; the microphone is never used. The film lands in the gallery, folder "Drive Kurdistan".
  * It runs only while the game is in front: leaving the game ends and saves the film, so nothing else is ever filmed.
  */
 @android.annotation.TargetApi(29)
@@ -58,7 +55,7 @@ public class Recorder extends Service {
     static Ear ear;
     static Recorder now;
     private static final String CODE = "code", DATA = "data", SHORT = "short", RATE = "rate", SOUND = "sound";
-    private static final int FPS = 30, HZ = 44100;
+    private static final int FPS = 30;
     /** A little below the 4 GB an MP4 file may have. */
     private static final long FULL = 3_800_000_000L;
 
@@ -70,7 +67,10 @@ public class Recorder extends Service {
     private MediaMuxer muxer;
     private ParcelFileDescriptor out;
     private Uri film;
-    private Thread videoThread, audioThread;
+    private Thread videoThread;
+    private volatile Thread audioThread;
+    private int hz;
+    private final LinkedBlockingQueue<Piece> pieces = new LinkedBlockingQueue<>(100);
     private volatile boolean ending, begun;
     private volatile String fault;
 
@@ -96,9 +96,9 @@ public class Recorder extends Service {
         }
     }
 
-    static void start(Activity a, int code, Intent data, int shortSide, int rate, boolean sound) {
+    static void start(Activity a, int code, Intent data, int shortSide, int rate, int hz) {
         a.startForegroundService(new Intent(a, Recorder.class).putExtra(CODE, code).putExtra(DATA, data)
-                .putExtra(SHORT, shortSide).putExtra(RATE, rate).putExtra(SOUND, sound));
+                .putExtra(SHORT, shortSide).putExtra(RATE, rate).putExtra(SOUND, hz));
     }
 
     @Override
@@ -123,7 +123,8 @@ public class Recorder extends Service {
             now = this;
             Intent data = i.getParcelableExtra(DATA);
             projection = getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra(CODE, 0), data);
-            begin(i.getIntExtra(SHORT, 1080), i.getIntExtra(RATE, 14_000_000), i.getBooleanExtra(SOUND, true));
+            hz = i.getIntExtra(SOUND, 0);
+            begin(i.getIntExtra(SHORT, 1080), i.getIntExtra(RATE, 14_000_000));
             begun = true;
             tell("on", null, "");
         } catch (Exception e) {
@@ -149,7 +150,7 @@ public class Recorder extends Service {
         return new Point(Math.max(p.x, p.y), Math.min(p.x, p.y)); // the game always lies on its side
     }
 
-    private void begin(int shortSide, int rate, boolean sound) throws IOException {
+    private void begin(int shortSide, int rate) throws IOException {
         Point s = screen();
         video = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
         MediaCodecInfo.VideoCapabilities can = video.getCodecInfo().getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).getVideoCapabilities();
@@ -183,8 +184,7 @@ public class Recorder extends Service {
         if (out == null) throw new IOException("no stream");
         muxer = new MediaMuxer(out.getFileDescriptor(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
 
-        AudioRecord ears = sound ? ears() : null;
-        audioWanted = ears != null;
+        audioWanted = hz >= 8000 && hz <= 96000;
 
         projection.registerCallback(new MediaProjection.Callback() {
             @Override
@@ -196,28 +196,25 @@ public class Recorder extends Service {
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null);
         videoThread = new Thread(this::filming, "film");
         videoThread.start();
-        if (ears != null) {
-            audioThread = new Thread(() -> hearing(ears), "film-sound");
+        if (audioWanted) {
+            audioThread = new Thread(this::hearing, "film-sound");
             audioThread.start();
         }
     }
 
-    /** The sound the game itself plays; null when the player did not allow it. */
-    private AudioRecord ears() {
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return null;
-        try {
-            AudioFormat a = new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(HZ).setChannelMask(AudioFormat.CHANNEL_IN_STEREO).build();
-            int min = AudioRecord.getMinBufferSize(HZ, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-            AudioRecord r = new AudioRecord.Builder().setAudioFormat(a).setBufferSizeInBytes(Math.max(min * 2, 65536))
-                    .setAudioPlaybackCaptureConfig(new AudioPlaybackCaptureConfiguration.Builder(projection).addMatchingUid(getApplicationInfo().uid)
-                            .addMatchingUsage(AudioAttributes.USAGE_MEDIA).addMatchingUsage(AudioAttributes.USAGE_GAME)
-                            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN).build()).build();
-            if (r.getState() == AudioRecord.STATE_INITIALIZED) return r;
-            r.release();
-        } catch (RuntimeException e) {
-            tell("log", null, "film sound " + e);
+    private static final class Piece {
+        final long at;
+        final byte[] pcm;
+
+        Piece(long at, byte[] pcm) {
+            this.at = at;
+            this.pcm = pcm;
         }
-        return null;
+    }
+
+    /** A piece of the sound the game has made (js/audio.js tap). */
+    void sound(long at, byte[] pcm) {
+        if (audioThread != null && !ending) pieces.offer(new Piece(at, pcm)); // a full queue: the chip is stuck, silence takes the place
     }
 
     /** Takes the finished pictures from the video chip. */
@@ -251,53 +248,85 @@ public class Recorder extends Service {
         }
     }
 
-    private void hearing(AudioRecord ears) {
+    /** The sound chip, and how much it has been given. */
+    private final class Mouth {
+        final MediaCodec chip;
+        final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+        final long from = System.nanoTime() / 1000;
+        long frames;
+
+        Mouth(MediaCodec chip) {
+            this.chip = chip;
+        }
+
+        /** The time of the next sample on the clock of the pictures. */
+        long at() {
+            return from + frames * 1_000_000L / hz;
+        }
+
+        void feed(byte[] pcm, int length) {
+            for (int o = 0; o < length && !ending; ) {
+                int n = chip.dequeueInputBuffer(20_000);
+                if (n >= 0) {
+                    ByteBuffer b = chip.getInputBuffer(n);
+                    int k = b == null ? 0 : Math.min(Math.min(4096, b.capacity() & ~3), length - o);
+                    if (k > 0) b.put(pcm, o, k);
+                    chip.queueInputBuffer(n, 0, k, at(), 0);
+                    frames += k / 4;
+                    o += k;
+                }
+                drain();
+            }
+        }
+
+        void silence(long us) {
+            byte[] none = new byte[4096];
+            for (long left = us * hz / 1_000_000L * 4; left > 0 && !ending; left -= none.length) feed(none, (int) Math.min(left, none.length));
+        }
+
+        void drain() {
+            int n;
+            while ((n = chip.dequeueOutputBuffer(info, 0)) != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                if (n == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    synchronized (lock) {
+                        audioFormat = chip.getOutputFormat();
+                        open();
+                    }
+                } else if (n >= 0) {
+                    ByteBuffer b = chip.getOutputBuffer(n);
+                    if (b != null && info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) write(false, b, info);
+                    chip.releaseOutputBuffer(n, false);
+                }
+            }
+        }
+    }
+
+    private void hearing() {
         MediaCodec a = null;
         try {
             a = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
-            MediaFormat f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, HZ, 2);
+            MediaFormat f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, hz, 2);
             f.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
-            f.setInteger(MediaFormat.KEY_BIT_RATE, 160_000);
+            f.setInteger(MediaFormat.KEY_BIT_RATE, 192_000);
             f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16384);
             a.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
             a.start();
-            ears.startRecording();
-            byte[] pcm = new byte[4096];
-            MediaCodec.BufferInfo i = new MediaCodec.BufferInfo();
-            long from = -1, frames = 0;
+            Mouth m = new Mouth(a);
+            m.silence(100_000); // the chip names its format only once it has something to do, and the file waits for that
             while (!ending) {
-                int got = ears.read(pcm, 0, pcm.length);
-                if (got < 0) throw new IllegalStateException("read " + got);
-                if (got == 0) continue;
-                // the clock of the pictures; counted by samples, and set again when the two have come apart
-                long real = System.nanoTime() / 1000 - got / 4 * 1_000_000L / HZ, at = from + frames * 1_000_000L / HZ;
-                if (from < 0 || Math.abs(real - at) > 150_000) {
-                    from = from < 0 ? real : Math.max(real, at);
-                    frames = 0;
-                    at = from;
+                Piece p = pieces.poll(100, TimeUnit.MILLISECONDS);
+                if (p == null) { // the game is paused and makes no sound
+                    m.drain();
+                    long behind = System.nanoTime() / 1000 - 1_000_000 - m.at();
+                    if (behind > 0) m.silence(behind);
+                    continue;
                 }
-                frames += got / 4;
-                int n = a.dequeueInputBuffer(20_000);
-                if (n >= 0) {
-                    ByteBuffer b = a.getInputBuffer(n);
-                    if (b == null) continue;
-                    b.clear();
-                    b.put(pcm, 0, got);
-                    a.queueInputBuffer(n, 0, got, at, 0);
-                }
-                while ((n = a.dequeueOutputBuffer(i, 0)) != MediaCodec.INFO_TRY_AGAIN_LATER) {
-                    if (n == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        synchronized (lock) {
-                            audioFormat = a.getOutputFormat();
-                            open();
-                        }
-                    } else if (n >= 0) {
-                        ByteBuffer b = a.getOutputBuffer(n);
-                        if (b != null && i.size > 0 && (i.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) write(false, b, i);
-                        a.releaseOutputBuffer(n, false);
-                    }
-                }
+                long gap = p.at - m.at();
+                if (gap > 80_000) m.silence(gap);
+                if (gap > -80_000) m.feed(p.pcm, p.pcm.length & ~3);
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (IOException | RuntimeException e) {
             tell("log", null, "film sound " + e);
         } finally {
@@ -311,12 +340,7 @@ public class Recorder extends Service {
                     }
                 }
             }
-            try {
-                ears.release();
-                if (a != null) a.release();
-            } catch (RuntimeException ignored) {
-                // it was not running
-            }
+            if (a != null) quietly(a::release);
         }
     }
 

@@ -6,11 +6,9 @@
     <!-- the button "my location": asked for only when the player touches it, see MainActivity.Place -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- filming the game, see Recorder: the picture of the screen and the game's own sound; Android calls the second one "microphone", which stays off -->
+    <!-- filming the game, see Recorder: the picture of the screen ; the sound comes from the game itself, there is no microphone -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
