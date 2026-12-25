@@ -30,7 +30,7 @@ export class Career{
   /* a job is over. k: trade, q: quality 0..1, base: full pay, o: {who, id, left, parts: [[label, 0..1]]} */
   finish(k,q,base,o={}){const C=this.C,h=this.h;q=clamp(q,0,1);const t0=C.trust,pay=Math.round(this.fee(k,base)*share(q)/5)*5;C.trust=clamp(t0+(q*100-t0)*.16-(o.left?6:0),0,100);C.n[k]=(C.n[k]||0)+1;C.q[k]=C.n[k]===1?q:C.q[k]*.7+q*.3;
     if(o.id&&q<.8)C.ban[o.id]=Date.now()+(q<.3?40:q<.5?25:10)*MIN;if(pay)h.earn(pay);C.log.unshift([k,o.who||'',+q.toFixed(2),pay]);C.log.length=Math.min(C.log.length,10);if(!o.left)this.xp(k,Math.round(8+32*q));
-    if(q>=.8)this.count(k==='farm'?'plough':k,1);if(q>=.95)this.count('good',1);h.sfx(q>=.8?'check':q>=.5?'coin':'no');this.show(k,q,pay,t0,o);h.save();return pay}
+    if(q>=.8)this.count(k==='farm'?'plough':k,1);if(q>=.95)this.count('good',1);h.sfx(q>=.8?'check':q>=.5?'coin':'no');this.show(k,q,pay,t0,o);h.done(o.who,o.left?0:q);h.save();return pay}
   show(k,q,pay,t0,o){const s=pick(SAY.find(s=>q>=s[0])[1]),d=Math.round(this.trust)-Math.round(t0),c=q>=.8?'#2fbf62':q>=.5?'#ffc21a':'#ff5a4a';/* one thin line under the top edge; a tap on it shows the rest */this.rep_.className='';this.rep_.innerHTML=`<div class="mi"><b style="color:${c}">${fa(q*100)}٪</b><em>${pay?'+'+this.h.ku(pay):'پارەی نەدا'}</em>${d?`<span>دەستپاکی <b style="color:${d>0?'#2fbf62':'#ff5a4a'}">${d>0?'+':'−'}${fa(Math.abs(d))}</b></span>`:''}</div><div class="mo">${(o.parts||[]).map(([n,v])=>`<p><span>${n}</span><i><u style="width:${clamp(v,0,1)*100}%"></u></i><span>${fa(clamp(v,0,1)*100)}٪</span></p>`).join('')}<footer>${o.who||TRADE[k]}: «${s}»</footer></div>`;this.rep_.hidden=false;document.body.classList.add('rp');this.hd=3.5}
   hide(){this.rep_.hidden=true;document.body.classList.remove('rp');this.hd=0}
   /* said no before anything was begun: only a small loss */
@@ -46,8 +46,12 @@ export class Career{
   /* ── what people ask for ── */
   call(me){const h=this.h,r=Math.random();let D=null;if(this.trust<40)return;
     if(r<.45){let n=0,g=null;h.cars(me,450,(x,z,yaw)=>{const d=hyp(x-me.x,z-me.z);if(d>110&&Math.random()<1/++n)g=[x,z,yaw]});if(g){const s=Math.sin(g[2]),c=Math.cos(g[2]);D={k:'tyre',x:g[0]+c*1.7-s*1.1,z:g[1]-s*1.7-c*1.1,cx:g[0],cz:g[1],n:'کەسێک تایەی سیارەکەی تەقیوە',b:130,m:5}}}
-    if(!D){let n=0,g=null;h.gates(me,450,(x,z)=>{const d=hyp(x-me.x,z-me.z);if(d>110){const w=h.w(x,z);if(Math.random()<w/(n+=w))g=[x,z]}});if(!g)return;const k=pick(['milk','egg','milk','egg','gran']),a=k==='milk'?12:k==='egg'?10:24,w=k==='milk'?'لیتر شیر':k==='egg'?'هێلکە':'کیلۆ هەنار',p=h.road(...g),q=Math.atan2(p[0]-g[0],p[1]-g[1]);D={k:'goods',g:k,a,w,x:g[0]+Math.sin(q)*1.1,z:g[1]+Math.cos(q)*1.1,cx:p[0],cz:p[1],n:(h.who(...g)||'ماڵێک')+' '+fa(a)+' '+w+'ی دەوێت',b:Math.round(a*h.price(k)*1.9/5)*5+30,m:14}}
-    D.t=0;D.st=0;D.sc=[];this.ask=D;h.sfx('horn',.25);h.toast(D.n,'لە لیستەکە (☰) «کارەکانم» دابگرە');this.dot()}
+    if(!D){let n=0,g=null;h.gates(me,450,(x,z)=>{const d=hyp(x-me.x,z-me.z);if(d>110){const w=h.w(x,z);if(Math.random()<w/(n+=w))g=[x,z]}});if(!g)return;D=this.goods(g)}
+    this.put(D)}
+  /* this house wants something now (js/folk.js) */
+  order(x,z,mul){const D=this.goods([x,z]);D.b=Math.round(D.b*mul/5)*5;this.put(D)}
+  goods(g){const h=this.h,k=pick(['milk','egg','milk','egg','gran']),a=k==='milk'?12:k==='egg'?10:24,w=k==='milk'?'لیتر شیر':k==='egg'?'هێلکە':'کیلۆ هەنار',p=h.road(...g),q=Math.atan2(p[0]-g[0],p[1]-g[1]);return{k:'goods',g:k,a,w,x:g[0]+Math.sin(q)*1.1,z:g[1]+Math.cos(q)*1.1,cx:p[0],cz:p[1],n:(h.who(...g)||'ماڵێک')+' '+fa(a)+' '+w+'ی دەوێت',b:Math.round(a*h.price(k)*1.9/5)*5+30,m:14}}
+  put(D){const h=this.h;D.t=0;D.st=0;D.sc=[];this.ask=D;h.sfx('horn',.25);h.toast(D.n,'لە لیستەکە (☰) «کارەکانم» دابگرە');this.dot()}
   /* the spare wheel, a jack and a warning triangle beside the car */
   things(A){const g=new T.Group(),mk=(c,q,o={})=>{const m=new T.Mesh(q,new T.MeshStandardMaterial({color:c,roughness:o.r??.8,metalness:o.m??0}));m.castShadow=true;g.add(m);return m},y=(x,z)=>this.h.ground(x,z),dx=A.x-A.cx,dz=A.z-A.cz,l=hyp(dx,dz)||1,ux=dx/l,uz=dz/l,x=A.cx+ux*1.35-uz*.8,z=A.cz+uz*1.35+ux*.8,Y=y(x,z);
     mk(0x151617,new T.TorusGeometry(.24,.09,10,26).rotateX(Math.PI/2).translate(x,Y+.09,z));mk(0xb4b9bd,new T.CylinderGeometry(.17,.17,.1,20).translate(x,Y+.09,z),{r:.35,m:.8});mk(0xb3261c,new T.BoxGeometry(.34,.1,.12).translate(A.cx+ux*1.15,Y+.06,A.cz+uz*1.15),{r:.5,m:.4});
