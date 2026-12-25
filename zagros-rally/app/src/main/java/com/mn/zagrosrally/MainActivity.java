@@ -52,8 +52,11 @@ public class MainActivity extends Activity {
     private WebView web;
     private static final int PICK = 7;
     private static final int WHERE = 8;
+    private static final int FILM = 9;
+    private static final int HEAR = 10;
     private final Log log = new Log();
     private final Place place = new Place();
+    private final Media media = new Media();
     private Update update;
     private volatile boolean looking;
     private final java.util.Set<String> refused = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -94,6 +97,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(log, "AndroidLog");
         web.addJavascriptInterface(new Updates(), "AndroidUpdate");
         web.addJavascriptInterface(place, "AndroidPlace");
+        web.addJavascriptInterface(media, "AndroidMedia");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -180,6 +184,20 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
+    /** Out of sight: the film ends here, so that nothing but the game is on it. */
+    @Override
+    protected void onStop() {
+        media.end();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        media.end();
+        if (Recorder.ear == media) Recorder.ear = null;
+        super.onDestroy();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -213,6 +231,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int code, int result, Intent i) {
         super.onActivityResult(code, result, i);
         if (code == PICK && result == RESULT_OK && i != null && i.getData() != null) install(i.getData());
+        if (code == FILM) media.answered(result, i);
     }
 
     /** An update file that was opened with the game or shared to it. */
@@ -354,6 +373,117 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] names, int[] given) {
         super.onRequestPermissionsResult(code, names, given);
         if (code == WHERE) place.answered();
+        if (code == HEAR) media.ask(); // without the sound when it was not allowed
+    }
+
+    /** Pictures and films of the game (js/media.js). Both land in the phone's gallery, folder "Drive Kurdistan". */
+    private final class Media implements Recorder.Ear {
+        private int side = 1080, rate = 14_000_000;
+        private boolean asked;
+        private boolean asking;
+
+        /** 0 not on this phone, 1 pictures, 3 pictures and films. */
+        @JavascriptInterface
+        public int can() {
+            return Build.VERSION.SDK_INT < 29 ? 0 : Recorder.can(MainActivity.this) ? 3 : 1;
+        }
+
+        private void tell(String js) {
+            if (!isDestroyed()) web.evaluateJavascript(js, null);
+        }
+
+        /** A finished picture as JPEG in base64. */
+        @JavascriptInterface
+        public void photo(String jpeg) {
+            if (Build.VERSION.SDK_INT < 29) return;
+            log.io.execute(() -> {
+                boolean good = false;
+                Uri u = null;
+                try {
+                    byte[] b = android.util.Base64.decode(jpeg, android.util.Base64.DEFAULT);
+                    ContentValues c = new ContentValues();
+                    c.put(MediaStore.MediaColumns.DISPLAY_NAME, "Drive Kurdistan " + new SimpleDateFormat("yyyy-MM-dd HH.mm.ss.SSS", Locale.US).format(new Date()) + ".jpg");
+                    c.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+                    c.put(MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Drive Kurdistan");
+                    c.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c);
+                    if (u == null) throw new IOException("no file");
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                        if (o == null) throw new IOException("no stream");
+                        o.write(b);
+                    }
+                    c.clear();
+                    c.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContentResolver().update(u, c, null, null);
+                    good = true;
+                } catch (Exception e) {
+                    log.add("E 0 photo " + e + "\n");
+                    if (u != null) getContentResolver().delete(u, null, null);
+                }
+                String js = "window.onShot&&window.onShot(" + good + ")";
+                runOnUiThread(() -> tell(js));
+            });
+        }
+
+        /** Starts a film: Android asks the player each time whether the screen may be filmed. */
+        @JavascriptInterface
+        public void film(int shortSide, int bits) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 29 || asking || Recorder.now != null) return;
+                asking = true;
+                side = Math.max(480, Math.min(1440, shortSide));
+                rate = Math.max(2_000_000, Math.min(40_000_000, bits));
+                if (!asked && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    asked = true;
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, HEAR);
+                } else ask();
+            });
+        }
+
+        @SuppressWarnings("deprecation") // the plain activity has no other way
+        void ask() {
+            if (!asking || Build.VERSION.SDK_INT < 29) return;
+            try {
+                android.media.projection.MediaProjectionManager m = getSystemService(android.media.projection.MediaProjectionManager.class);
+                startActivityForResult(Build.VERSION.SDK_INT >= 34
+                        ? m.createScreenCaptureIntent(android.media.projection.MediaProjectionConfig.createConfigForDefaultDisplay())
+                        : m.createScreenCaptureIntent(), FILM);
+            } catch (RuntimeException e) {
+                asking = false;
+                rec("err", null, "ask " + e);
+            }
+        }
+
+        void answered(int result, Intent data) {
+            asking = false;
+            if (Build.VERSION.SDK_INT < 29) return;
+            if (result != RESULT_OK || data == null) {
+                rec("no", null, "");
+                return;
+            }
+            Recorder.ear = this;
+            try {
+                Recorder.start(MainActivity.this, result, data, side, rate, checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+            } catch (RuntimeException e) {
+                rec("err", null, "start " + e);
+            }
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(this::end);
+        }
+
+        void end() {
+            if (Build.VERSION.SDK_INT >= 29 && Recorder.now != null) Recorder.now.finish();
+        }
+
+        @Override
+        public void rec(String what, Uri film, String why) {
+            if (!why.isEmpty()) log.add(("err".equals(what) || "log".equals(what) ? "E" : "I") + " 0 film " + what + " " + why.replace('\n', ' ') + "\n");
+            if ("log".equals(what)) return;
+            tell("window.onFilm&&window.onFilm('" + what + "')");
+        }
     }
 
     /** Where the phone is (js/gps.js): only between the player's touch on the button and the end of the search. Never saved, never logged. */

@@ -7,8 +7,8 @@ android {
         applicationId = "com.mn.zagrosrally"
         minSdk = 26
         targetSdk = 36
-        versionCode = 27
-        versionName = "8.1.0"
+        versionCode = 28
+        versionName = "8.3.0"
     }
     buildTypes {
         release {

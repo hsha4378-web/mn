@@ -78,7 +78,7 @@ export function sfx(k,n=0){
   if(k==='hit'){nz(t,.18+n*.5,900+n*900,.25+n*.9,'lowpass',90);osc(120-n*30,t,.12+n*.3,.25+n*.6,'sine',32);nz(t+.02,.1+n*.2,3400,.1+n*.3,'bandpass',1500);rec('metal',.2+.65*n,rr(.72,1.12),n<.3?3000:0);if(n>.3)rec('wood',.35*n,rr(.7,.9),1800);if(n>.55)rec('glass',.6*n,rr(.95,1.2),0,.03);if(n>.75)rec('debris',.6*n,rr(.95,1.1),0,.05)}
   if(k==='crash'){nz(t,1.5,1400,1.3,'lowpass',90);osc(95,t,.8,1,'sine',28);rec('metal',.9,.7);rec('glass',.7,1,0,.04);rec('debris',.8,.9,0,.08);osc(640,t+.02,.3,.2,'square',90,A.fx,1500)}
   if(k==='ring')for(const d of[0,.42])for(let i=0;i<4;i++)osc(i%2?1245:988,t+d+i*.075,.075,.1*n,'triangle');
-  if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
+  if(k==='snap'){osc(2100,t,.03,.12,'square',900);osc(1500,t+.07,.04,.1,'square',500)}if(k==='tap')osc(660,t,.06,.1,'triangle',880);if(k==='no')osc(190,t,.16,.16,'square',140,A.fx,700);
   if(k==='buy')[14,16,18,21].forEach((d,i)=>pl(d,t+i*.07,.8,A.fx));
   if(k==='check')[14,18,21].forEach((d,i)=>osc(nt(d),t+i*.08,.4,.13,'triangle'));
   if(k==='horn'){const v=n||1;osc(415,t,.5,.08*v,'sawtooth',400,A.fx,1600);osc(330,t,.5,.08*v,'sawtooth',318,A.fx,1600)}
