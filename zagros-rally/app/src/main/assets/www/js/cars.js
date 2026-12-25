@@ -250,7 +250,7 @@ const COLOR=`{
    seam=max(seam,ln(bx(vec2(p.x,p.z-(uCab.y+hl)*.5),vec2(W*.72,max(hl-uCab.y,.1)*.5+.06),.06),.005)*up*step(uCab.y,p.z));
    if(uSt>-.3){float bl=mix(s0,uDim.w,.5),wf=uWh.x-R*1.13,wr=uWh.y+R*1.13,fr=smoothstep(wf+.02,wf-.05,p.z),re=smoothstep(wr-.02,wr+.05,p.z);bool old=uFc>.5&&uFc<1.5;
     kh+=.011*smoothstep(.006,-.03,p.y-mix(s0,uDim.w,.76)-.022*p.z)*side*step(.5,1.5-step(uFc,1.5)*step(.5,uFc));
-    float t=smoothstep(uWh.x+R*1.25,uWh.x+R*1.25+.5,p.z)*smoothstep(uWh.y-R*1.2,uWh.y-R*1.2-.35,p.z),yd=mix(s0,uDim.w,.25)+.05*(p.z-uWh.x)/(uWh.y-uWh.x);kh-=.02*exp(-pow((p.y-yd)/(p.y>yd?.07:.028),2.))*t*side;
+    float t=smoothstep(uWh.x+R*1.25,uWh.x+R*1.25+.5,p.z)*smoothstep(uWh.y-R*1.2,uWh.y-R*1.2-.35,p.z),yd=mix(s0,uDim.w,.25)+.05*(p.z-uWh.x)/(uWh.y-uWh.x);{float e=(p.y-yd)/(p.y>yd?.07:.028);kh-=.02*exp(-e*e)*t*side;}/* pow() of a number below nothing is no number on some phones */
     kh+=.008*smoothstep(R*1.26,R*1.2,d)*side;
     if(!old){seam=max(seam,ln(p.y-bl,.003)*side*max(fr,re));kh+=.006*smoothstep(.006,-.008,p.y-bl)*side*max(fr,re);
      float ry=mix(s0,uDim.w,.35);seam=max(seam,ln(p.y-ry,.003)*step(hl-.35,p.z)*smoothstep(.5,.2,abs(n.x))*step(n.y,.5));kh+=.008*smoothstep(.008,-.012,p.y-ry)*step(hl-.35,p.z)*(1.-side);}}
