@@ -237,11 +237,11 @@ def leaf3():gg(3,(1,))
 @kit(wall=1)
 def shut():
     """a closed roller shutter 3 × 2.6 m; z = 0 is where it runs"""
-    t=I('metal',0,.35);n=28;h=2.44/n;g=[]
+    t=I('metal',0,.35);n=28;h=2.44/n;g=[];SX=(-1.47,-1.40,0,1.40,1.47)
     for i in range(n):
         y=.10+i*h
-        for v,e in(((0,0),(.10,.009),(.45,.014),(.82,.009),(.92,0)) if D() else ((0,0),(.45,.012))):g.append([(-1.47,y+v*h,e),(-.5,y+v*h,e),(.5,y+v*h,e),(1.47,y+v*h,e)])
-    g.append([(-1.47,2.54,0),(-.5,2.54,0),(.5,2.54,0),(1.47,2.54,0)]);sheet(g,t,False,55)
+        for v,e in(((0,0),(.10,.009),(.45,.014),(.82,.009),(.92,0)) if D() else ((0,0),(.45,.012))):g.append([(x,y+v*h,e) for x in SX])
+    g.append([(x,2.54,0) for x in SX]);sheet(g,t,False,55)
     for x in(-1.475,1.475):
         box(x,1.29,.02,.012,2.58,.10,GALV,.002);box(x-(.022 if x>0 else -.022),1.29,.065,.055,2.58,.008,GALV,.002)
     box(0,.06,.012,2.93,.10,.045,GALV,.006);box(0,.012,.012,2.93,.022,.03,RUB,.003)
