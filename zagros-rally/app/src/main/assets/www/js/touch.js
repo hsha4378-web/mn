@@ -1,6 +1,6 @@
-// The buttons on foot: where they are and how big (moved by the player, kept in S.lay), and turning the view by turning the phone.
+// The buttons on foot: where they are and how big (moved by the player, kept in S.lay).
 import {clamp} from './gfx.js';
-const $=i=>document.getElementById(i),IDS=['fa','fa2','fz','fj','fc','fp','fl','fr','fs','fb','sl','fe','st'];
+const $=i=>document.getElementById(i),IDS=['fa','fa2','fj','fr','fe','st'];
 /* [x, y] = middle in parts of the screen, k = size */
 export class Layout{
   constructor(h){this.h=h;this.e=document.createElement('style');document.head.append(this.e);this.sel=null;const E=$('edit');let id=null,dx=0,dy=0;
@@ -14,14 +14,4 @@ export class Layout{
   apply(){const L=this.h.S.lay||{};this.e.textContent=IDS.filter(i=>L[i]).map(i=>`.foot #${i}{left:${L[i][0]*100}%!important;top:${L[i][1]*100}%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%) scale(${L[i][2]})!important}`).join('')}
   open(){this.was=document.body.classList.contains('foot');document.body.classList.add('foot','edit');$('edit').hidden=false;this.pick(null)}
   close(){this.pick(null);document.body.classList.remove('edit');if(!this.was)document.body.classList.remove('foot');$('edit').hidden=true;this.h.done()}
-}
-/* turning the phone turns the view: the change of its attitude between two readings, about the upright and the level line of the screen */
-export class Gyro{
-  constructor(){this.q=null;this.u=this.r=0;this.on=false;addEventListener('deviceorientation',e=>this.read(e))}
-  read(e){if(!this.on||e.alpha==null){this.q=null;return}const k=Math.PI/360,a=e.alpha*k,b=e.beta*k,g=e.gamma*k,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g),
-      q=[ca*sb*cg-sa*cb*sg,ca*cb*sg+sa*sb*cg,sa*cb*cg+ca*sb*sg,ca*cb*cg-sa*sb*sg],p=this.q;this.q=q;if(!p)return;
-    /* p⁻¹·q: the turn in the phone's own axes */const x=p[3]*q[0]-p[0]*q[3]-p[1]*q[2]+p[2]*q[1],y=p[3]*q[1]-p[1]*q[3]-p[2]*q[0]+p[0]*q[2],w=p[3]*q[3]+p[0]*q[0]+p[1]*q[1]+p[2]*q[2],s=w<0?-2:2,X=x*s,Y=y*s;if(Math.hypot(X,Y)>.6)return;
-    const A=((screen.orientation?screen.orientation.angle:window.orientation||0)+360)%360,[up,rt]=A===90?[X,-Y]:A===270?[-X,Y]:A===180?[-Y,-X]:[Y,X];this.u+=up;this.r+=rt}
-  /* what is still to be turned, spread over a few pictures so that it does not jerk: [left, up] */
-  take(dt){const k=1-Math.exp(-dt*28),u=this.u*k,r=this.r*k;this.u-=u;this.r-=r;return[u,r]}
 }
