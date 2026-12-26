@@ -46,6 +46,55 @@ service cloud.firestore {
         && request.resource.data.log is string && request.resource.data.log.size() <= 160000;
       allow read, delete: if owner();
     }
+    // the whole game of a player, kept under his Gmail (js/city.js): only he himself reads and writes it, and a newer one is never written over
+    match /saves/{who} {
+      allow get: if signed() && request.auth.uid == who;
+      allow create, update: if signed() && request.auth.uid == who
+        && request.resource.data.keys().hasOnly(['d', 'n', 't', 'wel', 'w'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 400000
+        && request.resource.data.n is int && request.resource.data.t is int && request.resource.data.wel is int
+        && request.resource.data.w is string && request.resource.data.w.size() <= 40
+        && (resource == null || request.resource.data.n > resource.data.n);
+    }
+    // whose house it is: the first one gets it
+    match /homes/{number} {
+      allow read: if signed();
+      allow create, update: if signed() && number.matches('[0-9]{1,5}') && request.resource.data.uid == request.auth.uid
+        && (resource == null || resource.data.uid == request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 't', 'd'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.t is int && request.resource.data.d is string && request.resource.data.d.size() <= 4000;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // what players sell to each other: b is empty until somebody buys it, and then nobody else can
+    match /market/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'k', 'n', 'p', 't', 'b', 'bn'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.k is string && request.resource.data.k.size() <= 20
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 5000
+        && request.resource.data.p is int && request.resource.data.p >= 1 && request.resource.data.p <= 100000
+        && request.resource.data.t is int && request.resource.data.b == '' && request.resource.data.bn == '';
+      allow update: if signed() && resource.data.b == '' && resource.data.uid != request.auth.uid
+        && request.resource.data.b == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 'bn'])
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 14;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // inviting friends: a code belongs to one player; everybody can be invited once, by somebody else
+    match /codes/{code} {
+      allow get: if signed();
+      allow create: if signed() && code.matches('[A-Z0-9]{6}') && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name']) && request.resource.data.name is string && request.resource.data.name.size() <= 14;
+    }
+    match /invited/{who} {
+      allow get: if signed() && request.auth.uid == who;
+      allow list: if signed() && resource.data.by == request.auth.uid;
+      allow create: if signed() && request.auth.uid == who && request.resource.data.by != request.auth.uid
+        && request.resource.data.keys().hasOnly(['by', 'c', 'name']) && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.c)).data.uid == request.resource.data.by;
+    }
     match /wallet/{mail} {
       allow get: if owner() || mine(mail);
       allow create, update: if owner() && request.resource.data.keys().hasOnly(['total'])

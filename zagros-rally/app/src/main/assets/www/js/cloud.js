@@ -28,10 +28,14 @@ export class Cloud{
   /* plain sheets of text fields, for the rooms of the online game (js/net.js) */
   async req(path,o={},q=''){const t=await this.token();return this.call(this.url(path)+q,{...o,headers:{authorization:'Bearer '+t,'content-type':'application/json'}})}
   async id(){await this.token();return this.s.uid}
-  async read(path){const[st,j]=await this.req(path);if(st===404&&!/does not exist/i.test(j&&j.error&&j.error.message||''))return null;if(st!==200)fail(st===403?'deny':st===404?'db':'net');return flat(j)}
+  async read(path,only=[]){const[st,j]=await this.req(path,{},only.length?'?'+only.map(k=>'mask.fieldPaths='+k).join('&'):'');if(st===404&&!/does not exist/i.test(j&&j.error&&j.error.message||''))return null;if(st!==200)fail(st===403?'deny':st===404?'db':'net');return flat(j)}
   async set(path,o){const[st]=await this.req(path,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})});if(st!==200)fail(st===403?'deny':st===404?'db':'net')}
-  async list(path,q=''){const[st,j]=await this.req(path,{},q);if(st!==200)fail(st===403?'deny':'net');return(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...flat(d)}))}
-  async del(path){await this.req(path,{method:'DELETE'})}
+  async list(path,q=''){const[st,j]=await this.req(path,{},q);if(st!==200)fail(st===403?'deny':'net');const L=(j.documents||[]).map(d=>({...flat(d),id:d.name.split('/').pop()}));L.next=j.nextPageToken;return L}
+  /* the sheets of a list whose field holds just this */
+  async where(from,field,v,limit=60){const t=await this.token(),[st,j]=await this.call(this.url('').slice(0,-1)+':runQuery',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:from}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:v}}},limit}})});if(st!==200)fail(st===403?'deny':'net');return j.filter(q=>q.document).map(q=>({...flat(q.document),id:q.document.name.split('/').pop()}))}
+  /* one sheet and when it was written last; with that, del takes it away only if nobody has written since */
+  async look(path){const[st,j]=await this.req(path);if(st===404)return[null,''];if(st!==200)fail(st===403?'deny':'net');return[flat(j),j.updateTime]}
+  async del(path,at){if(!at){const[st]=await this.req(path,{method:'DELETE'});return st===200}const t=await this.token(),u=this.url(path),[st]=await this.call(this.url('').slice(0,-1)+':commit',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({writes:[{delete:decodeURIComponent(u.slice(u.indexOf('projects/'))),currentDocument:{updateTime:at}}]})});return st===200}
   /* the owner's side */
   async send(mail,n){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+mail,'total');if(await this.write('wallet/'+mail,'total',w.v+n,w.at))return w.v+n}fail('net')}
 }

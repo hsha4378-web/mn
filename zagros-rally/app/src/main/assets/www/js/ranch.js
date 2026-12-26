@@ -79,6 +79,9 @@ export class Ranch{
   cost(k,far){return Math.round(BUY[k][0]*(far?1.2:1)/5)*5}
   full(k){const R=this.R;return MAX[k]&&R[k]>=MAX[k]||(k==='milker'||k==='hatch'||k==='lamp'||k==='rod')&&R[k]}
   buy(k,far){const R=this.R,h=this.h;if(this.full(k)){h.sfx('no');h.toast('شوێنت نەماوە یان هەتە');return}if(!h.pay(this.cost(k,far))){h.sfx('no');return}R[k]=(R[k]||0)+(k==='hay'||k==='grain'||k==='cams'?2:1);if(k==='cow')R.milk[R.cow-1]=Date.now();if(k==='cow'||k==='sheep'||k==='goat'||k==='hen')this.again();h.save();h.toast(BUY[k][1]+(k==='hay'||k==='grain'||k==='cams'?' ×٢':'')+' کڕدرا',k==='cow'||k==='sheep'||k==='goat'?'لە گەوڕەکەتە':k==='hen'?'لە کولانەکەیە':k==='food'?'لە «کارەکانم» دەیخۆیت':k==='rod'?'بڕۆ لێواری گۆماوێک یان چەمێک':'');this.look=1}
+  /* for the market between players: name and price of an animal, and whether so many more fit */
+  beast(k){return MAX[k]&&BUY[k]?[{cow:'مانگا',goat:'بزن',sheep:'مەڕ',hen:'مریشک'}[k],BUY[k][0]]:null}
+  fits(k,n){return!!MAX[k]&&((this.h.S.ranch||{})[k]||0)+n<=MAX[k]}
   eat(){const R=this.R;if(!R.food||this.h.hp()>.97)return this.h.toast(R.food?'برسی نیت':'خواردنت پێ نییە');R.food--;this.h.heal(.35);this.h.sfx('heal');this.h.save()}
   /* ── which shop is this? the boards tell ── */
   shop(me){if((this.sT=(this.sT||0)-1)<0||!this.SH){this.sT=60;this.SH=[];{const w=this.D.week;this.SH.push([w[0]-Math.sin(w[2])*4,w[1]-Math.cos(w[2])*4,w[2],SHOP[2]]);const M=[-329.35,-368.1,-1.0821];for(const v of[1.5,4.5,9])this.SH.push([M[0]-Math.sin(M[2])*v,M[1]-Math.cos(M[2])*v,M[2],SHOP[3]])}for(const o of this.h.tiles())for(const q of o.nl||[]){const s=SHOP.find(s=>String(q[6]).includes(s[0]));if(s)this.SH.push([q[0],q[2],q[3],s])}}let b=null,bd=6;for(const q of this.SH){const x=q[0]+Math.sin(q[2])*1.6,z=q[1]+Math.cos(q[2])*1.6,d=hyp(x-me.x,z-me.z);if(d<bd){bd=d;b=q[3]}}return b}
