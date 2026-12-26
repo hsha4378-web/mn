@@ -54,7 +54,7 @@ export class Net{
       else if(m.ans){const n=this.p.get(id);if(n)n.pc.setRemoteDescription({type:'answer',sdp:m.ans}).catch(()=>{})}return}
     if(m.t==='nolink'&&this.host){p.no.add(m.id);const q=this.p.get(m.id);if(q)q.no.add(p.id)}}
   state(p,m){const s={at:performance.now(),x:num(m.x),y:num(m.y),z:num(m.z),yaw:num(m.yaw),v:Math.min(90,Math.abs(num(m.v))),car:!!m.car,q:Array.isArray(m.q)&&m.q.length===4&&m.q.every(Number.isFinite)?m.q:null,k:this.h.who(m.k),c:this.h.kind(m.c),col:hex(m.col),mic:!!m.mic,...this.h.look(m)};
-    p.a=p.b||s;p.b=s}
+    if(p.b&&s.ms&&s.ms!==p.b.ms){const t=this.h.said(s.ms);if(t){p.say=t;p.sayT=s.at+6000;this.h.heard(p,t)}}p.a=p.b||s;p.b=s}
   /* ten times a second: where I am */
   tell(){if(!this.on)return;const s={t:'s',...this.h.me(),mic:!!this.mic},now=performance.now();
     for(const p of this.p.values()){if(p.via)continue;this.send(p,s)}
@@ -72,14 +72,14 @@ export class Net{
       const u=b.at>a.at?Math.max(0,Math.min(1.4,(now-a.at)/(b.at-a.at))):1,far=Math.hypot(b.x-a.x,b.z-a.z)>30,L=(q,r)=>far?r:q+(r-q)*u,x=L(a.x,b.x),y=L(a.y,b.y),z=L(a.z,b.z),d=Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw)),yaw=b.yaw-d*(1-Math.min(1,u));
       p.x=x;p.y=y;p.z=z;
       if(b.car){if(p.who){PP.del(p.who);p.who=null}if(p.car&&(p.car.kk!==b.c||p.car.cc!==b.col)){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}
-        if(!p.car){p.car=this.h.car(b.c,b.col);p.car.kk=b.c;p.car.cc=b.col}const o=p.car.o;o.position.set(x,y,z);this.h.under(p.car,b.gl);if(b.q){const q=o.quaternion.set(...b.q).normalize();if(a.q)q.slerp(new T.Quaternion(...a.q).normalize(),Math.max(0,1-u))}else o.rotation.set(0,yaw,0)}
+        if(!p.car){p.car=this.h.car(b.c,b.col);p.car.kk=b.c;p.car.cc=b.col}const o=p.car.o;o.position.set(x,y,z);this.h.under(p.car,b.gl);this.h.plate(p.car,b.pl);if(b.q){const q=o.quaternion.set(...b.q).normalize();if(a.q)q.slerp(new T.Quaternion(...a.q).normalize(),Math.max(0,1-u))}else o.rotation.set(0,yaw,0)}
       else{if(p.car){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}if(p.who&&p.who.k!==b.k){PP.del(p.who);p.who=null}
         if(!p.who){if(!PP.t[b.k]){if(!this.loading){this.loading=true;PP.load([b.k]).catch(()=>{}).finally(()=>this.loading=false)}}else{p.who=PP.add(b.k,x,y,z,yaw);if(p.who&&b.k[0]==='w')p.who.gait=['walkw','jog','run']}}
-        const w=p.who;if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;PP.go(w,b.v)}}
+        const w=p.who;if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;PP.go(w,b.v);this.h.style(w,b)}}
       this.label(p,x,y,z,b)}}
   /* the name over a friend; when he is out of sight it waits at the edge of the screen on his side */
   home(p,h){const c=this.h.cam;if(!h){if(p.house)p.house.hidden=true;return}if(!p.house){p.house=document.createElement('div');this.h.names.append(p.house)}const v=this.v.set(h[0],this.h.ground(h[0],h[1])+6,h[1]).applyMatrix4(c.matrixWorldInverse),near=v.z<0&&-v.z<110;p.house.hidden=!near;if(!near)return;v.applyMatrix4(c.projectionMatrix);const t='🏠 ماڵی '+p.name;if(p.house.textContent!==t)p.house.textContent=t;p.house.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-100%)`}
   label(p,x,y,z,b){this.home(p,b.h);if(this.h.unseen(p)){if(p.el)p.el.hidden=true;return}const c=this.h.cam,v=this.v.set(x,y+(b.car?2.1:2.05),z).applyMatrix4(c.matrixWorldInverse),behind=v.z>0;v.applyMatrix4(c.projectionMatrix);const W=innerWidth,H=innerHeight;
     let sx=(v.x*(behind?-1:1)+1)/2*W,sy=behind?H:(1-v.y)/2*H;sx=Math.max(64,Math.min(W-64,sx));sy=Math.max(56,Math.min(H*.6,sy));
-    if(!p.el){p.el=document.createElement('div');this.h.names.append(p.el)}const d=Math.round(Math.hypot(x-c.position.x,z-c.position.z));p.el.hidden=false;const t=(b.mic?'🎤 ':'')+this.h.badge(b.bd)+p.name+(d>25?' · '+d+' م':'');if(p.el.textContent!==t)p.el.textContent=t;p.el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`}
+    if(!p.el){p.el=document.createElement('div');this.h.names.append(p.el)}const d=Math.round(Math.hypot(x-c.position.x,z-c.position.z));p.el.hidden=false;const t=(b.mic?'🎤 ':'')+this.h.badge(b.bd)+(b.tm?'['+b.tm+'] ':'')+p.name+(p.sayT>performance.now()?': '+p.say:d>25?' · '+d+' م':'');if(p.el.textContent!==t)p.el.textContent=t;p.el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`}
 }

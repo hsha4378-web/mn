@@ -1,6 +1,7 @@
 // How well the player works: every job for somebody else gets a mark (0 to 100 %), the marks make up how far people trust the player, and trust decides who still calls.
 // Also here: levels of the four trades, three small tasks a day, what people of the town ask for, and the needle that has to be stopped in the green for fine work.
 // h: what main.js lends (see CR there). The state is kept in S.career.
+import {friday} from './fun.js';
 import {T,clamp} from './gfx.js';
 const MIN=60e3,hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0],$=i=>document.getElementById(i);
 export const TRADE={farm:'جووتیار',ranch:'ئاژەڵدار',taxi:'شۆفێری تەکسی',cam:'کامێرای چاودێری',help:'یارمەتیدانی خەڵک',bus:'شۆفێری پاس',post:'گەیاندن',amb:'ئەمبولانس'};
@@ -29,7 +30,7 @@ export class Career{
   wary(){const t=this.trust;return(t<40?6:t<60?2.2:1)*(this.lv('taxi')>=3?.7:1)}
   fee(k,base){return Math.round(base*this.bonus(k)*(this.trust<40?.6:1)/5)*5}
   /* a job is over. k: trade, q: quality 0..1, base: full pay, o: {who, id, left, parts: [[label, 0..1]]} */
-  finish(k,q,base,o={}){const C=this.C,h=this.h;q=clamp(q,0,1);const t0=C.trust,pay=Math.round(this.fee(k,base)*share(q)/5)*5;C.trust=clamp(t0+(q*100-t0)*.16-(o.left?6:0),0,100);C.n[k]=(C.n[k]||0)+1;C.q[k]=C.n[k]===1?q:C.q[k]*.7+q*.3;
+  finish(k,q,base,o={}){const C=this.C,h=this.h;q=clamp(q,0,1);const t0=C.trust,pay=Math.round(this.fee(k,base)*share(q)/5)*5*(friday()?2:1);C.trust=clamp(t0+(q*100-t0)*.16-(o.left?6:0),0,100);C.n[k]=(C.n[k]||0)+1;C.q[k]=C.n[k]===1?q:C.q[k]*.7+q*.3;
     if(o.id&&q<.8)C.ban[o.id]=Date.now()+(q<.3?40:q<.5?25:10)*MIN;if(pay)h.earn(pay);C.log.unshift([k,o.who||'',+q.toFixed(2),pay]);C.log.length=Math.min(C.log.length,10);if(!o.left)this.xp(k,Math.round(8+32*q));
     if(q>=.8)this.count(k==='farm'?'plough':k,1);if(q>=.95)this.count('good',1);h.sfx(q>=.8?'check':q>=.5?'coin':'no');this.show(k,q,pay,t0,o);h.done(o.who,o.left?0:q);h.save();return pay}
   show(k,q,pay,t0,o){const s=pick(SAY.find(s=>q>=s[0])[1]),d=Math.round(this.trust)-Math.round(t0),c=q>=.8?'#2fbf62':q>=.5?'#ffc21a':'#ff5a4a';/* one thin line under the top edge; a tap on it shows the rest */this.rep_.className='';this.rep_.innerHTML=`<div class="mi"><b style="color:${c}">${fa(q*100)}٪</b><em>${pay?'+'+this.h.ku(pay):'پارەی نەدا'}</em>${d?`<span>دەستپاکی <b style="color:${d>0?'#2fbf62':'#ff5a4a'}">${d>0?'+':'−'}${fa(Math.abs(d))}</b></span>`:''}</div><div class="mo">${(o.parts||[]).map(([n,v])=>`<p><span>${n}</span><i><u style="width:${clamp(v,0,1)*100}%"></u></i><span>${fa(clamp(v,0,1)*100)}٪</span></p>`).join('')}<footer>${o.who||TRADE[k]}: «${s}»</footer></div>`;this.rep_.hidden=false;document.body.classList.add('rp');this.hd=3.5}
