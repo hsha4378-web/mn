@@ -9,8 +9,8 @@ android {
         manifestPlaceholders["label"] = if (project.hasProperty("pub")) "My Town" else "@string/app_name"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "8.11.0"
+        versionCode = 31
+        versionName = "8.12.0"
     }
     buildTypes {
         release {
@@ -24,3 +24,5 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies { implementation("com.google.android.gms:play-services-auth:21.3.0") }

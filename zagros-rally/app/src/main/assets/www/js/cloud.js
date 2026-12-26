@@ -1,0 +1,29 @@
+/* Coins sent by the owner to a Gmail address: Google sign-in (MainActivity.Google), then Firebase over plain requests. Who may write what is decided by the server
+   (firestore.rules), not here. The keys of the project are in cloud.json, which is in the app but not in the repository. */
+const K='zr-cloud',get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},put=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}};
+export const mailOk=s=>{const m=String(s).trim().toLowerCase();return/^[^@\s\/?#]+@[^@\s\/?#]+\.[a-z]{2,}$/.test(m)?m:null};
+const fail=e=>{throw{cloud:e}};
+export class Cloud{
+  constructor(){this.s=get();this.cfg=null;this.tok=null;this.until=0;this.ready=fetch('cloud.json').then(r=>r.ok?r.json():null).then(c=>this.cfg=c).catch(()=>null)}
+  get mail(){return this.s&&this.s.mail||''}
+  async call(url,o={}){let r;try{r=await fetch(url,o)}catch(e){fail('net')}let j=null;try{j=await r.json()}catch(e){}return[r.status,j]}
+  async signIn(){await this.ready;if(!this.cfg)fail('cfg');if(!window.AndroidGoogle)fail('app');
+    const g=await new Promise((res,rej)=>{window.onGoogle=(t,c)=>t?res(t):rej({cloud:c===10?'setup':c===12501||c===16?'cancel':c===7?'net':'sign'});window.AndroidGoogle.signIn(this.cfg.cid)});
+    const[st,j]=await this.call('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+this.cfg.key,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({postBody:'id_token='+encodeURIComponent(g)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true})});
+    if(st!==200||!j||!j.email)fail('sign');this.tok=j.idToken;this.until=Date.now()+(+j.expiresIn-60)*1000;this.s={mail:j.email.toLowerCase(),rt:j.refreshToken};put(this.s)}
+  signOut(){this.s=null;this.tok=null;put(null)}
+  async token(){await this.ready;if(!this.cfg)fail('cfg');if(!this.s)fail('out');if(this.tok&&Date.now()<this.until)return this.tok;
+    const[st,j]=await this.call('https://securetoken.googleapis.com/v1/token?key='+this.cfg.key,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.s.rt)});
+    if(st!==200){if(st===400){this.signOut();fail('out')}fail('net')}this.tok=j.id_token;this.until=Date.now()+(+j.expires_in-60)*1000;return this.tok}
+  url(path){return'https://firestore.googleapis.com/v1/projects/'+this.cfg.project+'/databases/(default)/documents/'+path.split('/').map(encodeURIComponent).join('/')}
+  async doc(path,field){const t=await this.token(),[st,j]=await this.call(this.url(path),{headers:{authorization:'Bearer '+t}});
+    if(st===404&&j&&!/database/i.test(j.error&&j.error.message||''))return{v:0,at:null};if(st!==200)fail(st===403?'deny':st===404?'db':'net');return{v:+(j.fields&&j.fields[field]&&j.fields[field].integerValue||0),at:j.updateTime}}
+  /* writes only if nobody has written since it was read; false means read again */
+  async write(path,field,v,at){const t=await this.token(),[st]=await this.call(this.url(path)+(at?'?currentDocument.updateTime='+encodeURIComponent(at):'?currentDocument.exists=false'),{method:'PATCH',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({fields:{[field]:{integerValue:String(v)}}})});
+    if(st===200)return true;if(st===400||st===409)return false;fail(st===403?'deny':st===404?'db':'net')}
+  /* collects what was sent and not yet collected; add(n) keeps the coins */
+  async claim(add){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+this.mail,'total'),k=await this.doc('taken/'+this.mail,'n'),n=w.v-k.v;if(n<=0)return 0;
+      if(await this.write('taken/'+this.mail,'n',w.v,k.at)){add(n);return n}}fail('net')}
+  /* the owner's side */
+  async send(mail,n){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+mail,'total');if(await this.write('wallet/'+mail,'total',w.v+n,w.at))return w.v+n}fail('net')}
+}
