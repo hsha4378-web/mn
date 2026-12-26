@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- only for Google sign-in and coins sent by the owner, see js/cloud.js -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <!-- only for updates that are read from the Download folder by themselves; the player turns it on, see MainActivity.look -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <!-- the button "my location": asked for only when the player touches it, see MainActivity.Place -->
