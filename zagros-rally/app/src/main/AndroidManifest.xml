@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- only for Google sign-in and coins sent by the owner, see js/cloud.js -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- talking in the online game: asked for only when the player touches the microphone button -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

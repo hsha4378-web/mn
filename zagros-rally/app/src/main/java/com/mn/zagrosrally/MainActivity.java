@@ -46,7 +46,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Shows the bundled 3D game full screen. Everything is served from the APK or from an update file the player opened; nothing goes online. */
+/** Shows the bundled 3D game full screen. Everything is served from the APK or from an update: a file the player opened, or one the game fetched by itself (Online). */
 public class MainActivity extends Activity {
     private static final int SIGN = 10;
     private static final int MIC = 11;
@@ -82,7 +82,9 @@ public class MainActivity extends Activity {
 
     private void open() {
         place.end();
+        String was = update.version();
         if (update.starting()) {
+            bad(was);
             log.add("E 0 update taken back: it did not start\n");
             say("نوێکردنەوەکە کاری نەکرد، یارییەکە گەڕایەوە بۆ وەشانی پێشوو");
         }
@@ -254,6 +256,7 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         hideBars();
         look();
+        online();
     }
 
     private int appCode() {
@@ -339,6 +342,119 @@ public class MainActivity extends Activity {
         });
     }
 
+    private volatile boolean asking;
+    private volatile boolean menu;
+    private long asked;
+    private String told = "";
+    /** An update from the internet that waits for a quiet moment. */
+    private volatile File ready;
+    private volatile String readyFor;
+
+    /** This update did not work here: it is not fetched again. */
+    private void bad(String version) {
+        if (version != null) getSharedPreferences("update", MODE_PRIVATE).edit().putString("bad", version).apply();
+    }
+
+    private String now() {
+        String v = update.version();
+        if (v != null) return v;
+        try {
+            v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // as if it were the first
+        }
+        return v == null ? "0" : v;
+    }
+
+    /** The line that says where updates are; an update may bring another one. */
+    private String from() throws IOException {
+        File f = update.find("/update-from.txt");
+        try (InputStream i = f != null ? new FileInputStream(f) : getAssets().open("www/update-from.txt")) {
+            byte[] b = new byte[300];
+            int n = i.read(b);
+            return Online.place(new String(b, 0, Math.max(0, n), StandardCharsets.UTF_8));
+        }
+    }
+
+    /** Asks at the start, and when the game comes back to the screen after half an hour, whether there is a newer update, and fetches it. */
+    private void online() {
+        long t = android.os.SystemClock.elapsedRealtime();
+        if (!menu || asking || ready != null || asked != 0 && t - asked < 1_800_000) return;
+        asking = true;
+        asked = t;
+        new Thread(() -> {
+            try {
+                String at = from();
+                if (at == null) return;
+                Online.News n = Online.news(at);
+                int app = appCode();
+                if (n.base > app && !n.version.equals(told)) {
+                    told = n.version;
+                    runOnUiThread(() -> say("ئەپێکی نوێتر هەیە. APKـی نوێ لە خاوەنی یارییەکە وەربگرە"));
+                }
+                if (n.base != app || n.file.isEmpty() || !Update.later(n.version, now())
+                        || n.version.equals(getSharedPreferences("update", MODE_PRIVATE).getString("bad", ""))) return;
+                // a big one waits for wifi
+                if (n.size > 15_000_000 && ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered()) {
+                    log.add("I 0 update " + n.version + " waits for wifi\n");
+                    return;
+                }
+                File f = new File(getCacheDir(), "net-" + n.version + ".zip");
+                if (f.length() != n.size) Online.fetch(at, n, f);
+                String in;
+                try (InputStream i = new FileInputStream(f)) {
+                    in = update.peek(i);
+                }
+                if (!n.version.equals(in)) {
+                    f.delete();
+                    throw new IOException("the zip is not " + n.version);
+                }
+                readyFor = n.version;
+                ready = f;
+                log.add("I 0 update " + n.version + " fetched\n");
+                // the game says when; one that cannot answer is replaced at once
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) web.evaluateJavascript("window.onUpdateReady?(onUpdateReady(),1):0", r -> {
+                        if (!"1".equals(r)) put();
+                    });
+                });
+            } catch (Exception e) {
+                asked = Math.max(1, t - 1_500_000); // again in five minutes
+                log.add("I 0 update not asked: " + e + "\n");
+            } finally {
+                asking = false;
+            }
+        }).start();
+    }
+
+    /** Puts the fetched update in place and starts the game anew. */
+    private void put() {
+        File f = ready;
+        String v = readyFor;
+        if (f == null) return;
+        ready = null;
+        log.io.execute(() -> {
+            boolean done = false;
+            try (InputStream in = new FileInputStream(f)) {
+                update.install(in, key());
+                done = true;
+            } catch (Update.Refused e) {
+                log.add("E 0 update refused: " + e.why + "\n");
+                if (!"room".equals(e.why)) bad(v);
+            } catch (Exception e) {
+                log.add("E 0 update " + e + "\n");
+            }
+            f.delete();
+            if (done) runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                say("یارییەکە خۆی نوێ کردەوە بۆ وەشانی " + v);
+                web.clearCache(true);
+                web.destroy();
+                open();
+            });
+        });
+    }
+
     private void install(Uri u) {
         if (!"content".equals(u.getScheme()) && !(mayLook() && "file".equals(u.getScheme()) && refused.contains(Update.mark(new File(String.valueOf(u.getPath())))))) return;
         say("نوێکردنەوە ئامادە دەکرێت…");
@@ -410,6 +526,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void works() {
             update.works();
+            menu = true;
+            runOnUiThread(MainActivity.this::online);
+        }
+
+        /** The update that was fetched may be put in place now. */
+        @JavascriptInterface
+        public void apply() {
+            runOnUiThread(MainActivity.this::put);
         }
 
         @JavascriptInterface

@@ -1,0 +1,4 @@
+version 8.20.1
+base 39
+size 108838
+file drive-kurdistan-update-8.20.1.zip
