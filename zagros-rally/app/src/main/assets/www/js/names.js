@@ -6,7 +6,7 @@ const FAR={sirwan:[['ھەڵەبجە',4240,7345,2],['خورماڵ',8780,-5021,1],
 export class Names{
   constructor(el){this.S=[];for(let i=0;i<MAX;i++){const e=document.createElement('div');e.innerHTML='<i></i><b></b><small></small>';el.append(e);this.S.push({e,i:e.children[0],b:e.children[1],s:e.children[2],p:null,o:0,to:0,d:''})}this.t=this.mt=0;this.m=null;this.any=false;this.M=[]}
   /* the instruments keep their places free of names */
-  mask(){this.M=[];for(const i of['mini','bp','bc','lt','tb','cn','bl_','hb','fix','ent','loc','plc','nav','st','sp','bn','bb','bg','ex','ld','ap']){const e=document.getElementById(i),r=e&&e.getBoundingClientRect();if(r&&r.width>2)this.M.push([r.left-3,r.top-2,r.right+3,r.bottom+2])}}
+  mask(){this.M=[];for(const i of['mini','mset','bc','lt','tb','cn','bl_','hb','fix','ent','loc','plc','nav','st','sp','bn','bb','bg','ex','ld','ap']){const e=document.getElementById(i),r=e&&e.getBoundingClientRect();if(r&&r.width>2)this.M.push([r.left-3,r.top-2,r.right+3,r.bottom+2])}}
   build(m,key){this.m=m;const P=this.P=[],c=!!m.city,H=c?[20,62,80,125]:[24,48,72,98],R=c?[640,3600,5000,7000]:[0,2700,4400,7200],seen=new Set();
     const add=(n,x,z,s)=>{if(!n||seen.has(n))return;seen.add(n);P.push({n,x,z,s,g:m.base(x,z),h:H[s],r:R[s]})};
     for(const t of m.towns)if(t[5]!=='p')add(t[0],t[1],t[2],t[3]);if(c){for(const q of m.city.places||[])add(q.name,q.at[0],q.at[1],0);for(const t of m.towns)if(t[5]==='p'&&t[0]!=='مزگەوت'&&t[0]!=='یاریگا')add(t[0],t[1],t[2],0)}

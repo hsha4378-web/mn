@@ -84,6 +84,7 @@
 - 8.19.0 (both APKs, code 38): from here on the two game APKs always carry the same code and the same files, so one update file serves both. Build both whenever one is built.
 - 8.20.0 (both APKs, code 39): updates come by themselves (`Online.java`). At the start the game asks `updates/latest.txt` at the address in `www/update-from.txt` (this branch on GitHub; an update can move it) and fetches the zip beside it; it is put in place in the lobby. The signature is checked as before, and one that did not start is not fetched again. To publish: `tools/publish.py <8.20.0 apk> <version>`, commit, push. Do not delete the branch in `update-from.txt` while apps point there.
 - 8.20.1 (first update from the internet): the ✕ of the presents panel and the race button work (their ids were taken twice).
+- 8.20.2: a gear button of its own opens the settings and stops the game (not while online); the list has groups; every page of the settings says what it is for.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
