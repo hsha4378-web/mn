@@ -12,8 +12,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mn.p2paim.core.CoordParser
+import com.mn.p2paim.core.Geo
 import com.mn.p2paim.core.LatLon
 import com.mn.p2paim.device.LinkResolver
+import com.mn.p2paim.device.SavedLink
 import com.mn.p2paim.device.Site
 import kotlinx.coroutines.launch
 
@@ -26,7 +28,8 @@ fun EditScreen(app: AppState, args: Screen.Edit, askPermissions: () -> Unit) {
     var altitude by remember { mutableStateOf(old?.gpsAltitude) }
     var height by remember { mutableDoubleStateOf(old?.height ?: 6.0) }
     var link by remember { mutableStateOf(args.shared.orEmpty()) }
-    var measuring by remember { mutableStateOf(false) }
+    val ofLink = args.newLink || args.second != null
+    var measuring by remember { mutableStateOf(ofLink) }
     var picking by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -47,7 +50,10 @@ fun EditScreen(app: AppState, args: Screen.Edit, askPermissions: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { if (args.shared != null) readLink() }
+    LaunchedEffect(Unit) {
+        if (args.shared != null) readLink()
+        if (ofLink) app.location.restartAverage()
+    }
 
     if (measuring) app.location.fix?.let { f ->
         LaunchedEffect(f) { pos = f.pos; accuracy = f.accuracy; altitude = f.altitude }
@@ -63,11 +69,19 @@ fun EditScreen(app: AppState, args: Screen.Edit, askPermissions: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopBar(if (old == null) "شوێنێکی نوێ" else "دەستکاریی شوێن", { app.screen = Screen.Home })
+        val title = when {
+            args.newLink -> "لینکی نوێ: پۆینتی یەکەم"
+            args.second != null -> "پۆینتی دووەم"
+            old == null -> "شوێنێکی نوێ"
+            else -> "دەستکاریی شوێن"
+        }
+        TopBar(title, { app.screen = Screen.Home })
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (args.newLink) Note("لای ئامێری یەکەم بوەستە و هەڵیبگرە. پاشان بڕۆ بۆ پۆینتی دووەم و لەوێش هەمان شت بکە.")
+            if (args.second != null) Note("ئەگەر گەیشتوویت، لای ئامێرەکە بوەستە. ئەگەر هێشتا نەچوویت، دەتوانیت لەسەر نەخشە دیاری بکەیت.")
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("ناوی شوێن") }, singleLine = true, shape = RoundedCornerShape(14.dp))
 
             Text("شوێنەکە لە کوێیە؟", fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -99,13 +113,23 @@ fun EditScreen(app: AppState, args: Screen.Edit, askPermissions: () -> Unit) {
             Note("باڵەخانە یان تاوەر لەگەڵ دارەکە حیساب بکە؛ بۆ گۆشەی سەرەوخوار پێویستە.")
             Spacer(Modifier.height(8.dp))
         }
+        val first = args.second?.let { app.store.site(it.a) }
+        val same = first != null && pos?.let { Geo.distance(it, first.pos) < 20 } == true
+        if (same) Note("هێشتا لای «${first!!.name}»یت. بڕۆ بۆ پۆینتی دووەم، یان لەسەر نەخشە دیاری بکە.", Warn, Modifier.padding(horizontal = 16.dp))
         BigButton("هەڵگرتن", {
             val site = Site(
-                name = name.trim().ifEmpty { "شوێنی ${app.store.sites.size + 1}" }, pos = pos!!, height = height,
+                name = name.trim().ifEmpty { if (args.newLink) "پۆینتی یەکەم" else if (args.second != null) "پۆینتی دووەم" else "شوێنی ${app.store.sites.size + 1}" }, pos = pos!!, height = height,
                 accuracy = accuracy, gpsAltitude = altitude,
             )
             app.store.save(if (old != null) site.copy(id = old.id) else site)
-            app.screen = Screen.Home
-        }, Modifier.fillMaxWidth().padding(16.dp), enabled = pos != null)
+            if (args.newLink) app.store.saveLink(SavedLink(a = site.id))
+            if (args.second != null) app.store.saveLink(args.second.copy(b = site.id))
+            app.screen = when {
+                first == null -> Screen.Home
+                // Measured here, so the phone is at the second end and has to find the first.
+                accuracy != null -> Screen.Target(first, site)
+                else -> Screen.Target(site, first)
+            }
+        }, Modifier.fillMaxWidth().padding(16.dp), enabled = pos != null && !same)
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mn.p2paim.core.*
+import com.mn.p2paim.device.SavedLink
 import com.mn.p2paim.device.Site
 import com.mn.p2paim.device.Terrain
 import kotlinx.coroutines.delay
@@ -95,6 +96,10 @@ fun TargetScreen(app: AppState, args: Screen.Target, askPermissions: () -> Unit)
             IconButton({ shareSite(context, site) }) { Icon(Icons.Filled.Share, "ناردن", tint = Ink2) }
             IconButton({ app.screen = Screen.Edit(site) }) { Icon(Icons.Filled.Edit, "دەستکاری", tint = Ink2) }
         }
+        if (from != null && app.store.linkOf(site, from) == null) SideButton("ئەم دوو پۆینتە وەک لینک هەڵبگرە", {
+            for (s in listOf(from, site)) if (saved.none { it.id == s.id }) app.store.save(s)
+            app.store.saveLink(SavedLink(a = from.id, b = site.id))
+        }, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         val others = (listOfNotNull(from) + saved).distinctBy { it.id }.filter { it.id != site.id }
         if (others.isNotEmpty()) Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),

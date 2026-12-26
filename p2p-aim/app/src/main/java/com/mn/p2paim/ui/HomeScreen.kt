@@ -22,7 +22,7 @@ fun HomeScreen(app: AppState, askPermissions: () -> Unit) {
     val context = LocalContext.current
     var deleting by remember { mutableStateOf<Site?>(null) }
     Column(Modifier.fillMaxSize()) {
-        TopBar("ئاراستەی P2P", null)
+        TopBar("ئاراستەی P2P", null) { BackupMenu(app) }
         LocationStatus(app, askPermissions, Modifier.padding(horizontal = 16.dp))
         LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -30,11 +30,13 @@ fun HomeScreen(app: AppState, askPermissions: () -> Unit) {
             if (app.store.sites.isEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("چۆن کار دەکات؟", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Note("١. شوێنی ئامێرەکەی تر زیاد بکە: یان لەوێ بە GPS، یان لەسەر نەخشەی سەتەلایت، یان ئەو لینکەی هاوکارەکەت بە واتساپ ناردوویەتی.")
-                    Note("٢. بڕۆ بۆ لای ئەم ئامێرە و ناوی شوێنەکە دابگرە.")
-                    Note("٣. مۆبایلەکە بەرز بکەرەوە: کامێرا پیشانت دەدات شوێنەکە لە کوێیە، چەند پلە لاڕاستە یان لاچەپە، و چەند سەرەوخوارە.")
+                    Note("١. لای ئامێری یەکەم «لینکێکی نوێ» دابگرە و شوێنەکە هەڵبگرە.")
+                    Note("٢. بڕۆ بۆ پۆینتی دووەم و لەوێش هەڵیبگرە. یەکسەر کامێرا پیشانت دەدات پۆینتی یەکەم لە کوێیە.")
+                    Note("٣. لینکەکە لە مۆبایلەکەتدا دەمێنێتەوە. دوای چەند مانگیش، لای هەر پۆینتێک بیت، لینکەکە دابگرە و ئەوی ترت پیشان دەدات.")
                 }
             }
+            items(app.store.links, key = { it.id }) { LinkCard(app, it) }
+            if (app.store.links.isNotEmpty() && app.store.sites.isNotEmpty()) item { Note("شوێنەکان") }
             items(app.store.sites, key = { it.id }) { s ->
                 Surface({ app.screen = Screen.Target(s) }, color = Panel, shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -51,15 +53,19 @@ fun HomeScreen(app: AppState, askPermissions: () -> Unit) {
                 }
             }
         }
-        Row(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
-            SideButton("لە نێوان دوو پۆینت", { app.screen = Screen.Between() }, Modifier.weight(1f).heightIn(min = 52.dp))
-            BigButton("+ شوێنێکی نوێ", { app.screen = Screen.Edit(null) }, Modifier.weight(1f))
+        Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            BigButton("+ لینکێکی نوێ", { app.screen = Screen.Edit(null, newLink = true) }, Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SideButton("لە نێوان دوو پۆینت", { app.screen = Screen.Between() }, Modifier.weight(1f))
+                SideButton("+ تەنها شوێنێک", { app.screen = Screen.Edit(null) }, Modifier.weight(1f))
+            }
         }
     }
     deleting?.let { s ->
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("«${s.name}» بسڕدرێتەوە؟") },
+            text = if (app.store.links.any { it.a == s.id || it.b == s.id }) ({ Note("ئەو لینکەی ئەم شوێنەی تێدایە، ئەویش دەسڕدرێتەوە.", Warn) }) else null,
             confirmButton = { TextButton({ app.store.delete(s.id); deleting = null }) { Text("بیسڕەوە", color = Bad) } },
             dismissButton = { TextButton({ deleting = null }) { Text("نەخێر") } },
         )

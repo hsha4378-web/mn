@@ -9,7 +9,11 @@ import com.mn.p2paim.device.*
 sealed interface Screen {
     data object Home : Screen
     /** [shared] is text that another app sent us. */
-    data class Edit(val site: Site?, val shared: String? = null) : Screen
+    data class Edit(
+        val site: Site?, val shared: String? = null,
+        /** The place becomes the first end of a new link, or the second end of [second]. */
+        val newLink: Boolean = false, val second: SavedLink? = null,
+    ) : Screen
     /** [from] is null for the phone's own position. Neither place has to be a saved one. */
     data class Target(val to: Site, val from: Site? = null, val tab: Int = 0) : Screen
     /** Choosing two places, the first of them [first] once it is known. */

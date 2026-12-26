@@ -2,6 +2,7 @@
 
 Android app for pointing a point-to-point radio or a camera at a far place that cannot be seen.
 
+- **Links**: both ends of a pair of devices, saved on the phone with a note. Months later, at either end, the app recognises where it is and points to the other. Everything can be written to a file and read back.
 - **Places**: measured on the spot with averaged GPS, picked on satellite pictures, or read from a map link shared from WhatsApp or Google Maps.
 - **Camera**: shows where the other device is, how many degrees left/right and up/down, with an optional beep. "On the antenna" mode is for holding the phone flat against the dish.
 - **Correction**: a phone compass is easily 5 to 15 degrees off near steel. Point the camera at the sun, or at something found on the map, and the app follows the gyroscope from there instead of the compass.

@@ -9,7 +9,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.mn.p2paim.core.*
 import com.mn.p2paim.device.OrientationTracker
+import com.mn.p2paim.device.SavedLink
 import com.mn.p2paim.device.Site
+import com.mn.p2paim.device.Store
 import com.mn.p2paim.ui.*
 import org.junit.Before
 import org.junit.Rule
@@ -162,5 +164,63 @@ class ScreensTest {
         shot("city_tower")
         rule.onNodeWithText("نەخشە").performClick()
         repeat(3) { shot("city_map"); Thread.sleep(2500) }
+    }
+
+    /** One person: first end, walk to the second, and come back to the first months later. */
+    @Test fun aloneFromEndToEnd() {
+        show()
+        rule.onNodeWithText("+ لینکێکی نوێ").performClick()
+        rule.waitForIdle()
+        app.location.fix = Averager.Fix(here, 4.0, 835.0, 70)
+        rule.onNodeWithText("هەڵگرتن").performClick()
+        rule.waitForIdle()
+        shot("link_pending")
+        // The app is closed on the way.
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        assert(Store(context).links.single().b == null)
+
+        rule.onNodeWithText("پۆینتی دووەم، لێرە دابگرە", substring = true).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("هەڵگرتن").assertIsNotEnabled() // still at the first end
+        val far = LatLon(35.5900, 45.4500)
+        app.location.fix = Averager.Fix(far, 4.0, 900.0, 70)
+        rule.waitForIdle()
+        shot("link_second")
+        rule.onNodeWithText("هەڵگرتن").performClick()
+        rule.waitForIdle()
+        val t = app.screen as Screen.Target
+        assert(t.to.pos == here && t.from?.pos == far) { t }
+
+        val later = Store(context)
+        val link = later.links.single()
+        val a = later.site(link.a)!!
+        val b = later.site(link.b!!)!!
+        assert(a.pos == here && b.pos == far)
+        assert(endNear(LatLon(35.5614, 45.4305), a, b) == a)
+        assert(endNear(LatLon(35.5901, 45.4501), a, b) == b)
+        assert(endNear(LatLon(35.5750, 45.4400), a, b) == null)
+
+        app.screen = Screen.Home
+        app.location.fix = Averager.Fix(here, 5.0, 835.0, 10)
+        rule.waitForIdle()
+        shot("link_home")
+        rule.onNodeWithText("تۆ لای «پۆینتی یەکەم»یت", substring = true).performClick()
+        rule.waitForIdle()
+        val back = app.screen as Screen.Target
+        assert(back.to.pos == far && back.from?.pos == here) { back }
+    }
+
+    @Test fun backupFile() {
+        app.store.saveLink(SavedLink(a = there.id, b = app.store.sites.first { it.id != there.id }.id, note = "کەناڵ 149"))
+        app.store.setBuilding(null, here, 30.0)
+        val file = app.store.export()
+        val before = Triple(app.store.sites.toSet(), app.store.links.toList(), app.store.buildings.toList())
+        app.store.import(file)
+        assert(app.store.sites.size == 2 && app.store.links.size == 1) { "nothing doubled" }
+        app.store.sites.toList().forEach { app.store.delete(it.id) }
+        assert(app.store.links.isEmpty())
+        assert(runCatching { app.store.import("{}") }.isFailure)
+        assert(app.store.import(file) == 2)
+        assert(before == Triple(app.store.sites.toSet(), app.store.links.toList(), app.store.buildings.toList()))
     }
 }
