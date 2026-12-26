@@ -6,11 +6,13 @@ android {
     defaultConfig {
         // -Ppub: the game for other people (My Town). Same code; the page is told with "?pub", see MainActivity and js/bank.js
         applicationId = if (project.hasProperty("coins")) "com.mn.mytown.coins" else if (project.hasProperty("pub")) "com.mn.mytown" else "com.mn.zagrosrally"
-        manifestPlaceholders["label"] = if (project.hasProperty("pub")) "My Town" else "@string/app_name"
+        // three apps on one phone must not be mistaken for each other: each has its own name and picture
+        manifestPlaceholders["label"] = if (project.hasProperty("pub")) "My Town" else "گەڕانی من"
+        manifestPlaceholders["icon"] = if (project.hasProperty("pub")) "@mipmap/ic_launcher" else "@mipmap/ic_launcher_own"
         minSdk = 26
         targetSdk = 36
-        versionCode = 32
-        versionName = "8.13.0"
+        versionCode = 33
+        versionName = "8.14.0"
     }
     buildTypes {
         release {
