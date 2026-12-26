@@ -64,4 +64,5 @@ python3 $T/fix35.py $M
 python3 $T/fix36.py $M
 python3 $T/fix37.py $M
 python3 $T/fix38.py $M $I
+python3 $T/fix39.py $M
 python3 $T/housenos.py $M
