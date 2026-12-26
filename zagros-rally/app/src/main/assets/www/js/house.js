@@ -122,7 +122,7 @@ export class House{
     if(this.on){/* taken away by something else: a new game, the garage, a hospital bed */if(!me.foot||Math.abs(me.y-this.o[1])>12||hyp(me.x-this.o[0],me.z-this.o[2])>14){this.leave(1);return null}
       if(/^shop/.test(this.on))h.shop().inside(dt,this.o,this.Dp);if(this.on==='tea'&&this.sit&&(this.talk-=dt)<0){this.talk=8+Math.random()*4;const p=pick(this.P.slice(0,5));if(p)h.say(p,TEAS.chat)}
       if(this.tvOn&&h.daily().home){this.tvOn=0;if(this.tv)this.tv.material.emissive.set('#101820')}if(this.tvOn&&this.tv&&(this.tk=(this.tk||0)-dt)<0){this.tk=.5+Math.random()*1.2;this.tv.material.emissive.set(pick(['#3f78b0','#b07a3f','#4f9a58','#a34f7a','#8fa3b8']))}return h.job()?null:this.at()}
-    this.call(dt);if(this.aim&&hyp(me.x-this.aim[1],me.z-this.aim[2])<(me.foot?6:16)){h.endNav(this.aim);this.aim=null}
+    this.call(dt);if(this.aim&&hyp(me.x-this.aim[1],me.z-this.aim[2])<6&&me.foot){h.endNav(this.aim);this.aim=null}
     if(!me.foot||me.fly||me.y>h.ground(me.x,me.z)+2)return null;
     for(const k of['home','ward','hall','shop','shop2','market','tea','mosque']){const D=this.D[k];if(hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(/^shop/.test(k))return h.shop(k).door();if(ROOMS[k])return[ROOMS[k].n,[['h:'+k,'بچۆ ژوورەوە']]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
       const c=h.car(),L=[['h:home','بچۆ ژوورەوە']];if(this.R.car)L.push(['h:bring','سیارەکەم بهێنە']);if(c&&c[0]!==this.R.car)L.push(['h:own',h.cname(c[0])+(c[1]?' بکڕە · '+h.ku(c[1]):' لێرە دابنێ')]);return['ماڵی خۆت',L]}
