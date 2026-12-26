@@ -4,11 +4,13 @@ android {
     namespace = "com.mn.zagrosrally"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.mn.zagrosrally"
+        // -Ppub: the game for other people (My Town). Same code; the page is told with "?pub", see MainActivity and js/bank.js
+        applicationId = if (project.hasProperty("pub")) "com.mn.mytown" else "com.mn.zagrosrally"
+        manifestPlaceholders["label"] = if (project.hasProperty("pub")) "My Town" else "@string/app_name"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "8.4.0"
+        versionCode = 30
+        versionName = "8.11.0"
     }
     buildTypes {
         release {

@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl("https://" + HOST + "/index.html" + (getPackageName().endsWith(".mytown") ? "?pub" : ""));
         hideBars();
     }
 

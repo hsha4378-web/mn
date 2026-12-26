@@ -72,6 +72,7 @@
 - 8.9.1: the shaft of light stays over an address after arrival until one stands before it, and shines through walls close by (`navUp`, `rays` in js/main.js); a blow in a fight costs blood but no longer throws the player down (js/social.js, js/law.js).
 - Selling coins by hand (8.10.0, `js/bank.js`): every game has a number of its own (lobby, the coins). The seller's phone makes a code for that number and a sum, signed with the seller's private key (ECDSA P-256); the game holds only the public key, a code works once and only in that game. Pasting the key into the same field opens the seller's side and the test mode; without it the test mode does not exist. The private key is not in this repository. In Google Play coins have to be sold through Play Billing instead.
 - 8.10.1: the building data that may not be used commercially is gone from the game (see Sources).
+- 8.11.0 (a new APK, code 30): `./gradlew assembleRelease -Ppub` builds the game for other people, My Town (`com.mn.mytown`): it starts from nothing, has no test mode and the seller's key does nothing in it; coins come as codes from the owner's game.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
