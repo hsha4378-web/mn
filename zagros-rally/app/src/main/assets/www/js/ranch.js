@@ -96,7 +96,7 @@ export class Ranch{
   list(){if(!this.D)return[];const R=this.R,pub=this.h.pub,hint=this.h.home()?'لە نزیک ماڵەکەت، لە حەوشەکەت یان لە زەوی خۆت دایبنێ':'سەرەتا ماڵێک بۆ خۆت دیاری بکە',ku=this.h.ku,n=Array.from({length:R.cow},(_,i)=>this.milkOf(i)).filter(q=>q>=1).length,far=k=>['r:far:'+k,BUY[k][1]+' · '+ku(this.cost(k,1))];return[
     pub&&!R.ba?['','گەوڕەکەم','هێشتا داتنەناوە. '+hint,[['r:pb','لێرە دایبنێ']],1]:['barn','گەوڕەکە',`${fa(R.cow)} مانگا، ${fa(R.calf)} گوێلک، ${fa(R.sheep)} مەڕ، ${fa(R.goat)} بزن · ${this.fed('cow')?fa(n)+' مانگا شیری هەیە':'برسین یان تینوون'} · ئالیک ${fa(R.hay)}`,[far('hay'),...(R.calf?[['r:calf','گوێلک بفرۆشە · '+ku(CALF)]]:[]),...(pub?[['r:ub','هەڵیبگرە']]:[])]],
     pub&&!R.co?['','کوولانەکەم',fa(R.hen)+' مریشکت هەیە. '+hint,[['r:pc','لێرە دایبنێ']],1]:['coop','مریشکەکان',`${fa(R.hen)} مریشک · ${this.fed('hen')?fa(this.eggs())+' هێلکە ئامادەیە':'برسین'} · دان ${fa(R.grain)}${R.hatch_?' · هێلکەکان هەڵدێن':''}`,[far('grain'),...(pub?[['r:uc','هەڵیبگرە']]:[])]],
-    ['cam','دوکانی کامێرا',`${this.work?'داواکارییەکت هەیە':'داواکاری لە دوکانەکە وەربگرە'} · ${fa(R.cams)} کامێرا · ${fa(R.done)} دانراوە`,[]],
+    ...(pub?[]:[['cam','دوکانی کامێرا',`${this.work?'داواکارییەکت هەیە':'داواکاری لە دوکانەکە وەربگرە'} · ${fa(R.cams)} کامێرا · ${fa(R.done)} دانراوە`,[]]]),
     ['','جانتا',`${fa(R.food)} خواردن`,R.food?[['r:eat','شتێک بخۆ']]:[]]]}
   go(id){const D=this.D,h=this.h;if(h.pub&&(id==='barn'&&!this.R.ba||id==='coop'&&!this.R.co))return;const c=id==='barn'?['گەوڕەکە',D.barn[0],D.barn[1]]:id==='coop'?['کولانەی مریشکەکان',(D.coops[2]||D.coops[0])[0],(D.coops[2]||D.coops[0])[1]]:['دوکانەکەت',D.cam[0],D.cam[1]];h.nav(c);this.aim=c}
   do(k){const R=this.R,h=this.h,q=k.split(':'),a=this.at||{};if(!R)return;
@@ -129,6 +129,6 @@ export class Ranch{
     if(nb)return['گەوڕەکە: دابەزە بۆ کارکردن',[]];
     if(me.foot&&D.coops.some(c=>hyp(me.x-c[0],me.z-c[1])<6.5)){const n=this.eggs(),L=[];if(R.box>=1)L.push(['r:box','سندوقی هێلکە هەڵبگرە · '+fa(R.box)]);if(R.fed.hen<Date.now()+2*MIN&&!(h.tech().has('feed')&&R.grain))L.push(['r:grain','دانیان بدەرێ ('+fa(R.grain)+')']);if(n)L.push(['r:egg','هێلکە کۆبکەرەوە · '+fa(n)]);if(R.hatch&&!R.hatch_&&n>=6&&R.hen<MAX.hen)L.push(['r:hatch','بۆ جووجکە دایبنێ']);return[L.length?'':'مریشکەکان دەخۆن، دوایی هێلکە دەکەن',[...L,...more]]}
     if(td)return td;if(!me.foot)return null;const cx=D.cam[0]+Math.sin(D.cam[2])*1,cz=D.cam[1]+Math.cos(D.cam[2])*1;
-    if(hyp(me.x-cx,me.z-cz)<3.6)return W?['داواکارییەکت هەیە',[['r:cancel','وازی لێ بهێنە']]]:['',[['r:order','داواکاری وەربگرە · '+h.ku(this.pay_())],...h.biz()]];
-    const s=this.shop(me);if(s&&me.y<h.ground(me.x,me.z)+2)return[s[2],[...s[1].filter(k=>!this.full(k)).map(k=>['r:buy:'+k,BUY[k][1]+' · '+h.ku(this.cost(k))]),...(s[0]==='کشتوکاڵی'?[['t:open','ئامێرە گەورەکان ببینە']]:[])]];return null}
+    /* the camera shop and its work belong to the owner's game */if(!h.pub&&hyp(me.x-cx,me.z-cz)<3.6)return W?['داواکارییەکت هەیە',[['r:cancel','وازی لێ بهێنە']]]:['',[['r:order','داواکاری وەربگرە · '+h.ku(this.pay_())],...h.biz()]];
+    const s=this.shop(me);if(s&&me.y<h.ground(me.x,me.z)+2)return[s[2],[...s[1].filter(k=>!this.full(k)&&!(h.pub&&k==='cams')).map(k=>['r:buy:'+k,BUY[k][1]+' · '+h.ku(this.cost(k))]),...(s[0]==='کشتوکاڵی'?[['t:open','ئامێرە گەورەکان ببینە']]:[])]];return null}
 }

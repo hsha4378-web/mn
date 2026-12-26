@@ -10,7 +10,7 @@ export const GOAL=[
   ['story',[1,2,4],'گێڕەرەوە','چیرۆکم تەواو کرد',300],['good',[5,30,120],'کاری بێ خەوش','کارم بە ٩٥٪ یان باشتر تەواو کرد',250],['km',[20,100,400],'گەڕیدە','کیلۆمەترم لێخوڕی',150]];
 const RANK=['','برۆنزی','زیوی','زێڕین'],MUL=[0,1,4,12],COL=['#6d7782','#c98b57','#cfd6dc','#ffc93a'];
 export class Goals{
-  constructor(h){this.h=h;this.t=0}
+  constructor(h){this.h=h;if(h.pub)GOAL.splice(GOAL.findIndex(g=>g[0]==='cam'),1);this.t=0}
   get C(){const C=this.h.career();if(!C.tot){C.tot={};for(const k in C.n)C.tot[k==='farm'?'plough':k]=C.n[k]}C.ach=C.ach||{};return C}
   have(k){return k==='km'?this.h.km():this.C.tot[k]||0}
   add(k,n){const C=this.C;C.tot[k]=(C.tot[k]||0)+n;this.t=0}
