@@ -15,6 +15,7 @@ export const ROOMS={
       F.b('#7a5638',.2,0,-.75,2.2,.95,.6,1);F.b('#4a4d50',.2,.95,-.75,2.3,.05,.68);F.b('#26282b',.8,1,-.75,.34,.26,.3);F.b('*#7fd39a',.8,1.12,-.92,.24,.1,.02);F.b('#c7ced1',-.4,1,-.75,.3,.08,.3);spot('till',.2,-1.45,.95);
       if(R.man)men.push(['k2',-1.5,0,-1.5,.3,'arms'])},
     at:(k,H)=>H.h.shop().at(k),do(){}},
+  /* the shop of the quarter is furnished like the first one */get shop2(){return this.shop},
   market:{n:'مارکێتی سیروان',dim:[11,9,3.1],floor:'#c2c0ba',wall:'#eee9dd',trim:'#c23b2e',win:[],make({F,spot,men}){for(let i=0;i<5;i++)SHELF(F,-4.3+i*2.1,-4.3,2,0,.94);for(let i=0;i<3;i++)SHELF(F,-5.3,-2.4+i*2.1,2,1,.9,undefined,.18);for(const z of[-1.6,.9]){SHELF(F,-.9,z,3.6,0,.92);}
       for(let i=0;i<3;i++){F.b('#e9edef',5.05,0,-2.8+i*1.1,.7,2.05,1.02,1);F.b('*#bfe0ee',4.69,.3,-2.8+i*1.1,.02,1.6,.84);for(let r=0;r<4;r++)for(let j=0;j<5;j++)F.b(COL[(r*3+j+i)%8],4.67,.36+r*.4,-3.12+i*1.1+j*.16,.02,.24,.09)}
       ['#c8362a','#d98a1f','#4d8a36','#8f1d2c'].forEach((c,i)=>crate(F,-3.6+i*.8,3.6,c,1));F.b('#7a5638',3.6,0,1.7,.7,.95,2.2,1);F.b('#4a4d50',3.6,.95,1.7,.78,.05,2.3);F.b('#26282b',3.6,1,1.2,.34,.26,.34);spot('buy',2.75,1.7,1.5);spot('cold',4.1,-1.7,1.3);men.push(['m3',4.5,0,1.7,-PI/2,'idle'],['m1',-3,0,-3.2,PI,'look'])},
@@ -27,7 +28,7 @@ export const ROOMS={
       const seat=[];for(const[x,z]of[[-4,-2],[0,-2.2],[-4,1.6],[.4,1.5]]){F.b('#7b5636',x,.66,z,1.05,.05,.75,1);for(const i of[-1,1])for(const j of[-1,1])F.b('#4a3320',x+i*.45,0,z+j*.3,.06,.66,.06);for(let i=0;i<3;i++)F.g('#b5562a',new T.CylinderGeometry(.032,.026,.1,10).translate(x-.25+i*.25,.76,z+.05*(i%2)));for(const s of[-1,1]){chair(x+s*.95,z,-s*PI/2,'#8a5a36');seat.push([x+s*.95,z,-s*PI/2])}}
       F.b('#6d2f24',2,1.5,-4.71,.9,.7,.03);F.b('#d9c9a0',2,1.55,-4.69,.8,.6,.03);F.b('#6f9a5c',2,1.6,-4.68,.7,.22,.03);
       [['m4',0],['k1',1],['m2',3],['k3',4],['m1',6]].forEach(([k,i])=>men.push([k,seat[i][0],0,seat[i][1],seat[i][2],'sit']));men.push(['m3',6.15+.02,0,-.3,-PI/2,'idle']);h.old=seat[0];h.free_=seat[2];spot('old',-5.2,-.9,1.2);spot('keep',4.7,-2,1.4);spot('seat',-.95,-1.4,.95)},
-    at(k,H){const h=H.h,ku=h.ku,R=H.R;if(k==='old')return['مام سالار',[...h.tale('old'),['h:tchat','قسەی لەگەڵ بکە']]];if(k==='keep')return['چایچی',[['h:tea1','چایەک · '+(R.tfree?'بەخۆڕایی':ku(1))],['h:tall','چا بۆ هەمووان · '+ku(8)]]];if(k==='seat')return['',[['h:tsit','دابنیشە و گوێ بگرە']]];return['',[]]},
+    at(k,H){const h=H.h,ku=h.ku,R=H.R;if(k==='old')return['مام سالار',[...h.tale('old'),['h:tchat','قسەی لەگەڵ بکە']]];if(k==='keep')return['چایچی',[...h.tale('keep'),['h:tea1','چایەک · '+(R.tfree?'بەخۆڕایی':ku(1))],['h:tall','چا بۆ هەمووان · '+ku(8)]]];if(k==='seat')return['',[['h:tsit','دابنیشە و گوێ بگرە']]];return['',[]]},
     do(k,H){const h=H.h,R=H.R,who=()=>H.P[Math.random()*Math.min(5,H.P.length)|0];if(k==='tchat'){if(H.P[0])h.say(H.P[0],TEAS.chat)}
       else if(k==='tea1'){if(!R.tfree&&!h.pay(1))return h.sfx('no');if(H.P[5])h.say(H.P[5],TEAS.keep);h.drink();h.heal(.1);h.hands('چایەک دەخۆیتەوە',2.6,()=>h.toast('نۆشی گیانت بێت',''))}
       else if(k==='tall'){if(!h.pay(8))return h.sfx('no');h.sfx('buy');const n=Date.now();if(n>(R.tall||0)){R.tall=n+6e5;h.trust(2);h.toast('هەموویان سوپاست دەکەن','دەستپاکی +٢')}else h.toast('هێشتا چاکەی پێشوویان ناخواردووەتەوە','');const p=who();if(p)h.say(p,TEAS.chat);h.save()}

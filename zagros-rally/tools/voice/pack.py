@@ -2,6 +2,7 @@
 """Cuts the recordings of batch.mjs into lines and packs them for the game.
   pack.py <folder with <voice>.<batch>.mp3>        the lines of batches.json -> snd/voice.*
   pack.py <folder> more                            the lines of more.json (more.mjs) -> snd/voice2.*
+  pack.py <folder> more2                           the lines of more2.json (more2.mjs) -> snd/voice3.*
 Writes snd/voice.bin (one small ogg after the other) and snd/voice.json (words -> voice -> [place, size, seconds]) and tells which lines look wrong.
 Needs numpy and ffmpeg. The lines are found by the quiet places that fit best to how long each line must take."""
 import sys,os,json,glob,subprocess,numpy as np
@@ -32,7 +33,7 @@ def cut(a,L):
     for l in range(m,0,-1):i=B[l,j];O.append((S[i][1]*H/SR,S[j][0]*H/SR));j=i
     return O[::-1],k*H/SR
 if __name__=='__main__':
-    MORE=len(sys.argv)>2;NAME='voice2' if MORE else 'voice';B={b['id']:b for b in json.load(open(HERE+('/more.json' if MORE else '/batches.json')))};T={};J=[]
+    MORE=len(sys.argv)>2;SET=sys.argv[2] if MORE else 'batches';NAME={'batches':'voice','more':'voice2','more2':'voice3'}[SET];B={b['id']:b for b in json.load(open(HERE+'/'+SET+'.json'))};T={};J=[]
     for f in sorted(glob.glob(sys.argv[1]+'/*.*.mp3')):
         v,b=os.path.basename(f).split('.')[:2]
         if b not in B:continue

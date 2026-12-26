@@ -4,13 +4,13 @@ import {Walker,RAD} from './walk.js';
 import {Rider} from './rider.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const MEN=['m1','m2','m3','m4','m5','k1','k2','k3'],WOMEN=['w1','w2','w3','w4'],KIDS=['b1','b2','g1'],ALLP=[...MEN,...WOMEN,...KIDS];
-const TOP=['#e8e6df','#2b3550','#6b2a2a','#3d5a45','#8a8f98','#1f2226','#b9a27a','#4a6f96','#7a4b2a','#c8ccd2','#55306b','#a33a34'],BOT=['#23262c','#3a4356','#5a4c3c','#7d7464','#2d3a33','#474a50','#8b7f6a'];
+const TOP=['#e8e6df','#2b3550','#6b2a2a','#3d5a45','#8a8f98','#1f2226','#b9a27a','#4a6f96','#7a4b2a','#c8ccd2','#55306b','#a33a34','#5b6b3a','#d9c7a0','#274b52','#8c5a5f'],BOT=['#23262c','#3a4356','#5a4c3c','#7d7464','#2d3a33','#474a50','#8b7f6a'];
 const O={},stub={clear(){},L:{},R:{},F:{},G:{}},rare={k1:1,k2:1,k3:1,m4:1,m5:1};
 export class Town{
   constructor(P,F,w){this.P=P;this.F=F;this.w=w;this.L=[];this.t=0;this.snd=()=>{};this.n=0;this.used=new Set()}
   clear(){for(const a of this.L){if(a.r)a.r.stand();this.P.del(a.p)}this.L=[];this.used.clear()}
   drop(a){const i=this.L.indexOf(a);if(i<0)return;if(a.r&&a.r.car)return;this.L.splice(i,1);this.P.del(a.p);if(a.spot)this.used.delete(a.spot);if(a.mate){a.mate.mate=null;a.mate=null}}
-  body(k,x,y,z,yaw){const P=this.P;k=k||pick(this.w.m.bz(x,z)>.15||Math.random()<.85?MEN:WOMEN);if(!P.t[k]){const L=Object.keys(P.t).filter(k=>!KIDS.includes(k));k=pick(L)}const kid=KIDS.includes(k),c=rare[k]||kid?[]:Math.random()<.72?[pick(TOP),pick(BOT)]:[];const p=P.add(k,x,y,z,yaw,...c);if(!p)return null;p.gait=WOMEN.includes(k)?['walkw','jog','run']:k==='m4'?['slow','jog','run']:Math.random()<.45?['walk2','jog','run']:['walk','jog','run'];return p}
+  body(k,x,y,z,yaw){const P=this.P;k=k||pick(this.w.m.bz(x,z)>.15||Math.random()<.85?MEN:WOMEN);if(!P.t[k]){const L=Object.keys(P.t).filter(k=>!KIDS.includes(k));k=pick(L)}const kid=KIDS.includes(k),c=rare[k]||kid?[]:Math.random()<.72?[pick(TOP),pick(BOT)]:[];const p=P.add(k,x,y,z,yaw,...c);if(!p)return null;if(!kid)P.vary(p,k==='m4'?1:0);p.gait=WOMEN.includes(k)?['walkw','jog','run']:k==='m4'?['slow','jog','run']:Math.random()<.45?['walk2','jog','run']:['walk','jog','run'];return p}
   add(k,x,y,z,yaw){const p=this.body(k,x,y,z,yaw);if(!p)return null;const a={p,k,w:new Walker(this.P,p,stub,this.F),st:'walk',t:0,sp:k==='m4'?rnd(.75,.95):rnd(1.05,1.5),of:rnd(.35,.72),next:rnd(6,40),stuck:0,kid:KIDS.includes(k),lx:x,lz:z};a.w.snd=(n,v)=>{if(n!=='step')this.snd(n,v,a)};a.w.put(x,y,z,yaw);this.L.push(a);return a}
   /* somebody who has just got out of a car */
   leave(car,k,done,dr){const p=dr?dr.p:this.body(k,0,0,0,0);if(!p){done&&done();return null}const r=dr||new Rider(this.P,p),a={p,k:p.k,st:'out',t:0,sp:1.4,of:.5,next:60,stuck:0,r};r.gy=(x,z,y)=>{this.F.at(x,z);return this.F.floor(x,z,y,.7)};r.sit(car);a.w=new Walker(this.P,p,stub,this.F);a.w.snd=(n,v)=>{if(n!=='step')this.snd(n,v,a)};r.leave(()=>{a.r=null;p.ik=null;p.mod=null;p.after=null;const w=a.w;w.x=p.x;w.y=p.y;w.z=p.z;w.yaw=p.yaw;w.F.at(p.x,p.z);a.st='walk';this.join(a);a.sp=1.7;done&&done()},(n)=>this.snd(n,.7,a));this.L.push(a);return a}

@@ -5,13 +5,13 @@ import {T,clamp} from './gfx.js';
 import {ROOMS} from './rooms.js';
 import {TEAS} from './words.js';
 const UP=260,MIN=60e3,PI=Math.PI,hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0];
-const PLACE={sirwan:{home:[-201.05,-714.92],ward:[546,728],hall:[-164.1,-251.4],shop:[-317.3,-280.6],market:[-221.5,-108.5],tea:[-241.2,-206.9],mosque:[-27,-158.3]}};
+const PLACE={sirwan:{home:[-201.05,-714.92],ward:[546,728],hall:[-164.1,-251.4],shop:[-317.3,-280.6],shop2:[-19,-487],market:[-221.5,-108.5],tea:[-241.2,-206.9],mosque:[-27,-158.3]}};
 const NAME={home:'ماڵەوە',ward:'نەخۆشخانە',hall:'هۆڵی پرسە'};
 const THING={sofa:[300,'قەنەفە',-1.1,1.2,1.9],tv:[250,'تەلەفزیۆن',-4.4,1.2,1.7],rug:[120,'فەرش',-2.7,3,1.3],plant:[60,'گوڵدان',4.4,3.3,1.3],lamp:[80,'گڵۆپی پێدار',-4.4,3.4,1.2]};
 const FIT=[['جلی ئاسایی',null,null],['کراسی سپی','#eeeae0','#2b2f38'],['کراسی شین','#2f5f9e','#23262c'],['کراسی سەوز','#3c6b45','#4b4436'],['جلی ڕەش','#1c1d20','#1c1d20'],['کراسی سوور','#a5322a','#33363d'],['جلی خاکی','#a48f66','#8a7650']];
 const HIRE=[500,900,1500,2400,3600],EARN=5,CAP=30;
 /* boxes of one colour become one mesh */
-class Kit{
+export class Kit{
   constructor(){this.m=new Map();this.S=[]}
   b(c,x,y,z,w,h,d,solid=0){let q=this.m.get(c);if(!q)this.m.set(c,q=[]);q.push(new T.BoxGeometry(w,h,d).translate(x,y+h/2,z));if(solid)this.S.push([x,z,w/2,d/2,y,y+h])}
   g(c,geo){let q=this.m.get(c);if(!q)this.m.set(c,q=[]);q.push(geo)}
@@ -50,7 +50,7 @@ export class House{
       if(hv.plant){F.g('#b5653a',new T.CylinderGeometry(.24,.17,.4,16).translate(4.4,.2,3.3));for(let i=0;i<9;i++){const a=i*2.4,r=.13+i%3*.07;F.g(i%2?'#3f7a35':'#2f6230',new T.SphereGeometry(.17,8,6).scale(1,1.5,1).translate(4.4+Math.cos(a)*r,.62+i*.07,3.3+Math.sin(a)*r))}}
       if(hv.lamp){F.g('#2a2a2c',new T.CylinderGeometry(.02,.02,1.5,8).translate(-4.4,.75,3.4));F.g('#2a2a2c',new T.CylinderGeometry(.16,.18,.04,16).translate(-4.4,.02,3.4));F.g('*#ffe2a8',new T.CylinderGeometry(.14,.24,.32,18,1).translate(-4.4,1.6,3.4))}
       F.b('#6b4a30',4.95,1.4,1,.05,.8,1.2);F.b('#6f9a5c',4.93,1.46,1,.05,.34,1.08);F.b('#9cc3dd',4.93,1.8,1,.05,.34,1.08);F.b('#c0392b',4.92,1.6,.7,.05,.1,.12);
-      spot('rest',-1.95,1.2,1.15);for(const q in THING)if(!hv[q])spot('t_'+q,THING[q][2],THING[q][3],THING[q][4])}
+      spot('rest',-1.95,1.2,1.15);this.men=this.h.fam().men();this.h.fam().make(F,spot);for(const q in THING)if(!hv[q])spot('t_'+q,THING[q][2],THING[q][3],THING[q][4])}
     else if(k==='ward'){for(let i=0;i<4;i++){const x=-4.5+i*3;F.b('#d6dcde',x,.38,-2.75,1,.08,2.1,1);F.b('#ffffff',x,.46,-2.75,.94,.14,2.02);F.b('#fbfdfd',x,.6,-3.5,.6,.1,.36);for(const z of[-3.8,-1.7])F.b('#aeb8bc',x,0,z,.98,z<-3?1.05:.75,.05);if(i%2)F.b('#8fc0cc',x,.6,-2.4,.96,.05,1.3);F.b('#e5e2d8',x+.95,0,-3.5,.46,.62,.42,1);F.g('#c7ced1',new T.CylinderGeometry(.012,.012,1.8,6).translate(x-.75,.9,-3.4));F.b('#dff0f5',x-.75,1.55,-3.4,.13,.22,.06);if(i<3)F.b('#a9ced6',x+1.5,.3,-3.1,.03,1.8,1.6)}
       chair(-3.2,-2.2,-PI/2,'#3e7f91');chair(2.8,-2.2,-PI/2,'#3e7f91');F.b('#cfd6d8',4.6,0,1.6,.7,.95,2,1);F.b('#2a2d30',4.6,.95,1.4,.05,.34,.5);F.b('*#e8483b',5.93,2,1.6,.03,.6,.2);F.b('*#e8483b',5.93,2.2,1.6,.03,.2,.6);
       spot('sick',1.5,-1.4,1.7);
@@ -67,9 +67,9 @@ export class House{
   /* the room is furnished anew: goods have come or gone */
   again(){if(!this.on)return;this.strip();for(const p of this.P)this.h.gone(p);this.P=[];this.put();this.folk()}
   folk(){const o=this.o;for(const[k,x,y,z,a,c]of this.men){const p=this.h.person(k,o[0]+x,o[1]+y,o[2]+z,a);if(!p)continue;if(c==='lie'){this.h.play(p,'idle',{t:0,sp:.15});p.q=FLAT}else this.h.play(p,c);p.home=[p.x,p.y,p.z];this.P.push(p)}}
-  enter(k){const h=this.h,D=this.D[k],me=this.me;this.back=[me.x,me.z,Math.atan2(D[0]-me.x,D[1]-me.z)];this.veil(NAME[k]||(k==='shop'?h.shop().name():ROOMS[k].n),()=>{this.on=k;this.talk=3;if(k==='home')h.drink();const y=h.ground(...D)+UP;this.o=[D[0],y,D[1]];this.put();this.folk();h.place(D[0],y+.02,D[1]+this.Dp/2-1.1,PI);h.sfx('close');this.st={};if(this.ev&&this.ev.k===k)h.endNav(this.ev.D)})}
+  enter(k){const h=this.h,D=this.D[k],me=this.me;this.back=[me.x,me.z,Math.atan2(D[0]-me.x,D[1]-me.z)];this.veil(NAME[k]||(/^shop/.test(k)?h.shop(k).name():ROOMS[k].n),()=>{this.on=k;this.talk=3;if(k==='home')h.drink();const y=h.ground(...D)+UP;this.o=[D[0],y,D[1]];this.put();this.folk();h.place(D[0],y+.02,D[1]+this.Dp/2-1.1,PI);h.sfx('close');this.st={};if(this.ev&&this.ev.k===k)h.endNav(this.ev.D)})}
   veil(t,f){this.fade={t:0,f,x:t};this.h.veil(t,1)}
-  leave(quiet){const h=this.h;if(!this.on)return;const k=this.on;this.on=null;this.sit=null;this.solids=null;this.h.body().lie=null;if(k==='shop')h.shop().quit();for(const p of this.P)h.gone(p);this.P=[];this.strip();h.light(0);if(!quiet){const b=this.back;h.place(b[0],null,b[1],b[2]+PI);h.sfx('open')}if(this.ev&&this.ev.k===k&&this.st&&this.st.n)this.judge();h.save()}
+  leave(quiet){const h=this.h;if(!this.on)return;const k=this.on;this.on=null;this.sit=null;this.solids=null;this.h.body().lie=null;if(/^shop/.test(k))h.shop(k).quit();if(k==='home')h.fam().over(0);for(const p of this.P)h.gone(p);this.P=[];this.strip();h.light(0);if(!quiet){const b=this.back;h.place(b[0],null,b[1],b[2]+PI);h.sfx('open')}if(this.ev&&this.ev.k===k&&this.st&&this.st.n)this.judge();h.save()}
   /* ── stay: sitting or lying until it is over or the stick is moved. true while it holds the body ── */
   rest(clip,x,y,z,yaw,T_,done){const o=this.o;this.sit={clip,x:o[0]+x,y:o[1]+y,z:o[2]+z,yaw,t:0,T:T_,done,from:[this.me.x,this.me.z]};this.h.play(this.h.body(),clip==='lie'?'idle':clip)}
   hold(dt,mag){const s=this.sit;if(!s)return false;s.t+=dt;const w=this.h.walker();w.x=s.x;w.y=s.y;w.z=s.z;w.yaw=s.yaw;w.v=w.vx=w.vz=w.vy=w.air=w.sy=0;w.show(dt);if(s.t>=s.T||s.t>1&&mag>.3){this.sit=null;const o=this.o;this.h.place(s.from[0],o?o[1]+.02:null,s.from[1],s.yaw,1);if(s.t>=s.T&&s.done)s.done()}return true}
@@ -82,23 +82,23 @@ export class House{
   shop(){const R=this.R,ku=this.h.ku,L=[],w=this.worth();if(w>=5)L.push(['h:take','داهاتی دوکان · '+ku(w)]);if(R.biz<HIRE.length)L.push(['h:hire',(R.biz?'کرێکاری تر':'کرێکار بگرە')+' · '+ku(HIRE[R.biz])]);return L}
   list(){if(!this.D||!this.R)return[];const R=this.R,ku=this.h.ku,e=this.ev,L=[];if(e)L.push(['visit',e.D[0],e.k==='ward'?'لە نەخۆشخانەیە. خواردنێکی بۆ ببە':'لە هۆڵی شەهید حاجی عەلییە. سەرەخۆشی بکە و فاتیحە بخوێنە',[['h:no','ناتوانم بچم']]]);
     L.push(['house','ماڵەکەم','ژەمی خواردن '+fa(R.meal)+' · سیارە: '+(R.car?this.h.cname(R.car):'نییە'),[]]);L.push(['biz','کرێکارانی دوکان',R.biz?fa(R.biz)+' کرێکار · '+ku(this.worth())+' کۆبووەتەوە':'کرێکارت نییە',[]]);return L}
-  go(id){const e=this.ev,D=id==='visit'&&e?e.D:id==='house'?['ماڵەوە',...this.D.home]:ROOMS[id]?[id==='shop'?this.h.shop().name():ROOMS[id].n,...this.D[id]]:null;if(D&&this.h.nav(D)){this.aim=D;if(id==='visit')e.on=1}}
+  go(id){const e=this.ev,D=id==='visit'&&e?e.D:id==='house'?['ماڵەوە',...this.D.home]:ROOMS[id]?[/^shop/.test(id)?this.h.shop(id).name():ROOMS[id].n,...this.D[id]]:null;if(D&&this.h.nav(D)){this.aim=D;if(id==='visit')e.on=1}}
   wear(){const f=FIT[this.R.fit]||FIT[0];this.h.tint(f[1],f[2])}
   do(k){const h=this.h,R=this.R,s=this.st||{},me=this.me;k=k.slice(2);if(!R)return;if(k==='no'){if(this.ev){h.endNav(this.ev.D);this.ev=null;this.nx=240}return}if(this.fade||this.sit&&k!=='tv')return;
     if(k==='take'){const w=this.worth();if(!w)return;R.bt=Date.now();h.earn(w);h.sfx('coin');h.toast('داهاتی دوکانەکەت','+'+h.ku(w));h.save()}
     else if(k==='hire'){if(!(R.biz<HIRE.length)||!h.pay(HIRE[R.biz]))return h.sfx('no');const w=this.worth();if(w)h.earn(w);R.biz++;R.bt=Date.now();h.save();h.toast('کرێکارێکی نوێ دەستی پێ کرد','بڕۆ و داهاتەکە کۆبکەرەوە')}
-    else if(k==='home'||k==='ward'||k==='hall'||ROOMS[k]&&(k!=='shop'||h.shop().open))this.enter(k);
+    else if(k==='home'||k==='ward'||k==='hall'||ROOMS[k]&&(!/^shop/.test(k)||h.shop(k).open))this.enter(k);
     else if(ROOMS[this.on])ROOMS[this.on].do(k,this);
     else if(k==='own'){const c=h.car();if(!c||c[1]&&!h.pay(c[1]))return h.sfx('no');if(c[1]&&!h.S.own.includes(c[0]))h.S.own.push(c[0]);R.car=c[0];h.save();h.toast('پیرۆزە! ئەمە سیارەی خۆتە','لە بەردەم ماڵ هەمیشە دەتوانیت بیهێنیت')}
     else if(k==='bring')h.bring(R.car,...this.D.home);
     else if(k==='out')this.veil('',()=>this.leave());
-    else if(k==='sleep')this.rest('lie',-3.95,.66,-1.85,PI,2.2,()=>this.veil('خەوت لێکەوت…',()=>{h.heal(1);h.morning();h.toast('بەیانیت باش','تەواو پشوویەکت دا')}));
+    else if(k==='sleep')this.rest('lie',-3.95,.66,-1.85,PI,2.2,()=>this.veil('خەوت لێکەوت…',()=>{h.heal(1);h.morning();const q=h.fam().morning();h.toast('بەیانیت باش',q||'تەواو پشوویەکت دا')}));
     else if(k==='eat'){if(!h.daily().R.tank){h.sfx('no');return h.toast('ئاو نییە','ناتوانیت چێشت لێ بنێیت')}if(R.meal>0){R.meal--;h.daily().use(4);h.heal(.45);h.sfx('heal');h.toast('نۆشی گیانت بێت','ژەمی ماوە: '+fa(R.meal));h.save()}else h.sfx('no')}
     else if(k==='food'){if(!h.pay(25))return h.sfx('no');R.meal+=3;h.save();h.toast('خواردن کڕدرا','+٣ ژەم')}
     else if(k==='fit'){R.fit=(R.fit+1)%FIT.length;this.wear();h.sfx('tap');h.toast(FIT[R.fit][0]);h.save()}
     else if(k==='tv'){if(h.daily().home){h.sfx('no');return h.toast('کارەبا نییە','مۆلیدەیەک یان کەمێک ئارام بگرە')}this.tvOn=!this.tvOn;h.sfx('tap');if(!this.tvOn&&this.tv)this.tv.material.emissive.set('#2a4a66')}
     else if(k==='sit')this.rest(R.have.sofa?'sit':'floor',-1.15,R.have.sofa?.02:.12,1.2,-PI/2,90,null);
-    else if(k.startsWith('t_')){const q=THING[k.slice(2)];if(!q||!h.pay(q[0]))return h.sfx('no');R.have[k.slice(2)]=1;this.strip();const m=this.men;this.put();this.men=m;h.save();h.toast(q[1]+' کڕدرا','ماڵەکەت جوانتر بوو')}
+    else if(k.startsWith('t_')){const q=THING[k.slice(2)];if(!q||!h.pay(q[0]))return h.sfx('no');R.have[k.slice(2)]=1;this.again();h.save();h.toast(q[1]+' کڕدرا','ماڵەکەت جوانتر بوو')}
     /* the ward */
     else if(k==='hi'){s.n=s.hi=1;h.hands(this.on==='ward'?'سڵاو و چاکبوونەوەی بۆ دەخوازیت':'سەرەخۆشی دەکەیت',2.2,()=>h.toast(this.on==='ward'?'«سوپاس کە هاتیت، خوا بتپارێزێت»':'«خوا لە هەموو لایەک خۆش بێت، سەرچاوان هاتیت»'))}
     else if(k==='gift'){if(!h.food())return h.sfx('no');s.n=s.gift=1;h.hands('خواردنەکە دادەنێیت',1.6,()=>h.toast('«دەستت خۆش بێت، زەحمەتت کێشا»'))}
@@ -109,10 +109,10 @@ export class House{
     else if(k==='give'){if(!h.pay(25))return h.sfx('no');s.n=s.give=1;h.toast('یارمەتیی پرسەت دا','خوا قبووڵی بکات')}}
   /* the box for the place where the player stands */
   at(){const o=this.o,me=this.me,s=this.st,R=this.R,x=me.x-o[0],z=me.z-o[2],ku=this.h.ku,L=[];let b=null,bd=9;for(const q of this.E){const d=hyp(q.x-x,q.z-z);if(d<q.r+.35&&d/q.r<bd){bd=d/q.r;b=q}}const k=b&&b.id,ev=this.ev&&this.ev.k===this.on;
-    if(this.sit)return[this.sit.clip==='lie'?'دەخەویت…':this.on==='hall'?'فاتیحە دەخوێنیت…':'بۆ هەستان لای چەپی شاشەکە ڕابکێشە',this.on==='home'&&this.sit.clip!=='lie'&&R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[]];
+    if(this.sit)return[this.sit.clip==='lie'?'دەخەویت…':this.on==='hall'?'فاتیحە دەخوێنیت…':'لای چەپ ڕابکێشە و هەستە',this.on==='home'&&this.sit.clip!=='lie'&&R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[]];
     if(k==='door')return['',[['h:out','بڕۆ دەرەوە']]];if(ROOMS[this.on])return ROOMS[this.on].at(k,this);if(k==='mend')return this.h.daily().at();if(k==='bed')return['',[['h:sleep','بخەوە تا بەیانی']]];if(k==='fit')return['جل: '+FIT[R.fit][0],[['h:fit','جل بگۆڕە']]];
     if(k==='eat')return['ژەمی خواردن: '+fa(R.meal),[...(R.meal?[['h:eat','نان بخۆ']]:[]),['h:food','خواردن بکڕە · '+ku(25)]]];
-    if(k==='rest')return['',[['h:sit','دابنیشە'],...(R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[])]];
+    if(k==='mom'||k==='dad'||k==='kid')return this.h.fam().at(k);if(k==='rest')return['',[['h:sit','دابنیشە'],...(R.have.tv?[['h:tv',this.tvOn?'تەلەفزیۆن بکوژێنەوە':'تەلەفزیۆن هەڵبکە']]:[])]];
     if(k&&k.startsWith('t_')){const q=THING[k.slice(2)];return['شوێنی '+q[1],[['h:'+k,'بیکڕە · '+ku(q[0])]]]}
     if(this.on==='ward'){if(!ev)return['ئێستا کەس چاوەڕێی سەردان نییە',[]];if(k!=='sick')return['بڕۆ لای نەخۆشەکە',[]];if(!s.hi)L.push(['h:hi','سڵاوی لێ بکە']);if(!s.gift&&this.h.food(1))L.push(['h:gift','خواردنەکەی بدەرێ']);if(s.hi&&!s.talk)L.push(['h:talk','قسەی لەگەڵ بکە']);return[L.length?s.gift||this.h.food(1)?'':'خواردنت پێ نییە (هەفتە بازاڕ)':'سەردانەکە تەواوە، بڕۆ دەرەوە',L]}
     if(this.on==='hall'){if(!ev)return['ئێستا پرسە نییە',[]];if(k==='fam')return[s.hi?'':'خاوەن پرسە',[...(s.hi?[]:[['h:hi','سەرەخۆشی بکە']]),...(s.give?[]:[['h:give','یارمەتی پرسە · '+ku(25)]])]];if(k==='seat'&&!s.pray)return['',[['h:pray','دابنیشە و فاتیحە بخوێنە']]];if(k==='tea'&&!s.tea)return['',[['h:tea','چا بخۆرەوە']]];return[!s.hi?'سەرەتا سەرەخۆشی لە خاوەن پرسە بکە':!s.pray?'بڕۆ بۆ کورسییە چۆڵەکەی لای چەپ':'سەردانەکە تەواوە، بڕۆ دەرەوە',[]]}
@@ -120,11 +120,11 @@ export class House{
   update(dt,me){this.me=me;if(!this.D)return null;const h=this.h,b=h.body();b.lie=this.sit&&this.sit.clip==='lie'?FLAT:null;if(b!==this.bd){this.bd=b;if(this.R.fit)this.wear()}
     const f=this.fade;if(f&&(f.t+=dt)>.45){this.fade=null;h.veil('',0);f.f();return null}if(f)return['',[]];
     if(this.on){/* taken away by something else: a new game, the garage, a hospital bed */if(!me.foot||Math.abs(me.y-this.o[1])>12||hyp(me.x-this.o[0],me.z-this.o[2])>14){this.leave(1);return null}
-      if(this.on==='shop')h.shop().inside(dt,this.o,this.Dp);if(this.on==='tea'&&this.sit&&(this.talk-=dt)<0){this.talk=8+Math.random()*4;const p=pick(this.P.slice(0,5));if(p)h.say(p,TEAS.chat)}
+      if(/^shop/.test(this.on))h.shop().inside(dt,this.o,this.Dp);if(this.on==='tea'&&this.sit&&(this.talk-=dt)<0){this.talk=8+Math.random()*4;const p=pick(this.P.slice(0,5));if(p)h.say(p,TEAS.chat)}
       if(this.tvOn&&h.daily().home){this.tvOn=0;if(this.tv)this.tv.material.emissive.set('#101820')}if(this.tvOn&&this.tv&&(this.tk=(this.tk||0)-dt)<0){this.tk=.5+Math.random()*1.2;this.tv.material.emissive.set(pick(['#3f78b0','#b07a3f','#4f9a58','#a34f7a','#8fa3b8']))}return h.job()?null:this.at()}
     this.call(dt);if(this.aim&&hyp(me.x-this.aim[1],me.z-this.aim[2])<(me.foot?6:16)){h.endNav(this.aim);this.aim=null}
     if(!me.foot||me.fly||me.y>h.ground(me.x,me.z)+2)return null;
-    for(const k of['home','ward','hall','shop','market','tea','mosque']){const D=this.D[k];if(hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(k==='shop')return h.shop().door();if(ROOMS[k])return[ROOMS[k].n,[['h:'+k,'بچۆ ژوورەوە']]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
+    for(const k of['home','ward','hall','shop','shop2','market','tea','mosque']){const D=this.D[k];if(hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(/^shop/.test(k))return h.shop(k).door();if(ROOMS[k])return[ROOMS[k].n,[['h:'+k,'بچۆ ژوورەوە']]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
       const c=h.car(),L=[['h:home','بچۆ ژوورەوە']];if(this.R.car)L.push(['h:bring','سیارەکەم بهێنە']);if(c&&c[0]!==this.R.car)L.push(['h:own',h.cname(c[0])+(c[1]?' بکڕە · '+h.ku(c[1]):' لێرە دابنێ')]);return['ماڵی خۆت',L]}
     return null}
 }

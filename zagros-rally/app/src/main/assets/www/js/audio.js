@@ -18,10 +18,10 @@ export function init(){
 /* recordings: short ones stand one after the other in fx.ogg, the others are loops for the surroundings, heard twice so that they lie around the listener */
 let FX=null,TB=null;const LO={};
 async function records(){const get=async n=>x.decodeAudioData(await(await fetch('snd/'+n+'.ogg')).arrayBuffer());try{const t=await(await fetch('snd/snd.json')).json();FX=await get('fx');TB=t;for(const n of['wind','birds','rain','roof','stream','night']){const b=await get(n),g=x.createGain();g.gain.value=0;g.connect(A.fx);for(const s of[-1,1]){const q=x.createBufferSource(),p=x.createStereoPanner();q.buffer=b;q.loop=true;q.loopStart=t[n][0];q.loopEnd=t[n][0]+t[n][1];p.pan.value=s*.8;q.connect(p);p.connect(g);q.start(0,t[n][0]+(s>0?t[n][1]*.47:0))}LO[n]=g}}catch(e){}}
-/* the lines of voice2 came later and lie in a file of their own, so that an update stays small */
+/* the lines of voice2 and voice3 came later and lie in files of their own, so that an update stays small */
 /* people speaking: every line is a small recording of its own in voice.bin, unpacked only when it is said. voice.json: words → who has read them → place, size, seconds */
 let VT=null,VB=[];const VQ=new Map(),VP=new Map();
-async function speech(){try{const[t,b]=await Promise.all([fetch('snd/voice.json').then(r=>r.json()),fetch('snd/voice.bin').then(r=>r.arrayBuffer())]);VT=t;VB[0]=b;const[t2,b2]=await Promise.all([fetch('snd/voice2.json').then(r=>r.json()),fetch('snd/voice2.bin').then(r=>r.arrayBuffer())]);VB[1]=b2;for(const k in t2)for(const w in t2[k])(VT[k]=VT[k]||{})[w]=[...t2[k][w],1]}catch(e){}}
+async function speech(){try{const[t,b]=await Promise.all([fetch('snd/voice.json').then(r=>r.json()),fetch('snd/voice.bin').then(r=>r.arrayBuffer())]);VT=t;VB[0]=b;for(const n of[1,2]){const[t2,b2]=await Promise.all([fetch('snd/voice'+(n+1)+'.json').then(r=>r.json()),fetch('snd/voice'+(n+1)+'.bin').then(r=>r.arrayBuffer())]);VB[n]=b2;for(const k in t2)for(const w in t2[k])(VT[k]=VT[k]||{})[w]=[...t2[k][w],n]}}catch(e){}}
 export const said=(t,who)=>VT&&VT[t]&&(who?VT[t][who]:Object.keys(VT[t]));
 /* key: who speaks (he breaks off what he was saying); v 0..1, p from left to right; gives the seconds it takes, 0 when it is not heard */
 export function voice(key,t,who,v,p,r=1){const e=said(t,who);if(!x||x.state!=='running'||!e||!snd.on||v<.02)return 0;const o=VP.get(key);if(!o&&VP.size>3)return 0;hush(key);const c={};VP.set(key,c);
