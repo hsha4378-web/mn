@@ -81,6 +81,7 @@
 - 8.17.0 (new APKs, code 36): who joins a room is taken to the one who made it.
 - 8.18.0 (update file for the 8.17.0 APKs; public APK with it built in: code 37): rounds in a room (race, police and runaways, treasure: `js/games.js`), a present every day, daily tasks, a list of the best players, a light under the car, a badge, a house of one's own (`js/fun.js`). Publish the new `firestore.rules`.
 - 8.18.1 (update file for the 8.18.0 public APK): the shared log names the phone at its end as well.
+- 8.19.0 (both APKs, code 38): from here on the two game APKs always carry the same code and the same files, so one update file serves both. Build both whenever one is built.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
