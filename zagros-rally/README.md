@@ -86,6 +86,7 @@
 - 8.20.1 (first update from the internet): the ✕ of the presents panel and the race button work (their ids were taken twice).
 - 8.20.2: a gear button of its own opens the settings and stops the game (not while online); the list has groups; every page of the settings says what it is for.
 - 8.21.0: a lesson of one minute (js/learn.js); clothes, hats, glasses (js/wear.js); own plate; car of the month; Fridays pay twice, a task a week; teams; ready messages; parcels carried together (js/games.js). Teams need the new firestore.rules.
+- 8.22.0: in the public game nobody has a house, a field or the orchard at the start: a house is chosen while standing before it (the first is free, moving costs 5000; the owner's own house is not to be had), land is bought. A phone on which the game is slow for half a minute sends a report to `reports/{uid}` once a day; only the owner reads them (settings, last page). Needs the new `firestore.rules`.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.

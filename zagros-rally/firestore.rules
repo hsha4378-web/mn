@@ -34,6 +34,18 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 14
         && request.resource.data.coins is int && request.resource.data.wins is int && request.resource.data.top is int;
     }
+    // a phone on which the game was slow: everybody writes only his own report, only the owner reads them
+    match /reports/{who} {
+      allow create, update: if signed() && request.auth.uid == who
+        && request.resource.data.keys().hasOnly(['name', 'ver', 'why', 'dev', 'fps', 't', 'log'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.ver is string && request.resource.data.ver.size() <= 20
+        && request.resource.data.why is string && request.resource.data.why.size() <= 20
+        && request.resource.data.dev is string && request.resource.data.dev.size() <= 400
+        && request.resource.data.fps is int && request.resource.data.t is int
+        && request.resource.data.log is string && request.resource.data.log.size() <= 160000;
+      allow read, delete: if owner();
+    }
     match /wallet/{mail} {
       allow get: if owner() || mine(mail);
       allow create, update: if owner() && request.resource.data.keys().hasOnly(['total'])

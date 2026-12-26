@@ -40,7 +40,6 @@ export class Fun{
   team(s){this.F.team=txt(s,12);this.h.save()}
   badge(i){return BADGE[i]?BADGE[i][0]+' ':''}
   buy(kind,i){const F=this.F,id=kind+i,L={g:GLOW,b:BADGE,h:HATS,s:GLS,o:OUTS}[kind],q=L[i],key={g:'glow',b:'badge',h:'hat',s:'gls',o:'out'}[kind];if(!i){F[key]=0;this.h.save();return true}if(!q)return false;if(!F.have[id]){if(!this.h.spend(q[q.length-1]))return false;F.have[id]=1}F[key]=i;this.h.save();return true}
-  claimHouse(){const F=this.F,P=this.h.pos();if(!this.h.spend(HOUSE))return false;F.house=[Math.round(P.x*10)/10,Math.round(P.z*10)/10];this.h.save();return true}
   /* a soft ring of light on the ground under a car */
   under(car,i){const q=GLOW[i];if(!car)return;let m=car.glowM;if(!q){if(m)m.visible=false;return}
     if(!m){if(!this.tex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.55,'#fffc');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);this.tex=new T.CanvasTexture(c)}

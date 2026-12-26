@@ -20,11 +20,11 @@ export class Phone{
   /* ── the list ── */
   html(){const D=this.D,ku=this.h.ku,row=([n,c,s],B)=>`<div><i style="background:${c}">${n[0]}</i><p><b>${n}</b><span>${s}</span></p>${B.map(([k,t,x])=>`<button data-k="${k}" class="${x||''}">${t}</button>`).join('')}</div>`,w=(k,m,b)=>this.ago(k,m)?[b]:[['',this.wait(k,m),'off']];
     return row(WHO.mum,w('mum',12,['mum','پەیوەندی']))+row(D.debt?[WHO.azad[0],WHO.azad[1],'قەرزت لایە: '+ku(D.debt)]:WHO.azad,D.debt?[['back','بیدەرەوە · '+ku(D.debt)]]:w('azad',20,['lend','قەرز · '+ku(100)]))
-      +row(WHO.taxi,[['t:home','ماڵەوە · '+ku(20)],['t:shop','دوکانەکەم · '+ku(20)]])+row(WHO.fix,[['fix','چاککردنەوە · '+ku(60)]])+row(WHO.work,w('work',4,['work','کار هەیە؟']))
+      +row(WHO.taxi,[...(this.h.house()?[['t:home','ماڵەوە · '+ku(20)]]:[]),['t:shop','دوکانەکەم · '+ku(20)]])+row(WHO.fix,[['fix','چاککردنەوە · '+ku(60)]])+row(WHO.work,w('work',4,['work','کار هەیە؟']))
       +this.clients().map(n=>row([n,'#7a5cc0','پێشتر کارت بۆ کردووە'],w('cl',6,['cl','پەیوەندی']))).join('')}
   open(){this.l.innerHTML=this.html()+this.h.doors.html();this.h.doors.fill(this.l)}
   do(k){const h=this.h,D=this.D,now=Date.now();if(!k)return h.sfx('no');if(k.startsWith('hn:'))return h.door(k.slice(3,5),+k.slice(6));const done=(a,b)=>{h.save();h.back();h.toast(a,b)};
-    if(k==='mum'){D.at.mum=now;h.meal(1);h.home();done('دایکم: وەرەوە، نانت بۆ دادەنێم','ژەمێکی خواردن لە ماڵەوە')}
+    if(k==='mum'&&!h.house())done('دایکم: کوڕم، سەرەتا ماڵێک بۆ خۆت دیاری بکە','لە بەردەم ماڵێک بوەستە و «بکە بە ماڵم» دابگرە');else if(k==='mum'){D.at.mum=now;h.meal(1);h.home();done('دایکم: وەرەوە، نانت بۆ دادەنێم','ژەمێکی خواردن لە ماڵەوە')}
     else if(k==='lend'){D.at.azad=now;D.debt=100;D.due=now+10*MIN;h.earn(100);h.sfx('coin');done('ئازاد: قابیلی نییە برام','قەرز +'+h.ku(100))}
     else if(k==='back'){if(!h.pay(D.debt))return h.sfx('no');D.debt=0;D.late=0;h.trust(2);h.sfx('buy');done('ئازاد: دەستت خۆش بێت','قەرزەکەت دایەوە')}
     else if(k[0]==='t'){if(!h.me.foot)return done('تۆ لەناو ئۆتۆمبێلیت','تەکسی بۆ پیادەیە');if(h.busy())return done('ئێستا ناکرێت','سەرەتا کارەکەت تەواو بکە');if(!h.pay(20))return h.sfx('no');h.sfx('close');done('تەکسییەکە گەیشت','');h.ride(k.slice(2))}
@@ -35,7 +35,7 @@ export class Phone{
   pick(y){const c=this.c;if(!c)return;if(!y){this.hang();this.h.sfx('tap');return}if(c.st)return this.hang(1);c.st=1;c.t=0;this.h.sfx('tap');this.e.querySelector('span').textContent=c.text;this.e.querySelector('.n').hidden=!c.f;this.e.querySelector('.y').outerHTML=`<button data-k="y" class="w">${c.yes}</button>`}
   hang(ok){const c=this.c;this.c=null;this.e.hidden=true;if(ok&&c&&c.f)c.f()}
   next(){const D=this.D,h=this.h;if(D.debt&&Date.now()>D.due){D.due=Date.now()+8*MIN;D.late=(D.late|0)+1;if(D.late>2)h.trust(-3);return this.ring('azad','برام، ئەگەر دەتوانیت پارەکەم بدەرەوە','بیدەرەوە · '+h.ku(D.debt),()=>this.do('back'))}
-    const id=Math.random()<.55?'mum':'azad',i=Math.random()*2|0,[t,y]=RING[id][i];this.ring(id,t,y,id==='mum'&&this.ago('mum',12)?()=>{D.at.mum=Date.now();h.meal(1);if(!i)h.home();h.save();h.toast('ژەمێکی خواردن لە ماڵەوە','')}:null)}
+    const id=h.house()&&Math.random()<.55?'mum':'azad',i=Math.random()*2|0,[t,y]=RING[id][i];this.ring(id,t,y,id==='mum'&&this.ago('mum',12)?()=>{D.at.mum=Date.now();h.meal(1);if(!i)h.home();h.save();h.toast('ژەمێکی خواردن لە ماڵەوە','')}:null)}
   /* ── faces ── */
   /* he was struck: he does not forget it soon */
   wrong(a){const id=a.spot;if(!id)return;const K=this.D.know[id]=this.D.know[id]||{n:0,t:0};K.b=Date.now()+20*MIN;K.n=0}

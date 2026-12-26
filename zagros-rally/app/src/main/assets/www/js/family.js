@@ -22,7 +22,7 @@ export class Family{
   body(k){return this.h.man({w3:0,m4:1,g1:2}[{mom:'w3',dad:'m4',kid:'g1'}[k]])}
   feast(){const h=this.h,R=this.R;if(this.tb)return;if(!h.meal()){h.sfx('no');return h.toast('خواردن لە ماڵەوە نەماوە','لای زۆپاکە خواردن بکڕە')}this.tb=1;h.again();h.say(this.body('mom'),HOMEW.eat,WHO.mom);h.rest('floor',.55,.02,-1.45,0,10,()=>this.over(1));}
   over(ok){if(!this.tb)return;this.tb=0;const h=this.h,R=this.R,n=Date.now();if(ok){h.heal(.6);const f=n>(R.et||0);if(f){R.et=n+5*6e4;this.bond(8);h.count('meal',1)}h.sfx('heal');h.toast('نۆشی گیانتان بێت','خێزان: '+fa(R.b)+'٪')}h.again();h.save()}
-  row(){const R=this.R,w=this.wish(),f=this.p?'لەگەڵتدایە':'لە ماڵەوەیە و چاوەڕێی بانگکردنە';return[['fam','خێزانەکەم','دڵخۆشی '+fa(R.b)+'٪ · '+(w?WHO[w[0]]+': '+w[3]:'ئێستا هیچیان ناوێت'),[],2],['',MATE+'ی هاوڕێم','هاوڕێیەتی '+fa(R.f)+'٪ · '+f,this.p?[['f:bye','ماڵئاوایی لێ بکە']]:[['f:call','بانگی بکە']],2]]}
+  row(){const R=this.R,hs=this.h.house(),w=hs&&this.wish(),f=this.p?'لەگەڵتدایە':'لە ماڵەوەیە و چاوەڕێی بانگکردنە';return[...(hs?[['fam','خێزانەکەم','دڵخۆشی '+fa(R.b)+'٪ · '+(w?WHO[w[0]]+': '+w[3]:'ئێستا هیچیان ناوێت'),[],2]]:[]),['',MATE+'ی هاوڕێم','هاوڕێیەتی '+fa(R.f)+'٪ · '+f,this.p?[['f:bye','ماڵئاوایی لێ بکە']]:[['f:call','بانگی بکە']],2]]}
   go(){this.h.home()}
   do(k){const h=this.h,R=this.R,q=k.split(':');
     if(q[1]==='call')this.call();else if(q[1]==='bye')this.bye(1);else if(q[1]==='feast')this.feast();
@@ -48,7 +48,7 @@ export class Family{
     else{if(this.mv){this.mv=0;h.play(p,'idle')}p.yaw+=ang(Math.atan2(me.x-p.x,me.z-p.z)-p.yaw)*Math.min(1,dt*3);if((this.ch-=dt)<0){this.ch=rnd(24,40);h.play(p,'talk');h.say(p,FRIEND.chat,MATE);this.tl=4}if(this.tl>0&&(this.tl-=dt)<=0)h.play(p,'idle')}}
   /* after everything has moved: the body in the seat */
   pose(dt){if(this.R_&&this.R_.car)this.R_.update(dt)}
-  update(dt,me){this.me=me;const h=this.h;if((this.tk=(this.tk||0)-dt)<0){this.tk=4;if(!h.inside())this.wish()}
+  update(dt,me){this.me=me;const h=this.h;if((this.tk=(this.tk||0)-dt)<0){this.tk=4;if(!h.inside()&&h.house())this.wish()}
     const o=this.old;if(o){o.t-=dt;if(o.t<=0){h.gone(o.p);this.old=null}else if(o.t<4.5){const p=o.p,v=1.3,q={x:p.x+Math.sin(o.a)*v*dt,z:p.z+Math.cos(o.a)*v*dt};h.push(q,p.y);p.yaw+=ang(o.a-p.yaw)*Math.min(1,dt*6);p.x=q.x;p.z=q.z;p.y+=(h.foot(p.x,p.z)-p.y)*Math.min(1,dt*12);h.walk(p,v)}}
     if(this.tb&&!h.sitting()&&h.inside())this.over(0);if(!me.city||h.dead()){if(this.p)this.bye(0);this.want=0;return null}
     if(h.inside()){/* he waits outside */if(this.p)this.p.vis=false;return null}if(this.p&&!this.p.vis)this.p.vis=true;

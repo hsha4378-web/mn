@@ -22,7 +22,9 @@ export class Kit{
 const FLAT=[-Math.SQRT1_2,0,0,Math.SQRT1_2];
 export class House{
   constructor(h){this.h=h;this.on=null;this.time=0;this.fade=null;this.sit=null;this.ev=null;this.nx=70;this.P=[]}
-  open(map){if(map===this.map)return;this.map=map;this.D=PLACE[map]||null;const S=this.h.S,R=S.home=S.home||{};R.have=R.have||{};R.fit=R.fit|0;R.biz=R.biz|0;R.bt=R.bt||Date.now();R.meal=R.meal??3;this.R=R}
+  open(map){if(map===this.map)return;this.map=map;this.D=PLACE[map]?{...PLACE[map]}:null;const S=this.h.S,R=S.home=S.home||{};/* R.at: the house the player chose. In the public game nobody has one before that */if(this.D){this.first=this.D.home;if(!R.at&&this.h.pub&&S.fun&&S.fun.house)R.at=S.fun.house.slice();this.D.home=R.at||(this.h.pub?null:this.first)}R.have=R.have||{};R.fit=R.fit|0;R.biz=R.biz|0;R.bt=R.bt||Date.now();R.meal=R.meal??3;this.R=R}
+  get has(){return!!(this.D&&this.D.home)}
+  choose(at){this.R.at=at;this.D.home=at}
   /* ── the rooms ── */
   build(k){const Q=ROOMS[k],[W,D,H]=k==='home'?[10,8,3]:k==='ward'?[12,8,3.1]:Q?Q.dim:[14,10,3.4],A=new Kit(),F=new Kit(),R=this.R,hv=R.have,wall=k==='home'?'#d9cbb0':k==='ward'?'#dfe9ea':Q?Q.wall:'#e2dccb',trim=k==='ward'?'#7fb0bd':Q?Q.trim:'#7a6248',S=[];
     /* shell: thin solid pieces, never longer than four metres, so that the walker always finds them */
@@ -81,8 +83,8 @@ export class House{
   worth(){const R=this.R;return R.biz?Math.floor(Math.min(CAP,(Date.now()-R.bt)/MIN)*R.biz*EARN*clamp(this.h.trust()/70,.4,1.4)):0}
   shop(){const R=this.R,ku=this.h.ku,L=[],w=this.worth();if(w>=5)L.push(['h:take','داهاتی دوکان · '+ku(w)]);if(R.biz<HIRE.length)L.push(['h:hire',(R.biz?'کرێکاری تر':'کرێکار بگرە')+' · '+ku(HIRE[R.biz])]);return L}
   list(){if(!this.D||!this.R)return[];const R=this.R,ku=this.h.ku,e=this.ev,L=[];if(e)L.push(['visit',e.D[0],e.k==='ward'?'لە نەخۆشخانەیە. خواردنێکی بۆ ببە':'لە هۆڵی شەهید حاجی عەلییە. سەرەخۆشی بکە و فاتیحە بخوێنە',[['h:no','ناتوانم بچم']]]);
-    L.push(['house','ماڵەکەم','ژەمی خواردن '+fa(R.meal)+' · سیارە: '+(R.car?this.h.cname(R.car):'نییە'),[]]);L.push(['biz','کرێکارانی دوکان',R.biz?fa(R.biz)+' کرێکار · '+ku(this.worth())+' کۆبووەتەوە':'کرێکارت نییە',[]]);return L}
-  go(id){const e=this.ev,D=id==='visit'&&e?e.D:id==='house'?['ماڵەوە',...this.D.home]:ROOMS[id]?[/^shop/.test(id)?this.h.shop(id).name():ROOMS[id].n,...this.D[id]]:null;if(D&&this.h.nav(D)){this.aim=D;if(id==='visit')e.on=1}}
+    if(!this.has)L.push(['','ماڵەکەم','هێشتا ماڵت نییە. لە بەردەم ماڵێک بوەستە و «بکە بە ماڵم» دابگرە',[]]);else L.push(['house','ماڵەکەم','ژەمی خواردن '+fa(R.meal)+' · سیارە: '+(R.car?this.h.cname(R.car):'نییە'),[]]);L.push(['biz','کرێکارانی دوکان',R.biz?fa(R.biz)+' کرێکار · '+ku(this.worth())+' کۆبووەتەوە':'کرێکارت نییە',[]]);return L}
+  go(id){if(id==='house'&&!this.has)return this.h.toast('هێشتا ماڵت نییە','لە بەردەم ماڵێک بوەستە و «بکە بە ماڵم» دابگرە');const e=this.ev,D=id==='visit'&&e?e.D:id==='house'?['ماڵەوە',...this.D.home]:ROOMS[id]?[/^shop/.test(id)?this.h.shop(id).name():ROOMS[id].n,...this.D[id]]:null;if(D&&this.h.nav(D)){this.aim=D;if(id==='visit')e.on=1}}
   wear(){const f=FIT[this.R.fit]||FIT[0];this.h.tint(f[1],f[2])}
   do(k){const h=this.h,R=this.R,s=this.st||{},me=this.me;k=k.slice(2);if(!R)return;if(k==='no'){if(this.ev){h.endNav(this.ev.D);this.ev=null;this.nx=240}return}if(this.fade||this.sit&&k!=='tv')return;
     if(k==='take'){const w=this.worth();if(!w)return;R.bt=Date.now();h.earn(w);h.sfx('coin');h.toast('داهاتی دوکانەکەت','+'+h.ku(w));h.save()}
@@ -124,7 +126,7 @@ export class House{
       if(this.tvOn&&h.daily().home){this.tvOn=0;if(this.tv)this.tv.material.emissive.set('#101820')}if(this.tvOn&&this.tv&&(this.tk=(this.tk||0)-dt)<0){this.tk=.5+Math.random()*1.2;this.tv.material.emissive.set(pick(['#3f78b0','#b07a3f','#4f9a58','#a34f7a','#8fa3b8']))}return h.job()?null:this.at()}
     this.call(dt);if(this.aim&&hyp(me.x-this.aim[1],me.z-this.aim[2])<6&&me.foot){h.endNav(this.aim);this.aim=null}
     if(!me.foot||me.fly||me.y>h.ground(me.x,me.z)+2)return null;
-    for(const k of['home','ward','hall','shop','shop2','market','tea','mosque']){const D=this.D[k];if(hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(/^shop/.test(k))return h.shop(k).door();if(ROOMS[k])return[ROOMS[k].n,[['h:'+k,'بچۆ ژوورەوە']]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
+    for(const k of['home','ward','hall','shop','shop2','market','tea','mosque']){const D=this.D[k];if(!D||hyp(me.x-D[0],me.z-D[1])>3.4)continue;if(h.wanted())return['پۆلیس بەدواتەوەیە',[]];if(/^shop/.test(k))return h.shop(k).door();if(ROOMS[k])return[ROOMS[k].n,[['h:'+k,'بچۆ ژوورەوە']]];if(k!=='home'){if(this.ev&&this.ev.k===k)return['',[['h:'+k,k==='ward'?'بچۆ لای نەخۆشەکە':'بچۆ ناو پرسەکە']]];return null}
       const c=h.car(),L=[['h:home','بچۆ ژوورەوە']];if(this.R.car)L.push(['h:bring','سیارەکەم بهێنە']);if(c&&c[0]!==this.R.car)L.push(['h:own',h.cname(c[0])+(c[1]?' بکڕە · '+h.ku(c[1]):' لێرە دابنێ')]);return['ماڵی خۆت',L]}
     return null}
 }

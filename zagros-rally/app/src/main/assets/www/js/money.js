@@ -25,7 +25,7 @@ export class Money{
     if(a==='cop'){const L=h.law();if(L.w&&pay(L.price*2)){L.clear();ok('پۆلیس وازیان لێ هێنایت')}}
     else if(a==='doc'){if(h.life.hp<.97&&pay(DOC)){h.life.heal(1);h.life.body=0;ok('پزیشکەکە چارەسەری کردیت')}}
     else if(a==='fix'){if(h.dmg()&&pay(FIX)){h.fix();ok('ئۆتۆمبێلەکەت چاک کرایەوە')}}
-    else if(a==='land'){if(f&&f.own&&!f.mine&&pay(LAND)){f.o.b=1;ok('پیرۆزە! کێڵگەکەت کڕی')}}
+    else if(a==='land'){if(f&&f.own&&!f.mine&&pay(LAND)){f.o.b=1;f.hide();ok('پیرۆزە! کێڵگەکەت کڕی')}}
     else if(a==='sow'){if(f&&f.mine&&f.o.st===GO.CHOOSE&&CROP[c]&&pay(CROP[c].cost+HAND)){f.o.k=c;f.step(GO.DRY);ok(CROP[c].n+' چێنرا','ئێستا ئاوی دەوێت')}}
     else if(a==='hand'){if(!f||!f.mine||!DO[f.o.st]||!pay(DO[f.o.st][1]))return;const o=f.o,s=o.st;if(s===GO.DRY||s===GO.THIRST){f.pour=0;o.t=Date.now();f.step(s===GO.DRY?GO.GROW:GO.GROW2);f.wet=1;ok('زەوییەکە ئاودرا')}else if(s===GO.GROW||s===GO.GROW2){o.t=1;ok('بەرهەمەکە گەورە بوو')}else{h.farm().done(f);h.save()}}
     else if(a==='alms'){if(C.trust<100&&pay(ALMS)){C.trust=Math.min(100,C.trust+10);ok('دەستت خۆش بێت','دەستپاکی '+fa(C.trust)+'٪')}}

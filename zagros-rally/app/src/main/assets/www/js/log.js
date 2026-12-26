@@ -1,4 +1,5 @@
-// Keeps a running log of how the game performs, so that a slow phone can be looked at from far away. Nothing leaves the phone unless the player shares the file.
+// Keeps a running log of how the game performs, so that a slow phone can be looked at from far away. It leaves the phone when the player shares it,
+// and as a report to the owner of the game when it has been slow for a while (main.js report(), said in the settings).
 //   P  every 5 s of play: frames per second, frame times, time of each part of the frame (ms), the graphics chip, what is drawn
 //   S  a single frame that took much longer than the others, and what it spent its time on
 //   E  errors     I  things that happened (car, place, quality, pause …)     D  the phone (heat, memory)
@@ -31,13 +32,18 @@ export class Log{
     const mean=this.per/this.ms.length;if(ms>Math.max(55,mean*2.2)&&this.ms.length>5&&(now()-this.spT>400||ms>200)){this.spT=now();const T=o=>Object.entries(o).filter(e=>e[0][0]!=='#'&&e[1]>2).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]+(o['#'+e[0]]>1?'x'+o['#'+e[0]]:'')+' '+f1(e[1])).join(', '),d=(k,n)=>cur[k]!==L[k]?` ${n}${cur[k]>L[k]?'+':''}${cur[k]-L[k]}`:'';
       this.line('S',f1(ms)+'ms js '+f1(L.js)+' ['+T(L.F)+'] ('+T(L.sf)+')'+d('pr','programs')+d('tx','textures')+d('ge','geometries')+(L.js<ms*.4?' OUTSIDE-JS':'')+' | '+this.h.where())}
     if(this.per>=5000)this.sum()}
-  sum(){const M=this.ms.slice().sort((a,b)=>a-b),n=M.length,q=p=>f1(M[Math.min(n-1,n*p|0)]),I=this.g.r.info,A=this.A,S=this.sub,av=v=>f1(v/n),G=this.gp;const js=A.js;delete A.js;
+  sum(){const M=this.ms.slice().sort((a,b)=>a-b),n=M.length,q=p=>f1(M[Math.min(n-1,n*p|0)]),I=this.g.r.info,A=this.A,S=this.sub,av=v=>f1(v/n),G=this.gp;const js=A.js;delete A.js;/* slow for half a minute, not only for a moment */const fps=n*1000/this.per;this.lo=fps<24?(this.lo||0)+1:Math.max(0,(this.lo||0)-1);if(this.lo>=6){this.lo=0;if(this.slow)setTimeout(()=>this.slow(fps),0)}
     this.line('P','fps '+f1(n*1000/this.per)+' ms '+q(.5)+'/'+q(.95)+'/'+f1(M[n-1])+' slow '+M.filter(v=>v>40).length+' | js '+av(js)+' ['+Object.entries(A).filter(e=>e[1]/n>.08).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+' '+av(e[1])).join(' ')+'] ('+Object.entries(S).filter(e=>e[0][0]!=='#').map(e=>e[0]+' '+av(e[1])+'x'+S['#'+e[0]]).join(' ')+') | gpu '+(G.length?f1(G.reduce((a,b)=>a+b,0)/G.length)+' max '+f1(Math.max(...G)):'?')+' | calls '+I.render.calls+' tri '+Math.round(I.render.triangles/1000)+'k prog '+(I.programs?I.programs.length:0)+' tex '+I.memory.textures+' geo '+I.memory.geometries+(performance.memory?' heap '+Math.round(performance.memory.usedJSHeapSize/1e6)+'M':'')+' | '+this.h.stat()+' | '+this.h.where());
     this.clear();if(now()-this.devT>30000){this.devT=now();this.dev()}this.flush()}
+  /* what goes into a report: the beginning of this start and the last part */
+  text(n){const h=this.mem.slice(0,6).join('\n');let s=this.mem.slice(6).join('\n');if(s.length>n-h.length-10)s='…\n'+s.slice(s.length-(n-h.length-10));return(h+'\n'+s).slice(0,n)}
   clear(){this.A={};this.sub={};this.ms=[];this.gp=[];this.per=0}
   /* the player hands the file on: Android's own share sheet; in a browser a download */
   /* which phone it is, said again at the end: the start of a long log is cut away */
   who(){const g=this.g,gl=this.gl;if(!g)return'';const x=gl.getExtension('WEBGL_debug_renderer_info');return(B()?B().device():'browser')+' | gpu '+gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+' | screen '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio}
-  share(){this.info('--- shared '+this.who());this.dev();this.flush();const b=B();if(b){b.share();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([this.mem.join('\n')],{type:'text/plain'}));a.download='drive-kurdistan-log.txt';a.click()}
+  share(){this.info('--- shared '+this.who());this.dev();this.flush();const b=B();if(b){b.share();return}this.file(this.mem.join('\n'))}
+  file(s){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download='drive-kurdistan-log.txt';a.click()}
+  /* the report of somebody else, handed on: the app can only share its own log, so it goes to the end of that */
+  pass(s){const b=B();s='\n=== REPORT '+s+'\n=== END OF REPORT\n';this.flush();if(b){b.add(s);b.share()}else this.file(s)}
 }
 export const LG=new Log();

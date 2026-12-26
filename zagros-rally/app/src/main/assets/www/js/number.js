@@ -7,8 +7,8 @@ const $=i=>document.getElementById(i),hyp=Math.hypot,C=24,fa=n=>String(n).replac
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg>',X_='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 export class Doors{
   constructor(h){this.h=h;this.H=null;this.G=new Map();this.N=new Map();this.t=this.up=0;this.c=null;this.B=new Map();this.at_=[1e9,1e9];this.e=$('hc');
-    this.e.innerHTML=`<i></i><b></b><button data-k="k" class="kn">لە دەرگا بدە</button><button data-k="n" aria-label="ناو">${PEN}<span></span></button><button data-k="x" aria-label="داخستن">${X_}</button>`;
-    this.e.onclick=e=>{const b=e.target.closest('button');if(!b||!this.c)return;h.sfx('tap');if(b.dataset.k==='x')this.hide();else if(b.dataset.k==='k')h.folk().knock(this.c.n);else this.ask(this.c.n)};
+    this.e.innerHTML=`<i></i><b></b><button data-k="k" class="kn">لە دەرگا بدە</button><button data-k="n" aria-label="ناو">${PEN}<span></span></button><button data-k="x" aria-label="داخستن" style="order:1">${X_}</button><button data-k="m" class="kn">بکە بە ماڵم</button>`;
+    this.e.onclick=e=>{const b=e.target.closest('button');if(!b||!this.c)return;h.sfx('tap');if(b.dataset.k==='x')this.hide();else if(b.dataset.k==='m'){const n=this.c.n;if(h.claim(n))this.hide()}else if(b.dataset.k==='k')h.folk().knock(this.c.n);else this.ask(this.c.n)};
     $('hnf').onsubmit=e=>{e.preventDefault();this.keep($('hni').value)};$('hnd').onclick=()=>this.keep('');$('hnx').onclick=()=>this.close()}
   /* ── finding ── */
   set(houses){if(this.H===houses||!houses)return;this.H=houses;this.G.clear();this.N.clear();this.at_=[1e9,1e9];for(const h of houses){if(!h)continue;const n=h[16]|0;if(n)this.N.set(n,h);const r=Math.max(hyp(h[3],h[4]),hyp(h[5]/2+Math.abs(h[10]||0),h[6]/2+Math.abs(h[7]||0))*2)/2+3;for(let j=Math.floor((h[1]-r)/C);j<=Math.floor((h[1]+r)/C);j++)for(let i=Math.floor((h[0]-r)/C);i<=Math.floor((h[0]+r)/C);i++){const k=i+'_'+j,l=this.G.get(k);l?l.push(h):this.G.set(k,[h])}}}
@@ -35,7 +35,7 @@ export class Doors{
   w(x,z){const h=this.of(x,z,2.6);return h?(this.own(h[16])?3:1)*this.h.folk().weight(h[16]):1}
   gate(n){const h=this.N.get(+n);if(!h)return null;const s=-Math.sin(h[2]),c=Math.cos(h[2]),b=h[4]/2+1.4;return[h[0]+s*b,h[1]+c*b]}
   /* ── the small card ── */
-  show(n,long){if(!this.N.has(n))return;const a=this.name(n),e=this.e;this.c={n,t:long?8:6,x:this.me.x,z:this.me.z};e.children[0].textContent=fa(n);e.children[1].hidden=!a;e.children[3].lastChild.textContent=a?'':'ناوی لێ بنێ';const h=this.N.get(n),me=this.me;e.children[2].hidden=!(me.foot&&!me.busy&&this.front(me.x,me.z,4)===h&&this.h.folk().can(n));if(a)e.children[1].innerHTML='',e.children[1].append('ماڵی '+a,Object.assign(document.createElement('small'),{textContent:this.h.folk().word(n)}));$('tip').hidden=true;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+  show(n,long){if(!this.N.has(n))return;const a=this.name(n),e=this.e;this.c={n,t:long?8:6,x:this.me.x,z:this.me.z};e.children[0].textContent=fa(n);e.children[1].hidden=!a;const h=this.N.get(n),me=this.me,pk=me.foot&&!me.busy&&this.h.homeless()&&this.front(me.x,me.z,4)===h;e.children[5].hidden=!pk;e.children[3].lastChild.textContent=a||pk?'':'ناوی لێ بنێ';e.children[2].hidden=!(me.foot&&!me.busy&&this.front(me.x,me.z,4)===h&&this.h.folk().can(n));if(a)e.children[1].innerHTML='',e.children[1].append('ماڵی '+a,Object.assign(document.createElement('small'),{textContent:this.h.folk().word(n)}));$('tip').hidden=true;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation=''}
   hide(){this.c=null;this.e.hidden=true}
   tap(x,y){const h=this.hit(x,y);if(h){this.h.sfx('tap');this.show(h[16],1)}return!!h}
   /* ── giving a name ── */

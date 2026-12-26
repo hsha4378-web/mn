@@ -10,7 +10,7 @@ export class Daily{
   /* no light in the town / at home */
   get out(){return this.cut>0}
   get home(){const R=this.R;return R.bad==='fuse'||this.out&&!R.gen}
-  row(){const h=this.h,R=this.R,ku=h.ku,b=BAD[R.bad];return[['house',b?b[0]:'ئاو و کارەبای ماڵەوە',(b?b[1]+' · ':'')+'ئاوی تانکی '+fa(R.tank)+'٪ · '+(R.bad==='fuse'?'کارەبا نییە':this.out?(R.gen?'مۆلیدەکەت کار دەکات':'کارەبا بڕاوە'):'کارەبا هەیە'),[...(b?[['e:man','وەستا بنێرە · '+ku(WORKER)]]:[]),...(R.tank<70?[['e:water','تەنکەری ئاو · '+ku(TANKER)]]:[]),...(R.gen?[]:[['e:gen','مۆلیدە · '+ku(GEN)]])],2]]}
+  row(){if(!this.h.house())return[];const h=this.h,R=this.R,ku=h.ku,b=BAD[R.bad];return[['house',b?b[0]:'ئاو و کارەبای ماڵەوە',(b?b[1]+' · ':'')+'ئاوی تانکی '+fa(R.tank)+'٪ · '+(R.bad==='fuse'?'کارەبا نییە':this.out?(R.gen?'مۆلیدەکەت کار دەکات':'کارەبا بڕاوە'):'کارەبا هەیە'),[...(b?[['e:man','وەستا بنێرە · '+ku(WORKER)]]:[]),...(R.tank<70?[['e:water','تەنکەری ئاو · '+ku(TANKER)]]:[]),...(R.gen?[]:[['e:gen','مۆلیدە · '+ku(GEN)]])],2]]}
   do(k){const h=this.h,R=this.R;k=k.slice(2);const mend=()=>{const b=BAD[R.bad];R.bad=null;this.bx=rnd(700,1200);h.sfx('check');h.toast('چاک کرایەوە',b?b[0]:'');h.save()};
     if(k==='man'){if(!R.bad||!h.pay(WORKER))return h.sfx('no');mend()}else if(k==='self'){if(R.bad)h.hands('خۆت چاکی دەکەیتەوە',5,()=>{if(R.bad){mend();h.xp()}})}
     else if(k==='water'){if(!h.pay(TANKER))return h.sfx('no');R.tank=100;h.sfx('buy');h.toast('تانکییەکە پڕ کرا','');h.save()}
@@ -20,6 +20,6 @@ export class Daily{
   at(){const b=BAD[this.R.bad];return b?[b[0],[['e:self','خۆت چاکی بکە'],['e:man','وەستا · '+this.h.ku(WORKER)]]]:['ئاوی تانکی: '+fa(this.R.tank)+'٪',this.R.tank<70?[['e:water','تەنکەری ئاو · '+this.h.ku(TANKER)]]:[]]}
   update(dt){const R=this.R,h=this.h;this.k=clamp(this.k+(this.out?dt:-dt)*2,0,1);
     if(this.cut>0){if((this.cut-=dt)<=0){this.cut=0;this.nx=rnd(420,800);h.sfx('switch');h.toast('کارەبا هاتەوە','')}}else if((this.nx-=dt)<0){this.cut=rnd(70,130);h.sfx('switch');h.toast('کارەبا بڕا',R.gen?'مۆلیدەکەت خۆی داگیرسا':'')}
-    if(h.ph()===0&&R.bad!=='pipe')R.tank=Math.min(100,R.tank+dt*.35);else{const t=R.tank;R.tank=Math.max(0,t-dt*(R.bad==='pipe'?.3:.04));if(t>=15&&R.tank<15)h.toast('ئاوی ماڵەوە کەمە','بەیانی دێتەوە، یان تەنکەرێک بکڕە')}
+    /* water and faults belong to a house */if(!h.house())return;if(h.ph()===0&&R.bad!=='pipe')R.tank=Math.min(100,R.tank+dt*.35);else{const t=R.tank;R.tank=Math.max(0,t-dt*(R.bad==='pipe'?.3:.04));if(t>=15&&R.tank<15)h.toast('ئاوی ماڵەوە کەمە','بەیانی دێتەوە، یان تەنکەرێک بکڕە')}
     if(!R.bad&&(this.bx-=dt*(h.wet()>.6?2:1))<0){R.bad=h.wet()>.6?'roof':pick(['pipe','fuse']);h.sfx('horn',.2);h.toast('لە ماڵەوە: '+BAD[R.bad][0],BAD[R.bad][1]);h.save()}}
 }
