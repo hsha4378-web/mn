@@ -36,12 +36,13 @@ fun HomeScreen(app: AppState, askPermissions: () -> Unit) {
                 }
             }
             items(app.store.sites, key = { it.id }) { s ->
-                Surface({ app.screen = Screen.Target(s.id) }, color = Panel, shape = RoundedCornerShape(16.dp)) {
+                Surface({ app.screen = Screen.Target(s) }, color = Panel, shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(s.name, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             val d = app.location.fix?.let { Geo.distance(it.pos, s.pos) }
                             Note(if (d != null) "دوورە ${metres(d)}" else coords(s.pos))
+                            ground(app.terrain, s.pos)?.let { Note("بەرزی لە ئاستی دەریاوە ${num(it)} م") }
                         }
                         IconButton({ shareSite(context, s) }) { Icon(Icons.Filled.Share, "ناردن", tint = Ink2) }
                         IconButton({ app.screen = Screen.Edit(s) }) { Icon(Icons.Filled.Edit, "دەستکاری", tint = Ink2) }
@@ -50,7 +51,10 @@ fun HomeScreen(app: AppState, askPermissions: () -> Unit) {
                 }
             }
         }
-        BigButton("+ شوێنێکی نوێ", { app.screen = Screen.Edit(null) }, Modifier.fillMaxWidth().padding(16.dp))
+        Row(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            SideButton("لە نێوان دوو پۆینت", { app.screen = Screen.Between() }, Modifier.weight(1f).heightIn(min = 52.dp))
+            BigButton("+ شوێنێکی نوێ", { app.screen = Screen.Edit(null) }, Modifier.weight(1f))
+        }
     }
     deleting?.let { s ->
         AlertDialog(
@@ -73,6 +77,12 @@ fun LocationStatus(app: AppState, askPermissions: () -> Unit, modifier: Modifier
         }
         l.gpsOff -> Note("GPS کوژاوەتەوە. لە ڕێکخستنی مۆبایل «Location» هەڵبکە.", Warn, modifier)
         fix == null -> Note("چاوەڕێی GPS… بڕۆ ژێر ئاسمانی کراوە.", Ink2, modifier)
-        else -> Note("GPS ئامادەیە، وردی نزیکەی ${num(fix.accuracy)} مەتر", Good, modifier)
+        else -> Column(modifier) {
+            Note("GPS ئامادەیە، وردی نزیکەی ${num(fix.accuracy)} مەتر", Good)
+            val h = ground(app.terrain, fix.pos)
+            if (h != null) Text("ئێستا ${num(h)} مەتر لە ئاستی دەریاوە بەرزیت", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            // GPS measures from an ideal ellipsoid, which differs from sea level by some tens of metres.
+            else fix.altitude?.let { Note("بەرزی نزیکەی ${num(it)} مەتر (تەنها GPS، دەکرێت دەیان مەتر جیاواز بێت)") }
+        }
     }
 }

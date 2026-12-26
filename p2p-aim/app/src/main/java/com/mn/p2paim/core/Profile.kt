@@ -36,6 +36,18 @@ class Profile(raw: DoubleArray, val distance: Double, heightA: Double, heightB: 
         else -> Verdict.CLEAR
     }
 
+    /** How tall something at sample [i] may be before it disturbs the link. */
+    fun room(i: Int) = -need(i)
+
+    private inline fun at(d: Double, f: (Int) -> Double): Double {
+        val x = (d / distance * (ground.size - 1)).coerceIn(0.0, ground.size - 1.0)
+        val i = x.toInt().coerceAtMost(ground.size - 2)
+        return f(i) + (f(i + 1) - f(i)) * (x - i)
+    }
+    fun groundAt(d: Double) = at(d) { ground[it] }
+    fun lineAt(d: Double) = at(d) { line(it) }
+    fun roomAt(d: Double) = at(d) { room(it) }
+
     /** 60 % of the Fresnel zone free counts as a full-strength link. */
     private fun need(i: Int) = ground[i] + 0.6 * fresnel(i) - line(i)
 }

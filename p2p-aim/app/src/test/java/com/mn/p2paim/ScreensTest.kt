@@ -89,7 +89,7 @@ class ScreensTest {
     }
 
     @Test fun aim() {
-        app.screen = Screen.Target(there.id)
+        app.screen = Screen.Target(there)
         val az = Geo.look(here, 0.0, there.pos, 0.0).azimuth
         app.orientation.pose = upright(az - 60)
         show()
@@ -119,7 +119,7 @@ class ScreensTest {
             userAgentValue = "com.mn.p2paim"
             osmdroidBasePath = File(rule.activity.filesDir, "map"); osmdroidTileCache = File(rule.activity.filesDir, "map/tiles")
         }
-        app.screen = Screen.Target(there.id)
+        app.screen = Screen.Target(there)
         show()
         rule.onNodeWithText("بەربەست").performClick()
         rule.waitUntil(40_000) { rule.onAllNodesWithText("GHz", substring = true).fetchSemanticsNodes().isNotEmpty() }
@@ -130,5 +130,37 @@ class ScreensTest {
         shot("map")
         rule.onNodeWithText("کامێرا").performClick()
         rule.onNodeWithText("بەرەو سەرەوە", substring = true).assertIsDisplayed() // the target is 400 m higher
+    }
+
+    @Test fun choosingTwoPlaces() {
+        show()
+        rule.onNodeWithText("لە نێوان دوو پۆینت").performClick()
+        rule.onNodeWithText("پۆینتی یەکەم").assertIsDisplayed()
+        shot("between")
+        rule.onNodeWithText("مالی کاوە").performClick()
+        rule.onNodeWithText("تاوەری گۆیژە").performClick()
+        rule.waitForIdle()
+        val t = app.screen as Screen.Target
+        assert(t.from?.name == "مالی کاوە" && t.to.id == there.id && t.tab == 2) { t }
+    }
+
+    /** Needs the internet: a line through the city, with a tall building entered by hand. */
+    @Test fun cityWithBuildings() {
+        org.junit.Assume.assumeTrue(System.getenv("P2P_SHOTS") != null)
+        val a = Site(name = "پۆینتی یەکەم", pos = LatLon(35.5613, 45.4004), height = 15.0)
+        val b = Site(name = "پۆینتی دووەم", pos = LatLon(35.5613, 45.4404), height = 15.0)
+        app.screen = Screen.Target(b, a, 2)
+        show()
+        rule.waitUntil(40_000) { rule.onAllNodesWithText("GHz", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(40_000) { rule.onAllNodesWithText("دەپشکنرێن", substring = true).fetchSemanticsNodes().isEmpty() }
+        rule.onAllNodesWithText("نەپشکنران", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("بەرزی لە ئاستی دەریاوە").assertExists()
+        shot("city")
+        app.store.setBuilding(null, LatLon(35.5613, 45.4250), 60.0)
+        rule.waitForIdle()
+        rule.onNodeWithText("✕ باڵەخانەیەک لە نێوانیاندایە").assertExists()
+        shot("city_tower")
+        rule.onNodeWithText("نەخشە").performClick()
+        repeat(3) { shot("city_map"); Thread.sleep(2500) }
     }
 }

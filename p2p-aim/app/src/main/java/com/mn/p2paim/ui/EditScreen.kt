@@ -95,6 +95,7 @@ fun EditScreen(app: AppState, args: Screen.Edit, askPermissions: () -> Unit) {
             pos?.let { Note("شوێن: ${coords(it)}" + (accuracy?.let { a -> "\nوردی GPS نزیکەی ${num(a)} مەتر" } ?: ""), Good) }
 
             HeightStepper("بەرزیی ئەنتێنا لە زەوییەوە", height) { height = it }
+            BarometerButton(app.barometer) { height = it }
             Note("باڵەخانە یان تاوەر لەگەڵ دارەکە حیساب بکە؛ بۆ گۆشەی سەرەوخوار پێویستە.")
             Spacer(Modifier.height(8.dp))
         }

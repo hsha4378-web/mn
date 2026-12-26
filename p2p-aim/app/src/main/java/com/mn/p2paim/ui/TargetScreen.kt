@@ -25,17 +25,21 @@ data class Link(
     val to: Site, val look: Look,
     /** False when no height data could be had: then [look] assumes level ground. */
     val tiltKnown: Boolean,
+    /** Ground above sea level at both ends. */
+    val fromGround: Double?, val toGround: Double?,
     /** Degrees by which the position errors alone can turn the direction. */
     val gpsError: Double,
 )
 
 @Composable
-private fun ground(terrain: Terrain, p: LatLon?): Double? {
+fun ground(terrain: Terrain, p: LatLon?): Double? {
     // About ten metres, so that a wandering fix does not ask again every second.
     val near = p?.let { LatLon(Math.round(it.lat * 1e4) / 1e4, Math.round(it.lon * 1e4) / 1e4) }
     var h by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(near) {
+        h = null
         if (near == null) return@LaunchedEffect
+        delay(300) // not for every place that a moving map passes
         while (true) {
             terrain.elevation(near)?.let { h = it; return@LaunchedEffect }
             delay(15_000)
@@ -64,18 +68,26 @@ fun rememberLink(app: AppState, to: Site, from: Site?): Link? {
     val look = Geo.look(pos, h1, to.pos, h2)
     val error = (if (from != null) from.accuracy ?: 5.0 else fix!!.accuracy) + (to.accuracy ?: 5.0)
     return Link(
-        pos, from?.name ?: "شوێنی من", height, ends?.first ?: 0.0, to, look, ends != null,
+        pos, from?.name ?: "شوێنی من", height, ends?.first ?: 0.0, to, look, ends != null, g1, g2,
         Math.toDegrees(atan2(error, look.distance)),
     )
 }
 
 @Composable
-fun TargetScreen(app: AppState, site: Site, askPermissions: () -> Unit) {
+fun TargetScreen(app: AppState, args: Screen.Target, askPermissions: () -> Unit) {
     val context = LocalContext.current
-    var tab by remember { mutableIntStateOf(0) }
-    var fromId by remember { mutableStateOf<String?>(null) }
-    val from = app.store.sites.firstOrNull { it.id == fromId }
+    val saved = app.store.sites
+    val site = saved.firstOrNull { it.id == args.to.id } ?: args.to
+    val from = args.from?.let { f -> saved.firstOrNull { it.id == f.id } ?: f }
+    var tab by remember { mutableIntStateOf(args.tab) }
+    var freq by remember { mutableDoubleStateOf(5.8) }
     val link = rememberLink(app, site, from)
+    val way = rememberWay(app, link, freq)
+    /** Places that are not saved live only as long as this screen. */
+    fun change(s: Site) {
+        if (saved.any { it.id == s.id }) app.store.save(s)
+        else app.screen = if (s.id == site.id) args.copy(to = s) else args.copy(from = s)
+    }
     LaunchedEffect(link != null) { link?.let { app.orientation.setPlace(it.from, it.fromAltitude) } }
 
     Column(Modifier.fillMaxSize()) {
@@ -83,14 +95,14 @@ fun TargetScreen(app: AppState, site: Site, askPermissions: () -> Unit) {
             IconButton({ shareSite(context, site) }) { Icon(Icons.Filled.Share, "ناردن", tint = Ink2) }
             IconButton({ app.screen = Screen.Edit(site) }) { Icon(Icons.Filled.Edit, "دەستکاری", tint = Ink2) }
         }
-        val others = app.store.sites.filter { it.id != site.id }
+        val others = (listOfNotNull(from) + saved).distinctBy { it.id }.filter { it.id != site.id }
         if (others.isNotEmpty()) Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             Note("لە")
-            FilterChip(from == null, { fromId = null }, { Text("شوێنی من (GPS)") })
-            for (o in others) FilterChip(fromId == o.id, { fromId = o.id }, { Text(o.name) })
+            FilterChip(from == null, { app.screen = args.copy(from = null) }, { Text("شوێنی من (GPS)") })
+            for (o in others) FilterChip(from?.id == o.id, { app.screen = args.copy(from = o) }, { Text(o.name) })
         }
         TabRow(tab, containerColor = Bg) {
             for ((i, t) in listOf("کامێرا", "نەخشە", "بەربەست").withIndex())
@@ -98,20 +110,31 @@ fun TargetScreen(app: AppState, site: Site, askPermissions: () -> Unit) {
         }
         if (link == null) LocationStatus(app, askPermissions, Modifier.padding(16.dp))
         else when (tab) {
-            0 -> AimTab(app, link, askPermissions)
-            1 -> MapTab(link)
-            else -> ProfileTab(app, link, from)
+            0 -> AimTab(app, link, way.result, askPermissions)
+            1 -> MapTab(link, way.result)
+            else -> ProfileTab(app, link, way, freq, { freq = it }, {
+                if (from != null) change(from.copy(height = it)) else app.changeHereHeight(it)
+            }) { change(site.copy(height = it)) }
         }
     }
 }
 
+private fun obstaclePins(way: Analysis?): List<Pin> {
+    if (way == null) return emptyList()
+    val bad = 0xFFFF7A70.toInt()
+    val hill = if (way.profile.verdict != Verdict.CLEAR) listOf(Pin("بەربەستی زەوی", way.at(way.profile.worstDistance), bad)) else emptyList()
+    return hill + way.inTheWay.take(10).map { Pin("${num(it.building.height!!)} م", way.at(it.distance), bad) }
+}
+
 @Composable
-private fun MapTab(link: Link) {
+private fun MapTab(link: Link, way: Analysis?) {
     val control = remember { MapControl() }
     Column(Modifier.fillMaxSize()) {
         SatMap(
-            listOf(Pin(link.fromName, link.from, 0xFFFFFFFF.toInt()), Pin(link.to.name, link.to.pos, 0xFFFBBF24.toInt())),
+            listOf(Pin(link.fromName, link.from, 0xFFFFFFFF.toInt()), Pin(link.to.name, link.to.pos, 0xFFFBBF24.toInt())) +
+                obstaclePins(way),
             Modifier.weight(1f).fillMaxWidth(), control, line = true,
+            low = way?.run { low.map { at(it.start) to at(it.endInclusive) } }.orEmpty(),
         )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Note("${metres(link.look.distance)}، ئاراستە ${deg(link.look.azimuth)} لە باکووری ڕاستەقینەوە")
@@ -120,7 +143,8 @@ private fun MapTab(link: Link) {
                 SideButton("لای ئەو", { control.goTo(link.to.pos) }, Modifier.weight(1f))
                 SideButton("هەمووی", { control.showAll(listOf(link.from, link.to.pos)) }, Modifier.weight(1f))
             }
-            Note("«لای من» بکەرەوە و ببینە هێڵەکە بەسەر کام ماڵ یان ڕێگادا دەڕوات؛ بەوە بەبێ قیبلەنماش ئاراستەکە دەدۆزیتەوە.")
+            if (way != null && way.low.isNotEmpty()) Note("بەشی زەردی هێڵەکە نزمە: لەوێ باڵەخانەیەکی سێ نهۆمی دەتوانێت بیگرێت. نزیکی بکەرەوە و سەیری بکە.", Warn)
+            else Note("«لای من» بکەرەوە و ببینە هێڵەکە بەسەر کام ماڵ یان ڕێگادا دەڕوات؛ بەوە بەبێ قیبلەنماش ئاراستەکە دەدۆزیتەوە.")
         }
     }
 }

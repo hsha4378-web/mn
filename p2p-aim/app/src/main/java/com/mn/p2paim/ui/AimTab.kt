@@ -39,7 +39,7 @@ private class Reference(val label: String, val hint: String, val look: () -> Loo
 private const val ON_TARGET = 1.0
 
 @Composable
-fun AimTab(app: AppState, link: Link, askPermissions: () -> Unit) {
+fun AimTab(app: AppState, link: Link, way: Analysis?, askPermissions: () -> Unit) {
     val sensor = app.orientation
     var reference by remember { mutableStateOf<Reference?>(null) }
     var choosing by remember { mutableStateOf(false) }
@@ -97,6 +97,11 @@ fun AimTab(app: AppState, link: Link, askPermissions: () -> Unit) {
                 }
             } else {
                 Readout(app, link)
+                when (way?.verdict) {
+                    Verdict.BLOCKED -> Note("✕ شتێک لە نێوانیاندایە. لە «بەربەست» ببینە.", Bad)
+                    Verdict.FRESNEL -> Note("! هێڵەکە بەسەر شتێکەوە زۆر نزمە. لە «بەربەست» ببینە.", Warn)
+                    else -> Unit
+                }
                 CompassState(app) { choosing = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SideButton(if (onDish) "کامێرا" else "لەسەر ئەنتێنا", { onDish = !onDish }, Modifier.weight(1f))

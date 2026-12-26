@@ -114,4 +114,50 @@ class CoreTest {
         assertEquals(600.0, p.worstDistance, 1e-6)
         assertTrue(p.lift > 25)
     }
+
+    /** Two kilometres due east over flat ground, antennas 20 m up. */
+    private fun flatWay(vararg b: Building): Analysis {
+        val from = LatLon(35.5, 45.4)
+        val to = LatLon(35.5, 45.4221)
+        return Analysis(from, to, Profile(DoubleArray(201) { 500.0 }, Geo.distance(from, to), 20.0, 20.0, 5.8), b.toList())
+    }
+
+    private fun block(lat: Double, lon: Double, h: Double?) = Building(
+        null, listOf(0.0 to 0.0, 1e-4 to 0.0, 1e-4 to 1e-4, 0.0 to 1e-4, 0.0 to 0.0).map { LatLon(lat + it.first, lon + it.second) }, h,
+    )
+
+    @Test fun buildingsInTheWay() {
+        val on = 35.49995 // the outline spans the line
+        assertEquals(Verdict.BLOCKED, flatWay(block(on, 45.411, 30.0)).verdict)
+        assertEquals(1002.0, flatWay(block(on, 45.411, 30.0)).inTheWay.single().distance, 10.0)
+        assertEquals("touches only the zone", Verdict.FRESNEL, flatWay(block(on, 45.411, 18.5)).verdict)
+        assertEquals(Verdict.CLEAR, flatWay(block(on, 45.411, 9.0)).verdict)
+        assertTrue("beside the line", flatWay(block(35.5005, 45.411, 90.0)).crossings.isEmpty())
+        assertTrue("beyond the end", flatWay(block(on, 45.430, 90.0)).crossings.isEmpty())
+        assertTrue("under the antenna", flatWay(block(on, 45.39995, 90.0)).crossings.isEmpty())
+    }
+
+    @Test fun lowStretches() {
+        assertTrue(flatWay().low.isEmpty())
+        val g = DoubleArray(201) { if (it in 80..120) 510.0 else 500.0 }
+        val w = Analysis(LatLon(35.5, 45.4), LatLon(35.5, 45.4221), Profile(g, 2000.0, 20.0, 20.0, 5.8), listOf(block(35.49995, 45.411, null)))
+        assertEquals(800.0, w.low.single().start, 1.0)
+        assertEquals(1200.0, w.low.single().endInclusive, 1.0)
+        assertEquals(1, w.unsure.size)
+        assertEquals("unknown is not clear, but not blocked either", Verdict.CLEAR, w.verdict)
+    }
+
+    @Test fun buildingHeights() {
+        fun h(vararg t: Pair<String, String>) = BuildingTags.height(t.toMap()::get)
+        assertEquals(12.5, h("height" to "12.5 m")!!, 1e-9)
+        assertEquals(16.0, h("building:levels" to "5")!!, 1e-9)
+        assertEquals(30.0, h("height" to "30", "building:levels" to "2")!!, 1e-9)
+        assertNull(h("height" to "tall"))
+        assertNull(h("building" to "yes"))
+    }
+
+    @Test fun barometer() {
+        // near Sulaimani's altitude a hectopascal is about 9 m
+        assertEquals(9.1, com.mn.p2paim.device.Barometer.climb(917.0, 916.0), 0.3)
+    }
 }

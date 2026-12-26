@@ -54,10 +54,11 @@ class MapControl {
 @Composable
 fun SatMap(
     pins: List<Pin>, modifier: Modifier = Modifier, control: MapControl = remember { MapControl() },
-    line: Boolean = false, start: LatLon? = null, startZoom: Double = 17.0, onCenter: ((LatLon) -> Unit)? = null,
+    line: Boolean = false, low: List<Pair<LatLon, LatLon>> = emptyList(), start: LatLon? = null, startZoom: Double = 17.0, onCenter: ((LatLon) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val currentPins by rememberUpdatedState(pins)
+    val currentLow by rememberUpdatedState(low)
     val center by rememberUpdatedState(onCenter)
     val view = remember {
         MapView(context).apply {
@@ -68,7 +69,7 @@ fun SatMap(
             maxZoomLevel = 21.0
             isTilesScaledToDpi = true
             setBackgroundColor(android.graphics.Color.rgb(20, 27, 37))
-            overlays.add(PinOverlay(resources.displayMetrics.density, line) { currentPins })
+            overlays.add(PinOverlay(resources.displayMetrics.density, line, { currentLow }) { currentPins })
             addMapListener(object : MapListener {
                 override fun onScroll(e: ScrollEvent?) = moved()
                 override fun onZoom(e: ZoomEvent?) = moved()
@@ -87,7 +88,7 @@ fun SatMap(
         onDispose { view.onPause(); view.onDetach(); control.view = null }
     }
     Box(modifier.clipToBounds()) {
-        AndroidView({ view }, Modifier.fillMaxSize(), update = { pins.size; it.invalidate() })
+        AndroidView({ view }, Modifier.fillMaxSize(), update = { pins.size; low.size; it.invalidate() })
         if (onCenter != null) Canvas(Modifier.align(Alignment.Center).size(56.dp)) {
             val c = this.center
             for ((w, col) in listOf(5.dp.toPx() to Color.Black, 2.dp.toPx() to Color.White)) {
@@ -102,7 +103,7 @@ fun SatMap(
     }
 }
 
-private class PinOverlay(private val dp: Float, private val line: Boolean, private val pins: () -> List<Pin>) : Overlay() {
+private class PinOverlay(private val dp: Float, private val line: Boolean, private val low: () -> List<Pair<LatLon, LatLon>>, private val pins: () -> List<Pin>) : Overlay() {
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14 * dp; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
@@ -114,6 +115,13 @@ private class PinOverlay(private val dp: Float, private val line: Boolean, priva
             stroke.strokeWidth = w * dp
             stroke.color = col
             c.drawLine(at[0].x.toFloat(), at[0].y.toFloat(), at[1].x.toFloat(), at[1].y.toFloat(), stroke)
+        }
+        stroke.strokeWidth = 4 * dp
+        stroke.color = 0xFFFBBF24.toInt()
+        for ((u, v) in low()) {
+            val a = p.toPixels(u.geo(), Point())
+            val b = p.toPixels(v.geo(), Point())
+            c.drawLine(a.x.toFloat(), a.y.toFloat(), b.x.toFloat(), b.y.toFloat(), stroke)
         }
         for ((i, pin) in list.withIndex()) {
             val x = at[i].x.toFloat()
@@ -135,12 +143,13 @@ private class PinOverlay(private val dp: Float, private val line: Boolean, priva
 
 /** Full-screen choice of a place on the map. */
 @Composable
-fun PickOnMap(title: String, pins: List<Pin>, start: LatLon?, onCancel: () -> Unit, extra: @Composable (LatLon) -> Unit = {}, onPick: (LatLon) -> Unit) {
+fun PickOnMap(title: String, pins: List<Pin>, start: LatLon?, onCancel: () -> Unit, extra: @Composable (LatLon) -> Unit = {}, top: @Composable () -> Unit = {}, onPick: (LatLon) -> Unit) {
     // Without any known position the map opens over the Kurdistan Region.
     val first = start ?: LatLon(35.9, 44.6)
     var at by remember { mutableStateOf(first) }
     Column(Modifier.fillMaxSize()) {
         TopBar(title, onCancel)
+        top()
         SatMap(pins, Modifier.weight(1f).fillMaxWidth(), start = first, startZoom = if (start == null) 8.0 else 17.0, onCenter = { at = it })
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Note("نەخشەکە بجوڵێنە تا نیشانەی + دەکەوێتە سەر شوێنەکە.  ${coords(at)}")

@@ -2,6 +2,7 @@ package com.mn.p2paim.device
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
+import com.mn.p2paim.core.Building
 import com.mn.p2paim.core.LatLon
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,6 +32,23 @@ class Store(context: Context) {
     fun delete(id: String) {
         sites.removeAll { it.id == id }
         write()
+    }
+
+    /** Buildings whose height the user entered. */
+    val buildings = mutableStateListOf<Building>().apply {
+        val a = JSONArray(prefs.getString("buildings", "[]"))
+        for (i in 0 until a.length()) a.getJSONObject(i).let {
+            add(Building(null, listOf(LatLon(it.getDouble("lat"), it.getDouble("lon"))), it.getDouble("height"), true))
+        }
+    }
+
+    /** Replaces [old] by a building of [height] metres at [at]; a height of zero removes it. */
+    fun setBuilding(old: Building?, at: LatLon, height: Double) {
+        if (old != null) buildings.remove(old)
+        if (height > 0) buildings.add(Building(null, old?.outline ?: listOf(at), height, true))
+        val a = JSONArray()
+        for (b in buildings) a.put(JSONObject().put("lat", b.outline[0].lat).put("lon", b.outline[0].lon).put("height", b.height))
+        prefs.edit().putString("buildings", a.toString()).apply()
     }
 
     private fun write() {

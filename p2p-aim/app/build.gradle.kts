@@ -12,8 +12,8 @@ android {
         applicationId = "com.mn.p2paim"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // The signing key is not in the repository. Set P2P_KEYSTORE (path) and P2P_KEYSTORE_PASSWORD
