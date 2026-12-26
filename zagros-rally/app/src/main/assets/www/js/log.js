@@ -36,6 +36,8 @@ export class Log{
     this.clear();if(now()-this.devT>30000){this.devT=now();this.dev()}this.flush()}
   clear(){this.A={};this.sub={};this.ms=[];this.gp=[];this.per=0}
   /* the player hands the file on: Android's own share sheet; in a browser a download */
-  share(){this.info('--- shared');this.dev();this.flush();const b=B();if(b){b.share();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([this.mem.join('\n')],{type:'text/plain'}));a.download='drive-kurdistan-log.txt';a.click()}
+  /* which phone it is, said again at the end: the start of a long log is cut away */
+  who(){const g=this.g,gl=this.gl;if(!g)return'';const x=gl.getExtension('WEBGL_debug_renderer_info');return(B()?B().device():'browser')+' | gpu '+gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+' | screen '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio}
+  share(){this.info('--- shared '+this.who());this.dev();this.flush();const b=B();if(b){b.share();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([this.mem.join('\n')],{type:'text/plain'}));a.download='drive-kurdistan-log.txt';a.click()}
 }
 export const LG=new Log();

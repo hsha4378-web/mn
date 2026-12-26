@@ -80,6 +80,7 @@
 - 8.16.0 (new APKs, code 35): online, up to ten in a room with voice (`js/net.js`): WebRTC between the phones, Firestore only to find each other. Publish the new `firestore.rules`. Only STUN is used, so some pairs of mobile networks may not connect; a TURN server can be named in `cloud.json` as `ice`.
 - 8.17.0 (new APKs, code 36): who joins a room is taken to the one who made it.
 - 8.18.0 (update file for the 8.17.0 APKs; public APK with it built in: code 37): rounds in a room (race, police and runaways, treasure: `js/games.js`), a present every day, daily tasks, a list of the best players, a light under the car, a badge, a house of one's own (`js/fun.js`). Publish the new `firestore.rules`.
+- 8.18.1 (update file for the 8.18.0 public APK): the shared log names the phone at its end as well.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
