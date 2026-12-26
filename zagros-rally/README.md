@@ -77,6 +77,7 @@
 - 8.13.0 (new APKs, code 32): three apps. The owner's game has everything open; `-Ppub` is My Town; `-Pcoins` is a small app (`com.mn.mytown.coins`, `CoinsActivity`, `src/coins`) that only sends coins. It too must be registered in the Firebase project. Fixed: a player with nothing sent yet was told there was no database.
 - 8.14.0 (new APKs, code 33): the three apps have their own names and pictures: گەڕانی من (the owner), My Town, بانکی کۆین.
 - 8.15.0 (new APKs, code 34): My Town opens only after signing in with Google once; five houses at code 3678-3751 (`fix39.py`).
+- 8.16.0 (new APKs, code 35): online, up to ten in a room with voice (`js/net.js`): WebRTC between the phones, Firestore only to find each other. Publish the new `firestore.rules`. Only STUN is used, so some pairs of mobile networks may not connect; a TURN server can be named in `cloud.json` as `ice`.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.

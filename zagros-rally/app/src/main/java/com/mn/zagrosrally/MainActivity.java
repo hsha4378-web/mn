@@ -49,6 +49,8 @@ import java.util.concurrent.Executors;
 /** Shows the bundled 3D game full screen. Everything is served from the APK or from an update file the player opened; nothing goes online. */
 public class MainActivity extends Activity {
     private static final int SIGN = 10;
+    private static final int MIC = 11;
+    private android.webkit.PermissionRequest hearing;
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
     private static final int PICK = 7;
@@ -94,6 +96,23 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            // the voice of the online game (js/net.js): the microphone, for the game's own page only
+            @Override
+            public void onPermissionRequest(android.webkit.PermissionRequest r) {
+                boolean mine = HOST.equals(r.getOrigin().getHost());
+                boolean audio = java.util.Arrays.asList(r.getResources()).contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                if (!mine || !audio) {
+                    r.deny();
+                } else if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                } else {
+                    if (hearing != null) hearing.deny();
+                    hearing = r;
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, MIC);
+                }
+            }
+        });
         web.addJavascriptInterface(log, "AndroidLog");
         web.addJavascriptInterface(new Updates(), "AndroidUpdate");
         web.addJavascriptInterface(place, "AndroidPlace");
@@ -411,6 +430,11 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] names, int[] given) {
         super.onRequestPermissionsResult(code, names, given);
         if (code == WHERE) place.answered();
+        if (code == MIC && hearing != null) {
+            if (given.length > 0 && given[0] == PackageManager.PERMISSION_GRANTED) hearing.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else hearing.deny();
+            hearing = null;
+        }
     }
 
     /** Pictures and films of the game (js/media.js). Both land in the phone's gallery, folder "Drive Kurdistan". */

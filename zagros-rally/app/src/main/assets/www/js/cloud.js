@@ -3,6 +3,7 @@
 const K='zr-cloud',get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},put=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}};
 export const mailOk=s=>{const m=String(s).trim().toLowerCase();return/^[^@\s\/?#]+@[^@\s\/?#]+\.[a-z]{2,}$/.test(m)?m:null};
 const fail=e=>{throw{cloud:e}};
+const flat=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,v.integerValue!==undefined?+v.integerValue:v.stringValue]));
 export class Cloud{
   constructor(){this.s=get();this.cfg=null;this.tok=null;this.until=0;this.ready=fetch('cloud.json').then(r=>r.ok?r.json():null).then(c=>this.cfg=c).catch(()=>null)}
   get mail(){return this.s&&this.s.mail||''}
@@ -10,11 +11,11 @@ export class Cloud{
   async signIn(){await this.ready;if(!this.cfg)fail('cfg');if(!window.AndroidGoogle)fail('app');
     const g=await new Promise((res,rej)=>{window.onGoogle=(t,c)=>t?res(t):rej({cloud:c===10?'setup':c===12501||c===16?'cancel':c===7?'net':'sign'});window.AndroidGoogle.signIn(this.cfg.cid)});
     const[st,j]=await this.call('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+this.cfg.key,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({postBody:'id_token='+encodeURIComponent(g)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true})});
-    if(st!==200||!j||!j.email)fail('sign');this.tok=j.idToken;this.until=Date.now()+(+j.expiresIn-60)*1000;this.s={mail:j.email.toLowerCase(),rt:j.refreshToken};put(this.s)}
+    if(st!==200||!j||!j.email)fail('sign');this.tok=j.idToken;this.until=Date.now()+(+j.expiresIn-60)*1000;this.s={mail:j.email.toLowerCase(),rt:j.refreshToken,uid:j.localId};put(this.s)}
   signOut(){this.s=null;this.tok=null;put(null)}
   async token(){await this.ready;if(!this.cfg)fail('cfg');if(!this.s)fail('out');if(this.tok&&Date.now()<this.until)return this.tok;
     const[st,j]=await this.call('https://securetoken.googleapis.com/v1/token?key='+this.cfg.key,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.s.rt)});
-    if(st!==200){if(st===400){this.signOut();fail('out')}fail('net')}this.tok=j.id_token;this.until=Date.now()+(+j.expires_in-60)*1000;return this.tok}
+    if(st!==200){if(st===400){this.signOut();fail('out')}fail('net')}if(j.user_id&&this.s.uid!==j.user_id){this.s.uid=j.user_id;put(this.s)}this.tok=j.id_token;this.until=Date.now()+(+j.expires_in-60)*1000;return this.tok}
   url(path){return'https://firestore.googleapis.com/v1/projects/'+this.cfg.project+'/databases/(default)/documents/'+path.split('/').map(encodeURIComponent).join('/')}
   async doc(path,field){const t=await this.token(),[st,j]=await this.call(this.url(path),{headers:{authorization:'Bearer '+t}});
     if(st===404&&j&&!/does not exist/i.test(j.error&&j.error.message||''))return{v:0,at:null};if(st!==200)fail(st===403?'deny':st===404?'db':'net');return{v:+(j.fields&&j.fields[field]&&j.fields[field].integerValue||0),at:j.updateTime}}
@@ -24,6 +25,13 @@ export class Cloud{
   /* collects what was sent and not yet collected; add(n) keeps the coins */
   async claim(add){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+this.mail,'total'),k=await this.doc('taken/'+this.mail,'n'),n=w.v-k.v;if(n<=0)return 0;
       if(await this.write('taken/'+this.mail,'n',w.v,k.at)){add(n);return n}}fail('net')}
+  /* plain sheets of text fields, for the rooms of the online game (js/net.js) */
+  async req(path,o={},q=''){const t=await this.token();return this.call(this.url(path)+q,{...o,headers:{authorization:'Bearer '+t,'content-type':'application/json'}})}
+  async id(){await this.token();return this.s.uid}
+  async read(path){const[st,j]=await this.req(path);if(st===404&&!/does not exist/i.test(j&&j.error&&j.error.message||''))return null;if(st!==200)fail(st===403?'deny':st===404?'db':'net');return flat(j)}
+  async set(path,o){const[st]=await this.req(path,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})});if(st!==200)fail(st===403?'deny':st===404?'db':'net')}
+  async list(path){const[st,j]=await this.req(path);if(st!==200)fail(st===403?'deny':'net');return(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...flat(d)}))}
+  async del(path){await this.req(path,{method:'DELETE'})}
   /* the owner's side */
   async send(mail,n){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+mail,'total');if(await this.write('wallet/'+mail,'total',w.v+n,w.at))return w.v+n}fail('net')}
 }
