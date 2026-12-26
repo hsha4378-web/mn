@@ -25,6 +25,14 @@ service cloud.firestore {
         allow get: if signed() && (request.auth.uid == who || room(code).host == request.auth.uid);
       }
     }
+    // the list of the best players: everybody writes only his own line
+    match /board/{who} {
+      allow read: if signed();
+      allow create, update: if signed() && request.auth.uid == who
+        && request.resource.data.keys().hasOnly(['name', 'coins', 'wins', 'top'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.coins is int && request.resource.data.wins is int && request.resource.data.top is int;
+    }
     match /wallet/{mail} {
       allow get: if owner() || mine(mail);
       allow create, update: if owner() && request.resource.data.keys().hasOnly(['total'])

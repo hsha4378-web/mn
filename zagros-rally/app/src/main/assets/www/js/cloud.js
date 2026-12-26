@@ -30,7 +30,7 @@ export class Cloud{
   async id(){await this.token();return this.s.uid}
   async read(path){const[st,j]=await this.req(path);if(st===404&&!/does not exist/i.test(j&&j.error&&j.error.message||''))return null;if(st!==200)fail(st===403?'deny':st===404?'db':'net');return flat(j)}
   async set(path,o){const[st]=await this.req(path,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})});if(st!==200)fail(st===403?'deny':st===404?'db':'net')}
-  async list(path){const[st,j]=await this.req(path);if(st!==200)fail(st===403?'deny':'net');return(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...flat(d)}))}
+  async list(path,q=''){const[st,j]=await this.req(path,{},q);if(st!==200)fail(st===403?'deny':'net');return(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...flat(d)}))}
   async del(path){await this.req(path,{method:'DELETE'})}
   /* the owner's side */
   async send(mail,n){for(let i=0;i<3;i++){const w=await this.doc('wallet/'+mail,'total');if(await this.write('wallet/'+mail,'total',w.v+n,w.at))return w.v+n}fail('net')}
