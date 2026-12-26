@@ -26,7 +26,7 @@ export const [NOISE,NORMAL]=makeNoise();
 const C=h=>new T.Color(h);
 export const THEMES=[
  {k:'sunset',n:'خۆرئاوابوون',top:'#28457f',mid:'#e98a5a',hor:'#ffbf7d',fog:'#e59a72',sunC:'#ffc48c',az:.42,el:.17,sun:4.9,env:1.75,gr:0.3,fogD:.00026,night:0,wet:0,snow:0,ga:'#6b7436',gb:'#a08a45',leaf:'#6d7434',cloud:.55,cl:'#ffb08a',exp:1.4},
- {k:'day',n:'ڕۆژی بەهار',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.74,sun:5.1,env:.98,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
+ {k:'day',n:'ڕۆژ',top:'#1c5fc0',mid:'#6fb2ea',hor:'#cfe6f5',fog:'#b3d3e8',sunC:'#fff1d6',az:-.9,el:.74,sun:5.1,env:.98,gr:0.62,fogD:.00017,night:0,wet:0,snow:0,ga:'#47642a',gb:'#8a8f48',leaf:'#46702c',cloud:.5,cl:'#ffffff',exp:1.12},
  {k:'night',n:'شەو',top:'#030611',mid:'#0c1830',hor:'#22304e',fog:'#131c30',sunC:'#8fb0ff',az:3.64,el:.5,sun:1.0,env:1.25,gr:0.4,fogD:.00034,night:1,wet:0,snow:0,ga:'#35502a',gb:'#5b6236',leaf:'#365b2c',cloud:.25,cl:'#2c3a5c',exp:2.1},
  {k:'rain',n:'باران',top:'#2f3b48',mid:'#5a6a77',hor:'#93a1a9',fog:'#7b8a94',sunC:'#cfdbe6',az:2.6,el:.6,sun:1.0,env:.9,gr:0.6,fogD:.0009,night:.55,wet:1,snow:0,ga:'#3c6330',gb:'#647040',leaf:'#3d6b30',cloud:1,cl:'#8b98a3',exp:1.9},
  {k:'snow',n:'بەفر',top:'#5c8fc4',mid:'#a7c6e2',hor:'#eadfe0',fog:'#cfd9e6',sunC:'#ffe6cc',az:2.5,el:.3,sun:3.4,env:1.0,gr:0.15,fogD:.0005,night:0,wet:.35,snow:1,ga:'#6d6a4c',gb:'#8e8560',leaf:'#4a6a4a',cloud:.7,cl:'#fff4f0',exp:1.0}];

@@ -3,6 +3,7 @@
 // The policemen have no weapons: they run after whoever does not stop, take hold of him and pull him to the ground. h: what main.js lends (see LAW there); the words and the fists are those of js/social.js.
 import * as T3 from './three.module.min.js';
 import {clamp} from './gfx.js';
+import './words.js';
 import {EXTRA,WOMEN,ALT,more} from './jokes.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const W={car:['سەیارەکەمت شکاند!','ئەوە چیت کرد؟ سەیارەکەم!','کوێر نیت؟ پارەی چاککردنەوەکەی دەدەیت!'],own:['ئەوە سەیارەی منە! چیت لێ کرد؟','وەرە پارەی چاککردنەوەکەی بدە!'],mine:['ببورە، هەڵەی من بوو. ئەمە پارەی زیانەکەت'],stop:['پۆلیس! ڕاوەستە!','ڕاوەستە! مەجووڵێ!'],talk:['سزاکەت بدە، یان لەگەڵمان وەرە','بۆچی ڕات کرد؟ سزاکەت بدە'],arr:['تۆ دەستگیر کرایت'],row:['تۆ بووی!','نا، تۆ بووی!','پارەکەم بدەرەوە!','بڕۆ لێرە!','بەس درۆ بکە!'],peace:['باشە، لەبەر خاتری تۆ','ڕاست دەکەیت، بەسە'],fail:['تۆ خۆت تێکەڵ مەکە!','قسەی تۆ نابیستم!'],bully:['بۆ سەیری من دەکەیت؟','هۆ! لێرە بڕۆ!','پارەت پێیە؟ بیهێنە!'],thief:['دز! دز! بیگرن!','جزدانەکەمی دزی! بیگرن!'],got:['باشە، باشە! بەرم بدە!'],take:['لەگەڵمان وەرە!'],warn:['ڕاوەستە! دەستگیرت دەکەم!','دوا جارە! ڕاوەستە!'],hands:['دەستت بەرز بکەرەوە!'],sur:['باشە، باشە! دێم لەگەڵت!','خۆم بەدەستەوە دەدەم!'],run:['ناتوانن بمگرن!','ڕاکەن!'],thx:['دەستت خۆش بێت!','زۆر سوپاس!']};

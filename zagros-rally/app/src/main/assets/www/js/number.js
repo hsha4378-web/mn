@@ -40,8 +40,10 @@ export class Doors{
   tap(x,y){const h=this.hit(x,y);if(h){this.h.sfx('tap');this.show(h[16],1)}return!!h}
   /* ── giving a name ── */
   ask(n){if(!this.N.has(n))return;this.n=n;this.hide();$('hnt').textContent=this.num(n);const i=$('hni'),a=this.name(n);i.value=a;$('hnd').hidden=!this.own(n);this.h.open();setTimeout(()=>i.focus(),60)}
-  close(){$('hni').blur();this.h.shut(this.n)}
-  keep(v){const n=this.n,a=clean(v),was=this.name(n);if(a&&(a!==was||this.own(n)))this.names[n]=a;else if(a);else delete this.names[n];this.h.save();this.h.sfx(a?'check':'tap');this.at_=[1e9,1e9];this.close();if(a!==was)this.h.toast(this.num(n),a?'ماڵی '+a:this.name(n)?'ئێستا ماڵی '+this.name(n):'ناوەکەی لابرا')}
+  /* another thing gets a name: the shop */
+  other(title,v,f){this.fn=f;this.n=0;this.hide();$('hnt').textContent=title;const i=$('hni');this.ph=this.ph||i.placeholder;i.placeholder='ناوەکەی بنووسە';i.value=v;$('hnd').hidden=!v;this.h.open();setTimeout(()=>i.focus(),60)}
+  close(){if(this.fn){this.fn=null;$('hni').placeholder=this.ph}$('hni').blur();this.h.shut(this.n)}
+  keep(v){if(this.fn){const f=this.fn,a=clean(v);this.close();f(a);return}const n=this.n,a=clean(v),was=this.name(n);if(a&&(a!==was||this.own(n)))this.names[n]=a;else if(a);else delete this.names[n];this.h.save();this.h.sfx(a?'check':'tap');this.at_=[1e9,1e9];this.close();if(a!==was)this.h.toast(this.num(n),a?'ماڵی '+a:this.name(n)?'ئێستا ماڵی '+this.name(n):'ناوەکەی لابرا')}
   /* the houses with a name, for the page of the phone */
   html(){const L=[...new Set([...Object.keys(this.names),...this.h.folk().known().map(String)])].filter(n=>this.N.has(+n)).sort((a,b)=>this.name(a).localeCompare(this.name(b),'ckb'));return L.length?'<h3>ماڵە ناسراوەکان</h3>'+L.map(n=>`<div><i class="hn">${fa(n)}</i><p><b></b><span>${this.h.folk().word(+n)}</span></p><button data-k="hn:go:${n}">ڕێگا</button><button data-k="hn:ed:${n}" class="off" aria-label="ناو">${PEN}</button></div>`).join(''):''}
   fill(e){for(const b of e.querySelectorAll('[data-k^="hn:go"]'))b.parentNode.querySelector('b').textContent='ماڵی '+this.name(b.dataset.k.slice(6))}

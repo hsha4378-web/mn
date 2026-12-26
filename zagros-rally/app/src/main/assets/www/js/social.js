@@ -4,6 +4,7 @@ import {clamp,lerp} from './gfx.js';
 import {Walker} from './walk.js';
 import {Rider,spots} from './rider.js';
 import {said,voice} from './audio.js';
+import './words.js';
 import {JOKES,EXTRA,WOMEN,ALT,turn,more} from './jokes.js';
 /* the voices of snd/voice.bin: five men, two women, a policeman */
 const MEN_=['m1','m2','m3','m4','m5'],WOM=['f1','f2'],OWN=new WeakMap();
@@ -20,7 +21,7 @@ export class Social{
     let n=0;if(who&&!a.kid){const[d,e]=this.h.ear(p.x,p.y+1.6,p.z);n=voice(p,L,who,a.seat?.9:Math.min(1,6/(d+1))*clamp((60-d)/25,0,1),a.seat?.25:e,p.vc[1])}
     t=Math.max(t,1.3+L.length*.055,n+.4);/* long enough to be read and heard */const o=this.say_.find(q=>q.a===a);this.say_=this.say_.filter(q=>q.a!==a);if(this.say_.length>2){/* the one in the quarrel himself stays */const i=this.say_.findIndex(q=>!this.f||q.a!==this.f.a);this.say_.splice(Math.max(0,i),1)}const c=o?o.c:[0,1,2].find(i=>!this.say_.some(q=>q.c===i))||0;this.say_.push({a,x:L+s,t,c,who:a.nm?a.nm:a.cop?'پۆلیس':a.seat?'نەفەر':a.kid?'منداڵ':w?'ئافرەت':this.f&&this.f.a===a?'کەسەکە':'پیاو'})}
   /* the sellers of the bazaar call out now and then */
-  market(dt,m){if((this.mk=(this.mk||6)-dt)>0)return;this.mk=2;if(this.f||this.t.late||this.t.w.m.bz(m.x,m.z)<.3)return;const L=this.t.L.filter(a=>this.calm(a)&&a.st==='spot'&&!a.cop&&!/^w/.test(a.p.k)&&hyp(a.w.x-m.x,a.w.z-m.z)<24);if(!L.length)return;this.mk=rnd(11,22);this.say(pick(L),T.bazaar,2.4)}
+  market(dt,m){if((this.mk=(this.mk||6)-dt)>0)return;if(this.h.inside&&this.h.inside()){this.mk=4;return}this.mk=2;if(this.f||this.t.late||this.t.w.m.bz(m.x,m.z)<.3)return;const L=this.t.L.filter(a=>this.calm(a)&&a.st==='spot'&&!a.cop&&!/^w/.test(a.p.k)&&hyp(a.w.x-m.x,a.w.z-m.z)<24);if(!L.length)return;this.mk=rnd(11,22);this.say(pick(L),T.bazaar,2.4)}
   words(dt){let i=0;for(const q of this.say_){q.t-=dt;if(q.t<=0)continue;const l=this.R[i],e=this.B[i],p=q.a.p,s=p&&(p.vis||q.a.seat)?this.h.screen(p.x,p.y+(q.a.seat?1.25:2.0),p.z):null;i++;const k='c'+q.c;if(l.className!==k){l.className=k;e.className='say '+k}if(l.hidden)l.hidden=false;if(l.firstChild.textContent!==q.who)l.firstChild.textContent=q.who;if(l.lastChild.textContent!==q.x)l.lastChild.textContent=q.x;
     if(e.hidden!==!s)e.hidden=!s;if(s)e.style.transform=`translate(${s[0]|0}px,${s[1]|0}px) translate(-50%,-100%) scale(${clamp(1.25-s[2]*.014,.62,1.1).toFixed(2)})`}
     for(;i<3;i++){if(!this.B[i].hidden)this.B[i].hidden=true;if(!this.R[i].hidden)this.R[i].hidden=true}this.say_=this.say_.filter(q=>q.t>0)}
@@ -80,7 +81,7 @@ export class Social{
     this.ui(f.bully?d<6?[['sorry','هێمنی بکەرەوە'],['l:bully','پۆلیس بانگ بکە'],...(m.foot?[['push','پاڵی پێوە بنێ','r']]:[])]:[]:d<6?[['sorry','داوای لێبوردن'],['pay',`${this.h.ku(f.need)} بدە و تەواو`],...(m.foot?[['push','پاڵی پێوە بنێ','r']]:[])]:[])}
   close(f){for(const b of[f.a,...f.W]){b.mid=b.near=0;if(b.act)this.free(b,b===f.a&&f.how==='won')}this.f=null;this.mb=null;this.ui([])}
   /* somebody says hello, or remembers */
-  hello(dt,m){if(!m.foot||this.f||(this.hi-=dt)>0)return;this.hi=1;for(const a of this.t.L)if(this.calm(a)&&a.st==='walk'&&!(a.hs>this.time)&&hyp(a.w.x-m.x,a.w.z-m.z)<5){const r=this.h.S.rep||0;a.hs=this.time+90;this.hi=rnd(8,18);const bad=r<-1.2;a.sh=2;this.take(a,()=>{if((a.sh-=dt_)<0){this.free(a);return null}return this.stand(a,m.x,m.z,bad?'arms':'wave',dt_)});this.say(a,bad?T.bad:this.h.talk&&this.h.talk()||T.hello,2.4);break}}
+  hello(dt,m){if(!m.foot||this.f||(this.hi-=dt)>0)return;this.hi=1;if(this.h.inside&&this.h.inside())return;for(const a of this.t.L)if(this.calm(a)&&a.st==='walk'&&!(a.hs>this.time)&&hyp(a.w.x-m.x,a.w.z-m.z)<5){const r=this.h.S.rep||0;a.hs=this.time+90;this.hi=rnd(8,18);const bad=r<-1.2;a.sh=2;this.take(a,()=>{if((a.sh-=dt_)<0){this.free(a);return null}return this.stand(a,m.x,m.z,bad?'arms':'wave',dt_)});this.say(a,bad?T.bad:this.h.talk&&this.h.talk()||T.hello,2.4);break}}
   /* ── taxi ── */
   taxi(dt,m){const r=this.ride;if(r){this.trip(dt,m,r);return}const on=!m.foot&&m.taxi&&!this.f,q=this.hail;if(!on){if(q){if(q.act)this.free(q);this.hail=null}return}
     if(!q){if((this.ht-=dt)<0){this.ht=2*this.h.cr.wary();let b=null,bd=1e9;for(const a of this.t.L){if(!this.calm(a)||a.st!=='walk')continue;const ex=a.w.x-m.x,ez=a.w.z-m.z,l=hyp(ex,ez);if(l<14||l>75)continue;const s=l*(ex*m.fx+ez*m.fz>0?1:2.2);if(s<bd){bd=s;b=a}}if(b){this.hail=b;b.wt=this.time+55;this.take(b,()=>this.wait(b));this.say(b,T.hail,4)}else/* nobody about: someone comes along further on */this.t.spawn({x:m.x+m.fx*34,z:m.z+m.fz*34},true)}return}

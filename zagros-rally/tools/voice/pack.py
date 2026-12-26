@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the recordings of batch.mjs into lines and packs them for the game.
-  pack.py <folder with <voice>.<batch>.mp3>
+  pack.py <folder with <voice>.<batch>.mp3>        the lines of batches.json -> snd/voice.*
+  pack.py <folder> more                            the lines of more.json (more.mjs) -> snd/voice2.*
 Writes snd/voice.bin (one small ogg after the other) and snd/voice.json (words -> voice -> [place, size, seconds]) and tells which lines look wrong.
 Needs numpy and ffmpeg. The lines are found by the quiet places that fit best to how long each line must take."""
 import sys,os,json,glob,subprocess,numpy as np
@@ -31,9 +32,11 @@ def cut(a,L):
     for l in range(m,0,-1):i=B[l,j];O.append((S[i][1]*H/SR,S[j][0]*H/SR));j=i
     return O[::-1],k*H/SR
 if __name__=='__main__':
-    B={b['id']:b for b in json.load(open(HERE+'/batches.json'))};T={};J=[]
+    MORE=len(sys.argv)>2;NAME='voice2' if MORE else 'voice';B={b['id']:b for b in json.load(open(HERE+('/more.json' if MORE else '/batches.json')))};T={};J=[]
     for f in sorted(glob.glob(sys.argv[1]+'/*.*.mp3')):
-        v,b=os.path.basename(f).split('.')[:2];L=[x[1] for x in B[b]['lines']];a=load(f);O,k=cut(a,L);bad=0
+        v,b=os.path.basename(f).split('.')[:2]
+        if b not in B:continue
+        L=[x[1] for x in B[b]['lines']];a=load(f);O,k=cut(a,L);bad=0
         for (s,e),l in zip(O,L):
             r=(e-s)/(weight(l)*k)
             if r<.5 or r>2 or e-s>9:print('  ?',v,b,f'{s:.2f}-{e:.2f} x{r:.2f}',l);bad+=1
@@ -43,6 +46,6 @@ if __name__=='__main__':
         v,l,f,s,e,g=j;d=e-s
         return subprocess.run(['ffmpeg','-v','error','-ss',f'{s:.3f}','-t',f'{d:.3f}','-i',f,'-ac','1','-af',f'highpass=f=80,volume={g:.3f},afade=t=in:d=0.02,afade=t=out:st={d-.08:.3f}:d=0.08','-c:a','libopus','-b:a','24k','-ar','48000','-map_metadata','-1','-fflags','+bitexact','-f','ogg','-'],capture_output=True,check=True).stdout
     o=0
-    with ThreadPoolExecutor(4) as P,open(SND+'voice.bin','wb') as F:
+    with ThreadPoolExecutor(4) as P,open(SND+NAME+'.bin','wb') as F:
         for j,b in zip(J,P.map(enc,J)):F.write(b);T.setdefault(j[1],{})[j[0]]=[o,len(b),round(j[4]-j[3],2)];o+=len(b)
-    json.dump(T,open(SND+'voice.json','w'),ensure_ascii=False,separators=(',',':'));print(len(J),'recordings',len(T),'lines',o,'bytes')
+    json.dump(T,open(SND+NAME+'.json','w'),ensure_ascii=False,separators=(',',':'));print(len(J),'recordings',len(T),'lines',o,'bytes')
