@@ -74,6 +74,7 @@
 - 8.10.1: the building data that may not be used commercially is gone from the game (see Sources).
 - 8.11.0 (a new APK, code 30): `./gradlew assembleRelease -Ppub` builds the game for other people, My Town (`com.mn.mytown`): it starts from nothing, has no test mode and the seller's key does nothing in it; coins come as codes from the owner's game.
 - 8.12.0 (new APKs, code 31): coins sent to a Gmail address (`js/cloud.js`, Google sign-in in `MainActivity.Google`, rules in `firestore.rules`). The app needs `www/cloud.json` (`{"key":…,"cid":…,"project":…}` from google-services.json: api key, web client id, project id), which is not in the repository, and both package names registered in the Firebase project with the SHA-1 of the signing key.
+- 8.13.0 (new APKs, code 32): three apps. The owner's game has everything open; `-Ppub` is My Town; `-Pcoins` is a small app (`com.mn.mytown.coins`, `CoinsActivity`, `src/coins`) that only sends coins. It too must be registered in the Firebase project. Fixed: a player with nothing sent yet was told there was no database.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.

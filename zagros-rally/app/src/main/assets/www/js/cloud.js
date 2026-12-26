@@ -17,7 +17,7 @@ export class Cloud{
     if(st!==200){if(st===400){this.signOut();fail('out')}fail('net')}this.tok=j.id_token;this.until=Date.now()+(+j.expires_in-60)*1000;return this.tok}
   url(path){return'https://firestore.googleapis.com/v1/projects/'+this.cfg.project+'/databases/(default)/documents/'+path.split('/').map(encodeURIComponent).join('/')}
   async doc(path,field){const t=await this.token(),[st,j]=await this.call(this.url(path),{headers:{authorization:'Bearer '+t}});
-    if(st===404&&j&&!/database/i.test(j.error&&j.error.message||''))return{v:0,at:null};if(st!==200)fail(st===403?'deny':st===404?'db':'net');return{v:+(j.fields&&j.fields[field]&&j.fields[field].integerValue||0),at:j.updateTime}}
+    if(st===404&&j&&!/does not exist/i.test(j.error&&j.error.message||''))return{v:0,at:null};if(st!==200)fail(st===403?'deny':st===404?'db':'net');return{v:+(j.fields&&j.fields[field]&&j.fields[field].integerValue||0),at:j.updateTime}}
   /* writes only if nobody has written since it was read; false means read again */
   async write(path,field,v,at){const t=await this.token(),[st]=await this.call(this.url(path)+(at?'?currentDocument.updateTime='+encodeURIComponent(at):'?currentDocument.exists=false'),{method:'PATCH',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({fields:{[field]:{integerValue:String(v)}}})});
     if(st===200)return true;if(st===400||st===409)return false;fail(st===403?'deny':st===404?'db':'net')}

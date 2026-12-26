@@ -5,12 +5,12 @@ android {
     compileSdk = 36
     defaultConfig {
         // -Ppub: the game for other people (My Town). Same code; the page is told with "?pub", see MainActivity and js/bank.js
-        applicationId = if (project.hasProperty("pub")) "com.mn.mytown" else "com.mn.zagrosrally"
+        applicationId = if (project.hasProperty("coins")) "com.mn.mytown.coins" else if (project.hasProperty("pub")) "com.mn.mytown" else "com.mn.zagrosrally"
         manifestPlaceholders["label"] = if (project.hasProperty("pub")) "My Town" else "@string/app_name"
         minSdk = 26
         targetSdk = 36
-        versionCode = 31
-        versionName = "8.12.0"
+        versionCode = 32
+        versionName = "8.13.0"
     }
     buildTypes {
         release {
@@ -23,6 +23,21 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+// -Pcoins: a small app of its own, only for sending coins: its page, and of the game only what that page needs
+if (project.hasProperty("coins")) {
+    val web = layout.buildDirectory.dir("coinsAssets")
+    val pack = tasks.register<Sync>("coinsAssets") {
+        from("src/coins/www") { into("www") }
+        from("src/main/assets/www") { include("js/cloud.js", "js/bank.js", "cloud.json", "fonts/vazirmatn-*.ttf", "fonts/marhey-700.ttf"); into("www") }
+        into(web)
+    }
+    android.sourceSets.getByName("main") {
+        assets.setSrcDirs(listOf(web))
+        manifest.srcFile("src/coins/AndroidManifest.xml")
+    }
+    tasks.named("preBuild") { dependsOn(pack) }
 }
 
 dependencies { implementation("com.google.android.gms:play-services-auth:21.3.0") }

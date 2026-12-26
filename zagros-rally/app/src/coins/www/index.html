@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ckb" dir="rtl"><head><meta charset="utf-8"><title>My Town کۆین</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Marhey;font-weight:700;src:url(fonts/marhey-700.ttf)}
+@font-face{font-family:Vazirmatn;font-weight:500;src:url(fonts/vazirmatn-500.ttf)}
+@font-face{font-family:Vazirmatn;font-weight:800;src:url(fonts/vazirmatn-800.ttf)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:#0b0f15;color:#fff;font:500 16px Vazirmatn,sans-serif;padding:18px;display:grid;gap:14px;max-width:520px;margin:auto}
+h1{font:700 28px Marhey,sans-serif;color:#ffc21a;text-align:center}
+section{background:#ffffff12;border-radius:18px;padding:14px;display:grid;gap:10px}
+h2,summary{font-size:17px;font-weight:800}
+input,textarea,button{font:800 17px Vazirmatn,sans-serif;border:0;border-radius:13px;padding:13px;width:100%}
+input,textarea{background:#fff;color:#0b0f15;text-align:center}textarea{font-size:13px;word-break:break-all;resize:none}
+button{background:#ffffff24;color:#fff}button.cta{background:#e5262f}button.sure{background:#ffc21a;color:#0b0f15}button:disabled{opacity:.5}
+#msg{min-height:26px;text-align:center;font-weight:800;color:#7ee787}#msg.bad{color:#ff8d92}
+ul{list-style:none;padding:0;display:grid;gap:6px}li{display:flex;justify-content:space-between;gap:8px;background:#ffffff10;border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
+small{opacity:.8}#me{direction:ltr;text-align:center;font-weight:800;overflow-wrap:anywhere}
+</style></head><body>
+<h1>ناردنی کۆین</h1>
+<p id="msg" role="status"></p>
+<section id="out"><button class="cta" id="in">چوونەژوورەوە بە گۆگڵ</button><small>تەنها جیمیڵی خاوەن دەتوانێت کۆین بنێرێت</small></section>
+<section id="on" hidden><p id="me"></p>
+  <input id="to" type="email" dir="ltr" maxlength="80" placeholder="جیمیڵی کڕیار" aria-label="جیمیڵی کڕیار" autocapitalize="off" spellcheck="false">
+  <input id="n" type="text" inputmode="numeric" dir="ltr" maxlength="10" placeholder="چەند کۆین؟" aria-label="چەند کۆین">
+  <button class="cta" id="send">بنێرە</button><button id="bye">دەرچوون</button></section>
+<details><summary>کۆد (بۆ کڕیاری بێ ئینتەرنێت)</summary><section>
+  <div id="nokey"><textarea id="key" rows="3" dir="ltr" placeholder="کلیلی خاوەن (KDOWNER-...)" aria-label="کلیلی خاوەن"></textarea><button id="keyb">کلیل دابنێ</button></div>
+  <div id="mk" hidden style="display:grid;gap:10px"><input id="id" type="text" dir="ltr" maxlength="12" placeholder="ژمارەی یاریی کڕیار" aria-label="ژمارەی یاریی کڕیار" autocapitalize="characters">
+  <input id="cn" type="text" inputmode="numeric" dir="ltr" maxlength="10" placeholder="چەند کۆین؟" aria-label="چەند کۆین بۆ کۆد"><button id="make">کۆد دروست بکە</button>
+  <textarea id="code" rows="5" dir="ltr" readonly hidden aria-label="کۆدی دروستکراو"></textarea><button id="copy" hidden>کۆدەکە کۆپی بکە</button></div></section></details>
+<section><h2>ناردراوەکان</h2><ul id="list"></ul></section>
+<script type="module">
+import {Bank,idOk,num} from './js/bank.js';import {Cloud,mailOk} from './js/cloud.js';
+const $=i=>document.getElementById(i),B=new Bank(),C=new Cloud(),ku=n=>n.toLocaleString('ar-IQ');
+const E={net:'ئینتەرنێت نییە، دووبارە هەوڵ بدە',cfg:'ئەم وەشانە بەستنەوەی گۆگڵی تێدا نییە',app:'تەنها لە ئەپی مۆبایل کار دەکات',setup:'ئەم ئەپە هێشتا لە Firebase تۆمار نەکراوە',sign:'چوونەژوورەوە سەرکەوتوو نەبوو',cancel:'چوونەژوورەوە هەڵوەشایەوە',out:'سەرەتا بە گۆگڵ بچۆ ژوورەوە',deny:'ڕێگەت پێ نادرێت: جیمیڵی خاوەن نییە، یان یاساکان Publish نەکراون',db:'داتابەیسەکە هێشتا دروست نەکراوە'};
+const say=(t,ok)=>{$('msg').textContent=t;$('msg').className=ok?'':'bad'};
+function show(){$('out').hidden=!!C.mail;$('on').hidden=!C.mail;$('me').textContent=C.mail;$('nokey').hidden=B.owner;$('mk').hidden=!B.owner;
+  $('list').replaceChildren(...B.sales.slice(0,30).map(s=>{const li=document.createElement('li'),a=document.createElement('b'),w=document.createElement('span'),d=new Date(s.t);a.textContent='+'+ku(s.n);w.dir='ltr';w.textContent=(s.mail||s.id.slice(0,4)+'-'+s.id.slice(4))+' · '+d.getDate()+'/'+(d.getMonth()+1);li.append(a,w);return li}))}
+let busy=false;async function run(f){if(busy)return;busy=true;say('...',true);try{await f()}catch(e){say(E[e.cloud]||'نەکرا، دووبارە هەوڵ بدە')}busy=false;show()}
+$('in').onclick=()=>run(async()=>{await C.signIn();say('چوویتە ژوورەوە',true)});
+$('bye').onclick=()=>{C.signOut();say('دەرچوویت',true);show()};
+/* sent coins cannot be taken back, so the button asks once more */
+let sure='';const calm=()=>{sure='';$('send').textContent='بنێرە';$('send').className='cta'};
+$('to').oninput=$('n').oninput=calm;
+$('send').onclick=()=>{const to=mailOk($('to').value),n=num($('n').value);if(!to)return say('جیمیڵەکە هەڵەیە');if(!(n>=1&&n<=1e7))return say('بڕی کۆینەکە بنووسە');
+  if(sure!==to+n){sure=to+n;$('send').textContent='دڵنیایت؟ '+ku(n)+' کۆین بۆ '+to;$('send').className='sure';return say('دووبارە دایبگرە بۆ ناردن',true)}
+  calm();run(async()=>{await C.send(to,n);B.sold({t:Date.now(),mail:to,n});$('to').value='';$('n').value='';say(ku(n)+' کۆین نێردرا بۆ '+to,true)})};
+$('keyb').onclick=async()=>{const r=await B.take($('key').value,()=>false);$('key').value='';r.owner?say('کلیلەکە دانرا',true):say('کلیلەکە هەڵەیە');show()};
+$('make').onclick=async()=>{const n=num($('cn').value);if(!idOk($('id').value))return say('ژمارەی یارییەکە هەڵەیە');const r=await B.make($('id').value,n);if(r.e)return say('بڕی کۆینەکە بنووسە');
+  $('code').value=r.c;$('code').hidden=$('copy').hidden=false;say(ku(n)+' کۆین: کۆدەکە کۆپی بکە و بۆ کڕیاری بنێرە',true);show()};
+$('copy').onclick=()=>{$('code').select();say(document.execCommand('copy')?'کۆپی کرا':'کۆپی نەکرا، بە دەست کۆپی بکە',true)};
+C.ready.then(show);show();window.Z=true;
+</script></body></html>

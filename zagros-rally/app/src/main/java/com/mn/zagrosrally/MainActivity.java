@@ -48,7 +48,7 @@ import java.util.concurrent.Executors;
 
 /** Shows the bundled 3D game full screen. Everything is served from the APK or from an update file the player opened; nothing goes online. */
 public class MainActivity extends Activity {
-    private static final int SIGN = 9;
+    private static final int SIGN = 10;
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
     private static final int PICK = 7;
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl("https://" + HOST + "/index.html" + (getPackageName().endsWith(".mytown") ? "?pub" : ""));
+        web.loadUrl("https://" + HOST + "/index.html" + (getPackageName().endsWith(".mytown") ? "?pub" : "?full"));
         hideBars();
     }
 
