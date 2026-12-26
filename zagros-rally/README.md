@@ -90,6 +90,7 @@
 - 8.23.0: in the public game everybody gets a barn and a coop and puts them up himself (`js/stead.js`, `js/ranch.js`): near the chosen house, in its yard or on bought land; a smaller model for narrow yards; both can be taken up and put elsewhere for free. Land still has to be bought. The owner's game keeps its barn and coops.
 - 8.24.0: the camera shop with its orders and workers is only in the owner's game. In the public game everybody starts from zero: no coins, no cow; a barn, a coop with two hens and the right to choose a house.
 - 8.25.0: public game: a present of 2000 coins, once in a game, for everybody who signs in before 2027 begins (Iraqi time; the day is read from the Google token, not from the phone).
+- 8.26.0: the present of 2000 coins runs until 1 February 2027.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.
