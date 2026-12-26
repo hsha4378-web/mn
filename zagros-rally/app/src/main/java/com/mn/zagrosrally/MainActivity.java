@@ -48,6 +48,7 @@ import java.util.concurrent.Executors;
 
 /** Shows the bundled 3D game full screen. Everything is served from the APK or from an update file the player opened; nothing goes online. */
 public class MainActivity extends Activity {
+    private static final int SIGN = 9;
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
     private static final int PICK = 7;
@@ -97,10 +98,14 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Updates(), "AndroidUpdate");
         web.addJavascriptInterface(place, "AndroidPlace");
         web.addJavascriptInterface(media, "AndroidMedia");
+        web.addJavascriptInterface(new Google(), "AndroidGoogle");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return serve(r.getUrl());
+                Uri u = r.getUrl();
+                // the only places outside the game that it may talk to: Google sign-in and the coin book (js/cloud.js)
+                if ("https".equals(u.getScheme()) && CLOUD.contains(u.getHost())) return null;
+                return serve(u);
             }
 
             @Override
@@ -120,6 +125,31 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html" + (getPackageName().endsWith(".mytown") ? "?pub" : ""));
         hideBars();
+    }
+
+    private static final java.util.List<String> CLOUD = java.util.Arrays.asList(
+            "identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
+
+    /** Sign-in with Google: the page gets the token Google made for it, nothing else. */
+    private final class Google {
+        @JavascriptInterface
+        public void signIn(String clientId) {
+            runOnUiThread(() -> {
+                try {
+                    com.google.android.gms.auth.api.signin.GoogleSignInClient c = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(MainActivity.this,
+                            new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
+                                    .requestIdToken(clientId).requestEmail().build());
+                    // signed out first, so that the player is asked which account
+                    c.signOut().addOnCompleteListener(t -> startActivityForResult(c.getSignInIntent(), SIGN));
+                } catch (RuntimeException e) {
+                    google(null, -1);
+                }
+            });
+        }
+    }
+
+    private void google(String token, int code) {
+        if (!isDestroyed()) web.evaluateJavascript("window.onGoogle&&window.onGoogle(" + (token == null ? "null" : org.json.JSONObject.quote(token)) + "," + code + ")", null);
     }
 
     private WebResourceResponse serve(Uri u) {
@@ -231,6 +261,15 @@ public class MainActivity extends Activity {
         super.onActivityResult(code, result, i);
         if (code == PICK && result == RESULT_OK && i != null && i.getData() != null) install(i.getData());
         if (code == FILM) media.answered(result, i);
+        if (code == SIGN) {
+            try {
+                google(com.google.android.gms.auth.api.signin.GoogleSignIn.getSignedInAccountFromIntent(i)
+                        .getResult(com.google.android.gms.common.api.ApiException.class).getIdToken(), 0);
+            } catch (com.google.android.gms.common.api.ApiException e) {
+                log.add("E 0 google sign-in " + e.getStatusCode() + "\n");
+                google(null, e.getStatusCode());
+            }
+        }
     }
 
     /** An update file that was opened with the game or shared to it. */

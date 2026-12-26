@@ -16,6 +16,7 @@ export class Bank{
   get owner(){return!PUB_GAME&&!!get(KO,null)}
   get id(){return this.b.id}
   get sales(){return get(KS,[])}
+  sold(s){put(KS,[s,...this.sales].slice(0,300))}
   /* what was put into the field: a code, or the seller's key. add(n) gives the coins and says whether they were really kept */
   async take(t,add){t=String(t);const o=/KDOWNER-([\w-]{43})/.exec(t.replace(/\s/g,''));if(o)return PUB_GAME?{e:'bad'}:this.open(o[1]);
     const c=/KD1([0-9A-Z]{116})/.exec(norm(t).replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'')),b=c&&dec(c[1]);if(!b)return{e:'bad'};
