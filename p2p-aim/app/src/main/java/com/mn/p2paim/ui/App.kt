@@ -1,0 +1,46 @@
+package com.mn.p2paim.ui
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.*
+import androidx.core.content.edit
+import com.mn.p2paim.device.*
+
+sealed interface Screen {
+    data object Home : Screen
+    /** [shared] is text that another app sent us. */
+    data class Edit(val site: Site?, val shared: String? = null) : Screen
+    data class Target(val siteId: String) : Screen
+}
+
+class AppState(context: Context) {
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    val store = Store(context)
+    val terrain = Terrain(context)
+    val location = LocationTracker(context)
+    val orientation = OrientationTracker(context)
+    var screen by mutableStateOf<Screen>(Screen.Home)
+
+    /** Antenna height where the phone is now. */
+    var hereHeight by mutableDoubleStateOf(prefs.getFloat("hereHeight", 6f).toDouble())
+        private set
+
+    fun changeHereHeight(v: Double) {
+        hereHeight = v
+        prefs.edit { putFloat("hereHeight", v.toFloat()) }
+    }
+}
+
+@Composable
+fun App(app: AppState, askPermissions: () -> Unit) = AppTheme {
+    BackHandler(app.screen != Screen.Home) { app.screen = Screen.Home }
+    when (val s = app.screen) {
+        Screen.Home -> HomeScreen(app, askPermissions)
+        is Screen.Edit -> key(s) { EditScreen(app, s, askPermissions) }
+        is Screen.Target -> {
+            val site = app.store.sites.firstOrNull { it.id == s.siteId }
+            if (site == null) LaunchedEffect(Unit) { app.screen = Screen.Home }
+            else TargetScreen(app, site, askPermissions)
+        }
+    }
+}

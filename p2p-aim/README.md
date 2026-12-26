@@ -1,0 +1,18 @@
+# ئاراستەی P2P (P2P Aim)
+
+Android app for pointing a point-to-point radio or a camera at a far place that cannot be seen.
+
+- **Places**: measured on the spot with averaged GPS, picked on satellite pictures, or read from a map link shared from WhatsApp or Google Maps.
+- **Camera**: shows where the other device is, how many degrees left/right and up/down, with an optional beep. "On the antenna" mode is for holding the phone flat against the dish.
+- **Correction**: a phone compass is easily 5 to 15 degrees off near steel. Point the camera at the sun, or at something found on the map, and the app follows the gyroscope from there instead of the compass.
+- **Map**: the line between both ends over satellite pictures, to aim by houses and roads.
+- **Obstacles**: terrain, earth curvature and Fresnel zone for 2.4 to 60 GHz. Terrain only: no trees or buildings.
+
+Data: Esri World Imagery; Terrain Tiles on AWS (kept on the phone after the first use).
+
+## Build
+
+    ./gradlew testDebugUnitTest assembleRelease
+
+Set `P2P_KEYSTORE` and `P2P_KEYSTORE_PASSWORD` to sign with the real key (alias `p2paim`); it is not in the repository.
+An APK signed with another key does not install over an earlier one. `P2P_SHOTS=<folder>` makes the tests save a picture of each screen.

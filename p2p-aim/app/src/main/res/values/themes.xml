@@ -1,0 +1,6 @@
+<resources>
+    <color name="bg">#080C12</color>
+    <style name="Theme.P2PAim" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>
