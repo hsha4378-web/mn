@@ -59,6 +59,11 @@ def main(source, target):
                  ("def load(everything):", "def load(wanted):"),
                  ('if everything or p["zip"].startswith("town"):',
                   'if not wanted or p["zip"].split("_")[0] in wanted:'),
+                 # the zips are simply called 1.zip, 2.zip, 3.zip ...
+                 ("    groups = {}\n", "    groups, numbers = {}, {}\n"),
+                 ('            groups.setdefault(p["zip"], [])', '            groups.setdefault(number, [])'),
+                 ('"date", "uploader"), row))\n', '"date", "uploader"), row))\n'
+                  '        number = numbers.setdefault(p["zip"], str(len(numbers) + 1))\n'),
                  ("street pictures of Sirwan (Halabja, Iraq)", "street pictures of Halabja (Iraq)"),
                  ("pictures of Sirwan and", "pictures of Halabja and"),
                  ("Sirwan_360", "Halabja_360"), (".sirwan_parts", ".halabja_parts")):
