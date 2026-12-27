@@ -26,9 +26,9 @@ class ShareActivity : AppCompatActivity() {
             else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
         val type = i.type.orEmpty()
         if (stream != null && (type.startsWith("video/") || type.startsWith("audio/"))) {
-            val r = FileServer.share(this, stream)
-            if (r == null) { done(getString(R.string.err_no_wifi)); return }
-            send(JSONObject().put("a", "open").put("url", r.first).put("title", r.second).put("mode", Protocol.MODE_PLAYER), r.first, r.second, Protocol.MODE_PLAYER, false)
+            if (type.startsWith("video/")) VideoShrink.choose(this, stream, { sendFile(stream) }) {
+                if (VideoShrink.busy) done(getString(R.string.shrink_started)) else finish()
+            } else sendFile(stream)
             return
         }
         val text = if (i.action == Intent.ACTION_VIEW) i.dataString else i.getStringExtra(Intent.EXTRA_TEXT)
@@ -45,6 +45,12 @@ class ShareActivity : AppCompatActivity() {
                 3 -> { startActivity(Intent(this, RemoteActivity::class.java).putExtra("url", url).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)); finish() }
             }
         }.setOnCancelListener { finish() }.show()
+    }
+
+    private fun sendFile(uri: Uri) {
+        val r = FileServer.share(this, uri)
+        if (r == null) { done(getString(R.string.err_no_wifi)); return }
+        send(JSONObject().put("a", "open").put("url", r.first).put("title", r.second).put("mode", Protocol.MODE_PLAYER), r.first, r.second, Protocol.MODE_PLAYER, false)
     }
 
     private fun open(url: String, title: String, mode: String) =

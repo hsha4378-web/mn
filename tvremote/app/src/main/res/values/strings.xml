@@ -408,4 +408,16 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="bar_fwd_min">١ خولەک بۆ پێشەوە</string>
     <string name="dev_closed">📺 تیڤی لێرەیە، بەڵام کوردکاستی تێدا نەکراوەتەوە: دەستی لێبدە بۆ کردنەوەی</string>
     <string name="dev_no_wifi">ئەم مۆبایلە بە Wi-Fi ـەوە پەیوەست نییە. بە هەمان Wi-Fi ـی تیڤییەوە پەیوەستی بکە.</string>
+    <string name="shrink_title">بە چ کوالیتییەک بنێردرێت؟</string>
+    <string name="shrink_original">وەک خۆی · %1$s · %2$s</string>
+    <string name="shrink_about">نزیکەی %1$s</string>
+    <string name="shrink_busy">ڤیدیۆیەکی تر ئامادە دەکرێت؛ ئەمە وەک خۆی دەنێردرێت</string>
+    <string name="shrink_started">کوالیتییەکە کەم دەکرێتەوە، پاشان خۆی دەنێردرێت بۆ تیڤی</string>
+    <string name="shrink_working">⏳ کوالیتیی ڤیدیۆکە کەم دەکرێتەوە: %1$d%%</string>
+    <string name="shrink_left">%1$s ماوە</string>
+    <string name="shrink_ready">✓ ڤیدیۆکە ئامادەیە، بەڵام تیڤی وەڵامی نەدایەوە. لە ئەپەکەدا دەستی لێبدە بۆ ناردن</string>
+    <string name="shrink_error">⚠ کوالیتییەکە کەم نەکرایەوە. دەستی لێبدە بۆ ناردنی وەک خۆی</string>
+    <string name="shrink_failed">مۆبایلەکە نەیتوانی کوالیتیی ئەم ڤیدیۆیە کەم بکاتەوە</string>
+    <string name="shrink_space">شوێنی بەتاڵی پێویست لە مۆبایلەکەدا نییە</string>
+    <string name="shrink_cancel">کەمکردنەوەی کوالیتییەکە ڕابگیرێت؟</string>
 </resources>

@@ -76,7 +76,7 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
         private val letSleep = Runnable { sleep() }
 
         /** Holds the processor and the Wi-Fi for three more minutes, also with the screen off. */
-        private fun keepAwake(ctx: Context) {
+        fun keepAwake(ctx: Context) {
             val now = SystemClock.elapsedRealtime()
             if (touched != 0L && now - touched < 15_000) return
             touched = now
@@ -129,6 +129,7 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
         }
 
         fun stop(ctx: Context) {
+            if (VideoShrink.busy) VideoShrink.cancel(ctx.applicationContext)
             synchronized(this) { server?.stop(); server = null }
             files.values.forEach { it.close() }
             files.clear()
@@ -143,15 +144,34 @@ class FileShareService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "stop") { FileServer.stop(this); stopSelf(); return START_NOT_STICKY }
-        val stop = android.app.PendingIntent.getService(this, 1, Intent(this, FileShareService::class.java).setAction("stop"),
-            android.app.PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(this, App.CHANNEL)
-            .setSmallIcon(R.drawable.ic_cast)
-            .setContentTitle(getString(R.string.file_sharing))
-            .setContentText(getString(R.string.file_sharing_text))
-            .addAction(0, getString(R.string.stop), stop)
-            .setOngoing(true).build()
+        val n = build(this)
+        shown = true
         ServiceCompat.startForeground(this, 2, n, if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() { shown = false; super.onDestroy() }
+
+    companion object {
+        private var shown = false
+
+        /** Shows how far the lighter copy is. */
+        fun refresh(ctx: Context) {
+            if (shown) try { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).notify(2, build(ctx)) } catch (e: Exception) { }
+        }
+
+        private fun build(ctx: Context): android.app.Notification {
+            val stop = android.app.PendingIntent.getService(ctx, 1, Intent(ctx, FileShareService::class.java).setAction("stop"), android.app.PendingIntent.FLAG_IMMUTABLE)
+            val open = android.app.PendingIntent.getActivity(ctx, 2, Intent(ctx, com.mn.kurdcast.LaunchActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
+            val b = NotificationCompat.Builder(ctx, App.CHANNEL)
+                .setSmallIcon(R.drawable.ic_cast)
+                .setContentTitle(ctx.getString(R.string.file_sharing))
+                .setContentText(VideoShrink.text(ctx) ?: ctx.getString(R.string.file_sharing_text))
+                .setContentIntent(open).setOnlyAlertOnce(true)
+                .addAction(0, ctx.getString(R.string.stop), stop)
+                .setOngoing(true)
+            if (VideoShrink.busy) b.setProgress(100, VideoShrink.pct, VideoShrink.pct == 0)
+            return b.build()
+        }
     }
 }

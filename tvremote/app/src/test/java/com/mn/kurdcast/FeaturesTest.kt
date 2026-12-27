@@ -2,6 +2,7 @@ package com.mn.kurdcast
 
 import com.mn.kurdcast.common.AdBlock
 import com.mn.kurdcast.common.M3u
+import com.mn.kurdcast.common.ShrinkPlan.Video
 import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.Subs
 import com.mn.kurdcast.common.UrlUtil
@@ -124,5 +125,19 @@ class AssTest {
             assertArrayEquals(data, head + a.readBytes()) // reading and closing one does not disturb the other
         }
         f.delete()
+    }
+
+    @Test fun lighterCopies() {
+        val P = com.mn.kurdcast.common.ShrinkPlan
+        val min = 60_000L
+        val uhd = Video(3840, 2160, 10 * min, 3_600_000_000) // 48 Mbit/s
+        assertEquals(listOf(1080, 720, 480), P.options(uhd).map { it.lines }); assertEquals(1080, P.suggested(uhd)!!.lines)
+        assertEquals(459_600_000L, P.options(uhd)[0].size)
+        val upright = Video(1080, 1920, 10 * min, 1_200_000_000) // 16 Mbit/s
+        assertEquals(1080, upright.lines); assertEquals(1080, P.suggested(upright)!!.lines)
+        val film = Video(1920, 800, 120 * min, 1_800_000_000) // 2 Mbit/s: only 480p is lighter
+        assertEquals(listOf(480), P.options(film).map { it.lines }); assertNull(P.suggested(film))
+        assertTrue(P.options(Video(640, 360, min, 90_000_000)).isEmpty()); assertTrue(P.options(Video(0, 0, 0, 5)).isEmpty())
+        assertEquals(-1L, P.left(60_000, 1)); assertEquals(60_000L, P.left(60_000, 50))
     }
 }

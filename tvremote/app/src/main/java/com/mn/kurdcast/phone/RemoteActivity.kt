@@ -68,7 +68,7 @@ class RemoteActivity : AppCompatActivity() {
     private var lastToastErr = 0L
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) sendLocalFile(uri)
+        if (uri != null) VideoShrink.choose(this, uri, { sendLocalFile(uri) }) { renderShrink() }
     }
     /** A subtitle file on the phone: served to the TV, then loaded by its player or put in the link form. */
     private var subToField = false
@@ -249,7 +249,7 @@ class RemoteActivity : AppCompatActivity() {
     /** Looks on the internet, and in Download when allowed. [asked]: the user pressed "look now", so also say when there is nothing. */
     private fun checkDownloads(asked: Boolean) {
         if (scanning || !asked && (installing != null || !prefs.autoUpdate)) return
-        if (!asked && (TvClient.hold || ListenService.running)) return // the phone is playing the film's sound
+        if (!asked && (TvClient.hold || ListenService.running || VideoShrink.busy)) return // the phone is playing the film's sound
         val now = android.os.SystemClock.elapsedRealtime()
         val net = asked || lastOnline == 0L || now - lastOnline > 10 * 60_000
         val files = SelfUpdate.canRead(this)
@@ -811,6 +811,8 @@ class RemoteActivity : AppCompatActivity() {
         refreshHeader()
         TvClient.onStatus = { st -> failures = 0; renderStatus(st) }
         ListenService.onState = { updateListenButton() }
+        VideoShrink.onChange = { renderShrink() }
+        renderShrink()
         updateListenButton()
         TvClient.connect()
         h.post(pollTask)
@@ -827,6 +829,7 @@ class RemoteActivity : AppCompatActivity() {
         h.removeCallbacks(pollTask)
         TvClient.onStatus = null
         ListenService.onState = null
+        VideoShrink.onChange = null
         TvClient.disconnect()
     }
 
@@ -936,6 +939,7 @@ class RemoteActivity : AppCompatActivity() {
             }
         }
         findViewById<View>(R.id.btn_queue_clear).setOnClickListener { send(JSONObject().put("a", "queue").put("op", "clear")) { loadTvLists() } }
+        findViewById<View>(R.id.shrink_bar).setOnClickListener { buzz(it); VideoShrink.tapped(this) }
         findViewById<View>(R.id.btn_add_site).setOnClickListener { editSite(null) }
         renderSites()
         renderLists()
@@ -957,6 +961,11 @@ class RemoteActivity : AppCompatActivity() {
             prefs.addHistory(u, title ?: UrlUtil.titleOf(u), mode)
             renderLists()
         }
+    }
+
+    private fun renderShrink() {
+        val t = VideoShrink.text(this)
+        findViewById<TextView>(R.id.shrink_bar).apply { visibility = if (t == null) View.GONE else View.VISIBLE; text = t.orEmpty() }
     }
 
     private fun sendLocalFile(uri: Uri) {

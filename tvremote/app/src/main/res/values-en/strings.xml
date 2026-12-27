@@ -396,4 +396,16 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="bar_fwd_min">Forward 1 minute</string>
     <string name="dev_closed">📺 A TV is here, but KurdCast is not open on it: tap to open it</string>
     <string name="dev_no_wifi">This phone is not on Wi-Fi. Connect it to the same Wi-Fi as the TV.</string>
+    <string name="shrink_title">Which quality should be sent?</string>
+    <string name="shrink_original">As it is · %1$s · %2$s</string>
+    <string name="shrink_about">about %1$s</string>
+    <string name="shrink_busy">Another video is being prepared; this one is sent as it is</string>
+    <string name="shrink_started">Making a lighter copy, then it goes to the TV by itself</string>
+    <string name="shrink_working">⏳ Lowering the video\'s quality: %1$d%%</string>
+    <string name="shrink_left">%1$s left</string>
+    <string name="shrink_ready">✓ The video is ready, but the TV did not answer. Tap this line in the app to send it</string>
+    <string name="shrink_error">⚠ The quality could not be lowered. Tap to send the video as it is</string>
+    <string name="shrink_failed">This phone could not lower the quality of this video</string>
+    <string name="shrink_space">Not enough free space on the phone</string>
+    <string name="shrink_cancel">Stop lowering the quality?</string>
 </resources>
