@@ -4,7 +4,7 @@
 Everything since the APK is in the zip, because a phone may have missed the ones before. The place is public: refuses files that must not be.
 The update before stays beside it for phones that still read the old latest.txt."""
 import sys,os,re,glob,subprocess,zipfile
-APP='https://github.com/hsha4378-web/mn/releases/download/my-town/my-town.apk' # tools/release.py puts it there
+APP='https://github.com/hsha4378-web/mn/raw/claude/modest-heisenberg-7rotvf/zagros-rally/download/my-town.apk' # tools/release.py puts it there
 apk,ver=sys.argv[1:3];here=os.path.dirname(os.path.abspath(__file__));d=os.path.join(here,'../updates');os.makedirs(d,exist_ok=True)
 main=open(os.path.join(here,'../app/src/main/assets/www/js/main.js')).read();assert f"VER='{ver}'" in main,'main.js has another version'
 name=f'drive-kurdistan-update-{ver}.zip';out=os.path.join(d,name)
