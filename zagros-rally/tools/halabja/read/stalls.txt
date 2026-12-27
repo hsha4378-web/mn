@@ -191,3 +191,16 @@
 2998 b 875 trike black
 2998 b 950 trike black
 2999 t 1425 trike white
+3022 t 660 bike
+3060 b 545 tractor red
+3062 t 1075 tractor red
+3062 t 1155 tractor blue
+3069 t 1150 tractor red
+3098 t 260 stall with blue roof
+3181 b 1130 cart blue
+3198 b 290 tractor red with blue water trailer
+3213 b 420 tractor red
+3269 b 280 harvester yellow combine harvester
+3286 b 130 cow grazing cows
+3287 b 710 cow grazing cows
+3371 t 430 truck white dump truck with green box

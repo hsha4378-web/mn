@@ -2345,3 +2345,878 @@
 2999 b 120 1500 road double road, trees and two-armed lamps in the strip
 3000 t 1000 1500 graves old cemetery with stones, trees, wire fence
 3000 b 0 600 graves old cemetery with stones, roofed graves, wire fence
+3011 t 1040 1190 gate white lattice arch gate of the amusement city with yellow booth, blue-white kerbs
+3011 t 920 1020 office red-white panelled office of the amusement city
+3011 t 1190 1500 park white posted wall of the amusement city, trees behind
+3011 b 0 760 park long white posted wall of the amusement city, trees behind
+3012 b 0 165 gate lattice gate of the amusement city
+3012 b 165 830 park long white posted wall, trees behind
+3012 t 1025 1165 office red-white panelled office
+3002 t 650 1500 orchard fruit orchard along the lane
+3005 b 990 1500 orchard dense orchard
+3014 b 590 1060 park white wall of the amusement city, big wheel and roller coaster at 730-830
+3015 b 720 960 park amusement city with big wheel far on
+3016 t 910 1500 park white posted wall of the amusement city
+3016 b 0 790 park white posted wall, big wheel at 330, red-roofed hut, roller coaster at 420
+3017 t 930 1500 park amusement city: office, lattice gate at 1000, white posted wall
+3017 b 0 810 park white posted wall, roller coaster at 480
+3018 t 920 1500 park amusement city: lattice gate at 1010, white posted wall
+3018 b 0 840 park white posted wall
+3022 b 790 870 park amusement city with big wheel far on
+3028 t 895 995 watertower blue square concrete water tower on high legs with rails, cypress yard, salmon wall
+3029 t 838 893 watertower the blue square water tower
+3030 t 848 888 watertower the blue square water tower
+3032 b 760 825 watertower the blue square water tower
+3033 b 625 710 watertower the blue square water tower, cypresses
+3034 b 200 487 watertower blue square concrete water tower with ladder and railed gallery, cypresses, low salmon wall 130-690
+3035 t 1215 1500 watertower blue square concrete water tower on legs with cross beams, cypresses, low salmon wall
+3039 t 1380 1465 watertower the blue square water tower
+3041 t 580 640 watertower the blue square water tower
+3045 b 1050 1500 park white wall of the amusement city with big wheel at 1280
+3046 b 120 870 park white wall of the amusement city, roller coaster and big wheel at 480
+3053 t 35 95 building half-built five-storey round corner building
+3053 t 135 195 building blue-white five-storey building with lattice mast behind
+3055 t 1055 1330 building blue-white five-storey building of panels and long windows, restaurant below, blue side wall with a large board
+3055 t 975 1055 building half-built five-storey round corner building
+3056 t 80 185 building half-built five-storey round corner building with roof frame, blue building behind
+3056 t 1330 1500 board large picture board on a white post with green zigzag edge, small round bed
+3056 b 725 870 monument black gate of the monument, road to the monument between trees
+3056 b 535 625 sign black stone with the words Halabja Monument
+3056 b 995 1310 park round walled garden with stone posts and rails, white statue on a stone base at 1370
+3056 b 330 460 park grass island with black monument of stones
+3058 t 1160 1235 monument white stone statue of a man on a stone base
+3058 t 1270 1500 park stone posts with iron rails round the monument garden
+3058 b 0 740 park stone wall with iron rails, young trees, cypresses of the monument garden
+3059 t 1425 1500 building half-built five-storey round corner building
+3059 b 0 105 building half-built five-storey round corner building
+3060 t 577 700 building half-built five-storey round corner building, blue building behind
+3060 b 1170 1500 park stone rails of the monument garden, statue
+3061 b 480 640 building half-built five-storey round corner building
+3061 t 690 1080 park monument garden with rails and big trees
+3064 t 300 490 building half-built five-storey round corner building with roof frame
+3064 t 510 640 building red-white three-storey building and blue five-storey building with lattice mast
+3064 t 950 980 kiosk blue glass bus shelter
+3066 t 0 240 building half-built five-storey building, red-white three-storey building, blue five-storey building with lattice mast
+3067 t 75 315 building blue-white five-storey building of panels with long windows
+3067 b 1235 1500 building half-built five-storey building beside red-white three-storey building with balconies
+3067 b 668 697 kiosk blue glass bus shelter
+3068 t 15 225 building half-built five-storey, red-white three-storey and blue five-storey buildings with lattice mast
+3071 b 485 1275 mosque cream two-storey mosque with arched windows, round stair tower, slim minarets with steel cage tops at 512, 912, 978; cream wall with gate at 385
+3071 t 1345 1500 office brown offices with green upper storey
+3072 b 815 1180 mosque cream two-storey mosque with arched windows and four slim minarets with cage tops at 833, 938, 1105, cream wall
+3072 t 815 1185 office brown low buildings with a green-topped two-storey middle building
+3073 t 135 310 mosque cream two-storey mosque with four slim minarets
+3073 t 840 1370 office brown office with orange roof edge, green upper storey behind
+3074 t 280 630 office brown low buildings with green upper storey
+3074 b 800 1020 mosque cream mosque with arched windows and four slim minarets with cage tops
+3075 b 1190 1300 mosque cream mosque with minarets
+3078 t 535 670 mosque cream mosque with four slim minarets with cage tops
+3079 t 385 640 mosque cream mosque hall, four slim minarets with cage tops at 390, 425, 530, 577
+3081 b 1040 1450 mosque cream mosque with round corner and arched windows, iron gate with a carved wooden peak, minarets with cage tops at 1073 and 1410, tent roof
+3082 t 370 470 office white long two-storey building behind the yellow park wall
+3084 t 0 210 park yellow wall with orange posts and curved rails of the monument park, monument tower at 98, white building at 175
+3084 t 440 660 park yellow wall with orange posts and curved rails, picture boards behind
+3084 t 710 770 building half-built five-storey round corner building
+3085 t 0 315 monument black stepped monument with flag colours and white figures on top at 85, behind a low wall with white rails
+3085 t 730 770 board picture board on a white post with green base
+3085 t 653 722 building half-built five-storey round corner building
+3085 b 1125 1370 park yellow wall with orange posts and curved rails
+3085 b 1370 1500 park grey picture boards, white rails, white building and monument top behind
+3086 t 360 820 monument Halabja monument, round hall with stone balls on the roof, tall ribbed tower, seven flags
+3086 b 780 1290 pool long blue pool with stone edge, palm at 1360
+3086 b 845 990 hall white slanted hall with a blue glass band
+3087 t 1225 1465 hall white slanted hall with a blue glass band, two flags on the roof
+3087 t 1185 1430 kiosk white glass guard box
+3087 b 690 900 monument Halabja monument, pool with fountains before it, flags on both sides, low black iron gate
+3087 b 1045 1275 kiosk white cabin beside the gate, small round arch at 1000
+3088 t 740 910 hall white slanted hall with blue glass
+3088 t 918 1025 kiosk white cabin
+3088 b 1095 1400 office white low building in the garden
+3088 t 1170 1500 park low cream wall with hoop rails round the monument garden
+3089 t 0 365 hall white slanted hall with blue glass, sign plate on the wall
+3089 t 740 850 monument Halabja monument
+3089 b 1260 1500 hall white slanted hall
+3089 b 745 790 gate black iron gate at the end of the monument road
+3090 t 750 805 monument Halabja monument
+3090 b 710 835 gate black iron gate with stone posts at the end of the monument road
+3090 b 225 293 building half-built five-storey round corner building
+3091 t 1110 1385 shelter dark steel roof shelter over old army cars
+3091 t 800 1500 park yellow wall with orange posts and curved rails
+3091 t 288 375 building half-built five-storey round corner building
+3091 b 0 620 park yellow wall with orange posts and curved rails
+3092 t 845 935 monument picture board base with white post and zigzag edge on a green round bed
+3092 t 945 990 sign natural stone with writing beside the entrance
+3092 b 125 165 monument black stepped monument with white figures on top
+3092 b 395 515 kiosk white glass guard box
+3092 b 210 1200 gate black iron gates with grey stone posts of the monument road
+3093 t 830 1500 park yellow wall with orange posts and curved rails, grass behind, lights
+3093 b 0 130 monument old fighter plane shown on the grass, nose up
+3093 b 270 440 monument old tank shown on the grass
+3093 b 0 700 park yellow wall with orange posts and curved rails
+3094 t 0 970 parking long rows of white curved car roofs on slanted steel legs
+3094 b 1120 1500 parking long rows of white curved car roofs on slanted steel legs
+3094 t 960 1450 park low cream wall with hoop rails, trees
+3094 b 200 620 park low cream wall with hoop rails, trees
+3096 t 910 1500 park low cream wall with hoop rails, palm at 1070, trees
+3096 b 0 570 park low cream wall with hoop rails, trees
+3096 b 955 1065 hall white slanted hall
+3096 t 30 395 store white container
+3097 t 975 1385 monument seven flags before the monument
+3097 b 0 275 monument Halabja monument hall with stone balls
+3099 b 90 555 garden plant nursery with a green and a yellow plastic tunnel, wire fence, flowers
+3101 t 130 1500 hospital health centre شەهید حیکمەت حاجی عوسمان, white one-storey building with green roof edge, low salmon wall, big cypresses, white lattice gate at 800-1135, sign on a pillar at 715
+3101 t 870 920 mosque white dome behind
+3101 b 60 105 watertower blue water tank on a stand
+3104 t 190 980 mosque new white mosque with tall pointed star-lattice windows, minaret with square base at 290, white star-lattice fence
+3104 b 590 1400 garden long salmon wall with paintings on it, many trees behind
+3109 b 65 100 watertower blue square tank on a high stand
+3109 b 105 145 watertower blue square tank on a stand
+3114 t 1230 1305 watertower blue square tank on a high steel stand, bigger blue tank below
+3120 t 30 105 mosque sand stone dome and minaret
+3123 b 865 922 watertower blue square tank on a high stand
+3124 t 1272 1375 watertower white-blue square steel tank on a high steel stand
+3126 t 1070 1285 watertower big steel water tower on high lattice legs, behind trees
+3128 t 475 695 watertower big blue square tank with rails on a yellow-green concrete frame, a steel lattice tower with tank beside it at 520-640
+3128 t 430 780 watertower blue lattice fence and trees around the towers
+3129 b 1040 1250 watertower big blue square tank with rails on a concrete frame
+3130 t 1110 1410 watertower big blue square tank on a yellow-green concrete frame, low cream wall with blue rails 1040-1500
+3131 b 1235 1315 watertower big blue square tank
+3132 t 108 160 watertower blue square tank on a steel tower
+3133 b 1138 1225 watertower blue square steel tank on a high steel stand
+3133 b 1250 1358 watertower big blue square tank on a concrete frame
+3134 b 1060 1130 mosque white minaret with two rings beside the new white mosque
+3135 t 0 670 hospital low salmon wall with cypresses round the health centre garden
+3135 t 560 725 mosque white mosque with dome and a round minaret with one balcony
+3136 t 725 820 mosque sand stone dome and white minaret with two rings
+3137 b 62 180 watertower blue square tanks
+3139 b 270 1500 park park with cream posts and curved iron rails, grass, big gum trees, cypresses and pines, path lamps
+3140 b 130 1500 park park with cream posts and curved iron rails, grass, cypresses, path
+3143 b 1150 1500 park park with cream posts and curved iron rails, cypresses
+3154 t 1360 1500 mosque plain sand one-storey mosque with a square stone minaret with a cage top at 1392
+3155 t 625 640 minaret square stone minaret with a cage top
+3159 b 60 1500 park long planted strip beside the double road, trees, low stone wall
+3161 t 610 720 kiosk bus shelter
+3161 b 30 1450 park stone block wall between the high and low road, trees and cypresses behind
+3164 b 30 1420 park stone block wall between the high and low road, trees behind
+3175 b 0 1430 park stone block wall between the high and low road, trees behind
+3176 b 0 1450 park stone block wall between the high and low road, trees behind
+3178 b 100 1450 park stone block wall between the high and low road, men sit on it
+3179 b 560 600 mast red-white phone mast
+3180 b 100 1400 park planted island with plane trees and hedge at the crossing
+3183 t 325 345 mast red-white phone mast
+3186 b 380 430 mosque concrete frame with small minaret tops
+3187 b 0 1270 park stone block wall between the high and low road, trees behind
+3188 b 1115 1145 mosque small minaret tops
+3189 b 1090 1370 mosque plain sand two-storey mosque house with a square stone minaret with a cage top at 1288, white gate and red steps
+3199 t 1170 1195 mosque white minaret of the new white mosque
+3201 t 150 450 office white-light blue two-storey building with a red slash and dark sign, low white wall with rails
+3201 t 830 1500 park yellow wall with orange posts and curved rails of the monument park
+3201 t 1165 1195 monument Halabja monument tower
+3201 b 0 700 park yellow wall with orange posts and curved rails of the monument park
+3202 t 0 700 park yellow wall with orange posts and curved rails
+3202 t 960 1500 park round garden of the monument, low cream wall with hoop rails, ball trees, palm at 1155
+3202 b 0 600 park round garden of the monument, low cream wall with hoop rails, ball trees
+3203 t 800 1500 park yellow wall with orange posts and curved rails
+3203 b 0 700 park yellow wall with orange posts and curved rails
+3203 b 1100 1450 office white building with low white rails
+3204 t 0 430 park yellow wall with orange posts and curved rails
+3204 t 430 655 office white low building in the garden
+3204 t 960 1500 park round garden of the monument, hoop rails, ball trees, palm at 1395
+3205 t 1100 1500 garden garden of the water tower, big cypress, low wall with iron fans
+3205 b 0 335 watertower raw concrete square water tank with a railed gallery on eight concrete legs, garden with iron-fan rails
+3206 t 0 520 office white-blue two-storey building with red slash, low white wall with half-circle rails, light blue gate at 435-500
+3206 t 1105 1500 garden low posts with iron-fan rails, trees, garden of the water tower
+3206 b 0 560 garden low posts with iron-fan rails, trees, garden of the water tower
+3206 b 880 1500 office white-blue two-storey building, low white wall with half-circle rails
+3207 t 800 1500 park yellow wall with orange posts and curved rails
+3207 t 870 1085 office white low building inside the park wall
+3207 b 0 700 park yellow wall with orange posts and curved rails
+3208 b 445 660 office white-blue two-storey building with low white rails
+3209 b 850 1130 park small triangle garden with wooden cross rails
+3210 b 75 155 office white-blue two-storey building
+3210 b 360 385 monument Halabja monument tower
+3211 t 940 1240 park small garden with cypresses at the crossing
+3213 t 0 210 park round garden with wooden cross rails, lamps with two balls, trees
+3213 b 985 1500 park round garden with wooden cross rails, small hut with red tile roof at 1300, swing at 1450, lamps, trees
+3214 t 0 575 park round garden with wooden cross rails, lamps with two balls, trees, small round pool at 60
+3214 b 1030 1500 park round garden with wooden cross rails, lamps with two balls, trees
+3215 t 1015 1450 park garden with cypresses behind wire at the crossing
+3215 b 0 510 park garden with cypresses behind wire at the crossing
+3216 t 360 1500 park yellow-green wall with orange posts and curved rails, corner of the monument field
+3217 t 610 690 office big three-storey building with many windows
+3217 b 650 1300 park yellow-green wall with orange posts and curved rails, round corner of the monument field
+3218 t 0 430 office one-storey white office house with an Iraqi and a Kurdish flag, low cream wall with lamps, ball trees
+3218 b 0 670 park long garden with wooden cross rails, trees, lamps
+3219 t 1080 1400 office white office house with two flags, hedge round it
+3219 b 500 720 park long garden with wooden cross rails
+3220 t 780 1500 park yellow wall with orange posts and curved rails of the monument field
+3220 t 0 540 park garden with white cross rails on the other side of the road
+3220 b 0 380 park yellow wall with orange posts and curved rails of the monument field
+3220 b 640 715 office big three-storey building with many windows
+3220 b 1200 1500 park garden with white cross rails
+3221 t 0 285 park garden with wooden cross rails
+3221 b 330 1500 park garden with wooden cross rails, big trees, hedge
+3223 b 690 900 park garden with wooden cross rails and big trees at the end of the street
+3225 t 0 380 park garden with white cross rails on the other side of the road
+3225 t 780 1500 park yellow wall with orange posts and curved rails of the monument field
+3225 b 0 610 park yellow wall with orange posts and curved rails of the monument field
+3225 b 600 715 office big three-storey building with many windows
+3225 b 1020 1500 park garden with white cross rails
+3226 t 790 1500 park yellow wall with orange posts and curved rails of the monument field
+3226 b 0 720 park yellow wall with orange posts and curved rails of the monument field
+3227 t 575 660 office white-blue two-storey building
+3227 t 830 1500 park yellow wall with orange posts and curved rails of the monument field
+3227 b 0 750 park yellow wall with orange posts and curved rails of the monument field
+3228 t 0 600 park garden with lawn, wooden cross rails, lamps with two balls, hedge
+3228 b 1055 1500 park garden with lawn, wooden cross rails, lamps with two balls, small hut at 1440
+3229 t 0 250 park garden with wooden cross rails
+3229 b 480 1080 park orange-posted wall of the monument field on the far side of the double road
+3229 b 1080 1500 park garden with wooden cross rails, lawn, lamps
+3230 t 960 1500 park round garden of the monument with hoop rails on a low wall, palm
+3230 t 0 20 shelter long concrete frame shelter on posts in the field
+3230 t 100 165 hut low orange-red hut in the field
+3230 b 0 560 park round garden of the monument with hoop rails on a low wall
+3230 b 1340 1500 shelter long concrete frame shelter on posts in the field
+3230 b 0 30 monument Halabja monument tower
+3231 t 975 1500 park round garden of the monument with hoop rails on a low wall, palms
+3231 t 0 900 road wide old paved strip like a runway
+3231 b 0 540 park round garden of the monument with hoop rails, small grey block hut at 265-380
+3231 b 930 1020 shelter long concrete frame shelter on posts in the field
+3231 b 1120 1190 hut low orange-red hut in the field
+3232 t 590 670 office white-blue two-storey building with red slash
+3232 t 940 1500 park round garden of the monument with hoop rails on a low wall, palm
+3232 t 1450 1495 monument Halabja monument tower
+3232 b 680 745 shelter long concrete frame shelter on posts in the field
+3232 b 830 880 hut low orange-red hut in the field
+3232 b 0 540 park round garden of the monument with hoop rails on a low wall
+3233 t 415 505 office white-blue two-storey building with red slash
+3233 t 710 755 watertower raw concrete square water tank
+3233 t 1080 1170 gate small cream gate posts of the round garden, open iron gate
+3233 t 970 1500 park round garden of the monument with hoop rails on a low wall
+3233 b 595 650 shelter long concrete frame shelter on posts in the field
+3233 b 720 765 hut low orange-red hut in the field
+3234 t 480 535 watertower raw concrete square water tank
+3234 t 80 195 office white-blue two-storey building
+3234 t 960 1500 park round garden of the monument with lawn, ball trees, hoop rails
+3234 b 0 590 park round garden of the monument with hoop rails, ball trees
+3235 t 195 365 shelter long concrete frame shelter on posts in the field
+3235 t 400 455 hut low orange-red hut in the field
+3235 t 1020 1500 park round garden of the monument with hoop rails, palm
+3235 b 530 905 parking rows of white curved car roofs
+3235 b 40 95 monument Halabja monument tower
+3236 t 360 1055 office modern white panel building two-storey with dark glass, white wall with black iron fence and lamps, trees behind the wall
+3236 t 160 360 building big red-white building with orange roofs beside it, white wall
+3236 b 740 800 gate dark iron gate in the yellow wall of the monument field
+3236 b 350 1400 park yellow-green wall with orange posts and curved rails of the monument field
+3237 t 170 660 office modern white panel building with a long dark sign, white wall with black iron fence
+3237 b 250 1500 park yellow-green wall with orange posts and curved rails of the monument field
+3238 t 80 255 office modern white panel building with long dark sign, white round corner wall
+3238 b 625 815 gate wide dark iron gate in the yellow wall of the monument field
+3238 b 250 1450 park yellow-green wall with orange posts and curved rails of the monument field
+3239 t 640 830 gate wide dark iron gate in the yellow wall of the monument field
+3239 t 1410 1460 gate small dark iron gate in the yellow wall
+3239 t 230 1500 park yellow-green wall with orange posts and curved rails of the monument field
+3240 t 220 1500 park yellow-green wall with orange posts and curved rails of the monument field
+3240 b 1000 1070 office big three-storey building with many windows
+3241 b 605 755 building big cream building with many windows, several storeys
+3242 t 200 1385 park yellow-green wall with orange posts and curved rails of the monument field, corner
+3242 t 780 845 hut low orange-red hut in the field
+3242 t 880 1015 shelter long concrete frame shelter on posts in the field
+3242 b 565 1075 building big red-white three-storey building with orange roof edges, white wall with upright slabs, gate at 750
+3243 t 290 680 building big red-white three-storey building with orange roof edges, white wall with upright slabs
+3243 t 790 1470 hospital autism centre سەنتەری ئۆتیزم grey-white two-storey building with dark glass middle, two flags, white posts with black iron fence
+3243 b 240 1390 park yellow-green wall with orange posts and curved rails of the monument field
+3244 t 100 1000 park planted triangle island with small trees and a white electric box
+3244 b 665 935 building raw grey concrete hall with an open front, two storeys high, low grey block wall
+3244 b 1060 1330 building big red-white building with orange roof edges
+3245 t 455 625 building raw grey concrete hall
+3245 t 955 1420 building big red-white three-storey building with orange roof edges, white wall with upright slabs
+3245 b 340 1100 park yellow wall with orange posts of the monument field
+3246 t 190 860 park yellow wall with orange posts of the monument field
+3246 t 600 1500 park planted triangle island with small trees
+3246 b 680 880 building raw grey concrete hall, low grey wall
+3246 b 1115 1300 building big red-white building with orange roof edges
+3247 t 280 1420 building big red-white building with orange roof edges behind a long white wall with upright slabs, trees
+3247 b 0 170 hospital grey-white autism centre with dark glass middle
+3247 b 270 1200 park yellow wall with orange posts of the monument field
+3248 t 340 1500 park yellow wall with orange posts of the monument field
+3248 t 0 235 building big red-white building with orange roof edges
+3248 t 1085 1195 shelter long concrete frame shelter on posts in the field
+3248 t 915 985 hut low orange-red hut in the field
+3248 b 200 1300 park planted triangle island with small trees
+3249 t 245 1500 park yellow wall with orange posts of the monument field
+3249 t 925 1005 shelter long concrete frame shelter on posts in the field
+3249 t 795 865 hut low orange-red hut in the field
+3249 b 540 1000 park round-cornered garden with white cross rails, big cypresses
+3250 b 320 490 building raw grey concrete hall with an open front
+3250 b 510 750 building big red-white building with orange roof edges
+3252 t 0 560 wall low yellow stone wall along the pavement
+3252 t 1100 1500 orchard orchard behind a low stone wall
+3252 b 830 1500 wall low yellow stone wall along the pavement
+3253 b 860 1500 orchard orchard behind wire posts, gum trees
+3254 t 0 660 orchard orchard behind wire posts, tall trees
+3255 t 0 590 orchard olive orchard with a small house, low stone wall
+3255 b 860 1500 orchard olive orchard behind the pavement
+3256 t 0 600 orchard olive orchard behind a low yellow stone wall
+3256 b 830 1500 orchard olive orchard behind a low yellow stone wall
+3257 t 0 580 orchard orchard with big trees
+3257 b 820 1500 orchard gum trees and orchard
+3259 b 0 1400 orchard big orchard behind wire along the gravel road
+3260 b 0 1390 orchard big orchard behind wire along the gravel road
+3261 t 0 680 orchard gum trees and orchard behind wire
+3261 b 1150 1500 orchard orchard with a wire gate
+3262 t 0 690 orchard orchard, low yellow stone wall
+3262 b 990 1500 wall low yellow stone wall along the pavement
+3273 t 0 540 garden pink low wall with white hoop railings, big trees inside (school or office garden)
+3273 b 1330 1500 garden pink low wall with big trees
+3279 t 1365 1500 school red-white two-storey school with a round middle part, low white wall
+3282 t 1440 1500 school red-white two-storey school, low white wall with round hoops
+3282 b 0 1240 school two-storey school of cream brick with red window frames and red roof edge, round middle part with four square holes, low white wall with hoops, white gate at 915-985, lawn and cypresses
+3284 t 175 1405 school long cream wall of the school, cypresses behind
+3284 b 170 1420 orchard orchard behind wire posts
+3285 t 0 1325 school white wall with hoops of the red-white school, two flags, white gate at 125-160, cypresses
+3285 b 700 1450 orchard orchard along the gravel road
+3286 t 0 1390 school long white wall of the school, cypresses and trees behind
+3286 b 0 1350 orchard ploughed field behind wire posts with cows, a palm and a low long sheep shed
+3287 t 65 1440 school long white wall of the school, trees behind, end corner
+3287 b 150 1450 orchard ploughed field behind wire posts with cows and a palm
+3289 t 0 605 school two-storey school of cream brick with red window frames, low white wall with hoops
+3292 b 950 1150 school two-storey school with red window frames
+3314 t 760 895 building big white building with a stair tower and green-blue sides, several storeys
+3314 t 950 980 watertower steel water tank on a red-brown lattice stand
+3321 b 160 1150 building one-storey grey block building being built, long with many windows, low grey block wall with posts round a big yard (school or office), white cabin at 985-1065
+3322 b 200 1480 building one-storey grey block building being built, long with many windows, low grey block wall with posts round a big yard
+3323 t 185 740 building one-storey grey block building being built, low grey block wall with posts round a big yard
+3323 b 1300 1500 garden low cream wall with blue rails, trees
+3324 t 445 455 tower white cement silo tower
+3324 b 560 830 garden low wall with blue rails, cypresses
+3336 t 160 1500 building one-storey grey block building being built, low grey block wall with posts round a big yard, rods on the roof
+3337 t 0 835 building one-storey grey block building being built, low grey block wall with posts, corner
+3338 b 165 1190 building one-storey grey block building being built, low grey block wall with posts, white cabin at 905-985, open gate
+3339 b 120 700 building one-storey grey block building being built, low grey block wall
+3351 t 1450 1462 minaret white minaret with dark top far away
+3357 t 787 797 minaret white minaret with dark top far away
+3361 t 865 1410 building big concrete frame of two storeys with pillars, ramps and flat roofs, half-built
+3361 b 270 1080 office yard with salmon wall and brown gate at 865-965, white cabin building at 595-775, trees, on a bank
+3361 b 1300 1375 watertower grey-white concrete square water tank on legs
+3361 b 170 295 building low concrete frame, half-built
+3362 t 220 1300 office yard behind green cloth fence, grey-white long house behind, salmon wall and gate left at 220-345, trees
+3362 t 1310 1430 watertower concrete square tank with railed gallery on legs
+3362 b 1045 1440 building big concrete frame of two storeys, half-built
+3363 t 250 1365 watertower salmon wall with blue rails and blue gate at 535-715, small pump house, concrete water tower at 1100-1315, trees
+3363 b 185 262 board blue picture board on two posts in the middle strip
+3363 b 1240 1500 building big concrete frame of two storeys, half-built
+3364 t 200 810 watertower concrete square water tank on legs at 330-710, salmon wall with blue rails
+3364 b 1348 1420 board blue picture board on two posts in the middle strip
+3365 t 115 188 watertower concrete square water tank on legs
+3366 b 228 355 watertower concrete square water tank on legs
+3367 b 122 172 watertower concrete square water tank on legs
+3368 b 372 412 watertower concrete square water tank on legs
+3372 b 105 142 watertower concrete square water tank on legs
+3376 t 1422 1435 minaret yellow-white minaret with gallery far away
+3378 t 1125 1133 minaret white minaret far away
+3379 b 977 985 minaret white minaret far away
+3380 b 902 908 minaret white minaret with dark top far away
+3382 t 690 1500 mosque cream yard wall with green edge, trees, dark cypress, a mosque garden
+3382 b 0 560 mosque cream yard wall with green edge, trees; two yellow gate towers with lattice tops at 400-470
+3383 t 190 1310 mosque white two-storey mosque with green edge and pilasters, tall white square minaret at 580-625, canopy, low white wall with green edge, green gate doors with pointed top at 355-405 and 232-245
+3384 t 1230 1500 mosque white yard wall with green edge
+3384 b 0 300 gate yellow mosque gate of two posts with railed gallery and green doors at 20-145, white wall with green edge; white minaret with green top at 122-140
+3385 t 235 1240 mosque two-storey cream mosque with railed balcony, flat roof edge and lamp tower at 810-838, white wall with green edge; gate with two yellow lattice-topped towers at 335-410; green pointed gate at 1118-1150
+3386 t 1230 1470 mosque two-storey cream mosque behind white wall, white minaret with green top at 1420-1433
+3393 b 280 328 watertower concrete square water tank on legs
+3394 t 725 795 watertower concrete square water tank on legs
+3395 b 22 100 watertower concrete square water tank on legs
+3396 b 150 215 watertower concrete square water tank on legs
+3397 t 385 1105 building big concrete frame, tall one-hall part with flat roof left 400-660, bridge part, two-storey frame with bare pillars right 820-1105
+3397 t 1110 1450 homes far estate of equal white houses on the slope
+3397 b 390 845 building low concrete frame, long one-storey, with taller entrance part at 685-800
+3397 b 1040 1420 office trees, brown round tank at 1255-1290, white hut
+3398 t 180 575 building low concrete frame, one-storey with taller entrance part at 260-400
+3398 t 615 665 building tall red-white building far away
+3398 t 840 1460 office fenced yard with trees on a bank, wire fence
+3398 b 630 1250 building big concrete frame, tall hall part at 830-1055
+3399 t 145 790 building big concrete frame of two storeys with bare pillars, low concrete wall
+3399 t 930 1400 homes far estate of equal white houses on the slope
+3399 b 1030 1330 building low concrete frame, one-storey
+3399 b 1032 1082 building tall red-white building far away
+3400 t 210 880 building big concrete frame of two storeys with bare pillars, low concrete wall to 1205
+3400 t 1030 1410 homes far estate of equal white houses on the slope
+3400 b 790 1195 building low concrete frame, one-storey, long
+3401 b 180 1500 park garden behind green wire fence, two cream stone gate posts at 930-990 and 1210-1245 with green wire gate, mulberry trees
+3402 b 185 1500 park garden behind green wire fence, cream stone gate posts at 1255-1285 and 1343-1365, trees
+3403 t 160 740 park garden behind green wire fence, mulberry trees, cream stone gate posts at 685-705
+3403 b 623 635 mast red-white lattice phone mast
+3404 b 235 1470 office Halabja governorate: two-storey building of grey stone with toothed top edge and narrow red-framed windows at 540-1160, white long storey behind on top, low fieldstone wall with stone posts and black bent iron rails, round-cut trees; white cabin at 460-545
+3410 b 625 636 tower tall brown brick chimney far away
+3411 t 1302 1310 tower tall brown brick chimney far away
+3411 b 245 485 building long frame of concrete posts with a small end house
+3413 b 0 225 building long frame of concrete posts with a small end house, seen from the other side
+3414 t 1145 1500 office Halabja governorate: arched white entrance roof, red-green sign on the roof, grey stone building with toothed top edge, fieldstone wall, white guard box at 1425-1452
+3414 b 150 415 building long frame of concrete posts with a small end house
+3414 b 115 157 hut small grey guard hut
+3414 b 595 665 building red-white long building of three storeys far away
+3415 b 200 1410 office Halabja governorate main front: grey stone two-storey entrance with wide white arched roof at 610-1070 and green-white sign پارێزگای هەڵەبجە on top, dark brown windows, two-leaf brown iron gate at 705-890, fieldstone wall with iron rails, cypresses and white-flowering bushes, four flags at 1330-1395
+3416 b 240 990 office Halabja governorate: fieldstone wall with stone posts and bent iron rails, wide iron gate at 710-945, round-cut trees, stone building behind
+3417 b 325 1410 school two-storey long building cream above, blue-grey between windows, brown-red entrance block at 1140-1235, low blue-grey wall with white stepped posts and white rails
+3417 b 215 600 school one-storey cream house with trees behind the white stepped wall
+3419 b 205 1390 school two-storey long building cream with blue-grey window bands, red-brown middle block, white-blue stepped wall, three flags at 1120-1180, gate of white posts with flat roof and sign at 1265-1400, ball lamps
+3419 b 1300 1500 school salmon one-storey buildings behind the wall
+3439 b 0 1380 yard concrete works: silo at 435-468, broken concrete and gravel heaps
+3440 t 1238 1335 building long two-storey frame building with a red-brown roof line far away
+3440 b 980 1010 tower white striped silo of the concrete works
+3440 b 540 630 building big four-storey red-grey building far away
+3441 t 680 697 tower white striped silo of the concrete works
+3442 t 914 929 tower white striped silo of the concrete works
+3444 b 1260 1445 building long two-storey concrete frame, half-built, far away
+3446 t 110 1380 yard concrete works: silo at 604-620, big gravel heaps
+3447 t 665 690 watertower KOICA white square water tower far away
+3447 t 778 805 watertower square tank on red legs far away
+3447 t 700 1090 school Halabja Fine Art Institute seen from far with low cream wall
+3448 b 145 320 school KOICA school with white water tower at 203-232
+3448 b 318 780 school salmon wall round school yard, tank on red legs at 458-490, long salmon two-storey building at 550-750
+3449 t 558 580 watertower KOICA white square water tower far away
+3449 t 622 647 watertower square tank on red legs far away
+3449 t 460 940 school Halabja Fine Art Institute seen from far with low cream wall
+3449 b 88 100 tower white striped silo of the concrete works
+3450 b 170 415 school KOICA school with white water tower at 256-298
+3450 b 440 1050 school salmon wall round school yard, white gate at 640-690, tank on red legs at 630-668, long salmon two-storey building at 760-925
+3451 t 770 1360 office long white two-storey building with pink-framed windows, flag at 1322, low cream wall with white hoop rails
+3451 b 0 250 office cream wall with white hoop rails, conifers
+3452 t 0 1420 bridge road bridge over a valley road: pavement with grey steel rails on both sides, black-gold lamps; valley full of gardens on the left, road below at 980-1150
+3452 b 120 1220 bridge road bridge with rails, houses beyond
+3421 b 255 635 school two-storey cream building with blue-grey window bands, red-brown middle block, gate of white posts with flat roof and green-yellow sign at 340-500, blue-grey guard house at 505-635, stepped white-blue wall
+3421 b 640 775 school second two-storey cream building behind
+3421 b 865 1455 school long one-storey pink building with orange, red and yellow upright strips, stepped white-blue wall with white rails
+3422 t 840 945 office Halabja governorate with arched white roof and red-green sign, seen over the field
+3423 b 680 800 office Halabja governorate entrance with arched roof, red-green sign, cypresses, iron gate
+3427 t 1070 1078 mast phone mast
+3428 b 145 660 school several two-storey cream buildings with blue-grey ends and red-brown joints behind the stepped blue-white wall
+3428 b 352 420 watertower tall white concrete water tower with square closed tank on a four-storey frame of posts, writing on the tank
+3428 b 665 1275 school salmon walled yard with cypresses, long salmon two-storey building, two white doors at 985-1030
+3428 b 878 912 watertower small red steel tank stand with railed top, salmon tank
+3429 t 200 1500 school stepped blue-white wall with white rails, two-storey cream buildings with blue-grey ends at 610-835 and 915-1300, red-brown open passage between at 838-915
+3429 t 665 830 watertower tall white concrete water tower on a frame of posts, close
+3429 b 165 795 school salmon and painted yard wall with cypresses, block-built corner house at 340-625
+3429 b 468 545 watertower small red steel stand with railed tank
+3430 b 485 1340 school fine arts institute: ochre-grey two-storey building with stair tower at 795-865, brown roof edge, stepped tan wall with small curved rails
+3431 t 150 1500 school stepped blue-white wall, three two-storey cream buildings with blue-grey ends and red-brown joints at 330-745, 915-1160, 1160-1450
+3431 t 283 357 watertower tall white concrete water tower with square closed tank on posts
+3431 b 240 1470 school yard wall white left to 605, then painted and salmon to 1470, curved rails on top, tall cypresses, salmon house behind at 660-1100
+3431 b 1060 1100 watertower small steel stand with yellow railed tank
+3432 t 1182 1192 tower white silo tower of the concrete mixing plant
+3432 b 115 1200 school Halabja fine arts institute پەیمانگای هونەرە جوانەکانی هەڵەبجە: ochre two-storey building with stair tower at 355-430 and long low wing to 1090, tan stepped wall with small curved rails, white gate house with sign at 625-760
+3432 b 1145 1335 school two-storey cream blue-grey building with stepped wall
+3433 t 125 1490 school stepped blue-white wall, two-storey cream buildings with blue-grey ends at 215-540, 540-775, 855-1235, red-brown passage at 780-855
+3433 t 210 253 watertower tall white concrete water tower with square closed tank
+3433 b 290 1480 school white one-storey house with flat white roof edge and arched porch at 780-860, two flags, white wall with small curved rails, white rail gate at 740-875, tall cypresses
+3434 b 160 640 school tan wall left, white wall right of the corner at 440, trees, low house behind (the white one-storey house)
+3434 b 775 802 watertower tall white concrete water tower
+3434 b 740 1320 school two-storey cream blue-grey building with red-brown entrance block at 1225-1255, stepped blue-white wall with round corner at 925
+3435 t 310 780 school fine arts institute: ochre building with stair tower at 685-730, stepped tan wall
+3435 b 100 113 tower white silo tower of the concrete mixing plant with gravel heaps and mixer truck
+3436 t 450 1330 yard concrete mixing plant: gravel heaps, white silo tower at 752-772, mixer trucks, small steel hoppers
+3436 b 1180 1360 school fine arts institute, ochre building with stair tower
+3437 t 310 620 school fine arts institute, ochre building with stair tower at 455-495
+3437 b 175 195 tower white silo tower of the concrete mixing plant with gravel heaps to 660
+3438 b 805 1410 school fine arts institute: ochre two-storey building with stair tower at 1090-1160, tan stepped wall
+3460 t 148 178 watertower white square concrete water tower far away
+3464 t 676 720 watertower square concrete water tower with railed gallery on legs, trees round it
+3465 t 655 707 watertower square concrete water tower with railed gallery on legs, trees round it
+3466 t 820 1500 pool big open water pool with green water inside a low wall with stone posts, mesh rails and barbed wire
+3469 b 0 180 pool stone posts and mesh rails of the big water pool
+3469 b 1118 1150 watertower square concrete water tower with railed gallery far away
+3470 t 580 602 watertower square concrete water tower far away
+3470 b 0 620 pool low salmon-grey wall with stone posts, mesh rails and barbed wire round the big water pool
+3471 t 900 1160 pool low wall with posts of the big water pool
+3301 t 900 1300 building long three/four-storey red-orange brick building being built, scaffolding on the left, stair heads on the roof
+3304 t 150 212 building half-built two-storey concrete frame far away
+3304 b 405 420 tower white striped silo of the concrete works, gravel heaps and mixer cars 320-580
+3304 b 955 1037 building the long red brick building being built, far away
+3306 b 1000 1055 building the long red brick building being built, far away
+3308 t 0 370 yard concrete works: gravel heap, white cabins, mixer cars
+3308 t 588 682 building the long red brick building being built, far away
+3308 b 1120 1500 yard concrete works: gravel heap, white striped silo at 1474-1487
+3311 t 185 350 building half-built two-storey concrete frame with low wall
+3311 t 350 495 building half-built concrete frame with standing irons
+3311 b 1245 1485 hall open concrete pillar hall with flat roof, car inside
+3312 t 705 775 hall open concrete pillar hall
+3475 t 712 748 watertower square concrete water tower with railed gallery on legs
+3478 t 0 560 office long white two-storey building with pink edge, cream wall with white hoop rails
+3478 b 750 1500 office long white two-storey building with pink edge, cream wall with white hoop rails, wall goes round the corner
+3480 b 680 1290 office long white two-storey building with pink edge and pink window frames, cream wall with white hoop rails, round corner at 1240
+3482 t 850 1500 office long white two-storey building with pink edge, cream wall with white hoop rails
+3482 b 0 555 office long white two-storey building with pink edge, cream wall with white hoop rails
+3483 b 735 960 office long white buildings with pink edge on the hill, white wall round them
+3484 b 520 765 office long white building with pink edge on the hill behind trees
+3485 t 950 1500 pitch football pitch in a high yellow net fence with lamp posts, low sand wall with light green rails
+3485 b 0 190 pitch football pitch in a high yellow net fence, low sand wall
+3485 b 735 940 office long white buildings with pink edge on the hill
+3486 t 740 880 bridge road bridge over the double road, concrete piers
+3486 t 1195 1500 office white wall with cypresses on the hill, white building with pink edge
+3487 t 560 820 bridge road bridge over the double road, concrete piers, white side walls
+3487 t 1370 1500 office white building with pink edge and white wall on the hill
+3487 b 0 230 office white wall with cypresses on the hill, white building
+3488 t 1060 1275 pitch high net fence of the football pitch
+3488 t 1365 1500 bridge white side wall of the road bridge
+3488 b 690 1310 office high white wall with posts and white hoop rails, corner at 1020, white building with pink edge inside, cypresses
+3489 t 60 370 office white buildings with pink edge and wall on the hill
+3489 b 380 850 bridge road bridge over the double road, white side walls, two rows of round piers, rails
+3490 t 0 1070 bridge road bridge over the double road close: white side walls 0-480 and 990-1070, two rows of six round piers with cross beams, grey rails, lamps
+3491 t 0 565 school white school with pink edge, cream wall with posts and white hoop rails, basketball post at 280-370
+3491 b 700 1500 school white two-storey school with pink edge and pink window frames, flag and sign over the entrance at 880-920, cream wall with white hoop rails, white gate at 1210-1435, second white building behind at 1365
+3492 t 425 615 school white school buildings with pink edge and white wall on the hill
+3492 b 130 1250 pitch football pitch with green turf in a high yellow net fence with four lamp towers, low sand wall with light green rails, wire fence and gate at 960-1250
+3493 t 925 1230 office long white two-storey building, low white wall with white hoop rails
+3493 b 1095 1500 kiosk cream wall with light blue bent iron rails, tall trees behind
+3495 b 40 390 school cream wall with light blue bent iron rails, tall conifers
+3496 b 165 1400 school one-storey sand-yellow building with brown roof edge, big blue-red metal door, blue iron gate at 405-1025, cream wall with light blue bent iron rails, tall conifers
+3497 t 365 405 watertower square concrete water tower with railed gallery on legs
+3500 b 1098 1148 watertower square concrete water tower with railed gallery on legs
+3500 b 1255 1280 park big wheel of the amusement city far away
+3501 b 1050 1120 building white big building far away
+3501 b 1120 1368 school long three-storey cream building with orange roof edge and pillars, two stair heads
+3502 t 1180 1465 school two three-storey cream buildings with orange roof edge and pillars, low white wall
+3503 t 1105 1160 building white building far away
+3503 t 1282 1500 school two three-storey cream buildings with orange roof edge
+3503 b 0 115 school three-storey cream building with orange roof edge
+3504 b 1055 1130 building white big building far away
+3504 b 1150 1425 school two three-storey cream buildings with orange roof edge
+3505 t 1140 1215 building white building far away
+3505 t 1420 1500 school three-storey cream building with orange roof edge
+3505 b 0 280 school two three-storey cream buildings with orange roof edge
+3506 t 1100 1195 building white building far away
+3506 t 1365 1458 building white big building
+3506 t 1460 1500 school three-storey cream building with orange roof edge
+3506 b 0 305 school two three-storey cream buildings with orange roof edge
+3507 b 618 1005 school two three-storey cream buildings with orange roof edge and pillars, low white wall
+3508 t 1325 1432 building white big building
+3508 t 1478 1500 school three-storey cream building with orange roof edge
+3508 b 0 280 school two three-storey cream buildings with orange roof edge
+3509 b 110 350 school two three-storey cream buildings with orange roof edge
+3529 t 520 765 building long white concrete building being built, open frame with slanting white columns at the right end 705-765
+3529 t 1000 1500 graveyard graveyard with white stones and trees, low block wall
+3529 b 0 350 graveyard graveyard with low block wall, tall pine at 170-450
+3530 b 1390 1500 bridge small stream and track crossing by the road
+3531 t 60 620 bridge small stream with low concrete culvert at 85-112 and track along it
+3532 t 145 420 bridge small stream with low concrete culvert at 145-208
+3534 b 460 840 bridge small stream with track along the road
+3535 t 725 1200 bridge small stream with concrete culvert at 725-800
+3552 b 1027 1037 mast lattice phone mast
+3556 b 533 543 mast lattice phone mast
+3560 t 1365 1375 minaret small red-brown minaret far away
+3561 t 850 895 minaret short red-brown brick minaret with round top, small dome beside it
+3564 b 1170 1190 minaret short red-brown brick minaret with round top behind the trees
+3511 t 645 682 watertower square concrete water tower with railed gallery on legs
+3511 t 1020 1143 building half-built two-storey red-brown building with an open roof frame
+3511 b 1315 1462 school two three-storey cream buildings with orange roof edge
+3512 t 315 347 watertower square concrete water tower with railed gallery on legs
+3512 t 613 718 building half-built two-storey red-brown building with an open roof frame
+3512 b 988 1147 school two three-storey cream buildings with orange roof edge
+3513 t 433 462 watertower square concrete water tower with railed gallery on legs
+3513 t 676 765 building half-built two-storey red-brown building with an open roof frame
+3513 b 1058 1250 school two three-storey cream buildings with orange roof edge
+3514 t 443 470 watertower square concrete water tower with railed gallery on legs
+3514 t 653 730 building half-built two-storey red-brown building with an open roof frame
+3514 b 1112 1170 school three-storey cream building with orange roof edge
+3515 t 648 692 watertower square concrete water tower with railed gallery on legs
+3516 t 822 880 building half-built two-storey red-brown building with an open roof frame
+3516 b 778 980 school two three-storey cream buildings with orange roof edge
+3517 b 1200 1280 building low long building on the hill
+3519 t 925 1030 gate wire field gate with white low wall at the bend of the road
+3523 t 770 885 gate wire field gate with white low wall at the bend of the road
+3526 t 805 920 building white long two-storey concrete building being built with a white slanted frame at its right end
+3527 t 685 850 building white long two-storey concrete building being built, open halls, white slanted steel frame at its right end 825-850
+3527 t 1040 1340 graveyard graveyard behind a low wall and wire fence, trees, white graves
+3528 t 578 770 building white long two-storey concrete building being built, open halls, white slanted steel frame at its right end 740-770
+3528 t 1040 1440 graveyard graveyard with block wall at 1040-1235, wire fence, big pine at 1100, white graves
+3528 t 512 535 watertower square concrete water tower far away
+3568 t 1003 1012 minaret short red-brown brick minaret
+3570 t 418 427 minaret short red-brown brick minaret
+3574 b 820 830 minaret short red-brown brick minaret
+3585 t 575 745 office two-storey white-grey office with white panel siding, thick grey roof edge, low white wall with grey iron rails (corner of the compound)
+3586 t 810 845 office two-storey white-grey office far away
+3588 t 325 750 office long white-grey office, thick grey roof edge, one storey with a small upper part, low white wall with posts and grey iron rails, street lamps, yellow-white kerb
+3588 t 90 340 parking car roofs in the compound with white wall and grey rails
+3589 t 0 540 office two-storey white office with panel siding and big dark windows, low white wall with grey iron rails
+3589 t 540 750 office further white offices of the same compound along the road, small round trees
+3589 b 900 1500 office two-storey white office with panel siding, thick grey roof edge, low white wall with grey iron rails, end corner at 900-1030
+3590 t 0 490 office two-storey white office, end corner of the compound at 490
+3590 b 1000 1500 office two-storey white office with low left part, round trees
+3590 b 790 1050 office further offices of the compound with car roofs between
+3591 t 75 620 office two-storey white office with long one-storey wing, thick grey roof edge, three flags at the entrance 110-140
+3591 t 50 330 gate grey-blue iron gate 125-320 between white posts
+3591 b 850 1370 office one-storey white office with small upper part, thick grey roof edge
+3591 b 1310 1500 parking car roof behind grey iron gate
+3592 t 0 690 office one-storey white office with thick grey roof edge, low white wall with grey iron rails, round trees
+3592 b 1200 1450 parking car roof at the corner of the compound, white wall with grey rails from 1000
+3593 t 150 640 office white one-storey office with upper storey and open balcony, thick grey roof edge, small grey gate 455-540
+3593 b 835 1410 office two-storey white office with outer steel stairs 920-975 and one-storey part with open front 1095-1410
+3594 t 480 655 office one-storey white office with small upper part, gate 515-575
+3594 t 250 510 parking car roofs behind the white wall with grey rails
+3594 t 850 1500 wall long salmon-pink high wall on a low raw concrete wall, small building with red roof edge behind
+3594 b 0 610 wall long salmon-pink high wall on a low raw concrete wall, red roof edge behind 180-365
+3594 b 965 1500 office long one-storey white office with thick grey roof edge
+3595 t 0 500 office one-storey white office with small upper part, thick grey roof edge
+3595 t 885 1500 wall long salmon-pink high wall on a low raw concrete wall
+3595 b 0 680 wall long salmon-pink high wall on a low raw concrete wall
+3595 b 890 1500 office one-storey white offices, transformer at 1160-1270
+3596 t 1140 1500 wall low raw concrete wall, its corner at 1140
+3596 b 55 760 wall corner of the salmon-pink high wall at 55, low raw concrete wall before it
+3596 b 960 1490 office one-storey white office with small upper part, corner at 1490
+3597 t 0 445 office one-storey white office with thick grey roof edge and white sign, low white wall with grey iron rails
+3597 b 1130 1500 office one-storey white office with thick grey roof edge
+3597 b 920 1080 school salmon building with red roof edge behind the wall
+3598 t 0 635 office one-storey white office with two flags and signs, car roofs before it, round gate shelter 510-630
+3598 b 875 1280 office one-storey white office and car roof, gate 1190-1350, white wall with grey rails
+3599 t 0 165 school one-storey salmon building with yellow parts and red roof edge, flag and sign, low salmon wall with white hoop rails
+3599 t 245 385 kiosk small white guard house with two yellow doors at the wall
+3599 b 1190 1500 school one-storey salmon building with yellow parts and red roof edge, two flags and sign 1335-1380, low salmon wall with white hoop rails, white gate 1080-1180
+3600 t 0 190 office one-storey white office, corner of the compound at 480
+3600 t 430 680 school salmon building with red roof edge behind salmon wall, raw concrete wall before it
+3600 b 800 940 office two-storey white office far part
+3600 b 960 1500 office white office with upper storey left and long one-storey wing, blue tanks, transformer 1110-1225
+3601 t 940 1160 building four-storey white-grey building being finished, blue-grey ribs, no glass, joined by a glass bridge to a second one
+3601 t 1155 1290 building second four-storey white-grey building, joined to the first
+3601 t 1270 1500 roundabout round green island with bushes and grass, red-white paved kerb
+3601 t 120 220 building red-orange building far away
+3601 b 0 560 roundabout round green island with bushes and a white winged statue at 140-175
+3601 b 140 175 statue white winged horse statue on a low stone foot in the roundabout
+3601 b 265 365 building big red and cream building far behind a wavy wall
+3601 b 1308 1392 building white cube building three storeys far away
+3602 t 0 80 building four-storey white-grey building being finished
+3602 t 605 692 building big red and cream round building behind a wavy wall
+3602 t 720 1360 roundabout round green island with bushes and trees
+3602 b 1105 1500 building two four-storey white-grey buildings with blue-grey ribs joined by a bridge, not finished
+3602 b 30 105 building white cube building three storeys
+3603 t 0 70 building big red and cream round building
+3603 t 0 430 wall long wavy cream wall with round trees behind
+3603 t 735 790 building white cube building three storeys straight on
+3603 t 1170 1500 building four-storey white-grey building being finished
+3603 b 48 272 building three-storey cream and brown building with brown roof edge, light green-white fence before it
+3603 b 505 615 office low long cream building far away
+3603 b 990 1500 wall long wavy cream wall with trees behind
+3603 b 1450 1500 building big cream round building
+3604 t 992 1220 building four-storey white-grey building with blue-grey ribs, not finished
+3604 t 1218 1415 building second four-storey white-grey building, not finished
+3604 t 1415 1480 building three-storey cream and brown building
+3604 t 0 400 roundabout green island with bushes and trees
+3604 b 575 675 building big red and cream round building behind a wavy wall 430-830
+3604 b 990 1500 roundabout green island with bushes and trees
+3605 t 0 240 building four-storey white-grey building, not finished
+3605 t 240 447 building three-storey cream and brown building with brown roof edge and porch, light green-white fence 440-680
+3605 t 580 660 office low cream building with stair tower
+3605 t 1300 1390 building big red and cream round building
+3605 t 1100 1500 wall long wavy cream wall with trees behind
+3605 b 675 740 building white cube building three storeys
+3605 b 1278 1500 building four-storey white-grey buildings joined by a bridge, not finished
+3606 t 120 257 building big cream round three-storey building with red end behind the wavy wall 0-540
+3606 t 1070 1325 building four-storey white-grey building with stair tower, not finished
+3606 t 1350 1500 building three-storey cream and brown building behind a white fence
+3606 b 0 270 building three-storey cream and brown building, white gate house 30-108, white-green fence
+3606 b 300 382 building half-built two-storey frame far away
+3606 b 420 570 office low cream two-storey building with stair tower
+3606 b 1250 1500 wall long wavy cream wall with trees behind
+3607 t 315 470 building big cream round three-storey building behind the wavy wall 50-500
+3607 t 1000 1145 building four-storey white-grey building, not finished
+3607 t 1140 1300 building three-storey cream and brown building, white gate house, white fence 1030-1300
+3608 t 965 1040 building four-storey white-grey building
+3608 b 75 255 office two-storey cream building with small upper part, hedge round it, small gate shelter 185-215
+3609 t 205 303 building half-built two-storey concrete frame
+3609 t 318 535 office two-storey cream building with small upper part, trees round it
+3609 b 258 368 building big cream round building behind the wavy wall 0-560
+3609 b 965 1135 building four-storey white-grey building, not finished
+3609 b 1130 1350 building three-storey cream and brown building with brown roof edge, white-green fence 930-1350, white gate house 1030-1120, white lattice gate 1130-1250
+3610 t 935 1040 building four-storey white-grey building
+3610 t 1410 1500 office two-storey cream building
+3610 b 0 140 office two-storey cream building with gate
+3611 t 1300 1430 office two-storey cream building with white gate
+3612 t 1140 1200 office two-storey cream building behind trees
+3612 b 0 125 building blue-white building
+3613 t 1340 1500 building long blue-white building behind trees
+3613 b 195 280 building low green building
+3614 t 1300 1500 building long blue-white building, gate house 1400-1440
+3614 b 105 165 sign red letters EMERGENCY with white cross over a low yellow building 90-190
+3614 b 190 260 hospital sand-coloured building with tall upper part
+3615 t 1380 1500 parking open car park with cars
+3615 b 28 190 building sand-coloured building with tall slanting pointed wall, palms
+3616 t 1205 1300 building sand-coloured building with tall slanting pointed wall, palms before it
+3616 b 20 205 building sand-coloured building with tall slanting pointed wall, palms before it
+3617 t 1255 1360 building sand-coloured building with name board on the roof
+3617 b 160 450 building sand-coloured long building behind white rails along the road
+3618 t 1010 1340 building sand-coloured building with slanting pointed wall and further buildings, palms, white rails 1230-1500
+3618 b 0 60 building white and green building behind white rails
+3618 b 130 330 building long sand-white building with many pillars
+3639 t 230 295 hospital white tall building (AMEZ) far away
+3639 t 855 1105 building two four-storey white-grey buildings and three-storey cream-brown building far away
+3639 t 1110 1450 wall long wavy cream wall with orange-red round grilles, round trees behind
+3639 t 1295 1430 building low cream building behind the wavy wall
+3639 b 0 245 office three-storey orange-red and white building with middle entrance part, gate house with sign 55-108
+3639 b 105 497 wall long wavy cream wall with orange-red round grilles, trees behind
+3639 b 1225 1233 mast lattice phone mast
+3640 t 120 193 hospital white tall building (AMEZ) far away
+3640 t 590 840 roundabout round green island with bushes
+3640 t 865 1200 building two four-storey white-grey buildings and three-storey cream-brown building
+3640 b 205 395 office three-storey orange-red and white building behind the wavy cream wall 40-590 with orange-red round grilles
+3640 b 1122 1130 mast lattice phone mast
+3641 t 340 740 roundabout round green island with bushes
+3641 t 740 1125 building two four-storey white-grey buildings and three-storey cream-brown building
+3641 b 178 280 office three-storey orange-red and white building behind trees and wavy cream wall 0-490
+3641 b 955 962 mast lattice phone mast
+3641 b 1420 1500 hospital white tall building (AMEZ) side view
+3642 t 850 1300 roundabout round green island with bushes, white winged horse statue at 1060-1078
+3642 t 810 880 hospital white tall building (AMEZ) side view
+3642 b 100 268 building four-storey white-grey building with blue-grey ribs, not finished
+3642 b 265 453 building second four-storey white-grey building, not finished
+3642 b 453 572 building three-storey cream and brown building
+3642 b 1243 1370 office three-storey orange-red and white building behind trees and wavy cream wall 990-1500
+3643 t 738 797 hospital white tall building (AMEZ) side view
+3643 t 1288 1500 building two four-storey white-grey buildings joined by a bridge, not finished
+3643 b 0 168 building four-storey white-grey building, not finished
+3643 b 240 360 building three-storey cream and brown building
+3643 b 445 590 office low cream building and half-built frame
+3643 b 1340 1430 office three-storey orange-red and white building behind wavy cream wall 950-1410
+3644 t 355 610 building four-storey white-grey buildings, not finished
+3644 t 940 1030 office three-storey orange-red and white building far away
+3644 b 558 692 hospital white tall building (AMEZ), side wall
+3645 t 645 730 hospital white tall building (AMEZ), side wall
+3645 b 0 640 roundabout round green island with bushes, white winged horse statue on low stone foot at 168-215
+3645 b 168 215 statue white winged horse standing on its hind legs
+3645 b 115 470 building two four-storey white-grey buildings and three-storey cream-brown building
+3645 b 960 1083 office three-storey orange-red and white building behind trees and wavy cream wall 710-1240
+3646 t 475 623 hospital white tall building (AMEZ), side wall
+3646 b 440 628 building two four-storey white-grey buildings, not finished
+3647 t 588 690 hospital white tall building (AMEZ), side wall
+3647 b 360 632 building two four-storey white-grey buildings, not finished
+3647 b 700 1010 roundabout round green island with bushes and statue 790
+3647 b 1038 1135 office three-storey orange-red and white building
+3648 t 565 680 building four-storey white-grey buildings, not finished
+3648 t 1255 1500 board long white picture board of the hospital with hedge before it
+3648 b 25 465 hospital five-storey hospital AMEZ, white walls, dark blue glass front with slanting frame 350-465, hedge and flower beds, low white house behind 90-190
+3648 b 770 1100 roundabout green island with trees
+3649 t 200 690 roundabout large green island with bushes, tall white flag pole at 480 and white standing statue at 505-528
+3649 t 505 528 statue white standing woman or man on low foot in the roundabout
+3649 b 365 490 building low gate house of the petrol station with sign board
+3649 b 1195 1350 hospital five-storey hospital AMEZ, dark blue glass front, white frame, sign on top
+3650 t 332 550 hospital white tall building (AMEZ), side wall
+3650 b 493 642 building two four-storey white-grey buildings, not finished
+3652 t 0 305 mosque plain grey mosque with arched windows and square red-brick minaret 185-305, brown iron fence
+3652 b 880 1500 mosque grey mosque with arched windows, white round metal roof on posts over the entrance, iron fence
+3653 t 588 602 minaret red-brick minaret with round top
+3656 t 1225 1250 minaret small red-brown dome or minaret top over the roof
+3659 t 985 998 minaret red-brick minaret with round top
+3660 t 340 352 minaret red-brick minaret between the houses
+3660 t 1110 1500 wall sand stone wall with iron arched rails and posts (garden by the road)
+3660 b 0 620 wall sand stone wall with iron arched rails and posts, bushes before it
+3661 b 1455 1465 minaret red-brick minaret far away
+3663 t 62 72 minaret red-brick minaret far away
+3663 b 115 190 board small name board مزگەوتی دایک at the turn of the road
+3665 t 166 176 minaret red-brick minaret
+3665 b 160 660 wall sand stone wall with iron arched rails and posts, bushes before it
+3666 t 750 1500 wall sand stone posts with iron arched rails round a big garden field
+3666 b 0 470 wall sand stone posts with iron arched rails
+3668 t 0 710 wall white stone block wall with wire fence and vines
+3668 b 805 1500 wall white stone block wall with wire fence and vines
+3669 t 697 805 mosque grey building with roof tower behind trees
+3670 t 875 1500 mosque two-storey round-edged sand-grey mosque with pointed windows, square roof tower with small golden tip, low sand wall, trees
+3671 t 0 280 wall sand stone block wall with fence
+3671 b 148 652 mosque two-storey sand-grey mosque with pointed windows, thick roof edge, small golden tip at 270, trees before it, low wall
+3672 t 0 500 wall white stone block wall with wire fence and orchard
+3672 b 720 1500 wall white stone block wall with wire fence and orchard
+3619 t 1065 1290 building long sand-coloured buildings behind trees and white rails along the road
+3619 b 0 215 building long sand-white building with many pillars
+3620 b 0 1500 roundabout big round green island with trees, white posts with chains, orange lamps
+3620 b 610 640 statue white standing figure on a white square foot in the middle of the green island
+3621 t 440 830 garden garden restaurant Hardi with trees, hedge and car park, two red banners at 480-520 and 622-658
+3621 t 825 992 kiosk small white transformer house with yellow-green doors
+3621 b 40 1390 roundabout big round green island with trees, white posts with chains, black goal-like frame 703-908
+3621 b 622 655 statue white standing figure on a white square foot
+3622 t 1190 1500 wall long high white wall with trees behind, school with red-orange edge at 1285-1330
+3622 b 0 260 wall long high white wall with trees behind
+3622 b 1032 1215 office two-storey sand stone house-like building with glass stair tower, flat overhanging roof
+3623 t 350 897 office two-storey sand stone building with tall glass stair tower at 550-680 and long narrow windows, low white wall
+3624 t 1285 1500 wall long high white wall, school with red-orange edge behind at 1370-1445
+3624 b 0 90 wall long high white wall
+3624 b 912 1122 office two-storey sand stone building with glass stair tower
+3625 t 30 1420 school school behind white wall with posts and white hoop rails; two-storey cream building with orange edge and orange window frames 870-1190, white entrance with two flags 1190-1275, brown round part 1275-1370
+3625 b 434 444 mast lattice phone mast
+3626 t 262 995 wall high white-grey school wall with trees behind, its corner at 995
+3626 t 1451 1459 mast lattice phone mast
+3626 b 1312 1420 office two-storey sand stone building with glass stair tower
+3627 t 15 1385 wall high white-grey school wall with big trees behind, corner at 1385
+3627 b 930 1055 office two-storey sand stone building with glass stair tower
+3628 t 170 1455 wall high white-grey school wall with trees behind, corner at 170, orange edge of the school 795-1095
+3628 b 822 978 office two-storey sand stone building with glass stair tower
+3629 b 270 1170 garden triangle green island with trees between the roads
+3629 b 390 510 building white three-storey building being clad, scaffolding
+3630 t 712 1008 building white three-storey building being clad with white panels, scaffolding, tall recessed entrance 825-885, high raw grey wall before it
+3630 b 0 1360 garden triangle green island with trees between the roads
+3631 b 575 775 building white three-storey building being clad with white panels, scaffolding, high grey wall 575-870
+3631 b 960 1400 garden triangle green island with trees between the roads
+3632 b 735 978 building white three-storey building being clad with white panels, scaffolding
+3633 b 897 1102 building white three-storey building being clad with white panels, scaffolding
+3633 b 1097 1180 sign white road boards Mardin quarter and Doctor Sardar street, arrows to the left
+3634 b 320 1015 garden garden restaurant Hardi with trees, one banner at 762-792
+3634 b 1055 1215 building white three-storey building being clad with white panels
+3634 b 0 280 roundabout edge of the big round green island, white posts with chains
+3636 b 760 825 building big building far behind the orchards
+3673 t 0 728 wall white stone block wall with wire fence and orchard
+3673 b 740 1500 wall white stone block wall with wire fence and orchard
+3674 b 470 1500 wall white stone block wall with wire fence and orchard
+3676 t 0 780 wall white stone block wall covered with vines
+3676 b 828 1500 wall white stone block wall covered with vines
+3677 t 1358 1500 hut empty one-storey plastered hut with flat roof by the road
+3677 b 0 92 hut empty one-storey plastered hut with flat roof by the road
+3678 t 1030 1147 hut empty one-storey plastered hut with flat roof and open porch, gravel place before it
+3678 b 0 258 wall low concrete slab wall at the gravel place
+3679 t 948 1000 hut empty one-storey plastered hut by the road
+3679 b 1312 1325 minaret red-brick minaret far away
+3680 t 543 598 kiosk small block hut with a blue picture on its side
+3680 t 895 928 hut empty one-storey hut by the road
+3680 b 1367 1378 minaret red-brick minaret far away
+3681 b 252 287 minaret red-brick square minaret with round dome top
+3682 b 1275 1427 board big picture board on two posts by the road
+3683 t 707 785 board big picture board on two posts by the road
+3683 b 763 816 hut one-storey hut by the road
+3684 t 797 833 board big picture board on two posts by the road
+3684 b 688 777 hut one-storey block hut with flat roof
+3689 b 945 983 board big picture board by the road
+3690 b 160 308 hut white hut with a tall grey steel tank behind
+3690 b 430 720 shelter garden place with light steel roof, black iron fence, trees and blue covers
+3691 t 980 1033 hut small white hut with grey tank behind
+3691 t 1110 1500 shelter garden place with long light steel roof, black iron fence, trees, blue slide
+3691 b 0 630 garden garden place behind black iron fence with covered white tables
+3692 t 1000 1170 garden garden place on low fieldstone wall with iron fence, dark hut 1045-1092
+3697 b 1015 1500 wall high concrete block wall at the road
+3699 t 1300 1500 building raw four-storey house with round floors, not finished
+3699 b 0 245 building raw four-storey house with round floors, not finished
+3700 t 1135 1405 building raw four-storey house with round corner and small top storey, not finished
+3703 t 856 862 mast lattice phone mast
+3706 b 922 931 mast lattice phone mast
+3707 b 330 800 depot long low block building with two big red doors and wide roof edge
+3708 t 930 1110 depot low block building with two big red doors and wide roof edge
+3715 t 920 1500 school two-storey white college with grey-brown thick roof edge; one-storey guard house 958-1120, high light grey stepped wall
+3715 b 0 770 school white college, high light grey stepped wall, second building 225-375, green ball fence 360-470
+3716 t 820 1500 school two-storey white college with grey-brown roof edge, curved front, sand-gold entrance frame 1070-1150 with name sign and flags; low white wall with grey-brown posts and white arched rails, round trees
+3716 b 0 600 school white iron gate 90-290 of the college, guard house 280-525, low white wall with rails
+3717 t 910 1500 school high light grey stepped wall of the college, green ball fence 960-1240, block side house being built 1110-1410, white hall and building
+3717 b 0 780 school white high hall 0-530 with low window band, two-storey block 490-645, grey-brown roof edge, high light grey wall
+3718 t 1078 1500 pitch school ball ground in high green net fence with lamp towers and basketball post, light grey stepped wall
+3718 b 0 450 pitch school ball ground in high green net fence with lamp towers
+3718 b 290 805 school white hall and two-storey building with grey-brown roof edge, one-storey block side house 360-625, white gate 585-625
+3719 t 990 1500 school two-storey white college, low white wall with grey-brown posts and white arched rails, round trees
+3719 b 0 750 school two-storey white college with curved front, sand-gold entrance frame 147-388 with arch, steps, name sign کۆلێژی هەڵەبجەی شەهیدی هاوبەشی کوڕان and two flags, white gate 470-532
+3720 t 915 1500 school two-storey white building 1125-1500 and high hall 1000-1140 with grey-brown roof edge, light grey stepped wall
+3720 b 0 530 school light grey stepped wall round the college front garden with round trees, entrance frame at 0-45
+3724 b 1025 1500 school one-storey sand building with blue door, name board 1040-1085, two flags on roof, sand wall
+3728 b 862 985 depot long low block building with red doors
+3729 b 712 892 depot long low block building with red doors
+3739 t 130 700 mosque white mosque hall with arched windows behind plane trees, white round metal roof over the entrance with green name sign at 588-630, dark cut-out iron gate 572-622, white wall
+3739 t 1035 1500 mosque second white part of the mosque with grey roof edge, wall with cut corners and grey top, grey gate house 1310-1500 with dark cut-out door and name board of Haji Muhammad mosque
+3739 b 0 310 mosque white one-storey mosque part with grey roof edge, small white minaret with ball top at 0-28, white wall with cut corners and grey top 25-600
+3739 b 298 600 kiosk white steel tank lying on the roof and generator under a sheet roof inside the mosque wall
+3740 t 0 640 mosque white mosque hall with tall arched windows, grey trim, plane trees before it, low white wall
+3740 b 850 1165 mosque white mosque with grey roof edge, round metal roof over entrance, two slim white minarets at 943-957 and 991-1004, grey gate house 910-945
+3740 b 1170 1500 mosque corner of the white mosque hall with arched windows, white wall
+3741 b 1010 1305 mosque white mosque hall with round corner and grey trim, eleven tall arched windows in groups of three, white wall
+3742 b 890 965 mosque white mosque hall with arched windows

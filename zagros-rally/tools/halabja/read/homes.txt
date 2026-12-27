@@ -20056,3 +20056,4178 @@
 3000 b 620 670 pn 1n - - -
 3000 b 820 865 br 0r - - 2
 3000 b 1145 1440 Sg 0g - - -
+3001 t 0 155 bg - bg - t
+3001 t 220 600 bg - bg - t
+3001 t 750 1240 bg 1g bg - -
+3001 t 1265 1500 pg 1g pg - t
+3001 b 0 315 pg 1g pg 0y -
+3001 b 410 540 pg 1g bg - -
+3001 b 770 1040 bg - bg - t
+3002 t 0 300 pg 1g pg - tv
+3002 t 300 560 x garden
+3002 t 650 1500 x garden
+3002 b 0 600 x garden
+3002 b 595 675 cw 2k cw 0k -
+3002 b 700 790 pg 1g bg 2b -
+3002 b 790 1440 pg 1g pg - tsv
+3003 t 165 600 bg 1g bg - t
+3003 t 900 1500 sp 1p sp 0y tQ
+3003 b 60 515 pg 1g bg 0n -
+3003 b 930 1500 bg - bg - t
+3004 t 60 460 pg 1g bg - s
+3004 t 1000 1500 cw 1w cw 2g th
+3004 b 185 500 pg 1g pc 0y tv
+3004 b 800 1140 pg 7g - - 2tR
+3005 t 0 640 x garden
+3005 t 800 970 pg 1g bg - -
+3005 t 815 1475 bg - bg - t
+3005 b 0 445 cw 2k cw 0k s
+3005 b 880 1040 cw 1k cw 0k t
+3005 b 990 1500 x garden
+3006 t 0 700 pg 7g pg - t
+3006 t 1060 1500 py 7n - - -
+3006 b 0 670 py 7n - - -
+3006 b 1290 1500 pg 1g pg 0n Q
+3006 b 815 970 pg 1g bg - 2t
+3007 t 0 245 cw 1w cw 2l -
+3007 t 245 610 x garden
+3007 t 840 1090 pg 1g bg - 2
+3007 b 180 300 pg - bg 1c t
+3007 b 465 700 pg 1g bg - 2t
+3007 b 870 1180 cw 1r cc 2c tsR
+3007 b 1180 1500 cw 1w cw - thv
+3008 t 0 410 pc 1g bg - t
+3008 t 455 640 cw 1k - 0k -
+3008 t 650 840 pg 1g pg 0r -
+3008 t 840 1050 py 1r pc 0n t
+3008 t 1030 1280 pg 1g pc 0n t
+3008 t 1285 1500 bg - bg - -
+3008 b 0 160 pn 1n bg - t
+3008 b 510 1085 pc 1c pc 0n v
+3008 b 1110 1210 pg 1g - - 2
+3008 b 1210 1370 pc 4c - - 2R
+3009 t 70 500 pg 1g bg 0r t
+3009 t 940 1500 pn 7g pg 0g t
+3009 b 0 100 pn 1n pn - -
+3009 b 960 1500 bg - bg 1w t
+3010 t 270 480 pc - pc - t
+3010 t 780 1060 pg 1g bg - -
+3010 b 0 390 br 1n bg 2r t
+3010 b 800 1150 pg 4g bg 0g st
+3011 t 330 610 bg 1g bg - 2
+3011 t 605 745 cw 4w - - 2R
+3011 b 945 1235 pc 3n - 2w 2R
+3011 b 855 945 bg - bg - t
+3012 t 140 440 bg 1g - - 2s
+3012 t 525 755 cw 4w - - 2R
+3012 b 910 1100 pc 3n - - 2R
+3012 t 0 140 bg - bg - -
+3013 t 0 600 bg 0g bg 0w t
+3013 t 860 1055 bg 1g bg - -
+3013 t 930 1420 x grass
+3013 b 0 670 bg 0g bg - -
+3013 b 870 1220 bg 1g bg - -
+3013 b 1330 1500 bg 1g - - -
+3013 b 930 1330 x grass
+3014 t 90 600 pg 1g pg 0c tD
+3014 t 875 1050 bg 1g bg - s
+3014 t 1130 1270 bg 1g - - 2
+3014 t 950 1500 x grass
+3014 b 0 610 bg 1g - - u
+3014 b 1080 1250 bg 1g - - u
+3014 b 930 1500 x soil
+3015 t 420 735 bg 1g bg - -
+3015 t 865 1200 bg 1g bg - s
+3015 t 1200 1440 bg 1g - - -
+3015 t 200 760 x grass
+3015 b 25 255 bg 1g - - 2
+3015 b 510 720 bg 1g bg - u
+3015 b 960 1500 bg - bg 0r t
+3015 b 250 800 x grass
+3016 t 0 555 bg 1g bg - -
+3016 t 610 790 bg 1g bg - t
+3016 b 885 980 bg 1g - - u
+3016 b 975 1500 bg 1g bg - u
+3017 t 470 750 bg 1g bg - tu
+3017 t 0 270 pg 1g bg - t
+3017 t 280 650 x grass
+3017 b 910 1500 bg 1g bg - u
+3018 t 260 485 pc 3n - 2w 2R
+3018 t 0 250 bg - pg - t
+3018 b 905 1300 bg 1g bg - u
+3018 b 1300 1500 - - pg 3w t
+3019 t 0 570 bg 1g bg 2r -
+3019 t 890 1145 bg 1g bg - s
+3019 t 890 1500 x grass
+3019 b 0 220 pg 1g - - 2
+3019 b 220 670 pg 1g pg 0w t
+3019 b 870 970 pc 1g pc - t
+3019 b 970 1500 bg 1g bg 3t t
+3020 t 0 270 bg 1g bg - -
+3020 t 385 685 bg 1g bg - u
+3020 t 890 1500 x grass
+3020 b 850 1070 pg 1g bg - t
+3020 b 1085 1260 pg 1g bg 1w 2
+3020 b 350 780 x grass
+3021 t 0 320 pg 1g - - 2
+3021 t 135 700 bg 0g bg - t
+3021 t 850 1500 x grass
+3021 b 910 1150 pc 1o bg - 2t
+3021 b 1360 1500 pg 1g bg - 2s
+3021 b 0 780 x grass
+3022 t 0 110 bg - bg - -
+3022 t 120 650 pn 7g pn 0c tsh
+3022 t 540 740 pn 1g pn - -
+3022 t 1040 1500 pg 7g pg 3r tvhs
+3022 b 0 610 pg 7g pg 3o tvh
+3022 b 690 795 bg 1g bg - u
+3022 b 965 1070 bg 1g - - -
+3022 b 1220 1500 bg 1g bg 3g v
+3023 t 0 520 cw 1w pw 3u tQs2
+3023 t 960 1500 po 1o po 0r t
+3023 b 0 540 po 7o po 0n tDs
+3023 b 545 730 pg - pg 0w tv
+3023 b 865 1160 pg 7g bg - -
+3024 t 0 265 bg - bg - t
+3024 t 275 480 cw 1w pw 3u tQ
+3024 t 370 625 pg 1g - - 2
+3024 t 575 835 bg 0g bg - t
+3024 t 920 1500 x grass
+3024 b 1125 1500 pc 1o bg - 2t
+3024 b 870 1130 x grass
+3024 b 0 700 x grass
+3025 t 695 860 pc 1g pc - -
+3025 t 935 1130 po 7r pc 0n ts
+3025 t 1190 1460 bg 1g bg - s
+3025 t 0 690 x grass
+3025 b 300 700 pg 7g pg 0r tv
+3025 b 845 1000 bg 1g bg - -
+3025 b 1030 1200 pc 1g bg - -
+3025 b 915 1420 x grass
+3026 t 490 785 pc 1g pc - -
+3026 t 1075 1320 bg 0g bg 0e -
+3026 t 1320 1500 pw - pw - t
+3026 b 0 280 pw - pw 0k t
+3026 b 220 460 cc 7r pc 1n t
+3026 t 0 490 x grass
+3027 t 10 470 bg 1g bg - s
+3027 t 660 850 - - pg 1w t
+3027 t 1090 1500 pg 7g bg - t
+3027 b 0 390 pg 7g bg - t
+3027 b 715 840 pg 1g pg 0w tQ
+3027 b 820 1500 x garden
+3028 t 300 745 pc 1o bg - t
+3028 t 0 300 x grass
+3028 t 1000 1500 x garden
+3028 b 865 1210 pg 7g pg 0w tvs
+3028 b 1230 1500 pg 1g - - -
+3028 b 0 630 x grass
+3029 t 0 530 x garden
+3029 t 525 610 bg - bg 1n -
+3029 t 880 1360 x grass
+3029 b 90 570 bg - bg - -
+3029 b 770 1500 x garden
+3030 t 0 525 bg - bg - v
+3030 t 890 1205 bg 1g bg - t
+3030 t 1000 1500 x soil
+3030 b 20 630 bg 1g bg 0w tQ
+3030 b 930 1500 bg - bg 0s t
+3031 t 0 750 bg - bg 1w t
+3031 t 905 1500 x garden
+3031 b 145 780 bg 1g bg 2o t
+3031 b 880 1500 bg - bg - t
+3032 t 0 530 bg - bg 1w t
+3032 t 430 700 cc 3r bg - -
+3032 t 1000 1165 cc 1r pc 0n v
+3032 t 1165 1500 pg 1g pg - tv
+3032 b 40 565 cy 3b pg 0b sPh
+3032 b 570 830 cw 1w pg - -
+3032 b 940 1500 bg - bg - t
+3033 t 0 695 bg - bg - t
+3033 t 850 960 cy 3b - - -
+3033 t 955 1240 pg 1g - - 2
+3033 t 1340 1500 pg 1g bg - s
+3033 b 0 440 pg 3g pg 0r Pv
+3033 b 380 655 cc 3r bg 0w Pt
+3033 b 905 1070 cc 3r cc - t
+3033 b 1070 1500 bg - bg 2s tD
+3034 t 125 625 cc 3r cc 0w PtD
+3034 t 890 1180 cw 1w cw - P
+3034 t 1180 1500 x grass
+3034 b 870 1145 cc 3o cc 0o t
+3034 b 1140 1500 cc 3o bg - t
+3035 t 0 320 cc 3r cc - t
+3035 t 330 720 cc 3o bg 0o 2t
+3035 t 930 1070 cw 1w cw - P
+3035 b 965 1140 bg - bg - -
+3035 b 1130 1500 cc 3r cc 0w tDP
+3036 t 140 595 bg 1g bg 1r tQ
+3036 t 960 1070 pc 1w bg - 2
+3036 t 800 1120 x grass
+3036 t 1115 1500 pg 7g pg - Pu
+3036 b 0 435 pg 7g pg 0w svt
+3036 b 435 570 pg 1g pg 0w t
+3036 b 1115 1255 pg 1g - - t
+3036 b 850 1155 x garden
+3037 t 0 470 bg 1g bg - -
+3037 t 0 720 x grass
+3037 t 910 1500 bg - bg - tv
+3037 t 1400 1495 cc 1r - - 2
+3037 b 0 590 bg - bg - t
+3037 b 600 1180 x garden
+3038 t 0 445 bg - bg 0o t
+3038 t 445 725 x garden
+3038 t 410 780 bg 1g bg - -
+3038 t 925 1500 bg - bg - t
+3038 b 0 800 bg - bg - t
+3038 b 900 1500 bg - bg 1w t
+3039 t 0 675 bg - bg 0n t
+3039 t 1130 1325 cw 1o bg - 2
+3039 t 1030 1130 cc 1o - - 2
+3039 t 840 1500 bg - bg - t
+3039 b 0 705 bg - bg - t
+3039 b 10 135 cy 1r - - 2
+3039 b 1000 1500 bg - bg 0n t
+3040 t 310 860 bg - bg - tv
+3040 t 510 575 cc 1r - - 2
+3040 t 1220 1500 bg 1g bg - -
+3040 t 900 1210 x grass
+3040 b 0 185 pg 1g bg - t
+3040 b 1000 1080 pg 1g bg - 2
+3040 b 1020 1195 bg 1g - - u
+3040 b 1160 1420 pg 1g bg - t
+3041 t 180 545 bg 1g bg - -
+3041 t 0 700 x grass
+3041 b 780 1075 pg 1g bg - 2t
+3041 b 1120 1455 bg 1g bg - u
+3041 b 0 760 x grass
+3042 t 30 715 cc 1c bg - 2
+3042 t 750 890 cn 3w cn 0n -
+3042 t 890 1010 pg 1g pg 0b -
+3042 t 930 1500 bg - bg - t
+3042 b 65 280 pg 1g pg - t
+3042 b 420 600 bg 1y bg - s
+3042 b 605 825 pg 7g pg - t
+3042 b 920 1080 pg 4g pg - t
+3042 b 1010 1500 bg - bg 0b t
+3042 b 0 600 x grass
+3043 t 0 145 bg - bg - -
+3043 t 120 490 pg 3g pg 0w tvQ
+3043 t 490 780 pg 1g bg - 2t
+3043 t 860 1500 bg - bg - t
+3043 b 0 780 bg - bg - t
+3043 b 455 545 pc 1g - - 2
+3043 b 905 1130 pg 1g bg 0w t
+3043 b 1130 1500 bg 1g bg 1r tD
+3044 t 0 465 pg 1g pg - s
+3044 t 465 765 cc 1c bg - 2t
+3044 t 850 1165 bg - bg - t
+3044 t 1080 1500 pg 1g pg - s
+3044 b 0 690 pg 1g pg - sP
+3044 b 860 975 bg 1g - - 2u
+3044 b 990 1500 pg 1g pg - sP
+3045 t 0 500 bg 1g bg - t
+3045 t 500 785 pg 1g pg - -
+3045 t 915 1500 pg 1g bg - -
+3045 t 30 745 x garden
+3045 b 0 465 bg - bg - -
+3045 b 465 915 bg 1g bg 0w t
+3045 b 920 1000 bg 1g - - 2u
+3045 b 920 1320 x grass
+3046 t 0 700 bg 0g bg 1w t
+3046 t 815 935 bg - bg - t
+3046 t 1110 1300 bg 1g bg - s
+3046 t 860 1500 x grass
+3046 b 0 780 x grass
+3046 b 870 1220 pg 1g bg 0r t
+3046 b 1220 1500 bg 1g bg - -
+3047 t 0 675 pg 1g bg 1r tRs
+3047 t 870 1025 bg 1g - - -
+3047 t 1085 1155 pg 1g - - -
+3047 t 1155 1480 bg 1g bg - -
+3047 t 840 1500 x grass
+3047 b 0 740 x grass
+3047 b 340 795 bg 1g bg - t
+3047 b 905 1500 bg 1g bg - t
+3048 t 165 745 bg 1g - - 2u
+3048 t 1125 1230 pg 1g bg - 2
+3048 t 750 1300 x grass
+3048 b 0 580 pg 1g bg 0g t
+3048 b 780 1190 bg 1g bg - -
+3048 b 1250 1435 bg 1g - - u
+3048 b 850 1500 x grass
+3049 t 0 470 pg 4g pg 0c tP
+3049 t 465 770 bg - bg - t
+3049 t 1030 1500 bg - bg 0n t
+3049 b 0 490 pg 4g pg 0c tP
+3049 b 490 770 bg - bg - t
+3049 b 970 1140 cc 3c bg - -
+3049 b 1155 1500 pg 4g pg 0w ht
+3050 t 95 600 bg - bg 0n t
+3050 t 500 700 pg 4g pg 0w t
+3050 t 1030 1420 bg - bg 1w t
+3050 b 180 435 pg 1g pg - s
+3050 b 370 645 cc 1n cc 1r Pt
+3050 b 820 1045 bg - bg 0w t
+3050 b 1045 1500 cc 3c pg 0c tR
+3051 t 30 155 sg 1n pc - t
+3051 t 155 590 cw 1w cw 0k ts
+3051 t 590 1110 sw 7w pn 0w tQs
+3051 t 1145 1330 x store
+3051 b 0 180 bg 1g bg - t
+3051 b 310 530 pc 1g - - -
+3051 b 555 1000 pg 1g - - 2
+3051 b 1000 1255 pg 1g pg - t
+3051 b 0 550 x grass
+3052 t 100 1300 x grass
+3052 t 0 85 cy 4y pn - 2t
+3052 t 130 310 bg 1g bg - 2
+3052 t 340 460 cw 1w cw - 2
+3052 t 455 550 pc 1w pw - 2
+3052 t 825 905 pc 1g bg - -
+3052 t 940 1040 pc 1g bg - 2t
+3052 t 1145 1280 pg 1g - - -
+3052 b 50 985 pg 7g pg - t
+3052 b 985 1260 pg 1g pg - 2
+3052 b 1270 1415 pn 1g pn - -
+3052 b 1410 1500 cy 4y pn - 2t
+3053 t 45 1170 x garden
+3053 t 1190 1300 pc 1g - - 2
+3053 t 1100 1190 cw 1w - - 2
+3053 b 100 1280 pn 7g pn - ts
+3053 b 1285 1420 bg 1g - - 2u
+3054 t 130 230 bg 1g bg - -
+3054 t 230 500 bg 1g - - u
+3054 t 430 800 pg 7g bg 2k sP
+3054 t 800 1085 pn 1n - - 2tu
+3054 t 1110 1450 x garden
+3054 b 195 590 cy 7y cy 0y tsh
+3054 b 590 1035 pn 7n pn 0k 2sP
+3054 b 1020 1210 cr 7r cw 1r tQ
+3054 b 1210 1360 - - pw - tv
+3055 t 1010 1055 cr 1w - - 3
+3055 t 0 540 x grass
+3055 b 170 340 pc 1c bg - t
+3055 b 340 555 sc 7n bg 0t t
+3055 b 140 400 x grass
+3056 t 695 890 bg - bg - t
+3056 t 1055 1165 pc 1c - - t
+3057 t 150 475 cw 0w - - t
+3057 t 880 1045 pg 1g bg 1r 2t
+3057 t 1035 1450 bg - bg 1r t
+3057 t 520 700 bg - bg - t
+3057 b 0 410 pc 1c pc 0n t
+3057 b 410 600 bg - pc 1r t
+3057 b 780 1500 x garden
+3058 b 1100 1500 x grass
+3059 t 0 640 x grass
+3059 t 880 1115 pg 1g bg - t
+3059 t 860 890 - - pg 1r t
+3059 t 1045 1285 bg - bg - -
+3059 t 1180 1430 x store
+3059 t 1235 1305 cw 1w cw - 2
+3059 t 1305 1395 pc 1c pc - 2
+3059 b 820 1500 x grass
+3060 t 120 580 x grass
+3060 b 270 470 pc 1c bg - t
+3061 b 150 530 x grass
+3062 t 0 585 pg 7g pg 2k h
+3062 t 260 400 pc 1n - - 3
+3062 t 900 1500 x park
+3062 b 90 380 bg 1g bg - -
+3062 b 245 600 pg 1g bg 2g t
+3062 b 580 800 pc 1n pg - t
+3062 b 900 1005 pn 1o pw - 2t
+3062 b 1005 1400 cw 1w pw 0k 2t
+3062 b 1320 1500 pg 7g pg - t
+3063 b 470 640 bg 1g bg - 2
+3063 b 0 760 x park
+3063 b 625 735 pg 1g - - t
+3064 t 980 1420 x store
+3064 b 350 700 bg 1g bg - t
+3065 t 0 845 cy 1e - 0g -
+3065 t 1100 1500 pw 1w pw - 2t
+3065 t 845 930 pc 1c pc - -
+3065 b 155 815 cn 1n - 0r 3
+3065 b 945 1330 pc 1c pc - 2
+3065 b 1235 1500 cy 1e cy 0c h
+3066 t 60 1415 x garden
+3066 b 160 1205 bg 1g - - u
+3066 b 0 240 x grass
+3067 t 900 1500 x grass
+3067 b 0 390 x grass
+3068 t 50 1420 x garden
+3068 b 40 290 bg 1g - - -
+3068 b 295 585 bg 1g - - -
+3068 b 770 1330 bg 1g - - 2u
+3068 b 1215 1435 bg 1g - - u
+3068 b 40 560 x grass
+3069 t 85 855 pc 1c bg - t
+3069 b 465 1350 x store
+3070 t 150 860 cn 1c - - t
+3070 t 1075 1350 bg - bg - t
+3070 b 370 1175 pg 1g pg - su
+3070 b 75 370 x store
+3071 t 65 770 bg 1g - - u
+3071 t 780 1500 x grass
+3072 t 0 80 cw 1w - - 2
+3072 t 90 820 x grass
+3072 b 540 760 cw 1w pw 0n -
+3072 b 1220 1345 bg 1g - - u
+3072 b 1355 1500 pg 1g - - -
+3073 t 390 515 cw 1w - - 2
+3073 b 75 260 pr 1d pg 0r -
+3073 b 310 1240 cc 1s - 0g 2R
+3074 t 790 1000 cc 1s - - 2
+3074 t 910 1210 pg 1g pg - tu
+3074 t 0 700 x grass
+3074 b 170 340 pg 1g - - 2
+3074 b 330 660 cw 1w cw 0k t
+3074 b 660 1015 pn 7g pg 0r t
+3074 b 960 1200 cw 1w cw - t
+3074 b 1150 1295 cw 1w - - 2
+3075 t 320 920 pd 1g pd 0n tv
+3075 t 855 1120 bg 1g - - u
+3075 t 750 1390 x grass
+3075 t 1115 1300 cw 1w - - -
+3075 b 90 400 bg 1g bg - 2ts
+3075 b 535 940 pg 1g pg 0n t
+3075 b 1015 1200 cw 1w bg - t
+3076 t 120 1405 pn 1n bg - t
+3076 t 60 130 bg 1g - - 2u
+3076 t 1290 1470 pw 1w pw - 2
+3076 b 460 1160 cw 1w cw 0y hsv
+3076 b 1150 1350 cc 1c cw - t
+3076 b 75 200 pn 1n bg - t
+3077 b 60 190 pc 1c - - t
+3077 b 380 500 pw 1w pw - tv
+3077 b 480 965 pg 2g pn 0r P2s
+3077 b 945 1255 pn 1n pn - -
+3078 t 40 300 cw 1w - 1d 2
+3078 t 255 390 cw 1w cw 0k 2t
+3078 t 385 550 cw 1w cw - t
+3078 t 1000 1370 sw 3w cw 3u Rt
+3078 t 1370 1500 sd 1d sd - 3
+3078 b 0 215 su 1u su 0g 2P
+3078 b 635 690 pc 1c - - t
+3078 t 805 950 pg 1g pg - 2
+3078 b 740 1500 x grass
+3079 t 155 455 bg 1g - - u
+3079 t 955 1300 pg 4g pg 0w t
+3079 t 825 985 bg 1g bg - 2
+3079 b 45 270 bg 1g bg 0w -
+3079 b 270 590 cw 1w cw 0w 2
+3079 b 980 1115 cw 1w cw 1d 2R
+3079 b 1100 1330 cw 7w cw 0k 2t
+3079 b 1240 1500 cw 1w cw 0w t
+3079 b 60 540 x grass
+3080 t 50 180 bg 1g bg - 2t
+3080 t 165 370 pg 4g pg 0k t
+3080 t 345 1190 pg 7g pn 0w tv
+3080 t 1260 1455 cw 1w cw 1d 2
+3080 b 170 870 pg 4g pn - t2
+3080 b 865 1370 pg 4g pn 0w t
+3080 b 1390 1460 pg 1g - - 2
+3081 t 220 610 cn 1n cn 0w tP
+3081 t 870 1040 pg 1g pg - 2
+3081 t 940 1140 cc 7c pw 0w ts
+3081 t 1140 1475 pg 1g pw 2w 2hR
+3081 b 150 505 cw 1w bg 2g 2
+3081 b 510 650 pw 1w bg - -
+3081 b 650 745 cw 1w - - 3
+3081 b 0 300 x grass
+3082 t 460 610 x store
+3082 t 980 1500 x grass
+3082 b 0 420 x grass
+3082 b 530 715 bg 1g - - -
+3083 t 890 1500 x grass
+3083 b 0 600 x grass
+3084 t 1020 1500 x grass
+3084 b 0 760 x grass
+3084 b 1240 1340 bg 1g - - u
+3085 t 1165 1370 pc 1c bw - t
+3085 b 0 490 x grass
+3091 b 165 525 pg 1g - - t
+3098 t 1025 1360 x garden
+3098 b 205 460 bg 1g bg - t
+3098 b 550 750 bg 1c bg - 2
+3099 t 275 440 pc 1c bg - 2
+3099 t 1080 1400 x grass
+3100 b 490 740 cc 1c cc - 2
+3101 b 270 860 pc 1c pc 0r 2t
+3101 b 860 1500 bg 1g sn 0n -
+3102 t 80 410 pg 1g - - 2a
+3102 t 405 1190 bg 2g pn 0b sP
+3102 t 990 1280 bg 1g bg 0b P
+3102 t 1280 1410 co 1o bg - 2t
+3102 b 200 1250 x park
+3102 b 1265 1460 cc 1s bg - t
+3103 t 50 215 cs 1s bg - 2t
+3103 t 390 670 cy 1y - - 3
+3103 t 170 1270 pc 1c bc 5r tvs
+3103 b 245 955 cy 4r cn - t
+3103 b 900 1100 cy 4r cn 0t -
+3103 b 950 1390 yo 1o yo - stv
+3104 t 1080 1310 pc 7c pc 0r 2t
+3104 t 1310 1420 cc 1c pc - 2t
+3104 b 85 175 pg 1g - - 2t
+3104 b 305 380 cy 1o - - 2
+3104 b 480 590 pr 1r - - 2
+3104 b 150 590 x grass
+3105 t 265 470 bg 1g bg - tv
+3105 t 475 780 cw 1w cw 6w t
+3105 t 755 1200 cw 1w cw 6w t
+3105 t 1120 1440 pg 1g pw 0r t
+3105 b 230 440 bg 1g pg - 2
+3105 b 315 560 pg 1g pg - t
+3105 b 555 1165 bg 1g cr 0n 2v
+3105 b 1160 1500 pg 1g cr - t
+3106 t 95 465 cw 1n cw - ts
+3106 t 455 1305 pc 1c - 0b 2D
+3106 t 1280 1415 pc 1c - - 2v
+3106 b 190 910 pc 1c - 0r 2tD
+3106 b 900 1400 bc 0b bc 0w t
+3107 t 45 325 bg 1g - 0r 2
+3107 t 125 680 pw 2c - - -
+3107 t 680 1290 bc 0b bc 0r t
+3107 t 1140 1390 pc 1c pc 0r 2st
+3107 b 195 725 pn 3n pn - Ps
+3107 b 725 1000 bc 0b bc 0y -
+3107 b 890 1230 pg 1g - - 2
+3107 b 1000 1365 pn 1n pn - -
+3108 t 295 510 co 7w cy 0w tP
+3108 t 510 935 - - cs 0w tv
+3108 t 885 1185 bg 1g bg - -
+3108 t 1210 1500 pc 1c bg - -
+3108 b 310 490 pg 1g bg - 2t
+3108 b 480 1215 cw 1w cw 0b 2t
+3108 b 1215 1410 pc 1c bg - tR
+3109 t 295 720 pg 1g - 0r 2t
+3109 t 715 805 cw 1w cw - 2
+3109 t 925 1385 bc 0c bc 0w t
+3109 t 1140 1490 pg 1g - 0w 2
+3109 b 195 400 pg 1g pg - 2tv
+3109 b 390 910 pg 4g pg 0b t
+3109 b 1010 1080 cw 1w cw - -
+3109 b 1060 1430 bc 0c bc - tv
+3110 t 0 140 cc 1s pc - -
+3110 t 270 1070 cw 1r - - z
+3110 t 1050 1500 - - pg 0w t
+3110 b 160 410 pc 1c bc - t
+3110 b 280 540 pw 2w bg - -
+3110 b 535 1360 pg 1g - 0r 2tv
+3110 b 1400 1500 cc 1s bg - -
+3111 t 240 480 cs 1s cw 4r t
+3111 t 475 1150 pg 4g pg 0r P
+3111 t 1100 1500 pw 1w bg - t
+3111 b 215 320 pg 1c bg - 2
+3111 b 320 610 bg 1g - - -
+3111 b 250 850 x grass
+3111 b 1050 1450 bg 1g bg - 2s
+3112 t 95 240 pg 1g bg - t
+3112 t 230 1170 cs - cs 1y tQv
+3112 t 1225 1335 cr 1w cw - 2
+3112 t 1180 1420 x grass
+3112 t 1405 1480 bg 1g - - 2
+3112 b 120 360 bg 1g - - u
+3112 b 490 980 bg 1g bg - 2u
+3112 b 340 1270 bg 1g bg - 2u
+3113 t 45 190 pg 1g pg 1w -
+3113 t 200 940 pg 1g pn - t
+3113 t 915 1410 pc 7n pn 0w tv
+3113 b 40 260 bc 1c bc - -
+3113 b 260 485 bc 1c bc - 2u
+3113 b 585 860 bc 1c - - u
+3113 b 30 1200 x grass
+3113 b 965 1040 pc 1c pc - -
+3113 b 1165 1360 pg 1g pg - 2s
+3113 b 1355 1500 cw 1r cw - 2
+3114 t 150 360 pg 1w - - t
+3114 t 350 1140 cs 1s cs - 2s
+3114 t 1235 1405 - - bc - t
+3114 t 1405 1500 cw 1w cw 0w 2v
+3114 b 0 145 cw 1w cw 0w 2s
+3114 b 170 760 - - bn 0w tQ
+3114 b 495 640 co 3o - - -
+3114 b 750 1360 cw 1w pn 1y tv
+3100 b 0 700 x store
+3115 t 115 295 pc 1c - - 2
+3115 t 280 860 cc 1n cc 0r tv
+3115 t 840 1310 pn 1n bn 0w tu
+3115 b 130 330 pg 1g bg - 2ts
+3115 b 230 750 bg 1g bn - u
+3115 b 1010 1420 bn 1n bn 0r t
+3116 t 0 320 - - pg - t
+3116 t 240 960 pg 7g pg 0n sQ
+3116 t 945 1430 bg 1g bg 0k ht
+3116 b 80 350 pc 1c pc - v
+3116 b 350 960 pc 1c cc 1c t
+3116 b 870 1210 pc 1c cc 1w 2tP
+3116 b 1210 1320 pc 1c pc - -
+3117 t 100 370 bg 1g pw 0w 2t
+3117 t 180 400 pc 4c cc 0r t
+3117 t 385 1035 cw 3n pc 2r 2t
+3117 t 925 1235 cs 1s bc - 2v
+3117 b 0 390 co 1o cw 0w 2t
+3117 b 380 1220 pn 1n pc 0r -
+3117 b 1215 1310 pn 1n - - -
+3118 t 110 290 bg 1g pg - -
+3118 t 280 1095 pn 1n pn - t
+3118 t 1100 1350 bn 1n bn - t
+3118 b 350 755 bg 1g - - -
+3118 b 30 1400 x grass
+3118 b 100 350 cw 1w cw - -
+3118 b 1010 1390 pg 1g pg - s
+3119 t 75 370 cw 1d cw 2w P
+3119 t 530 915 x garden
+3119 t 820 1160 pn 1n pn - 2t
+3119 b 60 340 pc 1c bc - t
+3119 b 275 1055 cw 1d cw 0k sa
+3119 b 1010 1310 cs 1s cs 0w v
+3120 t 200 330 cw 1w cw - 2t
+3120 t 315 755 cy 1w cy 6w 2R
+3120 t 745 1010 cs 4s cs - u
+3120 t 990 1250 cc 1c cc 0w 2s
+3120 t 1240 1390 pc 1c cc 0n t
+3120 b 105 530 yo 1o yo 0c 2tR
+3120 b 530 645 pc 1c pc - t
+3120 b 835 1385 cs 1s cs 0o 2t
+3121 t 130 375 pg 1g cs 4w P
+3121 t 365 740 cy 1n cy 0w tv
+3121 t 735 1030 cy 1n cy 4w v
+3121 t 1030 1370 - - bc - t
+3121 t 1320 1450 pc 1c - - 2
+3121 b 140 500 pw 2w bc 4y -
+3121 b 370 665 pc 1c bc 0w t
+3121 b 660 890 pc 1c - - -
+3121 b 490 1205 x grass
+3121 b 995 1260 pg 1g - - 2
+3122 t 155 285 pg 7g pg - 2t
+3122 t 270 605 pc 7c pc 5y 2st
+3122 t 600 1260 pc 1c pc 4n t
+3122 b 215 470 pc 1c bc 0w tP
+3122 b 460 1210 sg 1g sg 2o -
+3122 b 1210 1410 pc 1c bc - -
+3123 t 55 510 cs 2s cs 0r 2tsa
+3123 t 775 1230 cp 3w cw - t
+3123 t 1230 1360 cy 1r cw - t
+3123 b 90 210 cs 1s cs 0s t
+3123 b 870 980 pc 1c bg - -
+3123 b 1040 1370 cs 1p cs - 2s
+3123 b 870 1400 x grass
+3124 t 0 150 cw 1b cw - -
+3124 t 530 755 cs 1s - - -
+3124 t 870 1340 pc 1c pc - v2
+3124 b 210 660 pc 1c pc 0r 2sPt
+3124 b 650 1200 - - cw 3y t
+3125 t 370 530 pg 1g bg - -
+3125 t 780 1310 pc 1c pc 1r t
+3125 b 330 720 pg 1g bg - -
+3125 b 895 1105 pg 1g - - 2
+3126 t 180 380 pc 1c cs 4w v
+3126 t 425 1090 cs 1s cs - tv
+3126 b 100 480 pc 1c cw 0r Pt
+3126 b 915 1285 cs 1s bc 0r 2t
+3127 t 235 610 bg 1g bg - 2
+3127 t 340 1190 bn 0g bn 0c -
+3127 t 915 1200 cr 1g pg - 2s
+3127 t 1195 1470 pg 1g pg 0w t
+3127 b 370 1180 pg 0g - - -
+3127 b 1180 1500 pg 1g pg 0n t
+3128 t 820 985 cw 1w - - 2t
+3128 t 980 1500 x garden
+3128 b 280 850 pc 0c bc 0o t
+3128 b 840 1260 cs 1w bc 0o 2t
+3128 b 1080 1430 pc 1c cw 0w Pt
+3129 t 0 200 pc 1c pc 1c t
+3129 t 305 1310 cr 3r cr 4c t
+3129 t 880 1265 pg 1g - - 2
+3129 t 1310 1390 co 0o - 0w -
+3129 b 100 420 cr 1n - 0w h
+3129 b 270 650 pw 1w - - 2
+3129 b 440 820 x store
+3129 b 1200 1390 pc 1c pc 4c t
+3130 t 0 500 sw 1w sw - 2t
+3130 t 600 960 cw 1w cw 1b t
+3130 b 730 1090 pn 1n bg - 2R
+3130 b 455 1040 x store
+3130 b 0 200 - - cw 0b t
+3130 b 1330 1440 - - bg 0r t
+3131 t 25 310 cr 1c cr - 2
+3131 t 115 410 pc 1c - - -
+3131 t 280 1060 x garden
+3131 t 905 1370 cw 1c cw 0r -
+3131 b 150 900 pc 1c - 1w h
+3131 b 830 1180 pc 1c pc 0w -
+3131 b 1100 1300 pc 1c - - -
+3132 t 110 510 - - bc - t
+3132 t 480 1130 cs 1s cs 0y -
+3132 t 890 1410 co 1o co 0o 2v
+3132 b 115 525 cy 1c bc 0w 2tP
+3132 b 530 810 bc 1c bc - t
+3132 b 770 1110 cs 1s cy 0c tv
+3132 b 930 1230 cw 3w cy 0w 2
+3133 t 60 260 pg 1g pg 0r 2t
+3133 t 310 605 sn 1n sn 0w t
+3133 t 600 1035 cn 1n cn 0b ts
+3133 t 1025 1255 pn 1n pn 4p P
+3133 t 1215 1350 cy 1y - - 3
+3133 b 455 1050 bc 1c bc - t
+3133 b 1015 1370 cw 1g bc 0w t
+3134 t 15 130 pg 1g pg - 2
+3134 t 120 675 co 1w co 3w 2sPR
+3134 t 580 1210 cw 1d cw 0d s
+3134 t 1130 1360 - - bc - t
+3134 t 1325 1440 cr 1r - - 2
+3134 t 1435 1500 pn 1n pn 0r 3
+3134 b 130 345 pc 1c pc - 2t
+3134 b 70 1200 x grass
+3135 t 700 1400 x grass
+3135 t 1180 1255 cc 1c - - 2
+3135 b 120 330 cc 1s cc 1w 2P
+3135 b 230 680 cy 1r cy 2w s
+3135 b 580 1160 bc 1c pn 1t -
+3135 b 940 1310 bn 1n pn - -
+3135 b 50 120 cs 1s - - 2
+3136 t 370 580 pg 1g - - 2
+3136 t 865 1160 cy 1r cy 1n tv
+3136 t 1100 1380 cy 1y cy - 3t
+3136 b 70 190 cw 1n cw - 2t
+3136 b 165 535 cw 1w cw 0w 3tR
+3136 b 760 850 cs 1s - - 2t
+3136 b 850 1070 co 1o co - 2
+3137 t 885 1115 bc 1c - - -
+3137 t 935 1400 cs - bc 0n t
+3137 b 360 530 pc 1c - - 2
+3137 b 515 880 x store
+3137 b 1255 1410 pn 1n pn - 2t
+3138 t 70 240 cc 1w bc - -
+3138 t 240 900 pn 0b pn 1y -
+3138 t 820 1175 pn 1n pn 1w u
+3138 t 1175 1410 bn 0g bn - -
+3138 b 50 310 pg 1g pc 0w s2
+3138 b 290 450 - - pc 2w -
+3138 b 440 1235 pc 1c - 2w 2t
+3138 b 1230 1410 cy 1p cy 0w tz
+3139 t 380 600 pg 1g bg 1c t
+3139 t 555 845 pg 1g pw 3w t
+3139 t 765 975 pg 1g pw 1c 2Q
+3139 t 955 1350 pg 7g pn 2n vt
+3139 t 1355 1495 pg 1g - 0r 2
+3139 b 145 330 cw 1w - - 2
+3140 t 200 415 sw 1w sw 0w 2z
+3140 t 415 1200 co 1o co 1y tv
+3140 t 1110 1490 pg 1g pw 2w t2
+3141 t 235 700 cp 3p cp 0w 2ts
+3141 t 500 960 x store
+3141 t 970 1330 co 3o co 0w t
+3141 t 1190 1350 pg 1g - - 2
+3141 b 360 610 pn 1n pn - 2s
+3141 b 560 960 pg 1g pg 0r -
+3142 t 200 660 cy 1r pn - 2t
+3142 t 550 1050 - - bn 1b t
+3142 t 1035 1500 - - pn 0r t
+3142 b 255 430 cw 1w cw 2w t
+3142 b 430 900 cw 1w cw 0w ta
+3142 b 880 1430 pg 1g bn - 2
+3142 b 1430 1490 bg 1g - - -
+3143 t 270 670 pg 1g bg - v
+3143 t 515 865 pg 1g - - 3
+3143 t 930 1385 pg 1g - 0w 2R
+3143 t 1390 1490 cw 1w pn 0r t
+3143 b 190 340 pg 1g pg 0w -
+3143 b 275 750 cs 1s cs - Ps
+3143 b 760 1145 cw 1w - - 2
+3144 t 210 290 pc 1c - - -
+3144 t 435 790 sg 1d - - tz
+3144 t 1000 1460 cp 3w cp 0w tv
+3144 b 230 330 pn 1n pn - -
+3144 b 545 1010 pg 1g pg 0r tv
+3144 b 1000 1290 pg 1g pg - t
+3144 b 1275 1420 pc 1c pc 1c -
+3145 t 190 560 - - bc 0w t
+3145 t 545 800 pn 4n pn - -
+3145 t 770 1065 pn 1c pn - t2
+3145 t 1035 1310 cs 1s cs 1w tP
+3145 b 245 545 pg 1g pg 0w st
+3145 b 500 1075 bn 0n cs 0w tv
+3145 b 1080 1330 pc 1c pc - t
+3146 t 105 250 cr 1r cs 0r -
+3146 t 105 245 cw 1w - - 2
+3146 t 410 755 cw 7k cw 0k t
+3146 t 850 1300 pc 1c - - -
+3146 t 1275 1370 cs 1s cs - -
+3146 t 830 1430 x grass
+3146 b 20 180 cs 1s - - 2
+3146 b 0 850 x grass
+3146 b 640 900 pc 1c bc - t
+3146 b 920 1390 cw 1k cw - s
+3147 t 80 230 cs 1s pg 0w t
+3147 t 230 730 pc 7c pc 0n tv
+3147 t 730 1085 cs 1w cs 2y s
+3147 t 1085 1330 pc 1c cw - t
+3147 t 1255 1410 bn 1n bn - -
+3147 b 40 200 pg 1g bg - -
+3147 b 200 520 pg 1g - - 2s
+3147 b 20 440 x grass
+3147 b 920 1340 pn 1n pn - 2t
+3148 t 80 340 cy 7y cs 0w Q
+3148 t 325 725 cw 1w cw 0k 2
+3148 t 690 1265 cr 3y cy 3y hv
+3148 t 1090 1310 pc 1c - - 2
+3148 t 1295 1390 cw 1w cw - 2
+3148 b 120 330 cw 1k cw 0k s
+3148 b 320 760 cn 1n cn 2n R
+3148 b 750 1360 pg 7g pg 0r tv
+3148 b 30 145 cs 1s - - 2
+3149 t 55 325 pg 1g pg - u
+3149 t 325 440 bg 1g bg - u
+3149 t 390 535 bg 1g bg - 2u
+3149 t 690 900 cc 1c - - 2t
+3149 t 905 1190 bc 1c - - 2
+3149 t 1185 1365 pc 1c - - 2
+3149 t 610 1380 x grass
+3149 b 105 470 cw 1y pc 0w s
+3149 b 650 845 pg 1g - - 2
+3149 b 910 1240 pn 1n - - 2
+3149 b 1050 1310 pn 1n pn - vs
+3149 b 170 1000 x grass
+3150 t 80 265 cr 1r pn - 2t
+3150 t 225 845 pc 7c pc 1y sQt
+3150 t 790 1225 cr 3r cr 0y P
+3150 t 1160 1400 cy 7y cs 0w 2t
+3150 b 105 490 cw 1c pc 0w s
+3150 b 170 600 x grass
+3150 b 950 1300 bc 1c bc 0w 2st
+3151 t 75 630 pn 1n pn - tv
+3151 t 610 690 pg 1g - - 2
+3151 t 825 1370 cw 7w cw 0w 2sP
+3151 t 1360 1455 co 3o bn - s
+3151 b 50 140 pc 1c - - 2
+3151 b 330 700 pg 1g pg 3w Pt
+3151 b 820 1110 pc 1c - - 3
+3151 b 925 1385 cw 1w cw 3w t
+3152 t 130 700 pg 1g bg 1w Qt
+3152 t 595 950 - - bg 0w t
+3152 t 1090 1390 pg 1g cs - t
+3152 b 110 645 cy 1y - - 2
+3152 b 545 1200 pg 1g - - -
+3152 b 1185 1330 cw 1g cw - 2
+3152 b 1330 1420 cw 1w cw - 2
+3153 t 160 600 pg 1g - 0r 2
+3153 t 470 945 pg 1g - 0w -
+3153 t 965 1070 cw 1w cw - 2s
+3153 t 1010 1420 pn 1n cn 0o -
+3153 b 70 480 cy 3o cy 1w st
+3153 b 45 255 bg 1g - - 2
+3153 b 550 1335 cb 1c - 0r 2
+3154 t 75 200 pg 1g bg - t
+3154 t 200 530 cs 1s cs 0y t
+3154 t 480 610 cw 7w cw - 2
+3154 t 740 1360 pn 1n bn 0c t
+3154 b 105 600 pg 1g pg 0w 2sR
+3154 b 815 1330 cs 1g pc 0w st
+3154 b 1375 1430 cc 1c - - 2
+3155 t 0 420 bg 1g bg - t
+3155 t 410 550 - - bg - t
+3155 t 715 1295 co 1c co - st
+3155 b 45 95 cw 2w cw - -
+3155 b 85 695 pc 1c pc 0y 2P
+3155 b 845 1340 bg 1g bg - 2ts
+3156 t 130 500 pn 1n pn 0r t
+3156 t 480 625 pn 1n pn - 2
+3156 t 745 1240 pn 1n bg - t
+3156 t 1230 1420 pc 1c pn 0r 2tR
+3156 b 215 840 pc 1c pc 0r Pt
+3156 b 1020 1420 yr 7w cc 0r tvs
+3157 t 100 640 sw 1w sw 0k -
+3157 t 890 1385 pc 1c pc 0w 2t
+3157 b 75 230 pc 1c pc - 2s
+3157 b 180 610 pn 1n pn 0r 2
+3157 b 820 1210 pc 1c - - -
+3157 b 850 1320 x grass
+3158 t 190 900 yo 1o pn 0r 2stR
+3158 t 1310 1450 pc 1c pc 0c 2
+3158 b 110 515 pn 1n pn - t
+3158 b 610 1230 cw 1c pn 0y t
+3158 b 1080 1310 pg 1g pn 0y 2t
+3158 b 1370 1465 cw 1w cw - 2
+3159 t 385 635 co 1o - - 2
+3159 t 785 1210 bn 0n bn - t
+3159 t 1200 1290 pg 1g - 0r 2
+3160 t 515 625 pg 1g - - 2
+3160 t 745 1160 pg 1g bn - tv
+3161 t 300 500 pc 1c bc 0w 2
+3161 t 535 720 pc 1c bc 0w 2t
+3162 t 95 215 pc 1c - - t
+3162 t 200 965 pc 1c bg 0w 2t
+3162 b 215 1200 pg 1g - 0r -
+3162 b 1060 1220 pc 1c - - 2t
+3163 t 80 220 cy 3o cy - t
+3163 t 210 820 pn 7n pn 0w 2t
+3163 t 980 1360 x grass
+3163 t 1135 1360 pc 1c - - 2
+3163 b 90 420 pn 1n pn 0w t
+3163 b 475 1330 pc 1c pn 3w 2tP
+3164 t 280 370 pc 1c - - 2
+3165 t 640 1010 pg 1g - - 2
+3165 t 1010 1365 pc 1c cw - -
+3165 b 95 1190 pg 1g bg - 2tu
+3166 t 235 1215 pg 1g pg 0w v2
+3166 t 0 235 pg 1g bg - t
+3166 t 1200 1365 pg 1g - 0w -
+3166 b 100 255 pg 1g pg - v
+3166 b 250 990 bg 1g bg - 2tsP
+3166 b 945 1230 pg 1g pg 0w t
+3166 b 1180 1400 pg 1g pg - 2t
+3167 t 25 420 - - pn - t
+3167 t 330 1060 bs 0s bc 0w tv
+3167 b 95 330 pc 1w bn - tv
+3167 b 330 870 pn 1n pn 0y t
+3167 b 870 1290 sr 2r - 0w sR
+3167 b 1285 1370 pc 1c pc - -
+3168 t 155 420 x garden
+3168 t 530 1010 pn 1n pn 0c tvh
+3168 t 1150 1330 cs 1b cs 0w Pt
+3169 t 40 485 pg 1g - 0w 2R
+3169 t 655 1160 pc 1c pc 0g 2t
+3169 t 1140 1410 pc 1c pc 0n tv
+3169 b 75 140 bn 1n - - -
+3169 b 130 590 pc 1c - 0g 2
+3169 b 370 820 x store
+3170 t 110 375 bc 1c pc - t
+3170 t 370 930 pc 3c pc 0n ts
+3170 t 1015 1420 yr 1n co - 2tv
+3170 b 90 280 pc 3c cy - t
+3170 b 375 1300 yo 1o co 1y 2tvR
+3170 b 1280 1360 cw 1w cw 0r t
+3171 t 200 420 cy 1y cy 2y 2t
+3171 t 380 1240 pn 1n pn - s
+3171 t 1020 1200 pg 1g - - 2
+3171 t 1245 1420 cw 1w bn - 2
+3171 b 185 555 pc 1c pc 0c tv
+3171 b 550 1080 cs 1s cs 0w tv
+3171 b 1050 1370 pc 3c pc - ts
+3172 t 180 1245 pg 1g pc - 2t
+3172 t 1225 1445 cy 2w cs - tR
+3172 b 60 180 cw 1w pc - 2
+3172 b 90 355 x soil
+3172 b 355 900 pc 7c cs 1y 2t
+3172 b 1210 1360 cw 1w cw 0w 2t
+3172 b 1380 1450 cr 1r cw - 2
+3176 t 455 615 pc 1c pc 0r 2t
+3176 t 690 870 cw 1w cw 0o t
+3176 t 1190 1280 bn 1n - - 2t
+3180 b 550 980 bs 1c - 2c 2t
+3181 b 150 460 pg 1g pg 0w -
+3181 b 455 1045 pn 1n - - 2t
+3181 b 930 1290 bo 0c bo - t
+3181 b 1185 1285 co 1o - - 2t
+3184 t 285 560 pg 1g pg 1c t
+3184 t 515 1160 bg 1g bg 0t 2s
+3184 b 140 360 - - pg - t
+3184 b 340 740 pn 1n - - 2
+3184 b 735 1240 co 1o co 0r 2t
+3185 b 80 145 cw 1p - - 2
+3186 t 980 1240 co 1o pc - t
+3188 t 1055 1270 cw 1w cw 0y -
+3188 t 145 520 x garden
+3189 t 65 200 cs 1s cs 0w t
+3189 t 160 870 cs 2s cs 0w hta
+3189 t 820 1170 cs 1s cs - t
+3189 t 1090 1350 bn 0n - - -
+3189 t 1075 1410 cw 1w - - 2
+3189 b 300 1180 cs 1c cs - 2h
+3190 t 75 235 pc 1c pc 0w 2P
+3190 t 190 780 pn 1n pn 0y ts
+3190 t 780 1290 pn 0c pn 0y -
+3190 t 1100 1330 pc 1c pc - t
+3190 t 1290 1400 pc 1c - - 2
+3190 b 90 650 pc 1c pc 0c tPh
+3190 b 635 1330 co 8w co 0w svh
+3190 b 1320 1400 pc 1c pc 0n t
+3191 t 95 215 cw 1w cw - 2
+3191 t 210 310 pg 1g pg 0n tP
+3191 t 310 1110 pg 3g pg 0n ta
+3191 t 1015 1330 pg 1g pg 2o 2v
+3191 b 130 345 - - bn 0y t
+3191 b 340 860 pg 1g pg 6r t
+3191 b 845 1290 pn 1n pn 0r t
+3191 b 1270 1480 cc 1c cc - 2t
+3192 t 235 460 sc 1c sc 0c 3R
+3192 t 440 1070 cw 1w cw 0w s
+3192 t 1055 1340 cc 1c - - -
+3192 t 1325 1490 pg 1g pc 0r t
+3192 b 220 370 pc 1c cw - tv
+3192 b 360 600 cy 1n cy 0n 2Rh
+3192 b 595 1255 pg 1g pg 0r 2R
+3192 b 1240 1430 pg 1g pg - t
+3193 t 150 220 pc 1c - - 2
+3193 t 220 740 - - pn 0g t
+3193 t 735 1360 pn 0n - - -
+3193 t 1165 1480 pg 1g - - 2
+3193 b 245 470 cs 1s cs 0t -
+3193 b 445 1175 pc 0w - - -
+3193 b 1025 1340 - - bn 0w t
+3193 b 1340 1500 pc 1c pc - t
+3194 t 545 605 cr 1r cy 0y -
+3195 t 125 375 pc 0c - - t
+3195 t 375 700 pn 1n yo 3w Pv
+3195 t 690 1380 pg 1g pc 3w tP
+3195 t 1360 1500 sw 1w sw 2w 3R
+3195 b 375 620 bg 1g cs 0w ts
+3195 b 565 1140 cs 2s - - -
+3195 b 1130 1370 pg 1g - 0w 2s
+3196 t 200 310 pc 1c - - 2t
+3196 t 310 470 pc 1c pn - t
+3196 t 450 845 pn 1n pn - t
+3196 t 840 1220 - - bn 0k -
+3196 t 1050 1430 pg 1g pg 0r 2t
+3196 b 160 330 pg 1g - 0w 2
+3196 b 315 550 pg 1g pg 3k sv
+3196 b 510 1420 pc 1c pc 3k tvD
+3197 t 165 450 pc 1c - 0g 2
+3197 t 450 870 pg 1g pg 0g st
+3197 t 865 1500 - - bn 0g t
+3197 b 290 650 cw 7w cw 3w tv
+3197 b 640 940 pg 1g pc 0w P2
+3197 b 850 1400 pg 1g pc - 2
+3197 b 1390 1465 cs 1s - - -
+3198 t 470 1120 cs 1s cs 1s t
+3198 t 1115 1345 pc 1c pc 0r 2t
+3198 t 1340 1500 sw 1w sw 0k 2R
+3198 b 0 185 sw 1w sw 2k 2R
+3198 b 185 340 pc 1c pg - -
+3198 b 295 510 cw 1b - - 3
+3198 b 760 1000 x grass
+3199 t 180 1320 x grass
+3199 t 455 555 pc 1c pc 0w -
+3199 t 650 910 pc 1c bc - t
+3199 b 50 240 pc 1c pc 0w -
+3199 b 210 1040 sw 1b cw 0k 3
+3199 b 960 1345 pn 1n pn 0r sR
+3200 t 230 740 sr 2r sr 2w Rt
+3200 t 740 1225 pg 1g pg 0c tv
+3200 t 1130 1320 cs 1s - - -
+3200 b 320 505 cw 1b - - 3
+3200 b 480 610 pn 1n pn - t
+3201 b 1000 1500 x grass
+3205 t 860 1060 bg 1g bg - u
+3206 t 940 1110 pg 1g - - -
+3208 t 1020 1190 cw 1w cw - 2
+3208 t 870 1500 x grass
+3208 b 0 570 x grass
+3209 t 90 340 pc 1c - - 2t
+3209 t 1370 1500 sw 1w sw 2k -
+3209 b 0 235 cw 1w sw 0k t
+3210 t 0 285 cw 1g cw 0w -
+3210 t 270 560 pg 3g pg 3w t
+3210 t 855 1050 pg 1g pg - t
+3210 t 1075 1290 pg 1g pg - 2t
+3210 t 1000 1500 x grass
+3210 b 0 680 x grass
+3210 b 815 920 pg 1g - - t
+3210 b 860 1240 cw 1w cw 0w 2
+3210 b 1260 1500 cw 1g cw - s
+3211 t 75 590 pg 1w pg 0k th
+3211 t 450 760 cw 4r cw 3w 2v
+3211 b 0 100 pc 1c - - 2
+3211 b 60 390 pg 3g pg 0r 2tsP
+3211 b 385 580 x grass
+3211 b 580 850 - - bg 0c t
+3211 b 820 1050 pg 1g - - 2u
+3212 t 0 450 cw 1w cw 3w saQ
+3212 t 330 620 cy 3w cw - t
+3212 t 840 970 cw 1w bg - t
+3212 t 940 1500 pg 1g pg - tR
+3212 b 0 490 pg 1g pg - t
+3212 b 880 1070 pg 3g pg - t
+3212 b 1065 1290 bg 1d bg - s
+3212 b 1180 1500 cw 1w cw 3w 2s
+3213 t 180 265 cw 1w cw - 2
+3213 t 270 520 cs 1s cs 0w 2t
+3213 t 485 1120 cb 3b pg - t
+3213 t 1115 1500 cw 1g cw 0g 2
+3213 b 25 555 co 1o co - 2
+3213 b 505 785 cw 1w cw - 2t
+3213 b 780 995 cs 1s cs - t
+3214 t 520 810 cc 4c cs - t
+3214 t 860 1000 cw 1w cw 0w 2
+3214 t 900 1330 pg 1g cw - tv
+3214 b 10 490 cw 7g cw - s
+3214 b 440 640 cw 1w cw 0k 2s
+3214 b 585 1040 cp 1p cs - t
+3215 t 0 285 cy 2r pc 2w tv
+3215 t 240 570 cb 7b cw - Qv
+3215 t 540 670 cw 1w cw 0w 2
+3215 t 905 1050 co 1o cw 0w t
+3215 b 870 1200 cw 4r bc - 2
+3215 b 1165 1500 cs 2r cs 2w tv
+3216 t 345 460 x grass
+3216 b 330 900 x grass
+3217 t 280 600 cy 1r cy - 2tR
+3217 t 200 950 x grass
+3217 t 1290 1430 cw 1w cw - 2
+3217 b 60 200 pc 1c - - 2
+3218 t 1040 1195 cy 1r - - 2t
+3218 b 810 890 co 1o co 0g 2
+3218 b 1080 1500 cs 7r cw 0w tQ
+3219 t 300 445 cy 1r - - 2t
+3219 b 25 245 pc 1c - - 2
+3219 b 235 490 cw 1w cw - 2t
+3220 b 525 640 cy 1r - - 2
+3221 t 270 540 cw 3g cw 0b t
+3221 t 530 680 co 1r cw - t
+3221 t 980 1500 cw 3w cw 0w t
+3221 b 0 320 cw 3w cw 0w -
+3222 t 0 440 cc 1c cc 0n 2sR
+3222 t 415 660 cw 3k cw - -
+3222 t 850 1090 co 1o cs - t
+3222 t 1080 1500 cy 7p cy - 2
+3222 b 0 580 cy 7p cc - -
+3222 b 460 690 cw 1w cw 0w t
+3222 b 830 985 co 1o co 0w 2t
+3222 b 930 1500 cg 7c cc - 2t
+3223 t 170 475 cb 1w pc 0w tvh
+3223 t 470 660 cs 1r cs - 2t
+3223 t 920 1070 co 1o cw 0w t
+3223 t 1015 1430 cw 1w cw - t
+3223 b 130 520 cw 1g cw 2w tQ
+3223 b 440 640 cp 3p cw - t
+3223 b 945 1420 cy 7r cs 0r t
+3224 t 0 510 cy 1o cs - t
+3224 t 500 645 cg 1g cg - 2t
+3224 t 630 855 cc 3c cc 1w h
+3224 t 940 1500 cw 1n cw - t
+3224 b 0 480 cw 7n cw - t
+3224 b 625 700 co 1o - - t
+3224 b 840 1120 cw 1w cw - -
+3224 b 1010 1500 cy 7o cs 0c t
+3227 t 300 600 x grass
+3228 t 1050 1500 cw 3t cw 2w tv
+3228 t 915 1110 cw 3w cw - -
+3228 b 0 455 cw 3t cw - -
+3228 b 465 640 cr 1c cs - 2RD
+3228 b 630 1090 x garden
+3229 t 365 680 pc 1c - - 2t
+3229 t 890 1060 cw 1w cw - t
+3229 t 910 1150 bg 7g - - 2u
+3229 t 870 1460 x grass
+3229 t 1310 1460 cw 1w - - -
+3237 t 1010 1115 cw 7k - - 3
+3237 t 665 900 bg 1g - - -
+3237 t 980 1500 x grass
+3238 t 605 790 cw 7k - - 3
+3238 t 1130 1310 cw 1g cw 0k -
+3238 t 1290 1415 cw 1d cw - 2
+3238 t 170 1500 x grass
+3239 b 840 970 cw 1w cw 0k t
+3239 b 965 1080 cw 1d cw - 2
+3239 b 1080 1210 cw 1g cw 0k -
+3240 b 365 445 cw 7k - - 3
+3240 b 540 645 cw 1d cw - 2
+3240 b 640 790 cw 1g cw 0k -
+3240 b 1280 1360 cw 1w - - 2
+3241 t 0 515 bg 3g bg 3w tR
+3241 t 495 615 pg 1g bg - t
+3241 t 740 1240 x grass
+3241 t 1255 1420 cw 1w cw - Qt
+3241 b 60 590 - - bg - t
+3241 b 850 1070 bg 1g - - t
+3241 b 1070 1500 pg 1g pg 3w ts
+3244 t 1030 1460 cp 3p cp - 2t
+3244 b 50 310 cs 1s cs 0w 2t
+3245 t 200 850 x soil
+3246 b 420 1200 x soil
+3248 b 590 760 cp 3p cp - 2t
+3249 b 940 1110 cp 3p cp - 2
+3249 b 330 550 cc 1c cc - 2
+3250 t 0 540 - - cp - t
+3250 t 520 640 - - cp 0w t
+3250 t 820 1000 cw 1w cp 0w Q
+3250 t 985 1500 co 1c co - t
+3251 t 155 280 pg 1g - - t
+3251 t 270 545 pg 1g bg - t
+3251 t 1350 1500 pn 1n - - 2u
+3251 b 800 1200 bg 1g bg - 2us
+3251 b 1190 1500 pg 1g bg 0w tv
+3252 t 40 360 pg 1g pg 0w 2t
+3252 b 940 1240 pg 0g - - t
+3252 b 1240 1500 - - bg - t
+3253 t 30 550 bg 0g - - ut
+3253 t 880 1070 pg 1g - - 2
+3253 t 1395 1500 bg 0w - - -
+3253 b 215 420 - - bg - t
+3253 b 435 515 pg 1g - - 2
+3254 t 320 375 pn 0n - - 2u
+3254 t 1250 1500 - - bg - t
+3254 b 50 225 pg 1g - - t
+3254 b 225 350 pg 0w - - -
+3254 b 345 465 pg 1g - - 2t
+3255 t 930 1080 pr 0g - - -
+3256 t 980 1160 pg 0g - - -
+3256 t 1330 1500 pg 1g pg - 2
+3256 b 0 135 pg 1g - - 2
+3258 t 80 415 bg 0g - - u
+3258 t 0 210 pg 1g - - 2
+3258 t 410 590 - - by 0b -
+3258 t 590 760 bg 0w - - -
+3258 t 785 1120 bg 1g bg - t
+3258 t 0 1000 x grass
+3258 b 0 200 pg 1g bg - -
+3258 b 170 1360 x garden
+3259 t 580 1110 co 7p cs - 2Pvt
+3259 t 1110 1330 - - pg 0n t
+3259 t 0 580 x grass
+3260 t 1040 1185 bg 0g - - 2u
+3260 t 1140 1390 pg 7p cs - 2P
+3260 t 50 1040 x grass
+3261 b 885 980 pg 1g - - 2
+3261 b 970 1095 co 7p cs - 2P
+3262 b 975 1130 pg 1g - - 2
+3262 b 1115 1310 co 7p cs - 2P
+3263 t 130 390 - - bg - t
+3263 t 480 1170 pg 1g pg - 2t
+3263 t 1165 1500 pg 1g cw 0w t
+3263 b 170 330 cs 1s - 0c t
+3263 b 285 1010 pg 1g - - 2
+3263 b 1005 1190 pg 1g cy 0y 2P
+3263 b 1090 1430 pg 1g pg - tP
+3264 t 230 550 pg 1g pg 0b 2tR
+3264 t 540 1210 pg 1g bg 0w 2tv
+3264 t 1205 1330 pg 1g - - t
+3264 b 95 235 - - bg 0g t
+3264 b 230 800 cw 1d cw 0k st
+3264 b 785 1115 pg 1g pg 3c t
+3264 b 1055 1200 cw 1w - 3w 2t
+3264 b 1190 1300 co 1r - - t
+3264 b 1290 1370 cw 1w - 0w 2
+3265 t 95 280 pg 1g bg 0g t
+3265 t 270 1395 - - bn 0w t
+3265 b 160 250 pg 1g - - 2
+3265 b 300 1080 pg 3d pg 3y sh
+3265 b 940 1370 cw 1w cw 0w 2s
+3265 b 1210 1330 pg 1g - - 2R
+3265 b 1340 1500 pg 1g bn 0r -
+3266 t 190 610 pg 1g bg - st
+3266 t 600 1020 - - cw 0w t
+3266 t 1015 1170 so 1o so 0n t
+3266 b 0 260 pg 1g - - 2
+3266 b 135 1390 x garden
+3267 t 0 700 pg 0g - - -
+3267 t 675 1100 pg 1g bg 0r 2t
+3267 b 80 745 sg 1g - 0r 2
+3267 b 735 1180 cw 1d cw 0k sh
+3268 t 75 495 pg 1g bg 1w t
+3268 t 490 1120 pg 7g pg 0w sth
+3268 t 1080 1330 sg 1g bg - t
+3268 b 170 460 pg 1g pg 0r tv
+3268 b 390 1340 pd 2g pg 0r Qt
+3269 t 175 330 bg 1g bn - 2
+3269 t 315 545 bg 1g - 0c t
+3269 t 480 1400 - - bn - t
+3269 t 1095 1345 pn 3n - - 2
+3269 b 90 420 pg 1g - - 2P
+3269 b 420 720 pg 0w - - -
+3269 b 720 1010 bn 0n - - 2
+3269 b 1165 1395 pg 1g bn 0w t
+3270 t 65 300 bg 0g - - t
+3270 t 280 700 bg 1g bg 0w hv
+3270 t 690 1290 pg 1g - 0b v
+3270 b 265 560 pg 1g pg 0w t
+3270 b 550 1100 - - pg 0w t
+3270 b 1080 1250 pg 1g - - 2
+3271 t 90 440 cy 1r - 1g 3R
+3271 t 430 1320 pg 1g pg 0w PsQR
+3271 b 200 560 pg 1g cw 0w tv
+3271 b 550 1300 pg 1g pg 3w -
+3271 b 1265 1420 bg 1g bn - t
+3272 t 0 200 pn 3n bg 0w tv
+3272 t 600 740 pg 1g pg 1k t
+3272 t 740 1400 pg 1g bg - t
+3272 t 1290 1500 pg 7g bg - t
+3272 b 85 380 pg 1g - - 2t
+3272 b 515 835 bg 0g - - 2
+3272 b 840 1140 bg 1g - - -
+3272 b 1085 1200 pg 1g - - 2
+3272 b 520 1290 x grass
+3273 t 820 1050 bn 1n - 0w -
+3273 t 1045 1500 cw 1r cw 3w ts
+3273 b 0 285 pg 1g pg 0k z
+3273 b 225 440 - - pn - -
+3273 b 590 1150 pg 1g pg 0w zsR
+3273 b 1140 1260 pg 1w - - 2
+3274 t 180 410 pg 1g bg 0b t
+3274 t 415 770 pg 1g pg 0w 2utv
+3274 t 770 1130 sp 1g sg - 2tR
+3274 t 1130 1300 - - pg 2w tv
+3274 b 95 330 - - bg - t
+3274 b 360 965 pg 1g pg 7y Rtv
+3274 b 960 1240 pg 7g pg 0r t
+3274 b 1240 1440 pg 3g pg - t
+3275 t 90 390 pg 1g bg 0w t
+3275 t 380 820 - - pg 0r tv
+3275 t 1060 1320 pg 1g bg - t
+3275 b 80 670 bg 1g bg 0w t
+3275 b 665 1100 pg 7g pc 0b tv
+3275 b 1330 1400 pg 1g - - 2
+3276 t 70 240 pg 2g pg 2w t
+3276 t 225 770 cw 1r cw 0w Pv
+3276 t 745 1230 pg 0g pc 0w h
+3276 t 1220 1290 pg 1g - - 2R
+3276 b 100 200 cs 1s - - Rs
+3276 b 195 755 cy 1w cy - ztv
+3276 b 745 1200 pg 1g pg 1w st
+3276 b 1200 1300 pg 1g cw 0w h
+3277 t 70 470 cw 6w cw - 2st
+3277 t 350 1060 bg 0g bg - t
+3277 t 590 1010 cs 1y - - 2
+3277 t 1060 1370 pg 1g bn 0w t
+3277 b 60 415 pg 1g - - 2
+3277 b 415 840 pg 1g bn - 2ts
+3277 b 885 1110 cs 1s cs 0w 2t
+3278 t 90 390 sg 1g cw 0g P
+3278 t 325 1080 pg 7g pg 2g 2zhtR
+3278 t 1040 1275 cg 1g cy 0k R
+3278 b 35 260 pg 1g bg 0t t
+3278 b 160 690 - - bg 7k t
+3278 b 685 1240 pg 1g pg 0c t
+3278 b 1220 1390 pg 1w - - 2
+3279 t 370 1260 cw 1w cw 0r -
+3279 t 1155 1380 bg 1g pg - 2t
+3279 b 45 395 pg 1g bg 0w t
+3279 b 280 1110 bg 7g pg 0w 2st
+3279 b 1105 1310 - - pg - t
+3280 t 25 290 bg 1g bg 1w s
+3280 t 370 1100 pg 1g pg 1w tv
+3280 t 1095 1260 cw 1w cw 0w tR
+3280 b 0 270 bg 0w - - s
+3280 b 140 1280 sr 1g pg 2c t
+3280 b 1280 1390 cy 1y - - t
+3281 t 65 555 bg 3g bg 0r -
+3281 t 495 1260 bg 0g - 2y 2h
+3281 t 1250 1380 cr 1r cr 0k -
+3281 t 1255 1420 cw 1r - - 3
+3281 b 320 1015 pg 3g pg 0k zt
+3281 b 935 1240 pg 1g bg 0k tv
+3282 t 0 280 cc 1y - 0b 2z
+3282 t 440 1040 bg 0g - - 2u
+3282 t 1010 1125 pg 1g bg 1r -
+3282 b 1470 1500 cc 1y - - 2
+3283 t 0 695 cy 3c cw 0w hvt
+3283 t 665 1200 pg 2g pg 0w hvs
+3283 b 90 210 bg 1g cs 1s t
+3283 b 200 650 co 2r co 1s st
+3283 b 640 1040 pg 1g - - -
+3283 b 1035 1310 pg 1g pg - 2
+3284 t 0 190 pg 1g - 0n -
+3285 b 300 700 bd 1d bn 0w t
+3285 b 0 250 pg 1g - - -
+3288 t 400 1010 cw 7w cw 3w tvP
+3288 t 860 1360 pg 7g pg 2n thP
+3288 t 75 410 - - pg - t
+3288 b 155 510 bg 1g bg - ut
+3288 b 370 1340 x garden
+3289 t 725 1000 bg 0g bg 0r 2u
+3289 t 1000 1325 bg 0g pg - u
+3289 b 25 455 bg 3g bg 0r u
+3289 b 450 640 bg 0g - - -
+3289 b 960 1240 pd 0d - - t
+3289 b 380 1220 x grass
+3290 t 0 450 cw 1w cw - st
+3290 t 395 1225 cw 7w cw 3n sPv
+3290 t 1070 1390 bn 0n bn - t
+3290 b 75 415 cw 7w pg - t
+3290 b 400 1215 pg 1g pg 1w s
+3290 b 1210 1410 pg 1g pg - t
+3291 t 60 400 pg 1g pg 0k 2t
+3291 t 340 990 bn 0n bn 0c h
+3291 t 990 1340 cc 1r - - t
+3291 b 45 160 pg 1g pg - 2
+3291 b 160 1200 - - cy 3n t
+3291 b 1140 1310 pg 1g cw 0w 2tR
+3292 t 85 195 bg 0g - - 2u
+3292 t 525 1450 pg 1g pg - tv
+3292 t 0 420 x grass
+3292 b 80 380 bg 0g - - 2u
+3292 b 370 620 bg 1g - - -
+3292 b 560 860 bg 0g bg - u
+3292 b 1060 1445 pg 1g pg 3w -
+3292 b 20 870 x grass
+3293 t 95 380 pg 3g pg 0r t
+3293 t 270 965 pg 1g pg 0w ash
+3293 t 930 1230 bg 1g bg 0p t
+3293 b 580 1280 cw 4b cw 0w tR
+3293 b 0 600 bg 0g bg - t
+3293 b 1275 1370 bg 1g pg 0w -
+3294 t 75 300 pg 0g - - t
+3294 t 405 580 pg 1g - - -
+3294 t 635 825 pg 0g - - -
+3294 t 830 1380 bn 0n bg - -
+3294 t 1370 1500 pn 1n - - 2
+3294 t 200 1450 x grass
+3294 b 275 460 pg 1g pg 3w 2t
+3294 b 505 700 pn 1n bg 0o t
+3294 b 700 1130 - - bg 0o t
+3294 b 1150 1330 pg 1g bg 1w Pt
+3313 t 60 170 cw 1k cw - -
+3313 t 170 720 pg 1g pg 0k 2tvhP
+3313 t 705 1190 pg 1g pg 0w hvs
+3313 t 1190 1330 x soil
+3313 b 35 125 cw 1g bg - -
+3313 b 120 420 pg 1g pg 5w Rt
+3313 b 365 1120 cw 1w cw 0n t
+3313 b 1170 1410 cw 1g cs - t
+3314 t 100 320 pg 1g - - 2vh
+3314 t 320 545 pg 1w - - -
+3314 t 700 1380 x soil
+3314 b 45 340 cw 1g bg - t
+3314 b 340 705 cw 1w - - 2R
+3314 b 100 700 x soil
+3314 b 900 1080 bg 0g - - u
+3314 b 1035 1370 pd 1d pg 0k s
+3315 t 270 895 pd 3d pg 3g st
+3315 t 875 1200 pg 0w - 0g -
+3315 t 1200 1460 pn 1n - - 2u
+3315 t 900 1450 x grass
+3315 b 110 180 bg 1g - - 2u
+3315 b 225 510 bg 0g pg - 2u
+3315 b 855 1050 bg 0g pg - u
+3316 t 170 440 pg 0g - - s
+3316 t 430 630 pg 0w - 0g -
+3316 t 455 1100 bg 0g bg - u
+3316 t 975 1470 co 1n cs 0w 2st
+3316 b 130 235 pg 1g pg - 2ut
+3316 b 355 1080 bg 0g pg - 2u
+3316 b 1060 1245 bg 0g pg - u
+3317 t 100 290 pg 0w - - -
+3317 t 300 1050 bg 2g bg 0r u
+3317 t 1035 1350 cw 7w cw 3g Rv
+3317 t 1290 1450 cw 1w cw - 2tR
+3317 b 480 830 bg 0g bg - 2ut
+3317 b 830 1280 - - pg - t
+3317 b 1100 1320 co 1g - - 2t
+3317 b 1290 1500 pg 1g pg 0n v
+3318 t 235 800 cy 1w cy 0w RstP
+3318 t 805 950 pg 1g - - 2
+3318 t 990 1310 pg 0w - - 2
+3318 t 800 1500 x grass
+3318 b 485 645 bg 0g - - 2u
+3318 b 645 845 bg 0g - - u
+3318 b 1000 1075 bg 0g - - u
+3318 b 1075 1370 bg 0g pg - 2u
+3318 b 200 1150 x grass
+3319 t 105 310 pg 0w - - 2
+3319 t 295 990 cw 1o cw 0k R
+3319 t 965 1220 cw 3w cc 0r t
+3319 t 1320 1500 pg 1g cw 0w 2t
+3319 b 650 855 bg 0g pg - 2u
+3319 b 900 1090 bg 0g pg - u
+3319 b 1315 1455 bg 0g pg - 2u
+3320 t 0 60 pg 1g - - -
+3320 t 200 400 pg 1w - - 2s
+3320 t 420 930 cw 1k cw 0k RP
+3320 t 1040 1140 bg 0g - - 2u
+3320 t 1100 1370 pg 0w - - -
+3320 t 1300 1500 pg 1g - - 2
+3320 b 170 490 pg 0g - - -
+3320 b 480 715 pg 0w - - -
+3320 b 710 835 cw 1w cw - 2
+3320 b 835 1410 cw 1w pg - 2t
+3320 b 130 840 x soil
+3321 t 135 280 pg 0g - - 2
+3321 t 295 430 bg 0g - - u
+3321 t 550 1160 bg 0g - - u
+3321 t 1110 1440 bg 0g - - 2u
+3322 t 260 585 bg 0g - - u
+3322 t 570 1185 bg 0g - - 2u
+3322 t 1185 1290 pg 0w - - -
+3323 t 870 910 bg 0g - - u
+3323 t 890 1310 bg 0g - - 2u
+3323 b 200 430 pg 0w - - -
+3323 b 450 780 x garden
+3323 b 780 1225 pg 7g bg 1w v
+3324 t 85 330 pg 0w - - -
+3324 t 420 1500 x soil
+3324 b 130 275 bg 0g - - 2u
+3324 b 925 1360 cp 1n cw 0w sQt
+3325 t 310 710 bg 0g - - 2u
+3325 t 710 770 bg 0g - - u
+3325 t 900 985 bg 0g - - 2u
+3325 t 855 1470 - - pg - u
+3325 b 200 490 cy 7y cw - t
+3325 b 490 675 pg 0w bg - -
+3325 b 675 870 pg 0w - - -
+3325 b 520 890 x garden
+3325 b 880 1310 pg 1g pg 3w svh
+3326 t 60 200 pg 1g - - -
+3326 t 205 555 bg 0g - - u
+3326 t 440 1130 pg 1g pg 5g sR
+3326 b 0 350 pg 0w pg 0w -
+3326 b 350 490 pg 0g - - -
+3326 b 610 765 bg 0g - - 2u
+3326 b 820 1070 pg 0w - - -
+3326 b 1065 1390 pg 0w pg - -
+3326 b 100 1300 x grass
+3327 t 220 465 bg 0g pg - 2u
+3327 t 200 1235 - - pg - t
+3327 t 760 855 bg 0g - - 2u
+3327 t 1100 1345 pg 1g - - 2t
+3327 t 1370 1500 pg 0w - - 2
+3327 b 215 445 pg 1g pg - tRs
+3327 b 700 1110 pg 7g pg 0w tv
+3327 b 1110 1390 cw 1w cw 0w tv
+3328 t 0 1100 x grass
+3328 t 1385 1500 cy 1r cs - t
+3328 b 0 290 cy 1r cs - 2t
+3328 b 500 720 pg 0w pg - s
+3328 b 720 890 pg 0w - - -
+3328 b 890 1060 pg 0g - - 2
+3328 b 500 1130 x grass
+3329 t 40 210 cw 1w cw - s
+3329 t 195 890 pg 1g pg - u
+3329 t 920 1170 cs 1s cs 0w 2tR
+3329 t 1165 1390 pg 1g cs 0k tR
+3329 t 1370 1500 cw 1w cw - t
+3329 b 0 430 cw 1w cw 0w tRP
+3329 b 430 690 pg 1g - - t
+3329 b 755 1100 sg 1g bg - -
+3329 b 1050 1310 pg 6w - - 2
+3330 t 165 530 pg 1g pg - 2t
+3330 t 530 650 pg 0w - - -
+3330 t 665 875 pg 1g - - 2u
+3330 t 990 1195 cy 1g pg - 2R
+3330 t 1090 1360 pg 1g - - 2R
+3330 t 1355 1500 pg 1g - - -
+3330 b 180 430 pg 1g pg - s
+3330 b 410 1240 cw 7w cw 0w zQsvR
+3330 b 1200 1430 pg 1g cw 3w t
+3331 t 45 330 pg 1g pg 0w t
+3331 t 320 565 cw 1w pg 0w tR
+3331 t 360 1355 pg 1g pc 2k tP
+3331 t 1350 1470 pg 1g - - t
+3331 b 135 290 pg 0w - - 2
+3331 b 255 440 pg 1g pg 0k -
+3331 b 385 1000 pg 1g pg 3w vt
+3331 b 1000 1430 pg 1g pc - 2t
+3332 t 180 510 cw 1r cw 3w t
+3332 t 500 1160 pg 1g pg - tv
+3332 t 1160 1410 cw 1w cw 0w st
+3332 t 1385 1500 cw 1w cw - 2
+3332 b 260 430 cw 1w cw - 2t
+3332 b 330 760 cs 1s cs 0c 2h
+3332 b 765 1000 cw 1g - - -
+3332 b 1000 1420 cs 1s cs - t
+3332 b 760 1340 x grass
+3333 t 170 240 bg 0g - - 2u
+3333 t 360 505 pg 1g - - 2
+3333 t 500 1500 x grass
+3333 b 150 320 cs 1s cs - 2t
+3333 b 320 500 pg 0w - - -
+3333 b 450 800 pg 1g pg 2r u
+3333 b 800 950 pn 0n - - -
+3333 b 945 1330 bg 1g bg - us
+3334 t 0 105 cw 1w cw 0w 2R
+3334 t 90 195 cw 1w cw - 2
+3334 t 400 1105 x garden
+3334 t 1175 1300 cw 1g cw - t
+3334 t 1290 1500 cw 1g cw 0k 2R
+3334 b 0 150 cw 1w cw - 2
+3334 b 275 465 pg 0g - - -
+3334 b 465 715 pg 1g pg 0n 2
+3334 b 730 1110 pg 1g pg - s
+3334 b 1090 1460 pg 1g pg 2r R
+3335 t 205 470 pg 1g pg 0r t
+3335 t 355 830 bg 0g bg 0n 2u
+3335 t 780 1340 cs 1r cs 0n t
+3335 t 1335 1450 cw 1n cw 0w 2
+3335 b 190 675 pg 0g - 0o t
+3335 b 900 1400 pg 1g pg 5k 2t
+3335 b 1370 1500 pg 1g - 5k -
+3336 b 240 750 bg 1g bg 0r u
+3336 b 670 780 pg 1g - - 2
+3336 b 985 1480 pd 1g pg 0n tvsh
+3336 b 115 180 pg 1g - - 2
+3337 t 1020 1140 bg 0g - - 2u
+3337 t 840 1500 x soil
+3337 b 60 175 pg 1g - - 2
+3337 b 805 1050 pg 7g bg - -
+3337 b 1040 1160 pg 0w - - -
+3337 b 1145 1410 bg 0g - - u
+3337 b 0 1150 x soil
+3338 t 195 1110 x garden
+3338 t 1115 1240 bg 0g - - u
+3338 t 1400 1500 bg 0g - - u
+3338 b 0 105 bg 0g - - u
+3338 b 105 250 bg 0g - - 2u
+3338 b 1055 1190 pg 1g - - 2
+3338 b 1190 1500 pn 1n pn - s
+3339 t 145 275 pg 0g bg - 2
+3339 t 280 505 pg 0g - - -
+3339 t 750 875 bg 0g - - 2u
+3339 t 1130 1420 bg 0g - - u
+3339 t 1370 1500 bg 0g - - 2u
+3339 b 760 1180 x garden
+3340 t 115 270 pg 1g pg - 2
+3340 t 260 1005 pg 1g pg 5g tvRs
+3340 t 1000 1490 pg 3g pg 0r ats
+3340 b 170 260 cw 1w - - t
+3340 b 250 880 pg 1g pg 5c sahR
+3340 b 985 1270 pg 0w - - -
+3340 b 1270 1490 cw 1w cw - 2
+3340 b 890 1440 x grass
+3341 t 165 420 pg 1g pg 0n tv
+3341 t 400 1370 cw 1r cw 3w tR
+3341 b 120 220 cs 1s - - 2
+3341 b 285 440 - - bn - ut
+3341 b 440 1110 sw 1w sw 0w t
+3341 b 1110 1410 cw 1g sw 0k t
+3341 b 1380 1500 cw 1w cw - s
+3342 t 240 530 cs 1s bn - 2t
+3342 t 685 785 bg 0g - - 2u
+3342 t 200 930 x soil
+3342 t 900 1390 cw 3w cw 0k tvR
+3342 t 1330 1500 pg 2g bg - 2
+3342 b 310 470 bg 0g - - 2u
+3342 b 460 990 bg 0g - 0w 2u
+3342 b 945 1140 cw 1w cw - 2t
+3342 b 1130 1275 pg 1g - - 2u
+3342 b 1270 1450 pg 1g - 0n 2
+3343 t 150 260 pg 1g - - 2
+3343 t 370 480 cw 1b - - 2
+3343 t 260 1450 x garden
+3343 b 250 590 cw 1w bg - 2s
+3343 b 655 1215 bg 0g - - 2u
+3343 b 1215 1450 pg 1g pg 0g R
+3344 t 150 435 pg 1g pg - 2t
+3344 t 525 625 cw 1w pg - -
+3344 t 620 940 cw 1b - 0w 2R
+3344 t 1160 1500 x garden
+3344 b 220 310 pg 1g pg - 2uR
+3344 b 300 440 pg 1g pg - t
+3344 b 380 760 pg 1g pg 0k sRz
+3344 b 725 1125 bg 0g - - -
+3344 b 1345 1500 cw 1w cw - -
+3345 t 275 815 cw 1w cw 5c aRs
+3345 t 1040 1490 cw 1w - 0w 2R
+3345 t 820 1270 x grass
+3345 b 210 640 pg 1g - 0r 2
+3345 b 635 1430 pg 1g pg - tP
+3346 t 225 530 cw 1b - - 2R
+3346 t 540 715 bg 0g - - -
+3346 t 715 1000 pg 0g - - -
+3346 t 1015 1130 bg 0g - - 2u
+3346 t 1350 1500 bg 0g - - u
+3346 b 380 1200 x garden
+3346 b 1115 1300 bg 0g - - 2u
+3347 t 0 80 cw 1w cw - 2
+3347 t 215 530 pg 1g pg - 2v
+3347 t 690 1290 cw 1w cs - 2t
+3347 t 1390 1470 cw 1w cw - t
+3347 b 750 1375 cc 1u - - 2R
+3347 b 0 650 x grass
+3348 t 45 290 cw 1w cw - 2t
+3348 t 180 1500 x grass
+3348 b 250 600 cw 1w cw 0k 2t
+3348 b 600 745 pg 0g - - 2
+3348 b 740 960 pc 0c - - -
+3348 b 955 1420 cw 1w cw 1w 2s
+3348 b 1290 1500 pd 0d bg - 2
+3349 t 210 530 cw 1g cw 0g 2tP
+3349 t 500 1120 cs 1g cs 0w vR
+3349 t 1070 1470 cw 1w cw - 2R
+3349 b 60 320 pg 1g pg - 2
+3349 b 405 1220 cw 1r cw 5w 2
+3349 b 1185 1420 pg 1g pg 0w 2t
+3350 t 175 590 cw 1k cw 5w 2R
+3350 t 510 1130 pg 1g pg 0r 2Rt
+3350 t 1075 1500 bg 1g bg - u
+3350 b 60 290 cc 1c - - 2R
+3350 b 290 890 pg 1g pg 0n 2tR
+3350 b 890 1070 bg 0g - - -
+3350 b 1070 1300 bg 0w - - -
+3350 b 910 1480 x grass
+3351 t 330 760 cw 1w cw - t
+3351 t 1130 1360 pn 1n pn 0r 2
+3351 t 380 1130 x garden
+3351 b 185 375 bg 0g - - 2u
+3351 b 385 535 pg 0g - - 2
+3351 b 565 660 bg 0g - - 2u
+3351 b 535 1190 x grass
+3352 t 305 1065 bn 0n - - 2
+3352 t 1170 1350 - - bg - u
+3352 b 295 410 cw 1w cw - 2
+3352 b 420 1500 x garden
+3353 t 260 345 pg 0g - - 2
+3353 t 460 540 bg 0g - - 2u
+3353 t 1020 1430 pd 1d bg - t
+3353 t 340 1000 x grass
+3353 b 700 880 bg 0g - - -
+3353 b 970 1210 bg 0n - - 2
+3353 b 1310 1425 pg 1g pg - 2
+3353 b 490 970 x garden
+3354 t 170 440 bn 0n bn - 2
+3354 t 215 690 - - bn - u
+3354 t 1160 1305 pd 1d - - t
+3354 b 780 1420 x garden
+3355 t 75 180 pd 0d - - t
+3355 t 835 1015 cw 1w cw - 2t
+3355 t 1060 1165 cw 1w cw - -
+3355 t 270 1390 x grass
+3355 b 0 175 cw 1w cw 0k 2
+3355 b 230 800 x garden
+3355 b 955 1190 bn 0n - - 2
+3356 t 220 720 cw 1w cw 0k 2tRP
+3356 t 830 1500 x garden
+3356 b 0 380 x garden
+3356 b 500 1350 x grass
+3357 t 230 420 pg 0g - - -
+3357 t 655 930 bg 0r - - u
+3357 t 920 1050 pg 0n - - 2
+3357 t 1045 1205 bn 0n - - -
+3357 t 1195 1410 bn 0n - - -
+3357 b 200 1420 x garden
+3358 t 440 1310 cs 1s bg 0k 2tR
+3358 t 1310 1460 pg 1g pg 0k -
+3358 t 0 320 x garden
+3358 b 220 1500 x garden
+3359 t 170 490 pg 0w - - 2
+3359 t 490 1310 - - cs 0w t
+3359 t 1310 1450 pg 1g cw - 2t
+3359 b 130 1500 x garden
+3360 t 1265 1500 pg 1g pg - 2
+3360 t 160 1260 x grass
+3360 b 215 320 pg 1g pg - 2t
+3360 b 300 440 pg 0g pg 0k -
+3360 b 380 1290 cu 1g pg - t
+3364 t 810 1470 x grass
+3364 b 245 330 bn 0n - - -
+3364 b 365 480 bg 0r - - u
+3364 b 825 905 pg 0w - - 2
+3364 b 300 1340 x grass
+3365 t 490 590 pg 1g - - 2
+3365 t 800 1050 cs 0n - - 2
+3365 t 1340 1415 cs 1n - - 2
+3365 t 200 1430 x grass
+3365 b 380 460 bg 0w - - 2u
+3365 b 645 750 bg 0r - - u
+3365 b 780 950 bn 0n - - u
+3365 b 150 1200 x grass
+3366 t 200 370 bn 0n - - u
+3366 t 380 490 bg 0r - - u
+3366 t 370 1360 x grass
+3366 b 300 1400 x grass
+3367 t 85 225 pg 0w - - -
+3367 t 470 585 pg 0w - - 3u
+3367 t 785 885 bg 0w - - 2
+3367 t 880 990 bg 0r - - u
+3367 t 1200 1380 bn 0n - - u
+3367 t 230 1200 x grass
+3367 b 680 800 cs 1n - - 2
+3367 b 1050 1140 cs 1n - - t
+3367 b 1170 1265 cy 1n - - 2t
+3368 t 0 320 pn 1n cs 0r shR
+3368 t 325 565 cy 1n - - 2
+3368 t 990 1500 x garden
+3368 b 0 600 x grass
+3368 b 895 1140 pc 0c - - t
+3368 b 1145 1500 pn 1n pn 0r tP
+3369 t 55 510 pn 1n bn 0r t
+3369 t 510 560 pn 1n - 0w -
+3369 t 745 950 cc 1c bn - 2
+3369 b 0 330 x garden
+3369 b 710 910 cs 0s cs - t
+3369 b 910 1410 cs 3n - 0r 2v
+3370 t 0 440 pn 1n bn 0w t
+3370 t 840 1000 bn 0n bn - u
+3370 t 940 1130 cc 1c cc 0k -
+3370 t 1130 1390 x grass
+3370 b 735 985 pn 1n - 0r 2
+3370 b 1170 1500 pn 1n pn 3w h
+3371 t 0 205 pn 3n pn 5w 2
+3371 t 1140 1385 bg 0g - - 2u
+3371 t 1380 1500 cc 1c - 0w t
+3371 b 0 140 cc 1c cc 0k -
+3371 b 245 300 pc 0c - - 3
+3371 b 820 960 pn 1n pn - 2
+3371 b 1010 1500 pn 3n co 1k tP
+3372 t 105 320 pg 1w - - -
+3372 t 720 855 pg 0w - - 3
+3372 t 1075 1175 bg 0r - - u
+3372 t 1340 1440 bn 0n - - u
+3372 t 330 1300 x grass
+3372 b 1015 1120 cy 1n - - 2t
+3372 b 690 1190 x garden
+3373 t 150 385 pg 1w bg - -
+3373 t 1005 1115 pg 0w - - 3
+3373 t 920 1005 bg 0g - - -
+3373 t 390 1230 x grass
+3373 b 330 960 x garden
+3373 b 710 870 cs 1n - 0r 2
+3373 b 955 1120 pn 1n bn 0r t
+3373 b 1200 1360 pn 1n bn - t
+3374 t 805 1030 bg 0g - - u
+3374 t 1030 1310 bg 0g - - 2u
+3374 t 130 800 x garden
+3374 b 255 400 pn 1n - - t
+3374 b 380 640 pn 1n - - 2
+3374 b 625 745 bn 1n - 0w -
+3374 b 740 945 pn 1n pn 0n 2t
+3374 b 945 1140 bg 0g bn - u
+3374 b 1140 1330 pn 1n pn - 2t
+3375 t 0 610 x garden
+3375 t 780 920 cy 7y cs - 2tv
+3375 t 890 1050 pg 1g pn 0k 2
+3375 t 975 1500 pn 1n pn 4k 2vR
+3375 b 0 540 cy 1r cy 0y t
+3375 b 760 1255 cs 1s cs 3w 2t
+3375 b 1220 1500 x garden
+3376 t 0 200 cs 1s cs - -
+3376 t 310 660 cs 1s cs - 2t
+3376 b 100 195 pn 1n - - 2
+3376 b 185 385 cc 1c cc - t
+3376 b 410 565 cs 1s - - t
+3376 b 565 1060 x garden
+3376 b 1070 1500 cs 1s cs - -
+3377 t 150 340 pn 1n pn 0w t
+3377 t 330 500 pg 1g bg - 2
+3377 t 340 1010 - - bg - u
+3377 t 1005 1200 cs 7n pn - 2R
+3377 t 1150 1400 cs 1s cs 0r t
+3377 b 300 920 x garden
+3377 b 1015 1160 bg 0g - - u
+3377 b 1160 1320 bg 0g - - 2u
+3378 t 215 445 pg 1g pn - 2t
+3378 t 445 580 pn 0w bn - -
+3378 t 575 670 cs 1s - - 2
+3378 t 670 755 cs 1s bn 0y 2
+3378 t 750 850 pn 0w bn - -
+3378 t 795 950 cs 1s cp 0p 2
+3378 t 1280 1440 pn 0n - - -
+3378 b 200 1040 x garden
+3379 t 120 1440 x garden
+3379 b 200 320 pg 1g pn - 2
+3379 b 380 430 cs 1s - - 2
+3379 b 435 480 cs 1s - - 2
+3379 b 520 650 cs 1s cp 0p 2
+3379 b 960 1220 pn 0n - - s
+3380 t 170 1450 x garden
+3380 b 680 900 pn 0n - - -
+3380 b 1040 1145 pn 0n - - 2
+3380 b 1260 1385 bn 0n - - -
+3381 t 0 200 cs 1n cs - s
+3381 t 130 440 cw 1w cw 0k 2R
+3381 t 750 990 cs 1s - - 2
+3381 t 1010 1200 pn 0n - - -
+3381 t 1185 1460 bn 0n - - -
+3381 t 1000 1500 x soil
+3381 b 30 505 cy 1r cy 0r tsR
+3381 b 845 960 cw 1w cw 0c z
+3381 b 940 1290 cs 1s cs 0c 2R
+3381 b 1100 1400 cc 1c pn 0r -
+3381 b 1385 1500 cs 7n pn 3w -
+3382 t 0 350 pn 1n pn 0n tvR
+3382 t 335 550 cs 1s cc 5w 2vt
+3382 t 690 780 cs 1s - - 2
+3382 b 765 980 cy 7y cw 0n vt
+3382 b 985 1300 cy 1s cy 0n v
+3382 b 1295 1500 pn 1n pn - R
+3383 t 1345 1500 cs 1s cs - 2t
+3383 b 480 640 cn 3n cn 0w 2
+3383 b 630 860 cw 3w cw 0k 2tR
+3383 b 850 1010 pg 3g - 0w 2u
+3384 t 610 790 pg 0w bn - 2
+3384 t 790 1080 cc 1c cw - 2sR
+3384 t 420 890 x grass
+3384 b 455 555 pg 1g - - 2
+3384 b 680 880 pg 1g - - 2
+3384 b 1215 1280 bg 0g - - u
+3384 b 1290 1450 cw 1w cw 0k tR
+3385 t 1285 1390 cw 3w cw 0k 2t
+3385 b 610 945 pn 3n - - 2v
+3385 b 150 310 pn 0n - - 2
+3385 b 1300 1390 bg 0g - - u
+3386 t 170 440 cw 1w cw - t
+3386 t 180 440 x garden
+3386 t 405 1190 pn 3n - 0r v
+3386 b 230 530 pg 1g - - 2u
+3386 b 600 825 pn 0n bg - 2
+3387 t 0 165 pn 1n pn 0c 2R
+3387 t 230 560 pn 1n pn - t
+3387 t 730 880 pn 1n pn 0r t
+3387 t 855 1260 cy 3y pn 0k 2P
+3387 t 1260 1450 pn 0w - - -
+3387 b 0 340 cy 1s cy - s
+3387 b 320 460 cw 1w cw 5k 2R
+3387 b 695 930 pn 1n - - 2
+3387 b 850 1130 cs 1s cs 6c tP
+3387 b 1120 1500 pn 0n pn - 2t
+3388 t 0 490 cw 1w cw - 2t
+3388 t 800 940 pn 1n pn 0r 2t
+3388 t 860 1335 cw 1g cw 5w 2R
+3388 t 1410 1500 cw 1w - - 3
+3388 b 0 520 pn 1n pn - tv
+3388 b 650 840 pn 1n pn - tR
+3388 b 820 1205 cy 3n cy 0y 2t
+3388 b 1355 1500 cw 1g cw - -
+3389 t 0 250 x garden
+3389 t 270 600 pn 1n cc 0r tvs
+3389 t 530 940 pn 1n pn 0g 2tv
+3389 t 900 1500 cs 1s cs 0n t
+3389 b 0 530 cs 1s cs - 2t
+3389 b 725 840 cw 1w - - 2
+3389 b 800 1500 cw 0w - - 2tv
+3390 t 0 240 pn 1n pn 5w sR
+3390 t 80 480 bn 1n bn - 2us
+3390 t 465 560 cc 1c cc 5c -
+3390 t 880 1500 pn 7n pn 5c 2thR
+3390 b 0 360 pn 7n pn - ts
+3390 b 690 820 pn 1n - - 2t
+3390 b 800 1230 pn 1n pn - tsh
+3390 b 1200 1500 pn 1n pn 5n R
+3391 t 0 350 cc 1o cs 3w s
+3391 t 240 520 cc 1c cc - 2st
+3391 t 765 900 pn 3n pn 0n 2s
+3391 t 850 1155 pn 1n cs 5n t
+3391 t 1140 1500 pn 3n pn 0w 2Rv
+3391 b 0 445 pn 3n pn 5w 2Rt
+3391 b 660 1130 cs 1s cy - 2t
+3391 b 1075 1355 cy 1r cy 0n -
+3391 b 1285 1500 cc 1o cs 3w -
+3392 t 0 490 x garden
+3392 t 230 510 cw 1w cw 0k 2t
+3392 t 510 620 cw 1w cw - 2R
+3392 t 790 1280 cs 1s cs - 2t
+3392 t 1250 1440 cc 0c - - -
+3392 b 0 350 pn 1n pn 1w v
+3392 b 270 580 cy 7y cy 0r 2tv
+3392 b 660 1500 x garden
+3393 t 0 340 pn 7n pn 0k t
+3393 t 445 585 cs 1n cs 0r 2t
+3393 t 700 1500 x grass
+3393 b 0 640 x grass
+3393 b 635 700 pn 1n - - 2
+3393 b 770 1230 cs 1s cs 3c t
+3394 t 1120 1500 pn 1n pn 0k P
+3394 t 160 1180 x grass
+3394 b 0 390 pn 1n pn 6k st
+3394 b 520 680 pg 0w - - -
+3394 b 780 960 pg 0g bn - t
+3394 b 1095 1450 cy 0r bn 0n -
+3394 b 390 740 x grass
+3395 t 0 370 cw 1w cw 5w htsR
+3395 t 270 470 pn 1n pn 0n -
+3395 t 490 620 pn 1n pn 0y 2t
+3395 t 680 1500 x grass
+3395 b 0 610 x grass
+3395 b 610 760 pn 1n - - 2t
+3395 b 755 1005 cy 1r bn - s
+3395 b 955 1400 pn 7n pn 0n s
+3395 b 1385 1500 cw 1w cw 5w -
+3396 t 0 330 pn 1n pn 0r t
+3396 t 300 450 pn 7n pn 0r 2
+3396 t 450 610 cy 1n cs - t
+3396 t 680 1500 x grass
+3396 b 0 600 x grass
+3396 b 610 720 pn 1n - - 2t
+3396 b 750 880 cw 1w cw - t
+3396 b 870 1260 pn 1n pn 1y ts
+3396 b 1170 1500 pn 1n pn - t
+3399 b 690 755 pg 0g - - -
+3401 t 185 330 cc 1c cc - t
+3401 t 300 670 cw 1r cc - tv
+3401 t 660 1215 cw 1b cw 0k ht
+3401 t 1065 1145 bg 0g - - 2u
+3401 t 1330 1500 pg 1g - - -
+3401 b 140 335 cw 1w cw - 2
+3402 t 210 670 cc 1c cc 3w t
+3402 t 650 740 cw 1w - - t
+3402 t 825 1260 pg 0w bg - -
+3402 t 1200 1500 pg 0g - - 2
+3402 b 0 55 pg 1g pg 5w -
+3402 b 50 180 cw 1w cw - 2
+3403 t 435 550 cw 1w cw - 2
+3403 t 720 780 pg 1g - - 2
+3403 t 800 905 cw 1w cw - -
+3403 t 905 1155 pg 0g - - -
+3403 t 1150 1410 bg 0g - - 2
+3403 b 290 790 pg 2g bg 0n s
+3403 b 790 865 pd 0d - - -
+3403 b 860 1130 pg 0w - - 2
+3403 b 1120 1440 cw 2k cw - 2
+3403 b 1230 1500 cw 1w - - 2
+3404 t 115 575 cw 1w cw - 2tR
+3404 t 765 965 pd 0d - - -
+3404 t 960 1400 pg 1g cw - -
+3404 t 1370 1500 cw 1w cw 0k t
+3404 b 105 210 bg 0r - - 2u
+3405 t 200 630 cs 1n cs - 2
+3405 t 590 1190 cw 4r cw 5w hv
+3405 t 1040 1225 cs 1n - - 2
+3405 t 1165 1390 cw 4r cw 5w ht
+3405 t 1390 1500 cw 4r cw - t
+3405 b 290 1070 cy 4r cy 1n Qtv
+3405 b 1070 1420 cy 4r cy 0b t
+3406 t 260 410 cw 1w cw 0n t
+3406 t 355 700 cw 1g cw - a
+3406 t 640 1270 cw 1g cw 2g -
+3406 b 200 300 cw 4r cw 5w -
+3406 b 275 460 cc 4r cw 5w -
+3406 b 440 1010 cw 1w cw 5w 2tR
+3406 b 1000 1245 cw 4r cw - -
+3406 b 1240 1420 cw 4r cw 5w tv
+3407 t 170 330 cw 4r cw - t
+3407 t 270 560 cw 4r cw - t
+3407 t 540 1130 cw 4r cw 5w -
+3407 t 1130 1370 cw 4r cw 5w v
+3407 t 1360 1500 cw 4r cw 5w t
+3407 b 205 505 cy 4r cy 4w -
+3407 b 500 600 cs 4r cs - t
+3407 b 600 1200 cy 4r cy 4w tv
+3407 b 1100 1450 cy 4r cy - t
+3408 t 0 380 x soil
+3408 t 380 1080 x garden
+3408 t 1070 1480 cy 4r cw 1w t
+3408 b 190 280 cw 1w cw - t
+3408 b 270 480 ce 1b cy 1y ht
+3408 b 440 780 cy 4r cy - v
+3408 b 775 1190 cy 4r cy 4w h
+3408 b 1190 1420 cy 4r cy - t
+3409 t 225 790 cg 1b cw 4b t
+3409 t 730 1240 cy 4r cy 4b t
+3409 t 1170 1400 cy 4r cy 0k t
+3409 b 180 430 cy 4r cy - t
+3409 b 370 920 cw 4y cw 4w t
+3409 b 915 1310 cy 4r cy 4w h
+3409 b 1300 1440 cw 1b cw 4w -
+3410 t 95 460 cy 4r cy 1w t
+3410 t 440 620 cy 4r cy - tv
+3410 t 500 1000 cw 4t cw 4w -
+3410 t 970 1300 cw 1w cw - t
+3410 b 485 1350 cs 1s cs 0r z
+3410 b 0 480 x grass
+3411 t 130 470 cy 4r cy - t
+3411 t 440 980 cy 4r cy 4p t
+3411 t 955 1145 pg 0g - - s
+3411 t 1090 1500 x grass
+3411 b 580 1030 cy 4r cs - tR
+3411 b 915 1230 bg 1n cs - 2ut
+3411 b 1220 1400 cy 4r cs 5w t
+3411 b 0 480 x grass
+3412 t 200 550 cs 4s cs - t
+3412 t 540 620 cs 4s cs 3c h
+3412 t 620 740 cs 4s cs 3c t
+3412 t 940 1090 cg 4g cy - t
+3412 t 1040 1300 cy 4r cy 4c -
+3412 t 1270 1460 cy 4r cy - t
+3412 b 110 380 bg 1n cs - 2ut
+3412 b 230 700 cy 4r cy 4r tv
+3412 b 690 830 cy 4r cy - t
+3412 b 960 1190 cw 4r cw 5w t
+3412 b 1170 1500 cw 4r cw - t
+3413 t 160 305 cw 1w - - 2
+3413 t 195 595 pg 1g bg - -
+3413 t 765 1410 cw 1w pg 0k -
+3413 t 200 770 x grass
+3413 b 205 500 bg 0g bg - u
+3413 b 700 800 cw 0w - - 2
+3413 b 955 1230 cw 2n cc 0n tv
+3413 b 1210 1470 pg 1g cc - t
+3414 t 80 145 bg 0g - - 2
+3414 t 220 810 pg 1g pg - 2tz
+3414 t 810 1130 pg 0w - - -
+3414 b 805 885 pg 0w - - -
+3414 b 880 1010 bg 0g bg - u
+3414 b 1050 1205 pg 0g - - 2u
+3414 b 1225 1490 bg 0g bg - 3u
+3414 b 150 880 x grass
+3415 t 235 720 pg 2g pn 5k tP
+3415 t 725 775 pg 0g - - 2
+3415 t 855 905 pg 0w - - 2
+3415 t 960 1080 cw 1k cw - 2
+3415 t 1160 1500 pg 0w - - -
+3415 t 730 1480 x gravel
+3416 t 90 140 cw 1k cw - 2
+3416 t 140 335 pg 0w - - -
+3416 t 335 690 pg 1g pg 0r hts
+3416 t 680 830 pg 1g pg 0b t
+3416 t 985 1280 cw 1w cw - -
+3416 t 1310 1500 cw 1w cw - 2
+3416 b 0 120 cw 1w cw - 2R
+3416 b 1085 1310 pg 0w - - -
+3417 t 235 590 cc 1n pn 0k 2P
+3417 t 315 765 cs 1s cs 0n tvs
+3417 t 960 1415 pg 0g - - 3
+3417 t 1410 1500 pg 1g - - 2
+3417 t 925 975 cw 0w - - -
+3418 t 230 360 bg 0g - - 2u
+3418 t 320 440 cw 1w cw 0k -
+3418 t 425 670 cc 1c cc 0n stv
+3418 t 640 1190 pg 1g pg 3w 2tR
+3418 t 1180 1500 cw 2k cw - 2
+3418 b 0 110 pg 0w cw - 2t
+3418 b 230 540 pg 1g - - 3
+3418 b 370 620 pn 1n pn 0b t
+3418 b 1165 1260 pg 0w - - -
+3419 t 130 285 pg 1g - - 2
+3419 t 270 760 cs 1s cs 0o tv
+3419 t 960 1395 cc 1n cs 3n 2vR
+3420 t 135 240 pg 1g - - 3
+3420 t 335 465 cw 1w - - 2
+3420 t 815 960 pg 0w - - -
+3420 t 1290 1500 pg 1g cw 5w 2z
+3420 t 200 1290 x grass
+3420 b 225 660 bg 1g bg - 2u
+3420 b 660 770 pg 0g - - 2
+3420 b 930 1145 pg 1g bg - 2
+3420 b 1170 1380 pg 0w - - -
+3420 b 1250 1490 cw 1w cw - 2
+3420 b 600 1450 x grass
+3439 t 90 265 bg 0g - - u
+3439 t 260 530 bg 0g - - -
+3439 t 580 695 pg 0g - - 2
+3439 t 815 870 pg 0w - - -
+3439 t 870 1285 bg 2g bg - u
+3439 t 1220 1300 pg 1g - - 2
+3439 b 1155 1275 pg 3g - - 2u
+3440 t 165 525 bg 2g bg - u
+3440 t 525 950 pg 1g bg - -
+3440 t 880 1070 pg 1g pg - 2t
+3440 b 100 1500 x soil
+3441 t 200 660 pg 1r pg - 2
+3441 t 970 1490 bg 0g bg 0w -
+3441 t 150 970 x grass
+3441 b 200 290 pn 1n - - -
+3441 b 280 1020 pg 1g bg 5w 2tv
+3441 b 1170 1330 cs 1s cs - 2
+3441 b 1330 1500 cw 1w - - 2
+3442 t 350 635 pg 0w - - 2
+3442 t 635 825 pg 0w - - 2
+3442 t 950 1440 cw 4r cc 0n t
+3442 t 0 40 cc 1g bg - -
+3442 b 210 675 bg 0g - - 2t
+3442 b 570 810 bg 0w - - -
+3442 b 865 940 pg 1g - - -
+3442 b 950 1170 pg 0w bg - 2
+3442 b 1165 1500 cc 7w bg - 2
+3442 b 250 1300 x grass
+3443 t 45 145 cs 1n cs - 2
+3443 t 190 645 cw 1g cw 0w 2
+3443 t 640 735 bg 0g - - 2
+3443 t 735 1105 pg 0w - - 2
+3443 t 1160 1500 pg 1g bg - -
+3443 b 230 360 cs 2s bg - -
+3443 b 265 660 cc 1g cc 1n tvh
+3443 b 720 1185 bg 7g bg - 2u
+3443 b 1180 1450 pg 2g pg 0w tz
+3444 t 505 1115 pg 1w pg - 2sRt
+3444 t 1120 1420 pg 0w - - -
+3444 t 0 500 x grass
+3444 b 300 650 cc 1g bg - 2t
+3444 b 650 870 bg 0g - - -
+3444 b 865 1380 cw 1r cc 5n ht
+3445 t 75 175 pg 1g pg 0w 2t
+3445 t 165 700 cw 1w cw 0k 2t
+3445 t 830 1345 bg 0g bg - 2u
+3445 b 75 755 cw 7e cw 5g sR
+3445 b 735 1110 pg 1g - - 2u
+3445 b 1205 1430 pg 1g - - -
+3446 b 165 605 cw 3k pg 0k t
+3446 b 715 940 cw 0w - - -
+3446 b 945 1100 pg 1g - - 2t
+3446 b 1100 1450 pg 3g pg - 2s
+3447 t 0 660 x grass
+3447 b 180 540 pg 1g - - 2u
+3447 b 535 640 pg 1g pg - 2
+3447 b 775 1300 pd 7d pg 2b tv
+3447 b 1310 1420 pg 1g - - -
+3448 t 165 225 pg 1g - - -
+3448 t 225 340 cw 1o cw - 2
+3448 t 300 550 pg 1g bg 3w t
+3448 t 550 980 bg 0g - - u
+3448 t 975 1350 pd 1d pg 0r 2st
+3448 t 1350 1480 pg 1g cw 5w t
+3448 b 1115 1275 bg 0g - - 2u
+3448 b 120 1500 x grass
+3449 t 1210 1400 bg 0g - - u
+3449 t 0 1330 x grass
+3449 b 165 440 bg 1g bg - u
+3449 b 425 850 bg 1g bg - 2u
+3449 b 850 1110 cw 1w cw - t
+3449 b 1035 1290 pg 1g - - 2u
+3450 t 280 520 cw 1w cw 0r tv
+3450 t 495 655 cw 1w cw 3w -
+3450 t 650 1250 pg 1g pg - u
+3450 t 1235 1500 cp 1p cp - 2tR
+3450 b 1220 1380 bg 0g - - 2u
+3450 b 150 1500 x grass
+3451 t 0 260 pn 0n pn - tR
+3451 t 270 540 cs 7s cs 1c t
+3451 b 215 560 cs 1s cs 0r 2
+3451 b 495 920 cs 1s cs 0c t
+3451 b 985 1500 pn 0n pn 0r tR
+3452 b 985 1060 pn 1n - - 2
+3453 t 0 435 cs 3w cs 5w 2tR
+3453 t 465 540 cw 1w - - 2
+3453 t 535 725 cw 3w cw 1y 2R
+3453 t 705 875 pg 7g cw 5w 3
+3453 t 805 1150 cs 1s cs 1c thv
+3453 t 1155 1500 pn 7n pn 0r th
+3453 b 0 300 pn 7n pn 0r t
+3453 b 290 600 - - pn - t
+3453 b 650 760 cs 1s cs - 2t
+3453 b 800 1000 cs 7s cs 6c t
+3453 b 990 1500 pn 1n pn 1y ht2
+3454 t 0 370 pg 1g pg 0k -
+3454 t 350 480 cs 1s cs 3c -
+3454 t 380 620 cs 1s cs - 2t
+3454 t 905 1050 cs 1s - - 2
+3454 t 740 1130 x garden
+3454 t 1140 1500 pn 1n cs 5r t
+3454 b 0 450 pn 0w pn - t
+3454 b 750 860 pn 1n - - 2t
+3454 b 815 1205 cs 1s cs 0r 2
+3454 b 1160 1500 pg 1g cs - t
+3455 t 0 440 cs 2s cs - vt
+3455 t 315 560 cs 1s cs - 2t
+3455 t 750 1500 - - bn - t
+3455 b 0 460 - - bn - t
+3455 b 870 1500 cs 1s cs - tv
+3456 t 0 355 cg 1g - - 2
+3456 t 320 580 pn 1n pn 0y 2t
+3456 t 765 960 cy 7y cs 5k 2t
+3456 t 920 1310 cw 1w cw 5k 2
+3456 t 1310 1500 pn 0n - - -
+3456 b 75 275 cw 1w cw - 2
+3456 b 165 290 cs 1s cc 0r h
+3456 b 270 545 cs 1s cs - t
+3456 b 750 850 cw 1w cw - 2
+3456 b 800 1055 pg 1g cs 5w 2R
+3456 b 1050 1160 cw 1w cw - t
+3421 t 170 235 pg 1g - - 2
+3421 t 225 340 cc 1c cw 0w 2R
+3421 t 335 525 cc 1c cw - 2
+3421 t 375 840 bg 0g bg - 2u
+3421 t 840 1100 pg 0w - - -
+3421 t 1090 1190 pg 0g - - -
+3421 t 1185 1330 pg 0w - - 2
+3421 t 1325 1480 cc 1c bg 0w -
+3422 t 195 460 pg 0w - - 2
+3422 t 565 800 pg 0w - - 2
+3422 t 1265 1355 bg 1g - - 3u
+3422 t 160 1450 x grass
+3422 b 80 175 pg 1g - - 2t
+3422 b 170 355 pg 0w pg - -
+3422 b 325 530 pg 0w - - 2
+3422 b 490 650 pg 0w - - -
+3422 b 645 870 pg 0w - - 2
+3422 b 870 1080 pn 0n - - 2
+3422 b 1080 1420 cs 3s - - t
+3423 t 75 265 bg 0g bg - 3u
+3423 t 275 390 pg 0g - - 2
+3423 t 450 575 cw 1w cw - 2
+3423 t 700 780 pg 1g cw - 2
+3423 t 795 1000 pg 0w - - -
+3423 t 1245 1490 cw 1k cw - 2
+3423 t 210 1250 x grass
+3423 b 160 410 pg 0w - - 2t
+3423 b 410 490 cw 1w cw - -
+3423 b 795 1430 pg 1g pg 0w 2z
+3424 t 200 370 pg 0w - - -
+3424 t 365 545 pg 0w - - -
+3424 t 540 770 pg 0w - - 2
+3424 t 770 820 cw 1w - - 2
+3424 t 1055 1275 pg 0w - - 2
+3424 t 1385 1460 bg 1g - - 3u
+3424 t 160 1500 x grass
+3424 b 330 620 cs 3s cs - tvs
+3424 b 490 1290 cc 1c cw 2n h
+3424 b 1290 1470 cw 1w cw 3w hv
+3425 t 0 85 pg 0w - - 2
+3425 t 265 640 cw 1g bg - h
+3425 t 475 640 pg 0w - - 2
+3425 t 640 965 pg 0w - - 2
+3425 t 960 1215 pg 0w - - 2
+3425 t 1295 1430 pg 0w - - 2
+3425 t 230 1450 x grass
+3425 b 260 635 cw 1w pg - tv
+3425 b 660 830 bg 1g bg - 2
+3425 b 730 1430 pg 7g pg 0r sz
+3426 t 125 195 bg 1g - - 3u
+3426 t 210 645 cw 1k bg 0w 2R
+3426 t 645 705 cw 0w - - -
+3426 t 1085 1260 pg 0w - - 2
+3426 t 1255 1480 cw 1w bg - t
+3426 t 640 1080 x grass
+3426 b 230 610 pg 1g pg 0k 2
+3426 b 500 1440 - - cs 0r t
+3427 t 105 690 pn 7n pn 0k hs
+3427 t 690 765 bn 1n bn - 2
+3427 t 870 980 cs 1s cw - 2
+3427 t 1015 1350 bn 0w bn - st
+3427 t 600 1400 x grass
+3427 b 310 1000 pn 7n pn 0o 2t
+3427 b 940 1370 bn 1n pn - 2tv
+3428 t 230 500 pg 1g pg - 2u
+3428 t 465 790 cp 4p cp 0k tR
+3428 t 965 1340 pg 1g pg 0r t
+3428 t 1340 1460 pg 1g pg 3w t
+3428 b 250 1480 x grass
+3429 t 255 460 pg 1g - - 2u
+3429 t 460 550 cw 1w - - 2
+3429 b 1130 1245 pg 1g pg - 2u
+3429 b 1330 1500 pg 1g pg - 2
+3429 b 640 1480 x grass
+3430 t 60 340 cw 1w - - 2
+3430 t 375 625 pg 0w - - 2
+3430 t 625 850 pg 0w - - -
+3430 t 1130 1310 pg 1g pg - t
+3430 t 130 1300 x grass
+3430 b 0 500 x grass
+3431 t 1465 1500 pg 1g - - 3
+3431 b 95 220 pg 1g pg - 2
+3432 t 0 165 pg 1g pg - 2R
+3432 t 160 580 pg 0w - - 2
+3432 t 880 1140 cw 1w cw - 2
+3432 t 1145 1190 cw 0w - - -
+3432 t 1200 1380 pg 1g pg - t
+3433 t 1390 1500 pg 1g - - 3
+3433 b 85 270 pg 1g pg - 2R
+3434 t 115 545 pg 0g - - 3R
+3434 t 680 1265 pg 1g - 0b 2R
+3435 t 820 960 cw 1w - - 2
+3435 t 1190 1340 bg 0g - - u
+3435 t 130 1190 x grass
+3435 b 345 465 pg 0w - - -
+3435 b 450 770 pd 0d cw - 2
+3435 b 830 960 pg 1g pg - 2t
+3435 b 960 1100 bg 0g - - 2
+3435 b 1030 1350 bg 0g bg - 2u
+3436 t 40 195 bg 0g - - u
+3436 t 295 490 bg 0g - - u
+3436 b 115 500 pg 3g pg 2g 2us
+3436 b 330 810 pg 1g pg - ts
+3436 b 800 930 pg 0g - - -
+3437 t 755 1105 bg 0g - - u
+3437 t 1140 1370 bg 0g - - -
+3437 b 830 1085 pg 3g pg - 2u
+3437 b 1085 1265 pd 0d cw - -
+3437 b 1290 1410 bg 0g bg - 2u
+3438 t 75 270 pg 0w - - 2
+3438 t 290 440 pg 0w - - 2
+3438 t 490 940 pg 1g pg 3g t
+3438 t 930 1180 pg 1g pg 0k sz
+3438 t 1170 1280 bg 0g - - u
+3438 b 0 215 pg 0w - - 2
+3438 b 290 480 bg 0g - - 2u
+3438 b 40 900 x grass
+3457 t 50 300 pg 0w - - 2
+3457 t 465 550 cw 1w - - 2
+3457 t 480 935 pn 1n pn 1w t
+3457 t 860 1080 pn 1n cw 5w 2t
+3457 t 1325 1500 cw 1w pn - 2sv
+3457 b 0 370 pn 7n pn - v
+3457 b 455 500 cs 1s cs - -
+3457 b 575 870 bn 1n bn - -
+3457 b 895 1500 cw 1c cw 0w v
+3457 b 620 900 x grass
+3458 t 0 410 cw 1w cw 5k 2
+3458 t 410 555 - - cw - t
+3458 t 530 630 cs 1s cs - 3
+3458 t 870 1080 cy 1o cs 1s sR
+3458 t 935 1470 cw 1w Sd 5k 2
+3458 b 0 320 pg 7g pg 1r D
+3458 b 320 420 cs 1s cs 1n s
+3458 b 400 600 cw 1w cs - 2t
+3458 b 780 1220 cs 7c bn - 2t
+3458 b 1130 1385 pn 1n bn 0n 2s
+3458 b 1380 1500 cw 1w cw 5k 2
+3459 t 30 620 x garden
+3459 t 715 1070 bn 1n bn - -
+3459 t 1065 1260 bn 0w - - 2
+3459 t 1255 1420 pg 0g - - -
+3459 t 1400 1500 pn 1n pn - t
+3459 b 0 345 pn 6n pn - -
+3459 b 335 555 pn 1n pn - 2t
+3459 b 730 895 cs 1s cs 5w -
+3459 b 885 1490 ss 8s ss 5w sR
+3460 t 0 670 x garden
+3460 t 850 1500 x garden
+3460 b 0 700 x garden
+3460 b 800 1275 cw 7w cw 0w -
+3460 b 1170 1500 x garden
+3461 t 0 515 cw 7w cw 5w R
+3461 t 700 1500 x garden
+3461 b 0 660 x garden
+3461 b 700 1440 x garden
+3462 t 0 590 x garden
+3462 t 680 1500 x garden
+3462 b 0 610 x garden
+3462 b 680 1500 x garden
+3463 t 0 680 x garden
+3463 t 750 1500 x grass
+3463 b 95 305 pg 1g - - 2
+3463 b 300 600 bg 1g bg - u
+3463 b 570 650 pg 1g - - 2
+3463 b 700 755 pg 1g - - -
+3463 b 0 580 x grass
+3463 b 800 1500 x garden
+3464 t 45 530 bn 1n bn - su
+3464 t 800 1305 pg 6g pg 0g t
+3464 t 1290 1500 x grass
+3464 b 0 155 pg 0w - - 2
+3464 b 155 365 pg 0w - - 2
+3464 b 0 640 x grass
+3464 b 780 1500 x garden
+3465 t 200 620 cy 0y bn - t
+3465 t 735 1120 pg 1g bn - s2
+3465 t 750 1500 x grass
+3465 b 125 510 pg 1g pg - 2ts
+3465 b 745 1110 bg 1g - - u
+3465 b 1000 1500 x garden
+3466 t 245 530 pn 1n pn - 2t
+3466 t 800 935 bn 0n - - -
+3466 b 130 640 cs 7s pg - 2tR
+3466 b 740 845 bn 1n - - -
+3466 b 860 1450 x garden
+3467 t 0 870 x grass
+3467 t 890 1500 pn 7n pn 6w hDt
+3467 b 0 490 - - pn 1n t
+3467 b 470 530 pn 1n - - 2
+3467 b 860 1135 pg 0w - - 2
+3467 b 680 1500 x grass
+3468 t 0 435 bn 1n - - h
+3468 t 740 1500 pn 1n bn - 2sR
+3468 b 510 610 pg 0w - - 2
+3468 b 645 825 pg 0w - - 2
+3468 b 1370 1500 bn 4n - - t
+3468 b 200 1290 x grass
+3469 t 0 60 pg 1g - - 2
+3469 t 700 1190 cs 7s bn 1s 2ts
+3469 t 0 620 x grass
+3469 b 200 650 x garden
+3469 b 705 910 pg 0w pg - 2
+3469 b 730 1500 x grass
+3470 t 0 460 x garden
+3470 t 470 580 pg 0w - - 2
+3470 t 945 1025 pg 0w - - 2
+3470 t 560 1400 x grass
+3470 b 685 805 pn 1n pn - 2s
+3470 b 795 985 bn 0n - - -
+3470 b 1090 1480 x garden
+3471 t 105 225 pg 1g - - 2
+3471 t 715 850 cs 7s bn 1s 2ts
+3471 t 0 620 x grass
+3471 t 1290 1500 x garden
+3471 b 0 590 x garden
+3471 b 700 760 pg 1g pg 0r u
+3471 b 750 1150 pg 1g pg 1r 2s
+3471 b 1150 1500 x grass
+3472 t 0 320 pg 1g pg - su
+3472 t 195 510 pg 7g pg 0r h
+3472 t 720 1500 x garden
+3472 b 0 640 x garden
+3472 b 795 860 pg 1g pg 1r t
+3472 b 865 1240 cs 7s cs 0k 2t
+3472 b 1235 1500 pg 1g pg - u
+3473 t 0 135 ss 8g - - tR
+3473 t 165 510 pg 0w - - 2t
+3473 t 650 1500 x garden
+3473 b 0 580 x garden
+3473 b 690 1185 x grass
+3473 b 995 1140 pg 1g - - u
+3473 b 1185 1500 sg 8g cs 5r v
+3474 t 0 500 x garden
+3474 t 640 1500 x garden
+3474 b 0 600 x garden
+3474 b 670 815 pg 1g - - 2
+3474 b 700 1500 x garden
+3295 t 0 490 pg 1g cs 5w tvR
+3295 t 490 1205 cw 1w cw 0g Qt
+3295 t 1200 1400 bn 1n cw - t
+3295 b 90 410 pg 1g pg 1n D
+3295 b 260 890 cw 1w cw 1w DtR
+3295 b 790 1200 pd 1d pg 1n Qt
+3295 b 1260 1350 bn 0n - - -
+3296 t 0 430 bg 1g bg - u
+3296 t 550 620 pg 1g - - 2t
+3296 t 695 815 bg 0g - 5n h
+3296 t 830 1050 bn 1n sg 0w -
+3296 t 1050 1200 pg 1g - - t
+3296 t 1340 1500 bg 1g - - 2
+3296 b 0 175 cs 1s - - 2
+3296 b 250 425 bg 0g - - 2u
+3296 b 295 1155 cs 1r cs 0t s
+3296 b 1415 1500 pg 1g bg 5k -
+3297 t 190 385 - - bg - t
+3297 t 380 1125 bg 1g bg - us
+3297 t 1120 1420 pg 1g bg 3n t
+3297 b 170 550 cw 1w - 5w hv
+3297 b 505 1270 co 3w co 5k ht
+3297 b 1270 1420 bn 1n bn 5w -
+3298 t 115 780 pn 1n - 5w h
+3298 t 890 960 cs 1s - - -
+3298 t 1000 1380 pg 1g bn 1w t
+3298 t 1395 1460 cs 1s - - -
+3298 b 90 290 pg 1g - - 2t
+3298 b 420 760 cs 1s cs 1r t
+3298 b 750 1280 - - pn 2w t
+3298 b 1275 1430 - - bn 1e t
+3299 t 215 330 pg 1g - - 2t
+3299 t 295 680 pg 1g - - 2uR
+3299 t 580 1095 sn 0n - - -
+3299 t 895 1300 pn 1n cw - 2t
+3299 b 140 440 bg 1g bn - t
+3299 b 410 800 pg 1g pg 0w tv
+3299 b 790 1120 bg 7g - 5w t
+3299 b 1120 1330 - - pg 1r -
+3300 t 90 350 pg 1g pg 5w sR
+3300 t 345 1190 cb 1b - 3w 2D
+3300 b 140 480 cc 1g - - tv
+3300 b 480 1130 - - bg 3n t
+3300 b 1080 1290 cs 1s bg 0n s
+3300 b 1290 1380 pg 1g - 0b t
+3301 t 80 900 x grass
+3301 b 130 330 pg 1g cs 1r 2
+3301 b 300 520 cw 1w cw - 2
+3301 b 515 1310 cw 1w cw - -
+3301 b 1240 1490 cw 1k cw - R
+3302 t 110 610 pg 7g pg - t
+3302 t 1055 1400 bg 0g - - u
+3302 t 590 1050 x garden
+3302 b 45 240 pg 0w - - -
+3302 b 320 1115 pg 1g pg 1n t
+3302 b 1140 1420 pg 0w - - 2
+3303 t 25 240 pg 0w cw 5k 2t
+3303 t 235 1200 pg 7g pg 5g sR
+3303 t 1040 1450 pg 1g - - t
+3303 b 80 325 pg 0w pg - t
+3303 b 325 460 pg 0w - - -
+3303 b 460 1240 pg 0g - - 2s
+3303 b 1170 1390 pg 1g pg - Qt
+3304 t 260 565 bg 0g - - 2u
+3304 t 565 795 bg 0g - - u
+3304 t 795 1160 pg 1g bg - t
+3304 t 1130 1420 - - pg 5k t
+3304 t 220 1000 x grass
+3304 b 20 320 pg 0g - - 2
+3304 b 560 1500 x grass
+3305 t 40 170 cw 1w cw - -
+3305 t 160 530 cw 1w pg - 2
+3305 t 445 670 pg 0w - - -
+3305 t 735 865 pg 1g - - 2
+3305 t 900 1290 cw 1k pd 5w s
+3305 t 1190 1360 cw 1w - 0k s
+3305 b 15 140 pg 1g pg 0w -
+3305 b 145 760 pg 7g pg 0r tR
+3305 b 755 1020 pg 7g pg - 2R
+3305 b 1000 1215 bg 1g bg - t
+3305 b 1200 1330 bg 0g bg - -
+3306 t 160 500 bg 1g bg - ts
+3306 t 500 680 pg 0w - - 2
+3306 t 680 905 pg 0w - - -
+3306 t 900 1070 pg 0w - - 2
+3306 t 1160 1420 pg 1g pg - 2s
+3306 t 240 1400 x grass
+3306 b 90 600 pg 0g pg - tR
+3306 b 600 1450 x grass
+3307 t 20 190 pg 1g cw - 2
+3307 t 160 610 pg 1g cw - 2
+3307 t 600 840 pg 0w - - -
+3307 t 800 1340 cc 1c bg 5w s2t
+3307 t 380 1040 x grass
+3307 b 60 235 pg 1g pg - t
+3307 b 160 420 bg 4g bg - u
+3307 b 405 640 bg 1g bg 5k v
+3307 b 635 1240 - - pg 1r t
+3307 b 1110 1400 cw 1w cw - ts
+3308 t 400 1450 x grass
+3308 b 0 120 pg 0w - - -
+3308 b 165 320 pg 1g - - t
+3308 b 315 540 pg 0w - - -
+3308 b 595 770 pg 0g - - -
+3308 b 765 1080 pg 0w - - 2
+3309 t 0 290 pg 0w - - -
+3309 t 285 1010 pd 7d pg 1w tvP
+3309 t 810 1215 yn 1n yn 5b 2t
+3309 t 1170 1310 - - yn 0w ts
+3309 b 0 180 bg 0g - - -
+3309 b 180 330 bg 0g - - 2
+3309 b 175 1150 cw 8k cw 5k R
+3309 b 965 1360 pg 0g pg - 2s
+3310 t 0 130 pn 1n - - -
+3310 t 165 265 ss 6s ss 5w 2R
+3310 t 320 500 cw 1w - - 2t
+3310 t 480 900 cw 1w pn 0w 2t
+3310 t 900 1100 pg 0w - - 2
+3310 t 1265 1500 pg 0w - - 2
+3310 t 830 1430 x grass
+3310 b 0 110 cw 1w - 0b t2
+3310 b 120 175 pg 0g - - 2
+3310 b 340 940 - - pg - t
+3310 b 540 790 pg 1g - - 2
+3310 b 1105 1220 sg 8g cw 0w -
+3310 b 1200 1500 sg 8g sg 0w tR
+3311 t 635 730 bg 0g - - 2u
+3311 t 715 1130 pg 0g - - 2
+3311 t 1155 1490 pg 0w - - 2s
+3311 b 160 450 - - cw 5g t
+3311 b 410 1165 pg 7g cw 1r tvR
+3312 t 0 275 ss 6s ss 5w 2R
+3312 t 270 500 - - cw 5w t
+3312 t 490 660 pg 1g - 5g 2t
+3312 t 860 1320 sg 8g cw 3w 2t
+3312 t 1250 1420 pg 1g pg - 2t
+3312 b 190 890 bg 6g bg 1w us
+3312 b 1110 1370 cw 1w cw - 2tR
+3312 b 1270 1500 sg 8g cw 5k t
+3475 t 0 590 x garden
+3475 t 475 660 bg 1g bg - u
+3475 t 800 1005 pg 0w pg - 2t
+3475 t 1265 1500 pg 0w - - 2
+3475 t 720 1260 x grass
+3475 b 0 65 pg 0w - 0r 2
+3475 b 120 1500 x garden
+3476 t 165 270 bg 0g - - -
+3476 t 235 560 cp 1p cw 1w 2t
+3476 t 712 825 bg 1g bg - 2u
+3476 t 855 1500 pg 1g cs 5k 2tR
+3476 b 0 580 - - bg 5k t
+3476 b 250 1400 x grass
+3477 t 865 1060 bs 1s bs - 2u
+3477 t 1045 1500 ss 8s ss 5n t
+3477 t 0 860 x grass
+3477 b 80 500 bn 1n bn - tu
+3477 b 278 680 pg 0w cs - 2s
+3477 b 640 730 cw 1w - - 2t
+3477 b 815 1450 cw 1w bs 1w t
+3478 t 285 500 - - cw - t
+3478 t 600 700 bg 0g - - 2
+3478 t 700 990 - - cs - t
+3478 t 910 1290 cs 1s cs 1w 2st
+3478 t 1250 1500 cs 1s cw 1w 2t
+3478 b 0 185 - - cw - t
+3478 b 185 380 bn 1n bn - u
+3478 b 270 585 cs 1s cs - 2sR
+3479 t 0 605 - - cs - t
+3479 t 735 830 bs 1s - - 2t
+3479 t 830 980 cs 1s pg - 2th
+3479 t 940 1500 cw 1b - 0b 2Rv
+3479 b 20 400 pn 0w - - -
+3479 b 385 495 cs 1s - - t
+3479 b 465 620 cw 1k cw 5k 2t
+3479 b 740 895 cs 1s cs - 2t
+3479 b 800 1500 - - cw 4c tv
+3480 t 0 65 cs 1r cs - -
+3480 t 55 250 cs 1s cs 0w 2t
+3480 t 245 470 cs 7s cs 1r t
+3480 t 470 670 pg 0g - - 2
+3480 t 660 970 cs 1s cs 1w t
+3480 t 970 1110 cw 1k cw 5k -
+3480 t 1090 1210 cw 1w - - 2
+3480 b 0 290 pg 1g - 4w sRt
+3480 b 245 490 cs 1s cw 1w Q2R
+3480 b 1370 1460 pg 0g - - 2t
+3481 t 0 335 cw 7k cw 5k 2
+3481 t 310 515 pn 1n pn - t
+3481 t 700 860 cw 1w cw - t
+3481 t 865 1500 cw 1w cw 5g tv
+3481 b 0 375 cc 1c cc 3g tR
+3481 b 350 590 cs 1s cc - t
+3481 b 685 930 pg 0w - - 2
+3481 b 835 1500 cw 7k cw - -
+3482 t 0 505 cs 1s cs 1r 2sRv
+3482 t 470 570 - - - - t
+3482 b 640 850 - - cs 5n t
+3482 b 850 1450 cr 1r cy 3o QvsR
+3482 b 1400 1500 cs 1s - - 2
+3483 t 315 525 pg 7g pg 5k vt
+3483 t 500 680 cw 1n cw 5r t
+3483 t 660 960 pg 1g pg 5k t
+3483 t 985 1360 pg 0g cw - t
+3483 b 515 625 cs 1s - - -
+3483 b 640 700 cs 1s - - 2
+3483 b 960 1110 pg 1g - - 2
+3483 b 200 1500 x garden
+3484 t 985 1040 pg 0g - - -
+3484 t 1072 1142 bg 0g - - 2u
+3484 t 1185 1255 bg 0g - - t
+3484 t 0 1500 x grass
+3484 b 850 1210 pg 1g bg 0s 2tvR
+3484 b 210 850 x garden
+3485 t 0 490 pg 1g pg 0w t
+3485 t 730 930 pg 0w - - 2
+3485 t 930 1100 cs 1s - - 2t
+3485 b 565 655 cs 1s - - -
+3485 b 945 1065 pg 1g - - 2
+3485 b 300 1300 x grass
+3486 t 318 445 pg 0g - - -
+3486 t 962 1090 cs 1s - - -
+3486 t 1128 1195 cs 1s - - 2
+3486 t 0 1100 x grass
+3486 b 215 415 pg 1g - - 2
+3486 b 1275 1385 bg 0g - - 2u
+3486 b 700 1500 x grass
+3487 t 0 70 pg 0g - - -
+3487 t 985 1175 cs 1s - - -
+3487 t 1220 1290 cs 1s - - 2
+3487 t 0 1500 x grass
+3487 b 245 415 pg 1g - - 2
+3487 b 1012 1077 bg 0g - - 2u
+3487 b 1378 1500 pg 0g - - -
+3487 b 0 1400 x grass
+3488 t 600 640 pg 0w - - 2
+3488 t 700 970 pg 1g - - 2t
+3488 t 0 1500 x grass
+3488 b 185 405 cs 1s - - -
+3488 b 480 620 cs 1s bs - 2
+3489 t 1150 1300 pg 0g - - -
+3489 t 968 1003 bg 0g - - 2u
+3489 t 0 1500 x grass
+3489 b 1060 1480 cs 7s - - -
+3489 b 0 1500 x grass
+3490 t 1040 1500 x garden
+3490 b 10 230 pg 1g - - 2t
+3490 b 0 1500 x grass
+3491 t 1410 1500 cs 1s cs - 2
+3491 t 570 1200 x grass
+3491 b 0 185 pg 0w - - -
+3491 b 185 575 cs 1s bs - 2s
+3492 t 225 360 cs 1s - - 2
+3492 t 640 720 pg 1g - - 2
+3492 t 1110 1430 pg 1g pg - 2t
+3492 t 0 1230 x grass
+3492 b 130 250 pg 0g - - 2
+3493 t 120 515 pg 7g bg - 2t
+3493 t 515 720 pn 1n bs 1w 2
+3493 t 670 940 x garden
+3493 t 1230 1420 cs 1s cw - t
+3493 b 0 125 pg 0w - - -
+3493 b 600 690 cw 1w cw - t
+3493 b 665 900 cw 2g cw 1b 2P
+3493 b 885 1095 pn 7n pn 1c s
+3494 t 215 400 yn 0n yn 5k t
+3494 t 400 1330 - - pn - t
+3494 b 305 500 bn 7n pn 4w t
+3494 b 485 940 cs 1s cs - Dvt
+3494 b 935 1385 bn 6n pn 2w ht
+3494 b 1385 1440 - - pn 1r -
+3495 t 85 210 - - bn 1r t
+3495 t 205 790 cw 1w cw 3w tD
+3495 t 780 1160 pn 1n pn 5w t
+3495 t 1160 1275 pn 0n pn 6n -
+3495 t 1255 1395 bg 1g bn - 2u
+3495 b 385 1140 cw 7w cs 3w stv
+3495 b 1010 1275 pg 1g pg 3w Q
+3496 t 80 460 pg 1g pn - 2s
+3496 t 115 700 bn 0n bn 0n -
+3496 t 695 1330 bg 7g bn 1n stP
+3497 t 640 725 cs 8s - - 2
+3497 t 725 795 cw 7w cw - t
+3497 t 940 1055 pg 0w - - -
+3497 t 1045 1380 bg 0g - - u
+3497 t 1415 1500 pg 1g - - -
+3497 t 0 940 x grass
+3497 b 35 175 bn 0n bn - t
+3497 b 165 465 pn 1n pn 5w tz
+3497 b 470 1015 bn 0n bn - h
+3497 b 1075 1310 pg 1g bg - 2t
+3497 b 1010 1500 x grass
+3498 t 75 285 pn 1n - - 2t
+3498 t 280 540 pn 1n pn - t
+3498 t 210 550 - - bn - -
+3498 t 700 1395 bn 0n - - h
+3498 t 1305 1445 pn 1n pn 1r -
+3498 b 930 1060 cs 1s bg - 2
+3498 b 1070 1195 pg 1g - - 2u
+3498 b 1165 1415 x garden
+3498 b 0 930 x grass
+3499 t 110 360 pn 1n bn - ts
+3499 t 360 940 pg 0w - - 2
+3499 t 370 1500 bn 0n bn - h
+3499 b 185 310 pg 1g bg - -
+3499 b 305 500 pg 1g pg 0e t
+3499 b 370 995 pn 1n pn 0e tP
+3499 b 990 1365 bg 1g bg - us
+3500 t 80 360 cs 8n cs 1s 2tR
+3500 t 355 490 cw 7w cw 0w t
+3500 t 595 715 cy 0y - - 2t
+3500 t 720 965 pg 0w bg - 2v
+3500 t 965 1105 bg 0g - - -
+3500 t 1210 1450 pn 1n bn - t
+3500 t 625 1500 x grass
+3500 b 60 230 pg 0w bg - 2t
+3500 b 1180 1500 pg 1g - - 2t
+3500 b 0 1180 x grass
+3501 t 0 295 bg 1g bg - su
+3501 t 885 1210 co 7y bg 0w 3R
+3501 t 1205 1500 x garden
+3501 b 195 600 bg 1g bg - 2u
+3501 b 615 735 bg 1g bg - 2u
+3501 b 750 820 pg 1g - - 2
+3501 b 850 1500 x grass
+3502 t 172 565 bg 0g bg 1r u
+3502 t 485 605 bg 0g - - -
+3502 t 717 780 bg 1g bg - 2u
+3502 t 845 895 pg 1g - - 3
+3502 t 800 1180 x grass
+3502 b 0 170 cw 0w - - 2
+3502 b 168 295 bg 0g bg - 2u
+3502 b 325 600 pg 1g pg 1r 2t
+3502 b 845 1180 bg 1g bg - 2u
+3502 b 1195 1355 bg 0g - - 2u
+3502 b 1050 1500 x grass
+3503 t 340 400 co 7o - - 3
+3503 t 350 530 bg 0g - - -
+3503 t 728 805 bg 1g bg - 2u
+3503 t 885 942 pg 1g - - 3
+3503 t 0 1280 x grass
+3503 b 280 418 bg 1g - - 2u
+3503 b 550 730 pg 1g pg 1r 2
+3503 b 850 975 bg 1g bg - 2u
+3503 b 975 1335 bg 0g bg 1r u
+3503 b 1330 1500 pg 0g - - 2
+3504 t 385 560 bg 0g - - -
+3504 t 788 893 co 7y bg - 3
+3504 t 995 1260 bg 1g bg 5g 2u
+3504 t 1250 1500 - - bg - t
+3504 t 0 720 x grass
+3504 b 380 610 bg 1g bg - 2u
+3504 b 665 770 pg 1g - - 3t
+3504 b 840 1500 x grass
+3505 t 0 108 bg 0g - - -
+3505 t 130 222 co 7y - - 3t
+3505 t 380 490 bg 1g bg - 2u
+3505 t 708 820 bg 1g bg - 2u
+3505 t 925 995 pg 1g - - 3t
+3505 t 110 1420 x grass
+3505 b 387 485 bg 0g - - 2u
+3505 b 515 565 bg 1g - - 2
+3505 b 635 765 pg 1g - 1r 2
+3505 b 870 1030 bg 0g bg - u
+3505 b 1030 1190 pg 0g - - 2
+3505 b 1440 1500 bg 0g - - -
+3505 b 280 1440 x grass
+3506 t 125 230 bg 1g bg - 2u
+3506 t 585 745 bg 1g bg - 2us
+3506 t 890 973 pg 1g - - 3t
+3506 t 840 1460 x grass
+3506 b 378 463 bg 0g - - 2u
+3506 b 605 713 pg 1g - - 2
+3506 b 1050 1240 bg 0g - - -
+3506 b 1370 1470 co 7y - - 3
+3506 b 300 1370 x grass
+3507 t 0 385 sd 8d sd 5w sR
+3507 t 330 720 pg 0w bg - 2
+3507 t 1050 1180 bg 0g bg 1r u
+3507 t 1328 1410 bg 0g - - -
+3507 t 720 1500 x grass
+3507 b 112 175 bg 1g - - 2u
+3507 b 240 315 pg 1g - - 3
+3507 b 1255 1345 bg 0g - - 2u
+3507 b 1145 1500 sd 8d sd - t
+3507 b 0 1140 x grass
+3508 t 172 515 bg 1g bg - 2us
+3508 t 580 740 bg 0g - - -
+3508 t 830 975 pg 1g - - 3t
+3508 t 975 1480 x grass
+3508 b 317 395 bg 0g - - 2u
+3508 b 815 935 bg 0g - - -
+3508 b 1070 1138 co 7y - - 3
+3508 b 1180 1330 bg 1g bg - 2u
+3508 b 0 1050 x grass
+3509 t 0 85 bg 0g - - -
+3509 t 450 645 bg 1g bg - u
+3509 t 640 720 bg 1g - - u
+3509 t 905 1105 cw 1w - - 3t
+3509 t 1060 1500 pn 7n - - 2tR
+3509 t 0 700 x grass
+3509 b 365 440 bg 0g - - 2u
+3509 b 1110 1480 bg 1g bg - 2us
+3509 b 110 730 x grass
+3510 t 0 335 bg 1g bg 1r u
+3510 t 515 660 bg 1g - - -
+3510 t 335 690 x garden
+3510 t 1085 1450 - - pn 0w t
+3510 t 810 1085 x grass
+3510 b 0 395 pn 1n pn 0w 2t
+3510 b 490 665 pn 1n pn - 3tR
+3510 b 905 1070 bg 1g bg - 2u
+3510 b 1360 1500 bg 1g bg - ut
+3510 b 980 1360 x garden
+3529 b 350 830 x grass
+3529 b 950 1500 x grass
+3530 t 35 425 pg 0g - - 2h
+3530 t 665 1035 pn 0n - - -
+3530 t 1030 1405 pn 0n pn - -
+3530 t 480 1420 x grass
+3530 b 1070 1320 pg 0g pg 5n h
+3530 b 150 1070 x soil
+3531 t 150 880 x grass
+3531 t 880 1300 x garden
+3531 t 1300 1500 pn 0n pn 1n -
+3531 b 610 1100 bg 0g bg 1c h
+3531 b 1095 1370 bg 0g bg - h
+3531 b 0 610 x grass
+3532 t 400 1180 x soil
+3532 t 1185 1500 pn 0n - - t
+3532 b 45 450 - - bg 0w -
+3532 b 445 900 - - bg 1y t
+3532 b 890 1210 bg 0g - - ht
+3533 t 0 800 x grass
+3533 t 890 1500 x grass
+3533 b 45 330 pg 0g pg - h
+3533 b 575 1000 bg 0g bg - h
+3533 b 1000 1140 pg 0g pg - h
+3533 b 1000 1500 x grass
+3534 t 0 780 x grass
+3534 t 1130 1360 pg 0g pg - ht
+3534 b 115 265 bg 0g bg - h
+3534 b 265 660 bg 0g bg - ht
+3534 b 640 870 pg 0g pg - h
+3534 b 930 1500 x grass
+3535 t 0 900 x grass
+3535 t 1290 1500 - - - - t
+3535 b 55 220 pn 0n - - h
+3535 b 500 975 bg 0g bg - h
+3535 b 970 1110 bg 0g bg - h
+3535 b 230 500 x soil
+3536 t 55 135 pg 0g - - -
+3536 t 0 420 pg 1g - - h
+3536 t 900 1500 x grass
+3536 b 0 830 x grass
+3536 b 950 1500 x grass
+3537 t 125 195 pg 0g - - t
+3537 t 0 300 pg 0g - - h
+3537 t 400 820 x grass
+3537 t 900 1500 x grass
+3537 b 0 850 x grass
+3537 b 1080 1500 pg 0g - - h
+3538 t 0 160 pg 0g - - h
+3538 t 400 850 x grass
+3538 t 930 1500 x grass
+3538 b 0 850 x grass
+3538 b 1310 1370 pg 0g - - -
+3539 t 400 830 x grass
+3539 t 940 1500 x grass
+3539 b 0 850 x grass
+3539 b 1230 1430 pg 0g - - h
+3540 t 280 350 pg 0g - - -
+3540 t 500 558 pg 0g - - -
+3540 t 515 690 pg 0g - - h
+3540 t 0 500 x garden
+3540 t 930 1500 x grass
+3540 b 0 820 x grass
+3540 b 950 1500 x grass
+3541 t 668 725 pg 0w - - -
+3541 t 1240 1292 cs 0s - - -
+3541 t 0 640 x grass
+3541 t 950 1500 x grass
+3541 b 0 780 x garden
+3541 b 930 1500 x grass
+3542 t 570 667 pg 0w - - -
+3542 t 0 470 x grass
+3542 t 840 1450 x grass
+3542 b 200 860 x garden
+3542 b 960 1500 x grass
+3543 t 300 500 pg 0g - - t
+3543 t 880 1500 x grass
+3543 b 0 820 x grass
+3543 b 1210 1430 pg 0g - - h
+3544 t 470 600 pg 0w - - -
+3544 t 200 480 x grass
+3544 t 950 1500 x grass
+3544 b 0 880 x grass
+3544 b 1165 1310 pg 0g - - h
+3545 t 0 270 pg 0g bg - t
+3545 t 580 622 pg 0g - - -
+3545 t 270 800 x grass
+3545 t 960 1500 x grass
+3545 b 0 850 x grass
+3545 b 1225 1500 pg 0g bg - t
+3546 t 487 535 pg 0g - - -
+3546 t 755 800 pg 0g - - h
+3546 t 0 740 x garden
+3546 t 990 1500 x grass
+3546 b 0 830 x grass
+3546 b 1080 1410 pg 0g - - h
+3547 t 265 330 pn 0n - - -
+3547 t 40 230 pg 0g - - h
+3547 t 400 1400 x garden
+3547 b 200 830 bg 1g bg 1r -
+3547 b 890 1290 bg 0g bg - -
+3547 b 1285 1375 bg 0g - - h
+3548 t 125 275 bg 0g - - u
+3548 t 275 470 bg 6g bg - -
+3548 t 690 915 bg 1g - - -
+3548 t 600 1440 x grass
+3548 b 0 250 bg 0g - - h
+3548 b 260 760 pg 0w bg - tv
+3548 b 850 1160 - - - - t
+3549 t 50 140 pg 0g pg - -
+3549 t 480 860 pn 0n - - h
+3549 t 850 1325 pn 0n - - -
+3549 b 70 560 x garden
+3549 b 560 1220 x soil
+3549 b 1225 1380 pg 0g pg - h
+3550 t 150 290 pg 0g - - -
+3550 t 60 1110 x garden
+3550 b 130 290 bg 0g - - -
+3550 b 1120 1240 pg 0g - - h
+3550 b 1310 1440 pg 0g - - -
+3550 b 290 1000 x grass
+3551 t 45 210 pg 1g - - 2t
+3551 t 320 420 pn 1n - - t
+3551 t 462 600 pn 1n pn - 2t
+3551 t 705 805 pg 0g - - 2
+3551 t 855 965 cs 1s - - 2
+3551 t 960 1150 cs 1s pn - 2
+3551 t 1110 1275 pg 0w - - 2
+3551 t 1275 1500 cs 1s pg - 2t
+3551 t 0 420 x grass
+3551 t 610 1420 x grass
+3551 b 318 400 bg 0g - - 2u
+3551 b 435 500 bg 0g - - u
+3551 b 550 670 cw 1w cw - 2t
+3551 b 880 1280 pg 1g pg - 2s
+3551 b 60 880 x grass
+3552 t 105 225 cs 1s pn - 2
+3552 t 225 345 pg 0w - - 2t
+3552 t 430 742 pg 6g pg - s
+3552 t 745 825 cw 1w - - 2
+3552 t 848 1035 cw 1w - - 2R
+3552 t 1120 1450 cw 1w pg - 3R
+3552 t 440 950 x grass
+3552 b 0 525 bn 0n bg - ht
+3552 b 612 920 cs 1s cs 3w 2t
+3552 b 1030 1120 cs 1s - 1r t
+3552 b 1110 1190 pg 0g - - 2
+3552 b 1245 1430 cs 1s - - 2t
+3552 b 560 1500 x grass
+3553 t 415 660 bg 1g bg - 2
+3553 t 775 825 pg 1g - - -
+3553 t 905 1070 - - - 1r t
+3553 t 1050 1330 pg 1g pg 0r 2
+3553 t 1310 1500 pg 7g pg 5b v
+3553 t 0 600 x grass
+3553 b 0 185 pg 1g pg - -
+3553 b 70 490 cs 1s cs 1w 2ht
+3553 b 480 700 - - cs - t
+3553 b 995 1070 cw 1w - - 2
+3553 b 1275 1345 cw 1w - - 2
+3553 b 800 1500 x grass
+3554 t 520 600 cs 1s cs - t
+3554 t 590 950 cs 3s cs 4w 2th
+3554 t 945 1420 pg 0g bn - 2ht
+3554 t 0 400 x garden
+3554 b 300 470 pn 1n pn - t
+3554 b 460 620 cs 1s pn - 2
+3554 b 615 675 pg 0w - - 2
+3554 b 785 845 pg 0g - - 2u
+3554 b 950 1030 cw 1w - - 2t
+3554 b 1095 1210 pg 1g pg - s
+3554 b 1190 1500 bn 0n bn - ht
+3554 b 140 900 x grass
+3555 t 880 1040 cs 1s cs - 2t
+3555 t 940 1290 pg 1g pg 0w tP
+3555 t 1400 1500 - - pg 1s t
+3555 t 0 700 x garden
+3555 b 0 490 yn 1n pg 0s th
+3555 b 540 720 pn 1n pn - 2t
+3555 b 952 1062 cs 1s pn - 2
+3555 b 1262 1430 pg 1g pg - st
+3555 b 830 1500 x grass
+3556 t 1010 1270 pg 1g bg - 2t
+3556 t 1320 1378 cw 1w - - 3
+3556 t 0 700 x grass
+3556 b 160 300 pg 0g pg - -
+3556 b 300 560 pg 1g bg - us
+3556 b 575 700 cs 1s - - 2th
+3556 b 980 1155 cw 1w cw 0y 2
+3556 b 1195 1330 bg 1g cw 0y 2u
+3556 b 860 1500 x grass
+3557 t 0 700 x garden
+3557 t 1050 1500 bn 1n bn - t
+3557 b 0 510 bn 1n bn - t
+3557 b 520 835 pg 0g bg - 2t
+3557 b 930 1500 x garden
+3558 t 95 370 cs 1s bs 0w 2RP
+3558 t 360 470 cs 1s cs 0w t
+3558 t 730 830 cs 1s - - 2t
+3558 t 1010 1370 bg 1g bg 1r 2s
+3558 t 1375 1500 pg 0w - - -
+3558 t 470 760 x garden
+3558 b 0 60 pg 0w - - 2
+3558 b 210 605 cw 1w cw 3r D
+3558 b 600 750 cw 1w cw - Rt
+3558 b 1005 1320 cs 1s bg - s
+3558 b 1315 1480 pg 1g - - 2
+3558 b 1050 1360 x grass
+3559 t 155 300 bg 0g - - s
+3559 t 265 620 pg 1g pg 2k sh
+3559 t 505 660 cs 1s cs - 2Rs
+3559 t 980 1375 cw 1w cw 0k 2t
+3559 t 1375 1500 bg 0g bg - -
+3559 b 190 330 pg 0w - - -
+3559 b 330 800 - - bn 3w tv
+3559 b 1285 1500 cs 1s cs 0r 2h
+3559 b 830 1150 x garden
+3559 b 1050 1500 x grass
+3560 t 60 265 pg 0w bg - s
+3560 t 350 480 pg 0w - - 2
+3560 t 475 730 - - bn 3w t
+3560 t 1070 1500 x garden
+3560 t 60 580 x grass
+3560 b 0 800 x garden
+3560 b 765 850 cs 1s cw - 2t
+3560 b 848 985 cy 1y cw - 2t
+3560 b 975 1200 - - pg - t
+3560 b 1095 1330 pg 1g pg 0c th
+3560 b 1310 1500 - - - 0r t
+3561 t 0 510 pg 1g bg - 2
+3561 t 450 760 cs 1s cs 1r 2t
+3561 t 750 1120 pn 1n pn - t
+3561 t 1110 1270 cs 1s cw - -
+3561 t 1405 1500 cs 0s - - 2
+3561 b 0 440 cs 1s - - 2v
+3561 b 435 540 bg 0g pn - -
+3561 b 710 860 bg 0g bg - 2
+3561 b 1035 1500 pg 0g - - 2
+3562 t 125 378 pg 1g pg - 2
+3562 t 520 645 pg 1g cw - 2t
+3562 t 645 735 bg 0g - - 2u
+3562 t 728 805 cs 1s cs - t
+3562 t 910 1400 pg 1g cs 3w stD
+3562 t 1285 1500 cs 1r cs 2c v
+3562 b 0 560 cs 1r cs 1c t
+3562 b 610 1190 x garden
+3562 t 390 890 x grass
+3563 t 480 620 pg 1g pg - 2t
+3563 t 665 735 pg 1g - - 2
+3563 t 805 870 cs 1s - - -
+3563 t 970 1350 pg 1g cs 0w 2Rs
+3563 t 1350 1500 pg 0g - - 2
+3563 t 0 280 x garden
+3563 b 20 180 pn 0n - - 2
+3563 b 180 265 cs 1s - - 2t
+3563 b 625 760 cw 1w - - 2
+3563 b 640 1500 x garden
+3564 t 0 260 ce 1e bn 3r vt
+3564 t 200 645 bg 1g pg 0r 2R
+3564 t 940 1500 - - pn 0r th
+3564 b 0 410 pg 1g pg 3n hs
+3564 b 370 640 cw 1w cw 0w 2vt
+3564 b 595 700 cs 1s bn - 2
+3564 b 880 1020 pn 1n bn - t
+3564 b 1100 1500 - - pn 3r t
+3511 t 50 125 bg 1g - - u
+3511 t 140 205 pg 0g - - 2
+3511 t 210 415 pg 0g - - -
+3511 t 835 1030 pg 0w bg - 2
+3511 t 0 1500 x grass
+3511 b 430 532 bg 1g pg 1w 2
+3511 b 530 910 x garden
+3511 b 1040 1105 co 7y - - 3
+3511 b 1128 1315 pg 0g - - -
+3511 b 540 1500 x grass
+3512 t 0 178 pg 1g pg - -
+3512 t 205 318 pg 0g - - -
+3512 t 508 607 pg 0w bg - 2
+3512 t 1125 1500 - - bg - t
+3512 t 180 860 x grass
+3512 b 0 440 x garden
+3512 b 697 763 co 7y - - 3
+3512 b 890 947 bg 1g - - u
+3512 b 1240 1292 pg 1g - - 2
+3512 b 1325 1405 bg 1g - - u
+3512 b 1355 1500 pg 0g pg - 2
+3512 b 830 1350 x grass
+3513 t 65 165 bg 1g - - 2u
+3513 t 255 350 pg 0g - - u
+3513 t 475 655 pg 0g pg - 2s
+3513 t 1115 1500 - - bg - -
+3513 t 0 420 x grass
+3513 t 890 1115 x garden
+3513 b 0 640 - - bg 0r t
+3513 b 635 772 co 7y bg - 3
+3513 b 985 1068 bg 1g bg - u
+3513 b 1245 1410 bg 1g - - t
+3513 b 1420 1470 pg 1g - - 2
+3513 b 830 1500 x grass
+3514 t 10 115 pg 0g bg - 2
+3514 t 205 255 bg 1g - - u
+3514 t 545 655 pg 0g - - 2
+3514 t 845 1340 - - bg 0r t
+3514 t 0 740 x grass
+3514 b 185 695 co 7o bg 0w 3
+3514 b 630 745 bg 1g bg - 2u
+3514 b 1170 1322 bg 1g bg - us
+3514 b 1385 1465 bg 0g - - 2u
+3514 b 820 1500 x grass
+3515 t 0 85 pg 0g - - 2
+3515 t 65 205 pg 0w - - -
+3515 t 940 1275 pg 1g pg 1r 2s
+3515 t 0 800 x grass
+3515 b 440 505 bg 0g - - h
+3515 b 605 693 bg 1g pg 1w 2
+3515 b 980 1100 pg 0w bg - -
+3515 b 1210 1430 pg 0g pg - -
+3515 b 0 1500 x grass
+3516 t 0 165 pd 1d - - -
+3516 t 160 610 bg 1g bg - u
+3516 t 552 825 pg 0g - - 2
+3516 t 1225 1295 pg 1g - - 2
+3516 t 880 1500 x grass
+3516 b 210 590 bg 0w bg - s
+3516 b 1105 1500 pd 1d - - 2
+3516 b 0 850 x grass
+3517 t 0 1500 x grass
+3517 b 0 1500 x grass
+3518 t 0 1500 x grass
+3518 b 0 1500 x grass
+3519 t 0 1500 x grass
+3519 b 0 1500 x grass
+3520 t 1290 1500 bg 0g bg 1k -
+3520 t 0 800 x grass
+3520 b 240 535 bg 1g bg 1w h
+3520 b 535 780 - - bg - -
+3520 b 900 1500 x grass
+3521 t 1020 1105 bg 0g bg - -
+3521 t 1100 1500 bg 0g bg 1r h
+3521 t 0 800 x grass
+3521 b 200 640 bg 0g bg 1e h
+3521 b 950 1500 x grass
+3522 t 985 1190 bg 0g bg 1e h
+3522 t 1190 1475 bg 0g bg - h
+3522 t 0 870 x grass
+3522 b 1220 1400 bg 0w bg - h
+3522 b 0 600 x grass
+3523 t 1215 1370 bg 0g - - h
+3523 t 0 1100 x grass
+3523 b 0 1500 x grass
+3524 t 1345 1500 bg 0g bg - h
+3524 t 0 850 x grass
+3524 b 0 310 bg 0g - - th
+3524 b 470 900 bg 0g bg - h
+3524 b 980 1500 x grass
+3525 t 1110 1245 bn 0n - - t
+3525 t 0 800 x grass
+3525 b 0 830 x grass
+3526 t 0 700 x garden
+3526 b 315 535 bg 0g - - t
+3526 b 1315 1440 bg 0g - - h
+3526 b 0 720 x grass
+3527 t 0 720 x grass
+3527 b 0 760 x grass
+3528 b 0 780 x grass
+3528 b 1000 1500 x grass
+3565 t 0 395 cs 1s bg - 2t
+3565 t 390 670 ce 1e bg - 2t
+3565 t 770 825 cw 1w - - 2
+3565 t 885 1000 pg 1g - - s
+3565 t 925 1500 pg 1g pg 2g PR
+3565 b 0 375 pg 1g pg 2g PR
+3565 b 375 810 pd 1d bg 2g t
+3565 b 815 880 bn 0n - - 2
+3565 b 910 1220 cr 1r co - 2tv
+3565 b 1220 1500 - - bg - ht
+3566 t 0 110 cs 1s - - 2h
+3566 t 515 703 bg 1g - - 2
+3566 t 950 1330 - - bg - t
+3566 t 1365 1500 cs 1s cs - 2st
+3566 t 110 950 x grass
+3566 b 0 505 cs 8s cs 2r av
+3566 b 500 905 cs 1s bn 0w 2ht
+3566 b 1030 1130 co 1o - - t
+3566 b 1130 1500 cs 1s bn - 2t
+3567 t 95 210 bg 0g - - -
+3567 t 230 430 bg 0g - - h
+3567 t 645 810 bg 0g bg - ht
+3567 t 905 990 pg 0g - - 2
+3567 t 960 1200 pg 0g bg - -
+3567 t 0 860 x grass
+3567 t 920 1350 x grass
+3567 b 0 530 cs 1s pg 1r 2tD
+3567 b 690 750 pd 1d - - 2t
+3567 b 900 1500 x grass
+3568 t 330 650 bg 0g bg - ht
+3568 t 830 940 bg 0g - - 2
+3568 t 0 880 x grass
+3568 t 940 1450 x grass
+3568 b 0 560 cs 1s bg 1s Dtv
+3568 b 535 790 pn 1n pn 0r t
+3568 b 1235 1405 bg 0g - - ht
+3568 b 860 1500 x grass
+3569 t 195 290 pd 1d - - 2t
+3569 t 310 515 - - bg - u
+3569 t 0 860 x grass
+3569 t 1265 1500 cy 1y cn - -
+3569 b 0 720 cy 1y cn 0r D
+3569 b 725 895 cw 1w - - 3t
+3569 b 975 1350 cw 1w pg 0n 2
+3569 b 1350 1500 x grass
+3570 t 155 230 bg 0g - - 2
+3570 t 410 890 x garden
+3570 t 990 1250 pn 1n pg - -
+3570 t 1250 1500 pg 1g pg - 2t
+3570 t 0 410 x grass
+3570 b 0 200 cs 1s cw 0w 2t
+3570 b 210 520 pn 1n pn - 2t
+3570 b 520 845 pg 1g bg - s
+3570 b 1085 1255 bg 0g - - ht
+3570 b 1255 1350 bg 0g - - 2
+3570 b 200 1500 x grass
+3571 t 0 535 cs 1s pn 6w tD
+3571 t 535 600 - - bg - -
+3571 t 935 1310 cs 1s cs 0w ts
+3571 t 600 830 x grass
+3571 t 1050 1500 x grass
+3571 b 58 312 pg 1g - - 2
+3571 b 345 470 cw 1w - - 3t
+3571 b 670 875 cw 1w cw 1w 2Rt
+3571 b 405 785 - - bg - -
+3571 b 950 1185 pg 0g pn - -
+3571 b 1180 1500 - - pn - t
+3571 b 0 640 x grass
+3572 t 0 640 - - pg 2w tR
+3572 t 860 1230 cw 1w cw 0k 2Rt
+3572 t 1385 1500 cy 1y cr - -
+3572 b 0 635 - - bn - t
+3572 b 600 805 cw 1w cw - 2st
+3572 b 925 1040 pg 0g - - 2
+3572 b 1015 1500 cw 1w pg 2w 2tR
+3573 t 0 290 cs 1s cs - vP
+3573 t 385 505 bg 0g - - h
+3573 t 503 705 cw 1w cw - 3
+3573 t 805 870 cw 1w - - 2
+3573 t 875 1240 pg 1g bn - 2st
+3573 t 1250 1380 pn 1n cw - t
+3573 t 285 730 x grass
+3573 t 1000 1500 x grass
+3573 b 45 350 pg 1g - - -
+3573 b 345 725 pg 0g bn - h
+3573 b 1070 1500 pg 1g pg 0k Pvt
+3573 b 0 700 x grass
+3574 t 0 105 pg 0w - - -
+3574 t 175 255 pg 1g - - -
+3574 t 312 530 bg 0g - - 2
+3574 t 540 870 cs 1s bn - 2
+3574 t 920 1080 cw 1w cw - 2t
+3574 t 1050 1500 pg 0g bn - u
+3574 t 0 850 x grass
+3574 b 0 118 pg 1g pg - -
+3574 b 210 1320 x garden
+3574 b 1290 1500 - - - - st
+3575 t 0 220 pn 1n pg - 2tv
+3575 t 215 465 bg 0g - - u
+3575 t 385 725 pg 1g pg - st
+3575 t 750 1500 x grass
+3575 b 0 220 - - pg - h
+3575 b 1045 1185 pg 6g - - 2
+3575 b 1185 1500 pn 1n pn 0c 2ht
+3575 b 0 800 x grass
+3575 b 850 1180 x grass
+3576 t 890 1090 pg 0g - - -
+3576 t 1090 1220 cy 1y cn - -
+3576 t 1175 1500 - - bg - u
+3576 t 1290 1475 cw 1w pg - 3
+3576 t 0 800 x grass
+3576 b 0 120 - - bg - u
+3576 b 245 515 pd 1d pg - 2tu
+3576 b 620 840 pn 1n pn - 2th
+3576 b 880 1500 x grass
+3577 t 890 1190 pg 0g pg - t
+3577 t 1215 1425 cy 1y cn - -
+3577 t 1465 1500 cw 1w - - 3t
+3577 t 0 800 x grass
+3577 b 35 210 cw 1w pg - 3
+3577 b 310 545 - - bg - u
+3577 b 528 640 pd 1d - - 2tu
+3577 b 730 845 pn 1n pn - 2h
+3577 b 900 1500 x grass
+3578 t 415 580 - - - - h
+3578 t 865 1130 pg 1g pg - t
+3578 t 1095 1250 cs 1s - - 2u
+3578 t 1250 1500 bg 0g - - 2u
+3578 t 0 640 x grass
+3578 b 0 48 bg 0g - - 2u
+3578 b 50 185 pg 0g - - 2
+3578 b 235 283 pg 0w - - 2
+3578 b 298 345 cw 1w - - 2
+3578 b 365 460 pg 1g - - s
+3578 b 650 725 cs 1s cs - 2t
+3578 b 820 932 bg 0g bg - 2t
+3578 b 200 560 x grass
+3578 b 900 1500 x grass
+3579 t 170 355 bn 0n - - 2vt
+3579 t 585 880 cw 1w cw - 2t
+3579 t 925 1045 cw 0w - - 2
+3579 t 1060 1130 cw 1w - - 2
+3579 t 1138 1280 pg 1g pg - s
+3579 t 0 850 x grass
+3579 t 980 1500 x grass
+3579 b 80 185 cs 1s cs - 2t
+3579 b 290 445 bg 0g bg - 2
+3579 b 1170 1500 bg 0g - - 2u
+3579 b 0 800 x grass
+3580 t 0 680 cw 1w cw 2w tR
+3580 t 880 1105 cw 0w - - 3
+3580 t 1110 1155 cw 1w - - 3
+3580 t 1228 1430 pg 1g pg - s
+3580 t 1080 1500 x grass
+3580 b 150 235 cs 1s - - 2t
+3580 b 438 495 bg 0g - - 2
+3580 b 965 1110 bg 0g - - 2u
+3580 b 1110 1500 cw 1w cw 1w tD
+3580 b 0 800 x grass
+3581 t 855 1075 bg 0g - - 2u
+3581 t 1075 1190 bn 0n - - 2v
+3581 t 1300 1475 cw 1w cw - 2
+3581 t 0 700 x grass
+3581 t 1000 1500 x grass
+3581 b 68 158 pg 0w - - 2
+3581 b 205 262 cw 1w - - 2
+3581 b 262 355 pg 1g - - s
+3581 b 590 740 cs 1s cs - 2t
+3581 b 845 1050 bg 0g bg - 2ht
+3581 b 0 560 x grass
+3581 b 1060 1500 x grass
+3582 t 0 565 - - bg - t
+3582 t 808 932 bg 0g - - 2u
+3582 t 965 1040 bn 0n - - 2v
+3582 t 1140 1255 cw 1w cw - 2
+3582 t 1450 1500 pg 0w - - 2
+3582 t 830 1500 x grass
+3582 b 305 700 cs 1s cs 4n 2t
+3582 b 970 1500 bg 0g bg 2w 2t
+3583 t 0 700 cs 1s bn 0w vtD
+3583 t 1230 1330 bn 0n - - 2
+3583 t 960 1500 x grass
+3583 b 52 205 cw 1w cw - 2
+3583 b 383 532 pg 0w - - 2
+3583 b 565 780 pg 1g pg - 2s
+3583 b 905 980 cs 1s - - 2t
+3583 b 1150 1290 cs 1s - - 2t
+3583 b 1390 1500 pg 0g bg - t
+3583 b 0 730 x grass
+3583 b 1000 1390 x grass
+3584 t 0 600 x grass
+3584 t 900 1500 x grass
+3584 b 440 800 pg 1g pg 0w 2ht
+3584 b 755 815 bg 0g - - 2u
+3584 b 1305 1500 - - - - h
+3584 b 0 400 x grass
+3584 b 990 1500 x grass
+3585 t 0 590 x garden
+3585 t 870 1035 - - - - h
+3585 t 1035 1500 cs 1s co - -
+3585 b 0 690 - - co - t
+3585 b 865 1170 cs 4s bg - 2st
+3585 b 970 1500 x garden
+3586 t 95 685 bg 4g bg - tP
+3586 t 650 810 x garden
+3586 t 915 1500 - - co - t
+3586 b 0 135 - - co - t
+3586 b 840 1500 x garden
+3586 b 160 550 x grass
+3586 b 560 900 x grass
+3587 t 300 720 x garden
+3587 t 730 890 bg 4g bg - P
+3587 t 885 1500 - - co - t
+3587 t 0 680 x grass
+3587 b 505 725 pg 1g pg - 2ht
+3587 b 0 700 x grass
+3587 b 830 1500 x grass
+3588 t 770 1330 x grass
+3588 t 1370 1500 - - - - h
+3588 b 0 660 - - co - ht
+3588 b 850 970 cs 4s bg - 2
+3588 b 970 1500 x garden
+3589 t 780 1500 x grass
+3589 b 0 700 x grass
+3590 t 550 1500 x grass
+3590 b 0 730 x grass
+3591 t 780 1500 x grass
+3591 b 0 720 x grass
+3592 t 780 1500 x grass
+3592 b 0 640 x grass
+3592 b 370 740 - - co - ht
+3592 b 850 1200 x garden
+3593 t 800 1500 x grass
+3593 b 0 730 x grass
+3596 t 160 1130 x grass
+3597 t 860 1310 x garden
+3597 t 830 1500 x grass
+3597 b 0 680 x grass
+3598 t 930 1500 pg 0g - - ht
+3598 b 0 250 pg 0g - - ht
+3598 b 200 740 x grass
+3599 t 390 660 x garden
+3599 t 830 1500 x grass
+3599 b 0 900 x grass
+3600 t 850 1500 x grass
+3600 b 0 740 x grass
+3601 t 0 740 x grass
+3601 b 580 1230 x grass
+3602 t 70 340 x grass
+3602 b 100 700 x grass
+3602 b 945 1165 pg 0w - - h
+3603 t 0 640 x grass
+3603 b 920 1500 x grass
+3604 t 830 1450 x grass
+3604 b 440 960 x grass
+3605 t 1090 1500 x grass
+3605 b 80 560 x grass
+3605 b 960 1500 x grass
+3606 t 0 620 x grass
+3606 b 1040 1500 x grass
+3607 t 360 620 x grass
+3607 b 890 1440 x garden
+3608 t 0 580 x garden
+3608 b 880 1500 x garden
+3609 t 60 620 x grass
+3609 t 1080 1340 x garden
+3609 b 0 560 x grass
+3609 b 900 1500 x grass
+3610 t 0 720 x garden
+3610 b 880 1500 x garden
+3611 t 0 760 x garden
+3611 b 1000 1500 x garden
+3612 t 0 780 x garden
+3612 b 850 1340 x garden
+3613 t 0 600 x garden
+3613 b 850 1500 x garden
+3614 t 0 720 x garden
+3614 b 890 1500 x garden
+3615 t 0 550 x garden
+3615 b 1090 1500 x garden
+3616 b 980 1170 x garden
+3617 t 0 490 x garden
+3617 b 1140 1500 x garden
+3618 t 0 690 x garden
+3637 t 0 1410 x garden
+3637 b 0 1400 x garden
+3638 t 0 1380 x garden
+3638 b 0 1230 x garden
+3639 t 0 640 x grass
+3639 t 830 1460 x grass
+3639 b 210 720 x grass
+3639 b 800 885 cw 1w - - 2
+3639 b 990 1040 cs 1r - - -
+3639 b 860 1500 x grass
+3640 t 0 500 x grass
+3640 t 870 1500 x grass
+3640 b 0 720 x grass
+3640 b 785 835 cw 1w - - 2
+3640 b 830 1500 x grass
+3641 t 1030 1500 x grass
+3641 b 0 600 x grass
+3641 b 650 695 cw 1w - - 2
+3641 b 760 1500 x grass
+3642 t 0 470 x grass
+3642 t 380 850 x grass
+3642 b 960 1500 x grass
+3643 t 0 720 x grass
+3643 b 930 1500 x grass
+3644 t 900 1500 x grass
+3644 b 0 640 x grass
+3645 t 0 780 x grass
+3645 b 690 1190 x grass
+3645 b 1300 1500 x grass
+3646 t 930 1055 pg 0g bg - t
+3646 t 1050 1500 x grass
+3646 t 0 480 x grass
+3646 b 0 670 x grass
+3647 t 900 1500 x grass
+3647 t 0 580 x grass
+3647 b 0 540 x grass
+3648 t 860 1250 x grass
+3650 t 1105 1320 - - bg - t
+3650 t 1230 1500 x grass
+3650 t 0 330 x grass
+3650 b 0 690 x grass
+3651 t 0 820 x garden
+3651 t 985 1500 cs 1s bg 0r t
+3651 b 0 440 cs 1s bg 3r 2t
+3651 b 735 800 cs 1s - - 2
+3651 b 862 1020 pn 1n pn - 2us
+3651 b 880 1500 x garden
+3652 t 300 760 x garden
+3652 t 875 1455 pg 1g bg - 2ht
+3652 b 0 610 pg 1g pg 0w t
+3652 b 430 600 cs 1s - 0w ht
+3653 t 0 60 pg 1g - - 2t
+3653 t 75 215 pg 0w pg - -
+3653 t 505 930 pg 1g bg - 2vt
+3653 t 940 1500 x grass
+3653 b 0 780 x grass
+3653 b 1070 1175 pg 0c - - -
+3653 b 1160 1465 cw 0w cw - 2
+3653 b 830 1070 x grass
+3654 t 55 245 cw 1w pg - s
+3654 t 265 352 cs 1s - - 2
+3654 t 455 820 pg 0w cw - 2t
+3654 t 890 1440 pg 8g cs 4r Pvth
+3654 t 0 470 x grass
+3654 b 0 770 pg 1g bn 0w 2vt
+3654 b 780 1500 x grass
+3655 t 0 650 cw 1w cw 2k t
+3655 t 550 690 cw 0w cw - 2
+3655 t 800 990 cc 8n cw - 2R
+3655 t 905 1500 - - bg - t
+3655 b 0 760 - - bg - t
+3655 b 840 1140 x grass
+3655 b 1140 1295 cw 1w pg - 2
+3655 b 1380 1500 cw 0w cw - t
+3656 t 0 615 co 1r co 0w tv
+3656 t 600 705 cs 1s bg - 2
+3656 t 905 1475 pg 1g bg - t
+3656 b 0 145 pg 0w bg 0r t
+3656 b 245 645 cw 1w bg - t
+3656 b 770 860 cs 1s - - 2t
+3656 b 870 930 pg 0w - - 2
+3656 b 930 1230 cc 8n cc - 2t
+3656 b 1220 1500 co 1r co - t
+3657 t 28 228 pn 1n pn - 2
+3657 t 218 690 pg 0w cw - 2R
+3657 t 680 765 cw 1w bg - 2h
+3657 t 1080 1500 cc 7n cs - 2RPt
+3657 t 0 620 x grass
+3657 b 0 180 co 1r cs - 2t
+3657 b 320 420 pn 0n bn - -
+3657 b 410 815 cw 1w pg - t
+3657 b 1060 1390 pg 1g pg 2w t
+3657 b 1425 1500 pg 0c - - -
+3658 t 0 490 pg 1g pg - th
+3658 t 492 562 pg 0w - - 2
+3658 t 567 740 cc 8n cs - 2t
+3658 t 970 1420 pn 1n pg - -
+3658 t 1410 1500 pg 0w - - -
+3658 b 0 42 pg 0w - - -
+3658 b 222 475 cw 0w cw - 2
+3658 b 648 770 cc 0c - - 2R
+3658 b 855 955 cy 1y - - 2t
+3658 b 965 1500 pg 1g pg 0w 2th
+3658 b 40 720 x grass
+3659 t 0 155 bg 0g - - u
+3659 t 185 330 pg 1g pg - -
+3659 t 460 665 cs 1s pg - 2ts
+3659 t 812 1025 pg 0w - - -
+3659 t 1115 1285 pg 1g pg - 2t
+3659 t 1283 1500 cw 0w cw - 2
+3659 t 930 1500 x grass
+3659 b 0 160 - - cw - -
+3659 b 545 780 cc 0c - - 2R
+3659 b 890 1265 cy 1y cs - 2Rts
+3659 b 1255 1490 pg 0w bg - h
+3659 b 160 770 x grass
+3660 t 15 190 cn 7s cs 0w 2Rt
+3660 t 365 655 cy 1r cy 1c 2R
+3660 t 1110 1500 x garden
+3660 b 1075 1150 pg 0w - - 2
+3660 b 1230 1395 cw 0w - - 2s
+3661 t 160 220 bg 0g - - 2u
+3661 t 0 790 x garden
+3661 t 910 1500 x grass
+3661 b 0 840 x grass
+3661 b 930 1500 x garden
+3662 t 0 900 x garden
+3662 t 675 780 pg 0g - - -
+3662 t 930 1500 x garden
+3662 b 0 590 x garden
+3662 b 600 1500 x garden
+3663 t 0 830 x garden
+3663 t 230 320 bg 0g - - 2u
+3663 t 930 1500 x grass
+3663 b 0 340 x grass
+3663 b 955 1040 cc 0c - - 2R
+3663 b 1030 1500 x garden
+3664 t 0 540 x grass
+3664 t 540 1040 x garden
+3664 t 940 1500 x garden
+3664 b 0 640 x garden
+3664 b 760 1500 x grass
+3665 t 0 102 cw 1w cw - -
+3665 t 160 340 pg 1g - - t
+3665 t 340 730 x garden
+3665 t 1130 1500 x garden
+3665 b 1015 1195 cc 0c - - 2R
+3665 b 1195 1500 x grass
+3666 t 0 480 x grass
+3666 t 470 780 x garden
+3666 b 410 800 x garden
+3666 b 940 1500 x grass
+3667 t 0 640 x grass
+3667 t 690 1500 x garden
+3667 b 0 610 x garden
+3667 b 640 1500 x grass
+3668 t 720 1500 x garden
+3668 b 0 800 x garden
+3669 t 0 590 x grass
+3669 t 800 1500 x garden
+3669 b 0 770 x garden
+3669 b 860 1500 x grass
+3670 t 0 440 x grass
+3670 t 440 880 x garden
+3670 b 0 950 x garden
+3670 b 930 1500 x grass
+3671 t 280 1160 x garden
+3671 b 1100 1500 x garden
+3672 t 500 1500 x garden
+3672 b 0 690 x garden
+3619 t 0 270 pg 0g bg - u
+3619 b 980 1100 pg 0g - - u
+3619 b 1350 1500 pg 0g bg - u
+3620 t 200 400 pg 0g pg - t
+3620 t 345 900 pg 0g bg - u
+3620 t 985 1190 bg 0g bg - t
+3621 t 365 465 bg 0g - - 2u
+3622 t 30 1160 x garden
+3622 t 745 868 pg 0g - - h
+3622 b 590 815 pg 0w pg - -
+3623 b 503 770 pg 0g bg 0w s
+3623 b 770 1430 x garden
+3624 t 60 1290 x garden
+3624 t 938 1030 pg 0g - - h
+3624 b 720 850 pg 0w - - -
+3625 b 40 1220 x garden
+3626 b 0 1000 x garden
+3627 b 0 600 x garden
+3627 b 600 1350 x grass
+3627 b 1050 1192 pg 0w pg - -
+3628 b 0 540 x garden
+3628 b 540 1130 x grass
+3628 b 747 925 pg 0w pg - -
+3629 t 213 360 pg 1g - - 2
+3629 t 1130 1255 pg 1g - 0w 2R
+3630 t 345 1100 pg 0g pg - u
+3630 t 1100 1175 pg 0g pg - -
+3630 t 1195 1370 bg 0g bg - -
+3631 t 205 555 pg 1g - - 2
+3631 b 145 575 - - bg - u
+3632 t 370 830 pg 1g - - 2ht
+3632 t 775 1065 - - bn 1g t
+3632 b 245 1080 - - bg - u
+3632 b 245 325 yr 0r - - h
+3633 b 695 1235 - - bg - u
+3634 t 320 1305 pg 2g pg 0k tv
+3635 t 0 1300 x garden
+3635 b 0 1370 x garden
+3636 t 0 1390 x garden
+3636 b 30 1390 x garden
+3673 t 840 1500 x garden
+3673 b 0 720 x garden
+3674 t 0 650 x garden
+3674 t 1010 1500 x garden
+3674 b 0 480 x garden
+3675 t 0 510 x garden
+3675 t 560 1500 x garden
+3675 b 0 690 x garden
+3675 b 880 1500 x garden
+3676 t 820 1500 x garden
+3676 b 0 660 x garden
+3677 t 0 780 x garden
+3677 b 930 1500 x garden
+3678 t 0 800 x garden
+3678 b 1000 1500 x garden
+3679 t 0 810 x garden
+3679 t 930 1500 x grass
+3679 b 0 860 x grass
+3680 t 0 700 x garden
+3680 t 38 115 bg 0g - - 2u
+3680 t 870 1500 x grass
+3680 b 0 880 x grass
+3681 t 0 45 pn 1n - - 2
+3681 t 0 960 x garden
+3681 t 1110 1500 cs 1s bg - t
+3681 b 0 740 - - bg - t
+3681 b 930 1070 cs 1s bg - 2
+3681 b 1282 1500 bg 2g - - 2u
+3682 t 0 840 x garden
+3682 t 900 1500 x garden
+3682 b 0 800 x garden
+3682 b 930 1500 x garden
+3683 t 0 700 x garden
+3683 t 910 1500 x garden
+3683 b 0 580 x garden
+3683 b 990 1500 x garden
+3684 t 0 780 x garden
+3684 t 900 1500 x garden
+3684 b 0 660 x grass
+3684 b 950 1500 x garden
+3685 t 150 1450 x grass
+3685 b 0 1500 x garden
+3686 t 0 790 x garden
+3686 t 840 1500 x garden
+3686 b 0 840 x garden
+3686 b 850 1500 x garden
+3687 t 0 840 x garden
+3687 t 870 1500 x garden
+3687 b 0 810 x garden
+3687 b 850 1500 x garden
+3688 t 0 910 x garden
+3688 t 960 1500 x garden
+3688 b 0 870 x garden
+3688 b 940 1500 x garden
+3689 t 0 780 x garden
+3689 t 880 1500 x garden
+3689 b 0 850 x garden
+3689 b 990 1500 x garden
+3690 t 0 690 x grass
+3690 t 640 830 pg 1g bg - 2
+3690 t 900 1500 x garden
+3690 b 960 1500 x grass
+3691 t 0 820 x grass
+3691 b 740 970 x garden
+3691 b 1000 1500 x grass
+3692 t 0 830 x grass
+3692 t 1110 1500 x garden
+3692 b 0 1000 x garden
+3692 b 1010 1500 x garden
+3693 t 0 760 x garden
+3693 t 900 1500 x garden
+3693 b 0 910 x garden
+3693 b 950 1500 x garden
+3694 t 0 1500 x garden
+3694 b 0 1480 x garden
+3695 t 0 340 pg 0w - - 2R
+3695 t 0 850 x garden
+3695 t 830 1500 x garden
+3695 b 0 860 x garden
+3695 b 915 1010 pg 0g pg - u
+3695 b 1380 1500 pg 0w - - 2R
+3695 b 1000 1500 x garden
+3696 t 455 650 pg 1g - - 2R
+3696 t 0 460 x grass
+3696 t 880 1500 x garden
+3696 t 1030 1085 bg 0g - - 3u
+3696 b 0 840 x garden
+3696 b 960 1320 pg 0g pg - u
+3696 b 1300 1500 x grass
+3697 t 0 390 bg 0g bg - u
+3697 t 450 780 pg 0g pg - u
+3697 t 735 812 pg 1g - - 2R
+3697 t 910 1500 x garden
+3697 b 0 760 x garden
+3698 t 0 940 x garden
+3698 t 750 1500 x garden
+3698 b 0 890 x garden
+3698 b 1047 1255 pg 1g - - 2R
+3698 b 890 1500 x garden
+3699 t 0 840 x garden
+3699 t 950 1100 bg 0g bg - -
+3699 t 1100 1500 bg 7g bg 1r 3u
+3699 b 100 560 x garden
+3699 b 565 717 pg 1w - - 3R
+3699 b 820 890 pg 1g - - 2R
+3699 b 900 1500 x garden
+3700 t 0 930 x garden
+3700 t 980 1500 x garden
+3700 b 195 590 pg 1w - - 3R
+3700 b 0 860 x garden
+3700 b 810 1500 x garden
+3701 t 0 860 x garden
+3701 t 900 1500 x garden
+3701 b 0 870 x garden
+3701 b 1285 1490 pg 0g - - t
+3701 b 1000 1500 x garden
+3702 t 0 840 x garden
+3702 t 870 1500 x garden
+3702 b 0 860 x garden
+3702 b 880 1500 x garden
+3703 t 155 595 py 0g - - tv
+3703 t 600 810 x grass
+3703 t 870 1500 x garden
+3703 b 0 880 x garden
+3703 b 920 1500 x garden
+3704 t 0 430 pg 0g bg 1o -
+3704 t 955 1138 pg 0w - - 2
+3704 t 950 1500 x garden
+3704 b 0 790 x garden
+3704 b 965 1060 - - pw 1w t
+3704 b 1055 1280 pn 2n bg 1b 2
+3704 b 1260 1500 pg 0g bg - -
+3705 t 260 580 pn 1n - - 2t
+3705 t 600 730 - - pg - t
+3705 t 758 825 pg 0g pg - -
+3705 t 975 1080 pg 0w - - 2
+3705 t 930 1500 x garden
+3705 b 180 270 pg 0w pn - 2
+3705 b 0 830 x grass
+3705 b 940 1500 x garden
+3706 t 0 290 bg 0g bg 1w -
+3706 t 300 760 x garden
+3706 t 840 1430 x garden
+3706 b 180 910 x garden
+3706 b 1100 1500 pg 0g bg - t
+3707 t 155 500 pc 0c pw 4w ht
+3707 t 388 575 bg 1g - - 2u
+3707 t 555 720 - - pg - tv
+3707 t 905 1100 cs 6s ps - 2
+3707 t 1100 1175 pg 0k - - 2
+3707 t 940 1500 x grass
+3707 b 795 830 cw 0w - - -
+3707 b 1045 1120 - - pg 1w t
+3707 b 1190 1440 pg 0g pg - tv
+3707 b 0 330 x grass
+3708 t 0 520 x garden
+3708 t 515 700 - - bg 1w t
+3708 t 1085 1500 cw 2w cw 4w st
+3708 b 0 665 cw 7w cw 4w 2t
+3708 b 620 830 x garden
+3708 b 1030 1500 x garden
+3704 t 440 770 - - bg 1w t
+3709 t 0 720 - - bg - t
+3709 t 690 830 bg 1g bg - -
+3709 t 970 1297 cw 7w - - 2
+3709 t 1000 1500 x garden
+3709 b 0 820 x garden
+3709 b 950 1070 pg 0g pg 1o 2
+3709 b 1050 1310 bg 0g bg 0w -
+3709 b 1240 1500 - - bg 1r t
+3710 t 0 810 x garden
+3710 t 900 1500 x garden
+3710 b 0 870 x garden
+3710 b 900 1500 x garden
+3711 t 0 860 x garden
+3711 t 960 1500 x garden
+3711 b 0 870 x garden
+3711 b 900 1500 x garden
+3712 t 0 840 x garden
+3712 t 870 1500 x garden
+3712 b 0 850 x garden
+3712 b 910 1500 x garden
+3713 t 0 840 x garden
+3713 t 870 1500 x garden
+3713 b 0 850 x garden
+3713 b 910 1500 x garden
+3714 t 0 860 x garden
+3714 t 880 1500 x garden
+3714 b 0 880 x garden
+3714 b 920 1500 x garden
+3715 t 0 690 x grass
+3715 b 830 1500 x grass
+3716 t 0 800 x grass
+3716 b 640 1500 x grass
+3717 t 0 700 x grass
+3717 b 850 1500 x grass
+3718 t 0 410 - - bg 0r t
+3718 b 890 1500 x grass
+3719 t 0 970 x grass
+3719 b 870 1500 x grass
+3720 t 0 840 x grass
+3720 b 540 1500 x grass
+3721 t 0 460 - - bg 0w t
+3721 t 460 870 x garden
+3721 t 900 1500 x garden
+3721 b 0 530 x garden
+3721 b 620 800 sn 0n - - t
+3721 b 960 1000 cw 1w cw - -
+3721 b 1050 1500 - - bn - t
+3722 t 0 820 x garden
+3722 t 950 1040 cw 0w - - t
+3722 t 1020 1500 x garden
+3722 b 0 840 x garden
+3722 b 910 1500 x garden
+3723 t 0 830 x garden
+3723 t 850 1500 x garden
+3723 b 540 800 cw 0w cw 2w t
+3723 b 0 540 x garden
+3723 b 970 1500 x garden
+3724 t 0 530 cs 0s bg - t
+3724 t 520 560 cs 1s - - 2
+3724 t 620 750 - - cw - t
+3724 t 720 910 cs 0s cw 1p t
+3724 t 905 1460 - - bn 2r t
+3724 b 20 810 ps 0s - - -
+3724 b 820 915 pg 0g pn - -
+3725 t 0 560 - - bn - t
+3725 t 520 780 - - bg 0w t
+3725 t 905 1280 cg 1g pn - 2RsP
+3725 t 1145 1500 pg 0g pg 5w t
+3725 b 0 375 pg 0g pg 1b -
+3725 b 360 680 cp 1r cc 4w 2t
+3725 b 930 1500 - - bn - t
+3726 t 0 890 x garden
+3726 t 970 1200 - - - - t
+3726 t 1210 1500 cr 3r cr - 2P
+3726 b 0 110 cr 3r - - 2v
+3726 b 50 620 - - ps - tv
+3726 b 840 1500 x garden
+3727 t 0 870 x garden
+3727 t 900 1090 - - - - t
+3727 t 1080 1500 x garden
+3727 b 0 690 x garden
+3727 b 685 760 - - pg 1r t
+3727 b 760 855 - - cw - t
+3727 b 855 892 cs 1s - - 2R
+3727 b 930 1500 x garden
+3728 t 0 690 x garden
+3728 t 870 1210 ps 0s pg - t
+3728 t 1205 1370 - - bg - t
+3728 t 1420 1500 - - cw - t
+3728 b 0 600 cw 6k cw 4w tv
+3728 b 490 765 cs 1s co 4w 2R
+3728 b 1000 1500 x garden
+3729 t 0 770 x garden
+3729 t 805 885 ps 0s - - t
+3729 t 885 1040 cw 6k cw 4w t
+3729 t 1010 1165 cs 1s co 4w 2
+3729 t 1150 1500 co 1o co - 2Rt
+3729 b 0 78 co 1o - - 2
+3729 b 90 800 x grass
+3729 b 1040 1420 bg 0g bg - 2ut
+3730 t 0 290 pg 1g pg - t
+3730 t 215 555 pn 1n pg 4w 2s
+3730 t 545 725 pg 1g pn 1w t
+3730 t 930 1065 - - bn 1w t
+3730 t 1110 1500 x garden
+3730 b 300 625 cs 1s bg - 2s
+3730 b 945 1240 ps 0s - - 2
+3730 b 1238 1500 pg 1g bg - tv
+3731 t 0 590 sn 0n sn 1r -
+3731 t 245 740 cw 1w - - 2R
+3731 t 735 790 - - sn - t
+3731 t 910 1500 pg 0g ps - -
+3731 b 0 215 pg 0g ps - t
+3731 b 470 780 - - pn - t
+3731 b 905 1010 ps 1s ps 1w 2
+3731 b 1095 1500 pn 1g sn 1g 2
+3732 t 0 620 ps 0s - - -
+3732 t 610 760 - - ps 1r t
+3732 t 750 842 ps 0s - - 2
+3732 t 975 1080 - - ps - t
+3732 t 1100 1500 bn 0n - - h
+3732 t 1260 1458 pg 0g - - 2t
+3732 b 175 760 pw 0w pw 1y v
+3732 b 940 1100 pg 0g ps - -
+3732 b 1080 1500 pg 0g pg 0r t
+3733 t 170 560 - - pg 2w t
+3733 t 555 735 sn 0n sn - -
+3733 t 900 992 pg 0w bn - -
+3733 t 980 1485 ps 1s - - 2
+3733 b 0 330 x garden
+3733 b 290 780 ps 0s pg - -
+3733 b 895 1018 cw 1w - - 2R
+3733 b 1015 1500 - - sn - t
+3734 t 0 545 co 0o ps - th
+3734 t 560 790 co 0o co - t
+3734 t 970 1400 - - bn 1o t
+3734 b 0 440 - - bn 1o t
+3734 b 440 640 - - bn 4o tv
+3734 b 900 1280 - - co - t
+3735 t 0 250 pg 0g bg - t
+3735 t 248 630 bg 0g ps 1w s
+3735 t 600 812 pg 1g ps 1w t
+3735 t 1222 1500 pg 1g bn 1c ht
+3735 b 0 248 pg 1g bn - 2t
+3735 b 235 345 pg 0w - - -
+3735 b 270 840 ps 0s ps - -
+3735 b 1140 1500 pg 0g bg - 2v
+3736 t 0 725 co 1o - - v
+3736 t 725 1040 ps 0s ps 1w -
+3736 t 1080 1500 - - bn - t
+3736 b 0 615 pg 0g bn - tv
+3736 b 760 880 pg 0g - - t
+3736 b 970 1500 co 1o co - t
+3737 t 0 745 ps 0s ps - tv
+3737 t 738 820 - - ps - t
+3737 t 1030 1500 - - sn 1w t
+3737 b 0 355 - - sn - tv
+3737 b 280 640 ps 0s ps 0w ts
+3737 b 580 742 pg 1g - - R
+3737 b 760 850 ps 1s - - t
+3737 b 915 1085 - - bg - t
+3737 b 1080 1500 - - pg - t
+3738 t 0 205 ps 1s - 1w -
+3738 t 185 490 pg 1g bn 1w h
+3738 t 325 585 co 1o - - 2
+3738 t 450 670 bn 0n bn - -
+3738 t 665 765 ps 1s ps 1w 2
+3738 t 865 918 cw 1w - - 2
+3738 t 1040 1500 pn 0n pn - -
+3738 b 0 540 pn 0n pn - -
+3738 b 530 850 - - pn - -
+3738 b 1060 1155 py 0y - - t
+3738 b 1145 1500 py 1n bg 1y 2Rt
+3739 b 635 780 ps 0s ps - t
+3739 b 870 1120 bn 0n bn - t
+3739 b 1150 1490 cy 7y cw - 2tv
+3740 t 900 1062 ps 1s ps - -
+3740 t 1060 1310 - - pg - t
+3740 t 1300 1500 pg 0g pp 1r t
+3740 b 0 482 cy 1r cy 1w tv
+3740 b 480 690 pg 0g pg 1r t
+3741 t 0 860 x garden
+3741 t 1060 1200 sn 0n - - t
+3741 t 1150 1500 - - bn 1r t
+3741 b 0 190 - - bn 1r t
+3741 b 170 560 py 1y bn - 2
+3741 b 540 690 - - ps 1w t
+3742 t 0 800 x garden
+3742 t 840 1350 x garden
+3742 t 1430 1500 sn 0n bn - -
+3742 b 0 315 sn 0n sn - t
+3742 b 340 765 - - bg - t
+3742 b 920 1500 x garden
+3743 t 0 48 ps 1s - - 2
+3743 t 55 310 - - ps - t
+3743 t 240 945 pg 2g bn 0o -
+3743 t 1130 1500 cw 1k cw 2k -
+3743 b 0 640 cw 1k cw 2k h
+3743 b 825 935 bn 0n bn - 2
+3743 b 905 1500 ps 0s - - 2
+3744 t 0 330 sn 1n - 3w t
+3744 t 345 850 pg 1g bn - v
+3744 t 1050 1310 - - bn - t
+3744 t 1300 1500 x garden
+3744 b 0 260 x garden
+3744 b 270 860 - - bn - t
+3744 b 885 962 cw 1k cw - -
+3744 b 960 1500 ps 0g - 3w 2
+3745 t 0 725 bn 0n bn 1r 2
+3745 t 722 890 bg 0g ps - 2
+3745 t 1130 1500 ps 0s co 7w h
+3745 b 0 212 co 0o - 7w h
+3745 b 215 600 co 0o co 1w t
+3745 b 565 740 - - sn - t
+3745 b 935 1042 cs 1s pg - -
+3745 b 1035 1500 bn 0n - - 2
+3746 t 0 290 pg 0g pg 0w t
+3746 t 285 430 pg 0g pg 0w st
+3746 t 508 640 ps 0s - - 2
+3746 t 640 1500 x garden
+3746 b 0 1160 x garden
+3746 b 1195 1260 ps 0s - - 2
+3746 b 1255 1500 pg 1g pg - t
+3747 t 0 425 ps 0g ps - 2
+3747 t 600 830 - - pg 1r t
+3747 t 765 1300 pg 0g - - 2s
+3747 b 50 330 pt 0t pg 1o -
+3747 b 300 475 ps 0s ps - -
+3747 b 495 715 pg 1g bg 1b t
+3747 b 700 1020 py 2y bg 3k 2t
+3747 b 1020 1300 - - pg - t
+3747 b 1310 1500 bn 0n - - 2
+3748 t 0 300 - - sn - t
+3748 t 262 700 pg 1g bn 0y htv
+3748 t 700 850 ps 0s sn - t
+3748 t 1160 1445 pw 0w pg 1y t
+3748 b 600 860 - - ps 1r t
+3748 b 915 975 pg 0g pg - -
+3748 b 970 1200 ps 1s bn 1c ht
+3748 b 1165 1500 - - bn - t
+3749 t 0 690 cy 3r - 4g h
+3749 t 685 805 pg 0g pg - hs
+3749 t 1000 1500 bn 0n sn - h
+3749 b 0 790 sn 0n - - ht
+3749 b 975 1235 - - pg 1c t
+3749 b 1230 1500 pg 1r pg 4g 2htv
+3750 t 0 495 pg 1g pg - s
+3750 t 495 740 - - ps 1n tv
+3750 t 1025 1330 ps 0s - - -
+3750 t 1310 1500 - - bg - tv
+3750 b 0 70 bg 0g - - 2
+3750 b 45 600 pg 0g bn - 2t
+3750 b 1040 1245 pg 0g ps - s
+3750 b 1195 1500 pg 0g bg 1r h

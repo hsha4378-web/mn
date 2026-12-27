@@ -175,7 +175,7 @@ def homes(H,PIC,drop,taken,G):
     """every reading goes to the house whose plot its line of sight meets first"""
     from shapely.geometry import LineString
     from shapely.strtree import STRtree
-    nb=by(PIC,[h[0] for h in H],[h[1] for h in H],90);ID=[i for i in range(len(H)) if i not in drop and nb[i]];T=STRtree([G[i] for i in ID]);TK=STRtree([t for t,_ in taken]);R={};plots=[];miss=0
+    nb=by(PIC,[h[0] for h in H],[h[1] for h in H],90);ID=[i for i in range(len(H)) if i not in drop and nb[i]];T=STRtree([G[i] for i in ID]);TK=STRtree([t for t,_ in taken]);R={};plots=[];miss=[]
     for q in rd('homes',8):
         n,hf,x0,x1=int(q[0]),q[1],int(q[2]),int(q[3]);x,z,h=PIC[n];V={}
         for f in(.3,.5,.7):
@@ -187,11 +187,49 @@ def homes(H,PIC,drop,taken,G):
                     if best is None or d<best[0]:best=(d,ID[int(k)])
             if best and any((not (g:=taken[int(k)][0].intersection(l)).is_empty) and g.distance(LineString([(x,z),(x,z+.01)]))<best[0]-1 for k in TK.query(l)):best=None
             if best:V.setdefault(best[1],[]).append(best[0])
-        if not V:miss+=1;continue
+        if not V:miss.append(q);continue
         i=max(V,key=lambda k:(len(V[k]),-min(V[k])));d=min(V[i])
         if q[4]=='x':plots.append((i,(q[5]+' '+q[6]+' '+q[7]+' '+q[8])));continue
         if i not in R or d<R[i][0]:R[i]=(d,(q[4:9]+['-']*5)[:5])
     return R,plots,miss
+def found(L,PIC,H,drop,taken,G,net):
+    """houses that the street pictures show and the old outlines do not have: the plot stands along the edge of its street,
+    as wide as it is seen; the best seen reading of a plot counts"""
+    from shapely.strtree import STRtree
+    R=net.R[:,:2];ID=[i for i in range(len(H)) if i not in drop];T=STRtree([G[i] for i in ID]);TK=[t for t,_ in taken]+[Polygon(q['wall']) for q in PLACES if q.get('wall')];KT=STRtree(TK);C=[];why=dict(slant=0,held=0)
+    for q in L:
+        if q[4]=='x' or (q[4]=='-' and q[6]=='-'):continue
+        n,hf,x0,x1=int(q[0]),q[1],int(q[2]),int(q[3]);x,z,h=PIC[n];d=np.hypot(R[:,0]-x,R[:,1]-z);k=np.argsort(d)[:7]
+        if d[k[0]]>7:continue
+        A=R[k]-R[k].mean(0);u,sv,vt=np.linalg.svd(A)
+        if sv[1]>.25*sv[0]:k=k[:4];A=R[k]-R[k].mean(0);u,sv,vt=np.linalg.svd(A)
+        if sv[1]>.25*sv[0]:continue
+        e=vt[0];p=np.array([x,z]);c=R[k[0]];nn=np.array([-e[1],e[0]]);m=FC.BR(h,hf,(x0+x1)/2);v=np.array([math.sin(m),-math.cos(m)])
+        if v@nn<0:nn=-nn
+        off=float((c-p)@nn)+float(net.hw[k[0]])+1.3;I=[]
+        for xx in(x0,x1):
+            b=FC.BR(h,hf,xx);v=np.array([math.sin(b),-math.cos(b)]);cs=float(v@nn);I.append(float(v@e)/cs*off if cs>.36 else (1 if v@e>0 else -1)*off*2.6)
+        a,b=sorted(I)
+        if b-a<5:why['slant']+=1;continue
+        C.append((min(b-a,14)/(1+abs(a+b)/2/off),a,b,p,e,nn,off,q))
+    out=[];PG=[];free=lambda Q:bool(((np.hypot(net.R[None,:,0]-Q[:,0:1],net.R[None,:,1]-Q[:,1:2])-net.hw[None])>.4).all())
+    for sc,a,b,p,e,nn,off,q in sorted(C,key=lambda c:-c[0]):
+        done=False
+        if b-a>18:m=min(max(0,a+8),b-8);a,b=m-8,m+8
+        for ca,cb in((0,0),(1.5,0),(0,1.5),(1.5,1.5),(3,0),(0,3),(3,3),(5,0),(0,5)):
+            W_=b-a-ca-cb
+            if W_<7.6:continue
+            m=p+e*((a+ca+b-cb)/2)+nn*off
+            for D in(17,14,11.5,9.5):
+                Q=rect(*map(float,m),-float(nn[0]),-float(nn[1]),W_,D);B=Q.buffer(-.2)
+                if any(B.intersects(TK[int(i)]) for i in KT.query(B)) or any(B.intersection(G[ID[int(i)]]).area>1 for i in T.query(B)) or any(B.intersects(o) for o in PG):continue
+                if not free(np.array([list(m+nn*y+e*t*W_/2) for t in(-1,0,1) for y in(.2,D/2,D)])):continue
+                done=True;break
+            if done:break
+        if not done:why['held']+=1;continue
+        PG.append(Q);x,z=m+nn*D/2;t=math.atan2(float(nn[0]),-float(nn[1]));b_=min(D-(4.5 if D>12 else 3),10.8)
+        out.append([round(float(x),2),round(float(z),2),round(t,3),round(W_,2),D,round(W_-.6,2),round(b_,2),round(b_/2+.5-D/2,2),2 if '2' in q[8] else 1,0,0,int(rnd('f',int(q[0]),q[2])*8),.5,None,0,0,look((q[4:9]+['-']*5)[:5])])
+    print('houses only the pictures show',len(out),'of',len(C),why);return out
 def cars(a,b,step=2.5):
     a,b=np.array(a,float),np.array(b,float);l=np.hypot(*(b-a));t=(b-a)/l;yaw=math.atan2(-t[1],t[0]);n=max(1,int(l/step));return[[round(float(p[0]),2),round(float(p[1]),2),round(yaw+(math.pi if rnd(round(float(p[0])),i)<.5 else 0),3),0] for i in range(n+1) for p in[a+(b-a)*(i/n)] if rnd('car',round(float(p[0])),i)<.78]
 def props(PIC,F,net,taken,H,drop,HP):
@@ -275,10 +313,18 @@ if __name__=='__main__':
         if i in RH or i in drop:continue
         drop.add(i);h=H[i];c,s=math.cos(h[2]),math.sin(h[2])
         if 'park' in t:CAR.extend(cars((h[0]-c*(h[3]/2-1.4),h[1]-s*(h[3]/2-1.4)),(h[0]+c*(h[3]/2-1.4),h[1]+s*(h[3]/2-1.4))))
-    print('house fronts read',len(RH),'like their neighbours',same,'two storeys',two,'plots',len(plots),'no house met',lost)
+    print('house fronts read',len(RH),'like their neighbours',same,'two storeys',two,'plots',len(plots),'no house met',len(lost));MORE=found(lost,PIC,H,drop,taken,G,net)
     for q in CARPARKS:
         for a,b in q['rows']:CAR.extend(cars(a,b))
     WL=[]
+    from big import BIGWALLS
+    for P_,h_,c1,c2 in BIGWALLS:
+        for a,b in zip(P_,P_[1:]):
+            l=math.dist(a,b);n=max(1,round(l/8))
+            for i in range(n):
+                p,e=([round(a[k]+(b[k]-a[k])*t/n,1) for k in(0,1)] for t in(i,i+1));m=l/n
+                if min(float((np.hypot(net.R[:,0]-v[0],net.R[:,1]-v[1])-net.hw).min()) for v in(p,e,[(p[0]+e[0])/2,(p[1]+e[1])/2]))<.3:print('  low wall on a street',p,e);continue
+                WL.append([p,e,h_,'block',None,[[0,.35,c2],[.35,round(m,1),c1]]])
     # corners traced a little into a street go back to its edge
     from big import BIG
     for q in BIG:
@@ -339,7 +385,7 @@ if __name__=='__main__':
     # houses keep their numbers: a row takes the number of something that is gone
     slot=sorted(drop,key=lambda i:(0 if H[i][9] else 1,i));out=list(H)
     for i in drop:out[i]=None
-    for h in new:
+    for h in new+MORE:
         if slot:out[slot.pop(0)]=h
         else:out.append(h)
     json.dump(out,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'))
