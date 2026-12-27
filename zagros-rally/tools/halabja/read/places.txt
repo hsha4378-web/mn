@@ -1,0 +1,64 @@
+# Things of Halabja's centre other than shops and houses, read by eye. picture half x0 x1 what note
+13 b 1000 1400 mosque دار الاحسان - yellow-green arches, tall patterned minaret
+29 b 380 560 kiosk glass police kiosk, white and blue
+30 t 540 1380 parking گەراجی عەبابەیلێ
+37 t 490 1160 yard bricks behind a wire fence
+41 b 560 1050 parking گەراجی هەڵەبجە, green net
+44 t 780 1500 yard reinforcing iron
+47 t 280 690 parking garage
+53 b 20 1340 park low wall painted in coloured blocks, tall pines
+62 b 350 1220 mosque pale green, two storeys, white dome; wall pale mint with green posts
+64 b 90 900 mosque same mosque, gate with a gold small tower
+71 b 120 1500 park the same painted wall
+74 b 0 650 office directorate of municipalities, grey-blue wall with railings, two flags
+74 t 980 1500 park pines behind railings
+75 t 0 430 parking gravel, bus
+76 b 90 1420 park pines behind a scalloped grey-blue wall
+77 b 890 1500 parking gravel, tow truck, notice board
+77 b 0 560 park railings, solar lamp, two grey cabins
+78 t 600 1165 police three storeys, sand stone with pink window frames, white guard room
+79 b 0 1400 park the same wall, painted
+80 t 580 840 ruin pink walls, bare roof sticks
+81 b 0 1390 park the same wall, painted
+82 b 900 1500 school red brick, two storeys, arched windows, white eaves
+82 t 980 1500 ruin old stone building with grass on the roof
+85 b 680 1000 school wall with a sign, big trees: قوتابخانەی دەرسیم
+86 t 0 745 school the same yard, pale wall
+86 b 930 1500 school the same yard
+90 b 1000 1500 school teachers' union, grey, two storeys
+91 t 330 710 union teachers' union of Kurdistan, flag
+91 b 900 1400 bank بانکی هەڵەبجە - black and white, railings, tin shade
+93 t 0 510 bank بانکی هەڵەبجە
+93 b 0 700 parking gravel ground
+91 b 90 700 parking gravel ground
+92 t 0 590 parking گەراجی حەسەن بەگی جاف - pink wall, white writing, tin roofs
+94 t 0 580 office two storeys, white, columns, white railings, plane trees
+95 b 900 1500 school ئامادەیی هەڵەبجەی کچان - red brick, three storeys, white eaves
+95 t 690 1500 school old yard, yellow wall with railings
+96 t 0 830 school ئامادەیی هەڵەبجەی کچان, black steps
+97 b 610 900 kindergarten red brick
+97 t 1120 1500 office yellow, two storeys
+98 t 440 1340 office yellow two storeys, brown eaves, flags, white wall
+98 b 170 730 garden big trees behind a stone wall
+99 b 200 890 kindergarten باخچەی منداڵان شەونم - red brick, coloured fence, cypresses
+99 t 180 1130 garden big trees behind a wall
+101 t 720 890 mosque green, two storeys, two thin minarets
+107 t 310 560 kiosk red brick, domed, window with a grid; white umbrella of the traffic police beside it
+108 t 550 860 parking گەراجی شاراد
+108 t 60 120 mosque great mosque, green tile dome, tall minaret
+115 b 915 1390 row two storeys, sandstone, arched doors, flags
+116 t 830 865 mosque great mosque, green tile dome, two minarets
+118 t 790 890 mosque great mosque, tall sandstone front, two minarets
+120 t 620 760 mosque white with a red-brown minaret
+122 t 1270 1410 mosque great mosque
+124 b 680 800 mosque great mosque, pointed sandstone crest
+124 b 430 700 parking yard with vans
+125 t 805 1050 mosque great mosque, pillars above the shops
+127 t 1280 1430 mosque green, two storeys, two thin minarets (the same as 101)
+130 b 670 820 mosque white with pointed arches, gold dome, red-brown minaret
+136 b 105 275 mosque white, gold dome, red-brown minaret (the same as 130)
+138 t 1000 1080 mosque the same
+145 t 820 870 mosque yellow minaret with green glass (the same as 13)
+145 b 160 440 hall white and grey hall
+147 t 230 740 school red brick, two storeys (the same as 82)
+149 t 0 640 school red brick, two storeys, arched windows, flags

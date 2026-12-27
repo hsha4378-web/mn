@@ -1,0 +1,74 @@
+# Carts, cargo tricycles, stalls and vendors' vehicles. picture half x kind note
+9 b 215 trike green roof
+13 b 1100 trike -
+11 t 1130 trike blue cover
+27 t 700 trike black cover
+29 t 1000 trike blue
+34 t 700 trike -
+35 t 500 trike blue
+35 t 700 trike white
+35 t 900 trike white small
+35 b 400 cart orange
+35 b 800 counter glass
+38 t 500 counter food
+38 b 500 bike -
+52 t 700 trike red
+52 b 700 stall tent
+54 t 540 counter glass
+56 t 150 cart covered
+62 b 1365 trike blue cover
+64 b 170 trike blue cover
+75 b 1235 kiosk yellow
+78 t 190 trike black
+78 b 690 counter glass
+80 t 145 cart -
+80 t 990 kiosk roof
+80 b 1040 counter juice
+82 t 1110 kiosk white
+111 b 700 truck goods
+114 t 700 stall green cloth
+114 b 500 cart vegetables
+91 b 890 trike red cover
+92 b 740 trike -
+94 t 860 trike black
+95 b 650 trike -
+96 t 940 trike -
+102 t 765 trike white cover
+102 b 300 stall home goods
+105 b 230 truck goods
+105 t 370 stall sacks
+105 t 1110 stall sacks
+105 b 1060 stall sacks
+106 b 740 cart green
+106 b 600 bike -
+106 b 860 bike -
+107 t 1160 cart food
+107 t 1140 counter food
+108 b 700 stall home goods
+109 t 350 stall veg
+109 t 1350 stall veg
+109 t 440 bike -
+109 b 740 stall sacks
+109 b 1180 counter food
+110 t 215 cart umbrella
+110 t 470 stall cloth
+110 t 650 stall cloth
+110 t 1300 stall veg
+110 t 1040 stall veg
+110 b 660 stall home goods
+110 b 840 stall crates
+104 t 490 stall plants
+107 b 460 stall plants
+115 t 160 stall fruit
+115 b 1450 trike orange
+118 b 650 stall -
+123 t 450 trike red cover
+124 t 1000 trike blue cover
+125 t 640 cart food
+125 t 1230 stall clothes
+128 b 740 truck vegetables
+128 b 970 cart vegetables
+128 b 1030 stall fruit
+137 b 435 trike -
+141 t 1300 stall sacks
+141 b 1100 stall home goods
