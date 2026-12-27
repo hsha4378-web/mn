@@ -7,7 +7,7 @@ import sys,os,re,zipfile,hashlib,subprocess,tempfile
 since=None
 if '--since' in sys.argv:i=sys.argv.index('--since');since=sys.argv[i+1];del sys.argv[i:i+2]
 apk,ver,out=sys.argv[1:4];ks=sys.argv[4] if len(sys.argv)>4 else os.path.expanduser('~/.android/debug.keystore')
-here=os.path.dirname(os.path.abspath(__file__));www=os.path.join(here,'../app/src/main/assets/www');sdk=os.environ.get('ANDROID_HOME','/opt/asdk');bt=sorted(os.listdir(sdk+'/build-tools'))[-1]
+here=os.path.dirname(os.path.abspath(__file__));www=os.environ.get('WWW') or os.path.join(here,'../app/src/main/assets/www');sdk=os.environ.get('ANDROID_HOME','/opt/asdk');bt=sorted(os.listdir(sdk+'/build-tools'))[-1]
 run=lambda *a,**k:subprocess.run(a,check=True,capture_output=True,**k).stdout
 base=re.search(r"versionCode='(\d+)'",run(f'{sdk}/build-tools/{bt}/aapt2','dump','badging',apk).decode()).group(1)
 old={n[11:]:z for z in [zipfile.ZipFile(apk)] for n in z.namelist() if n.startswith('assets/www/') and not n.endswith('/')}

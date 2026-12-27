@@ -11,8 +11,8 @@ android {
         manifestPlaceholders["icon"] = if (project.hasProperty("pub")) "@mipmap/ic_launcher" else "@mipmap/ic_launcher_own"
         minSdk = 26
         targetSdk = 36
-        versionCode = if (project.hasProperty("coins")) 40 else 39
-        versionName = if (project.hasProperty("coins")) "8.33.0" else "8.20.0"
+        versionCode = if (project.hasProperty("coins")) 41 else 39
+        versionName = if (project.hasProperty("coins")) "8.34.0" else "8.20.0"
     }
     buildTypes {
         release {
@@ -27,7 +27,7 @@ android {
     }
 }
 
-// -Pcoins: a small app of its own, only for sending coins: its page, and of the game only what that page needs
+// -Pcoins: a small app of its own, the owner's control app: its page, and of the game only what that page needs
 if (project.hasProperty("coins")) {
     val web = layout.buildDirectory.dir("coinsAssets")
     val pack = tasks.register<Sync>("coinsAssets") {

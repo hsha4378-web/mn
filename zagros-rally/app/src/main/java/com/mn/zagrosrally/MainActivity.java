@@ -46,22 +46,19 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Shows the bundled 3D game full screen. Everything is served from the APK or from an update: a file the player opened, or one the game fetched by itself (Online). */
+/** Shows the bundled 3D game full screen. Everything is served from the APK or from an update which the game fetched by itself (Online). */
 public class MainActivity extends Activity {
     private static final int SIGN = 10;
     private static final int MIC = 11;
     private android.webkit.PermissionRequest hearing;
     private static final String HOST = "zagros-rally.invalid";
     private WebView web;
-    private static final int PICK = 7;
     private static final int WHERE = 8;
     private static final int FILM = 9;
     private final Log log = new Log();
     private final Place place = new Place();
     private final Media media = new Media();
     private Update update;
-    private volatile boolean looking;
-    private final java.util.Set<String> refused = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     @Override
     protected void onCreate(Bundle state) {
@@ -76,8 +73,6 @@ public class MainActivity extends Activity {
         }
         update = new Update(new File(getFilesDir(), "update"), appCode());
         open();
-        if (state == null) take(getIntent());
-        look();
     }
 
     private void open() {
@@ -255,7 +250,6 @@ public class MainActivity extends Activity {
         place.go();
         web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         hideBars();
-        look();
         online();
     }
 
@@ -272,16 +266,9 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onNewIntent(Intent i) {
-        super.onNewIntent(i);
-        take(i);
-    }
-
-    @Override
     @SuppressWarnings("deprecation") // the plain activity has no other way
     protected void onActivityResult(int code, int result, Intent i) {
         super.onActivityResult(code, result, i);
-        if (code == PICK && result == RESULT_OK && i != null && i.getData() != null) install(i.getData());
         if (code == FILM) media.answered(result, i);
         if (code == SIGN) {
             try {
@@ -294,17 +281,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** An update file that was opened with the game or shared to it. */
-    @SuppressWarnings("deprecation")
-    private void take(Intent i) {
-        if (i == null) return;
-        if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) install(i.getData());
-        else if (Intent.ACTION_SEND.equals(i.getAction())) {
-            Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
-            if (u != null) install(u);
-        }
-    }
-
     /** The key this app is signed with: updates must carry the same signature. */
     @SuppressWarnings("deprecation")
     private PublicKey key() throws Exception {
@@ -312,34 +288,6 @@ public class MainActivity extends Activity {
                 ? getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()
                 : getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures;
         return CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(s[0].toByteArray())).getPublicKey();
-    }
-
-    /** May the game look into the Download folder? Only after the player allowed it in the phone's settings; Android 11 and newer. */
-    private boolean mayLook() {
-        return Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager();
-    }
-
-    /** Looks for a newer update file in the Download folder and puts it in place by itself. Nothing else there is opened. */
-    private void look() {
-        if (!mayLook() || looking) return;
-        looking = true;
-        log.io.execute(() -> {
-            File f = null;
-            try {
-                String now = update.version();
-                if (now == null) now = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-                f = update.newest(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), now == null ? "0" : now, refused);
-            } catch (Exception e) {
-                log.add("E 0 look " + e + "\n");
-            }
-            if (f != null) refused.add(Update.mark(f)); // tried once in this state, not again and again
-            looking = false;
-            if (f == null) return;
-            File found = f;
-            runOnUiThread(() -> {
-                if (!isDestroyed()) install(Uri.fromFile(found));
-            });
-        });
     }
 
     private volatile boolean asking;
@@ -455,41 +403,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void install(Uri u) {
-        if (!"content".equals(u.getScheme()) && !(mayLook() && "file".equals(u.getScheme()) && refused.contains(Update.mark(new File(String.valueOf(u.getPath())))))) return;
-        say("نوێکردنەوە ئامادە دەکرێت…");
-        log.io.execute(() -> {
-            String text;
-            boolean done = false;
-            try (InputStream in = getContentResolver().openInputStream(u)) {
-                if (in == null) throw new IOException("no file");
-                String v = update.install(in, key());
-                done = true;
-                refused.clear(); // one that needed this one first may come now
-                text = "یارییەکە نوێ کرایەوە بۆ وەشانی " + v;
-            } catch (Update.Refused e) {
-                log.add("E 0 update refused: " + e.why + "\n");
-                text = "prev".equals(e.why) ? "سەرەتا نوێکردنەوەکەی پێش ئەمە دابنێ، پاشان ئەمە"
-                        : "base".equals(e.why) ? "ئەم فایلە بۆ وەشانێکی تری ئەپەکەیە"
-                        : "room".equals(e.why) ? "شوێنی بەتاڵ لە مۆبایلەکەدا نییە" : "ئەمە فایلی نوێکردنەوەی دروست نییە";
-            } catch (Exception e) {
-                log.add("E 0 update " + e + "\n");
-                text = "فایلەکە نەخوێنرایەوە";
-            }
-            String t = text;
-            boolean again = done;
-            runOnUiThread(() -> {
-                if (isDestroyed()) return;
-                say(t);
-                if (again) {
-                    web.clearCache(true);
-                    web.destroy();
-                    open();
-                }
-            });
-        });
-    }
-
     /** What the game can ask about updates. */
     private final class Updates {
         @JavascriptInterface
@@ -501,25 +414,6 @@ public class MainActivity extends Activity {
             } catch (PackageManager.NameNotFoundException e) {
                 return "";
             }
-        }
-
-        /** Updates from the Download folder by themselves: -1 not on this phone, 0 off, 1 on. */
-        @JavascriptInterface
-        public int auto() {
-            return Build.VERSION.SDK_INT < 30 ? -1 : mayLook() ? 1 : 0;
-        }
-
-        /** Opens the page of the phone's settings where the player turns that on or off. */
-        @JavascriptInterface
-        public void allow() {
-            if (Build.VERSION.SDK_INT < 30) return;
-            runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
-                } catch (android.content.ActivityNotFoundException e) {
-                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-                }
-            });
         }
 
         /** The menu is on the screen. */
@@ -534,19 +428,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void apply() {
             runOnUiThread(MainActivity.this::put);
-        }
-
-        @JavascriptInterface
-        @SuppressWarnings("deprecation")
-        public void pick() {
-            runOnUiThread(() -> {
-                try {
-                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK);
-                } catch (android.content.ActivityNotFoundException e) {
-                    say("هیچ ئەپێک بۆ هەڵبژاردنی فایل نییە");
-                }
-            });
         }
     }
 

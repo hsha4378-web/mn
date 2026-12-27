@@ -147,38 +147,6 @@ final class Update {
         }
     }
 
-    /** The latest update file in a folder and the folders right inside it that is later than "now"; null if there is none. */
-    File newest(File folder, String now, java.util.Set<String> refused) {
-        File best = null;
-        String v = now;
-        java.util.List<File> all = new java.util.ArrayList<>();
-        File[] top = folder.listFiles();
-        if (top != null) for (File f : top) {
-            all.add(f);
-            File[] in = f.isDirectory() ? f.listFiles() : null;
-            if (in != null) java.util.Collections.addAll(all, in);
-        }
-        for (File f : all) {
-            String n = f.getName();
-            if (!n.startsWith("drive-kurdistan-update") || !n.endsWith(".zip") || !f.isFile() || refused.contains(mark(f))) continue;
-            try (InputStream in = new FileInputStream(f)) {
-                String w = peek(in);
-                if (w != null && later(w, v)) {
-                    v = w;
-                    best = f;
-                }
-            } catch (IOException ignored) {
-                // not readable: as if it were not there
-            }
-        }
-        return best;
-    }
-
-    /** One state of a file; a download that has gone on has another. */
-    static String mark(File f) {
-        return f.getPath() + '|' + f.length() + '|' + f.lastModified();
-    }
-
     /** Checks the file and puts it in place; nothing changes unless all of it is right. Returns the version. */
     synchronized String install(InputStream in, PublicKey key) throws Refused {
         File fresh = new File(dir, "new");

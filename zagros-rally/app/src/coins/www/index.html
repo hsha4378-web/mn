@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ckb" dir="rtl"><head><meta charset="utf-8"><title>بانکی کۆین</title>
+<html lang="ckb" dir="rtl"><head><meta charset="utf-8"><title>کۆنترۆڵ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 @font-face{font-family:Marhey;font-weight:700;src:url(fonts/marhey-700.ttf)}
@@ -16,8 +16,8 @@ button{background:#ffffff24;color:#fff}button.cta{background:#e5262f}button.sure
 #msg{min-height:26px;text-align:center;font-weight:800;color:#7ee787}#msg.bad{color:#ff8d92}
 ul{list-style:none;padding:0;display:grid;gap:6px}li{display:flex;justify-content:space-between;gap:8px;background:#ffffff10;border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
 small{opacity:.8}#me{direction:ltr;text-align:center;font-weight:800;overflow-wrap:anywhere}
-#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ffffff12;border-radius:16px;padding:5px}#tabs button{background:none;padding:11px}#tabs button.on{background:#ffc21a;color:#0b0f15}
-#pl{display:grid;gap:10px}.bar{display:flex;gap:8px}.bar input{flex:1;min-width:0}.bar button{width:auto;white-space:nowrap}#cnt{text-align:center;font-weight:800}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#ffffff12;border-radius:16px;padding:5px}#tabs button{background:none;padding:11px}#tabs button.on{background:#ffc21a;color:#0b0f15}
+#pl,#rp{display:grid;gap:10px}#rlist{display:grid;gap:8px}.r{background:#ffffff12;border-radius:16px;padding:12px;display:grid;gap:8px}.r b{font-size:17px;font-weight:800}.r p{font-size:13.5px;overflow-wrap:anywhere}.r .bar button{flex:1;padding:11px}.fps{font-weight:800}.fps.lo{color:#ff8d92}.fps.hi{color:#7ee787}#ver{text-align:center;opacity:.6}.bar{display:flex;gap:8px}.bar input{flex:1;min-width:0}.bar button{width:auto;white-space:nowrap}#cnt{text-align:center;font-weight:800}
 #plist{display:grid;gap:8px}.p{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;text-align:start;background:#ffffff12;border-radius:16px;padding:11px 13px;font-weight:500}
 .p i{width:11px;height:11px;border-radius:6px;background:#5b6470}.p i.on{background:#37d171}.p b,.p small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p>span:nth-child(2){min-width:0}.p b{font-size:17px;font-weight:800}.p small{font-size:12.5px}.p .c{color:#ffc21a;font-weight:800;text-align:end}
 .tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;margin-inline-start:6px}.tag.r{background:#e5262f}.tag.y{background:#8a5a00}
@@ -26,10 +26,11 @@ small{opacity:.8}#me{direction:ltr;text-align:center;font-weight:800;overflow-wr
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.g button{padding:12px 4px;font-size:15px}.g .w{grid-column:span 3}button.ok{background:#1c8a4a}h2 small{font-weight:500}.st{font-weight:800;color:#ffc21a}
 #smsg{position:sticky;bottom:0;text-align:center;font-weight:800;min-height:26px;color:#7ee787;background:#0b0f15;padding:6px}#smsg.bad{color:#ff8d92}#msg:empty,#smsg:empty{display:none}label{display:grid;gap:5px;font-size:14px}
 </style></head><body>
-<h1>بانکی کۆین</h1>
+<h1>کۆنترۆڵ</h1>
 <p id="msg" role="status"></p>
-<section id="out"><button class="cta" id="in">چوونەژوورەوە بە گۆگڵ</button><small>تەنها جیمیڵی خاوەن دەتوانێت کۆین بنێرێت</small></section>
-<div id="tabs" role="tablist" hidden><button id="t1" role="tab">یاریزانەکان</button><button id="t2" role="tab">کۆین</button></div>
+<section id="out"><button class="cta" id="in">چوونەژوورەوە بە گۆگڵ</button><small>تەنها جیمیڵی خاوەنی یارییەکە دەتوانێت بەکاری بهێنێت</small></section>
+<div id="tabs" role="tablist" hidden><button id="t1" role="tab">یاریزانەکان</button><button id="t2" role="tab">کۆین</button><button id="t3" role="tab">لۆگەکان</button></div>
+<div id="rp" hidden><div class="bar"><button id="rall" class="ok">هەموویان بە یەک فایل</button><button id="rre">نوێ بکەوە</button></div><p id="rcnt" style="text-align:center;font-weight:800"></p><div id="rlist"></div></div>
 <div id="pl" hidden><div class="bar"><input id="find" type="search" placeholder="گەڕان بە ناو یان جیمیڵ" aria-label="گەڕان بە ناو یان جیمیڵ" autocapitalize="off" spellcheck="false"><button id="re">نوێ بکەوە</button></div><p id="cnt"></p><div id="plist"></div></div>
 <div id="cp"><section id="on" hidden><p id="me"></p>
   <input id="to" type="email" dir="ltr" maxlength="80" placeholder="جیمیڵی کڕیار" aria-label="جیمیڵی کڕیار" autocapitalize="off" spellcheck="false">
@@ -41,6 +42,7 @@ small{opacity:.8}#me{direction:ltr;text-align:center;font-weight:800;overflow-wr
   <input id="cn" type="text" inputmode="numeric" dir="ltr" maxlength="10" placeholder="چەند کۆین؟" aria-label="چەند کۆین بۆ کۆد"><button id="make">کۆد دروست بکە</button>
   <textarea id="code" rows="5" dir="ltr" readonly hidden aria-label="کۆدی دروستکراو"></textarea><button id="copy" hidden>کۆدەکە کۆپی بکە</button></div></section></details>
 <section><h2>ناردراوەکان</h2><ul id="list"></ul></section></div>
+<small id="ver" dir="ltr"></small>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sn" hidden></div>
 <script type="module">
 import {Bank,idOk,num} from './js/bank.js';import {Cloud,mailOk} from './js/cloud.js';
@@ -52,7 +54,7 @@ function show(){$('out').hidden=!!C.mail;$('on').hidden=!C.mail;$('me').textCont
   $('list').replaceChildren(...B.sales.slice(0,30).map(s=>{const li=document.createElement('li'),a=document.createElement('b'),w=document.createElement('span'),d=new Date(s.t);a.textContent='+'+ku(s.n);w.dir='ltr';w.textContent=(s.mail||s.id.slice(0,4)+'-'+s.id.slice(4))+' · '+d.getDate()+'/'+(d.getMonth()+1);li.append(a,w);return li}))}
 let busy=false;async function run(f){if(busy)return;busy=true;say('...',true);try{await f()}catch(e){say(E[e.cloud]||'نەکرا، دووبارە هەوڵ بدە')}busy=false;show()}
 $('in').onclick=()=>run(async()=>{await C.signIn();say('چوویتە ژوورەوە',true);setTimeout(load,0)});
-$('bye').onclick=()=>{C.signOut();P=[];tab=1;say('دەرچوویت',true);show()};
+$('bye').onclick=()=>{C.signOut();P=[];R=[];tab=1;say('دەرچوویت',true);show()};
 /* sent coins cannot be taken back, so the button asks once more */
 let sure='';const calm=()=>{sure='';$('send').textContent='بنێرە';$('send').className='cta'};
 $('to').oninput=$('n').oninput=calm;
@@ -64,11 +66,11 @@ $('make').onclick=async()=>{const n=num($('cn').value);if(!idOk($('id').value))r
   $('code').value=r.c;$('code').hidden=$('copy').hidden=false;say(ku(n)+' کۆین: کۆدەکە کۆپی بکە و بۆ کڕیاری بنێرە',true);show()};
 $('copy').onclick=()=>{$('code').select();say(document.execCommand('copy')?'کۆپی کرا':'کۆپی نەکرا، بە دەست کۆپی بکە',true)};
 /* ── the players: players/<uid> written by their games, board and people for those whose game is older, control/<uid> what was decided here (js/guard.js in the game) ── */
-let P=[],tab=1,open_='',lb=false;const EVER=4102444800000,LIVE=36e4,el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},bt=(x,f,c)=>{const b=el('button',x,c);b.onclick=f;return b};
+const VER='8.34.0';let P=[],R=[],tab=1,open_='',lb=false;const EVER=4102444800000,LIVE=36e4,el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},bt=(x,f,c)=>{const b=el('button',x,c);b.onclick=f;return b};
 const cl=(s,n=14)=>String(s||'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n),two=n=>String(n).padStart(2,'0'),when=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes())},until=t=>t>=EVER?'بۆ هەمیشە':'تا '+when(t);
 const ago=t=>{const m=Math.floor((C.now()-t)/6e4);return m<60?ku(Math.max(1,m))+' خولەک لەمەوبەر':m<1440?ku(Math.floor(m/60))+' کاتژمێر لەمەوبەر':ku(Math.floor(m/1440))+' ڕۆژ لەمەوبەر'},on=p=>C.now()-p.at<LIVE;
-function tabs(){const i=!!C.mail;$('tabs').hidden=!i;$('t1').className=tab===1?'on':'';$('t2').className=tab===2?'on':'';$('t1').ariaSelected=tab===1;$('t2').ariaSelected=tab===2;$('pl').hidden=!i||tab!==1;$('cp').hidden=i&&tab!==2}
-$('t1').onclick=()=>{tab=1;say('',true);tabs()};$('t2').onclick=()=>{tab=2;say('',true);tabs()};$('re').onclick=()=>load();$('find').oninput=()=>list();
+function tabs(){const i=!!C.mail;$('tabs').hidden=!i;$('t1').className=tab===1?'on':'';$('t2').className=tab===2?'on':'';$('t1').ariaSelected=tab===1;$('t2').ariaSelected=tab===2;$('t3').className=tab===3?'on':'';$('t3').ariaSelected=tab===3;$('pl').hidden=!i||tab!==1;$('cp').hidden=i&&tab!==2;$('rp').hidden=!i||tab!==3}
+$('t1').onclick=()=>{tab=1;say('',true);tabs()};$('t2').onclick=()=>{tab=2;say('',true);tabs()};$('t3').onclick=()=>{tab=3;say('',true);tabs();logs()};$('re').onclick=()=>load();$('rre').onclick=()=>logs();$('find').oninput=()=>list();
 async function all(path){const L=[];let p='';for(let i=0;i<20;i++){const q=await C.list(path,'?pageSize=300'+p);L.push(...q);if(!q.next)break;p='&pageToken='+encodeURIComponent(q.next)}return L}
 async function load(){if(lb||!C.mail)return;lb=true;$('re').disabled=true;if(!P.length)$('cnt').textContent='...';let no='';const get=async k=>{try{return await all(k)}catch(e){if(!e.cloud)throw e;no=e.cloud;return[]}};
   try{const[A,H,B_,D]=await Promise.all(['players','people','board','control'].map(get)),M=new Map();const at=id=>{let p=M.get(id);if(!p)M.set(id,p={id,name:'',mail:'',coins:null,at:0,ban:0,mute:0,why:'',ver:''});return p};
@@ -79,6 +81,14 @@ async function load(){if(lb||!C.mail)return;lb=true;$('re').disabled=true;if(!P.
 function marks(e,p){const n=C.now();if(p.ban>n)e.append(el('span','باند','tag r'));if(p.mute>n)e.append(el('span','بێدەنگ','tag y'))}
 function list(){const q=$('find').value.trim().toLowerCase(),L=P.filter(p=>!q||p.name.toLowerCase().includes(q)||p.mail.includes(q)).sort((a,b)=>on(b)-on(a)||b.at-a.at);$('cnt').textContent=P.length?ku(P.length)+' یاریزان · '+ku(P.filter(on).length)+' ئێستا لە یاریدان':lb?'...':'هێشتا هیچ یاریزانێک نییە';
   $('plist').replaceChildren(...L.slice(0,300).map(p=>{const b=bt(null,()=>sheet(p.id),'p'),m=el('span'),n=el('b',p.name||'یاریزان');marks(n,p);const s=el('small',p.mail||'جیمیڵی هێشتا نەهاتووە');if(p.mail)s.dir='ltr';s.style.textAlign='right';m.append(n,s,el('small',on(p)?'ئێستا یاری دەکات':ago(p.at)));b.append(el('i',null,on(p)?'on':''),m,el('span',p.coins==null?'؟':ku(p.coins),'c'));return b}))}
+/* the reports of phones on which the game was slow: reports/<uid>, js/log.js in the game */
+let rb=false;const phone=q=>cl(String(q.dev||'').split('|').map(s=>s.trim()).find(s=>/android/i.test(s))||q.dev,90);
+async function logs(){if(rb||!C.mail)return;rb=true;$('rre').disabled=true;if(!R.length)$('rcnt').textContent='...';try{R=await C.list('reports','?orderBy=t%20desc&pageSize=60'+['name','ver','why','dev','fps','t'].map(k=>'&mask.fieldPaths='+k).join(''));say('',true)}catch(e){say(e.cloud==='deny'?'یاساکانی فایەربەیس Publish نەکراون، یان ئەمە جیمیڵی خاوەن نییە':E[e.cloud]||'نەکرا، دووبارە هەوڵ بدە')}rb=false;$('rre').disabled=false;rlist()}
+const whole=q=>'=== REPORT '+cl(q.name)+' | '+cl(q.ver,20)+' | '+cl(q.why,20)+' | fps '+(+q.fps||0)+' | '+new Date(+q.t).toISOString()+' | '+q.dev+'\n'+q.log+'\n=== END OF REPORT\n';
+async function pass(L){const T=[];for(const q of L){const o=await C.read('reports/'+q.id);if(o)T.push(whole(o))}if(!T.length)return say('ئەم لۆگە نەما');const d=new Date(),n='my-town-log-'+two(d.getMonth()+1)+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes())+'.txt';if(!window.AndroidShare)return say('تەنها لە ئەپی مۆبایل کار دەکات');AndroidShare.text(n,T.join('\n'));say('',true)}
+function rlist(){$('rall').hidden=!R.length;$('rcnt').textContent=R.length?ku(R.length)+' لۆگ':$('msg').className==='bad'?'':'هێشتا هیچ لۆگێک نەهاتووە';$('rlist').replaceChildren(...R.map(q=>{const d=el('div',null,'r'),h=el('div',null,'bar'),p=P.find(p=>p.id===q.id),f=+q.fps||0,b=el('b',cl(q.name)||'یاریزان');b.style.flex=1;h.append(b);if(f){const s=el('span',f+' fps','fps '+(f<24?'lo':'hi'));s.dir='ltr';h.append(s)}
+  const m=el('p',phone(q)),i=el('p',(q.why==='hand'?'خۆی ناردوویەتی':'خۆکار هاتووە')+' · '+when(+q.t)+' · وەشانی '+cl(q.ver,20));m.dir='ltr';m.style.textAlign='right';const a=el('div',null,'bar');let sure=false;const x=bt('سڕینەوە',()=>{if(!sure){sure=true;x.textContent='دڵنیایت؟';x.className='sure';return}run(async()=>{if(!await C.del('reports/'+q.id))throw{cloud:'net'};R=R.filter(r=>r!==q);say('سڕایەوە',true);rlist()})});a.append(bt('فایل',()=>run(()=>pass([q])),'ok'),x);if(p)a.append(bt('یاریزانەکە',()=>sheet(q.id)));d.append(h,m);if(p&&p.mail){const g=el('p',p.mail);g.dir='ltr';g.style.textAlign='right';d.append(g)}d.append(i,a);return d}))}
+$('rall').onclick=()=>run(async()=>{const L=R.slice(0,15);await pass(L);if(R.length>L.length)say('تەنها '+ku(L.length)+' لۆگی نوێترین',true)});
 /* one player: coins, silence, closing */
 const shut=()=>{open_='';$('sheet').hidden=true;$('sheet').replaceChildren();document.body.style.overflow=''};window.onBack=()=>{if(!open_)return false;shut();return true};
 const tell=(t,ok)=>{const e=$('smsg');if(e){e.textContent=t;e.className=ok?'':'bad'}};
@@ -95,6 +105,8 @@ function sheet(id){const p=P.find(q=>q.id===id);if(!p)return;const S=$('sheet'),
     const M=6e4,H=36e5,Y=864e5;part('mute','بێدەنگکردن','مایک و نووسینی لە ئۆنلایندا دادەخرێت، یارییەکەی دەمێنێت',[['١٠ خولەک',10*M],['٣٠ خولەک',30*M],['١ کاتژمێر',H],['٦ کاتژمێر',6*H],['١ ڕۆژ',Y],['٧ ڕۆژ',7*Y]]);
     part('ban','باندکردن','یارییەکەی بۆ ناکرێتەوە',[['١ کاتژمێر',H],['١ ڕۆژ',Y],['٣ ڕۆژ',3*Y],['٧ ڕۆژ',7*Y],['٣٠ ڕۆژ',30*Y],['هەمیشە',0]])}
   const m=el('p');m.id='smsg';m.setAttribute('role','status');D.append(m);S.replaceChildren(D);S.hidden=false;S.scrollTop=y;document.body.style.overflow='hidden'}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-C.ready.then(()=>{show();load()});show();window.Z=true;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(tab===3)logs()}});
+/* a newer version of this page has been put in place (CoinsActivity): opened when nothing is being written */
+window.onUpdated=()=>{const go=()=>{if(busy||rb||lb||open_||[...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.readOnly&&e.id!=='find'))return setTimeout(go,3000);location.reload()};go()};
+C.ready.then(()=>{show();load()});show();$('ver').textContent=VER;window.Z=true;if(window.AndroidUpdate)AndroidUpdate.works();
 </script></body></html>
