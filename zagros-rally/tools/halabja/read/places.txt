@@ -62,3 +62,205 @@
 145 b 160 440 hall white and grey hall
 147 t 230 740 school red brick, two storeys (the same as 82)
 149 t 0 640 school red brick, two storeys, arched windows, flags
+153 t 415 1250 school salmon plaster, low, salmon wall
+154 b 520 1450 park tall pines behind a grey concrete wall
+154 b 100 500 library کتێبخانەی گشتی حاجی محەمەد بامۆکی, pale yellow with dark green edge
+155 t 130 1390 school salmon two storeys, red edge, salmon wall
+156 b 380 1360 library کتێبخانەی گشتی حاجی محەمەد بامۆکی, pale yellow, green edge, green posts with white rails
+157 b 130 700 school red brick, two storeys, flat red edge, brick wall with dark rails
+172 b 1130 1450 parking covered car park, black sheet roof
+183 t 920 1370 mosque white-green low mosque, two white open minarets
+184 b 1140 1320 office white low building
+189 b 620 1190 office light blue low building, two flags, blue wall
+190 b 200 540 school salmon two storeys with brown edge, long wall
+190 b 560 1400 office garden with palms and a hedge, flags, white guard box
+192 t 440 700 parking covered with a blue sheet
+192 b 160 1270 school school wall, pale concrete, pines and conifers behind
+195 b 540 780 mosque sand coloured, big dome of brick, salmon minaret
+199 b 200 690 parking gravel car park behind a low wall
+199 b 690 1270 office ochre low building, garden wall with rails
+201 b 0 140 mosque brown brick mosque, silver dome with patterns, four thin red minarets
+202 b 400 1300 office two storeys, cream white, grey-blue corner, brown edge, long wall with trees
+204 t 400 600 kiosk small white kiosk under trees
+211 t 60 105 kiosk red-white traffic police kiosk in the crossing
+213 b 280 920 yard غەسل و گەراجی فافا, car wash with black sheet roof on yellow posts, green net
+221 b 100 450 mosque brown brick, white-silver football-pattern dome, thin tall minarets, salmon and white wall
+221 b 1090 1370 yard telephone mast behind a plaster wall, big sheet hall
+224 b 180 1290 garage car park behind a green net on posts, trees
+227 t 160 1330 garage grey block wall, black sheet roof behind, green net
+230 b 50 1390 school pale yellow school, two storeys with sheet cladding, cream wall, big conifers
+231 t 1050 1500 school pale green, two storeys, ochre bands, white wall
+231 b 0 540 school pale green, two storeys, ochre edge, white wall
+232 t 40 1200 kindergarten pale yellow, low, brown stone cladding with arches, two flags, coloured rails
+233 t 160 1390 school pale green-white, two storeys, yellow roof edge, white wall, young trees outside
+235 t 280 780 kindergarten yellow, low, pink rails
+245 b 940 1400 garage gravel car park, low wall
+248 b 130 1060 office party office behind a plaster wall, big green and grey board over a blue gate, flags
+249 b 110 900 office white two storeys with grey corner, sheet hip roof, garden with palms, cream wall
+249 b 890 1370 school pink and cream two storeys, white wall, flags
+264 b 250 1040 museum purple wall, block parapet, big board وارگەی ڕەشماڵانی هەڵەوجە, two flags, red door
+273 t 300 850 school red brick two storeys, orange edge
+275 t 100 540 school red brick two storeys, orange-red edge
+284 b 260 1410 school red brick, two storeys, dark blue windows, red brick wall with rails, name board, flags
+285 t 0 470 office yellow two storeys, pines, blue tent, white cabin
+285 t 960 1500 school red brick two storeys, brick wall with rails
+285 b 0 440 school red brick two storeys, brick wall with rails, big red tank in the street
+285 b 1000 1500 office yellow building behind a beige wall with green posts, pines
+290 t 420 1140 school red brick edge behind
+302 b 300 850 mosque new grey block mosque being built, white dome, tall minaret in scaffolding
+305 b 540 820 carwash wash place, blue boards غەسل و فەرش شۆری
+306 t 190 800 carwash black sheet roof on yellow posts, carpets hanging
+310 t 40 190 mosque white big mosque with tall arched windows, dome
+310 b 1370 1500 unfinished unfinished grey block building of 5 storeys by the mosque
+319 t 40 80 market dark sheet-clad front (home and tea house of 305)
+344 b 230 350 heart big red heart arch by the cafe at the crossing
+349 t 185 600 unfinished grey block building 5 storeys, being built, lower floor in use
+349 t 600 1230 mosque new white-grey mosque being built, arches, scaffolding, pointed gateway arches, white cabin, yellow crane truck
+350 b 700 900 unfinished grey block building 5 storeys, offices in the lower floors
+350 b 900 1220 mosque white-grey new mosque, dome, pointed arches
+368 t 430 575 mosque the new white mosque with dome, tall minaret in scaffolding
+370 b 130 265 unfinished grey block building 5 storeys
+370 b 265 635 mosque the new white mosque, corner entrance with big arch, low dome, terrace wall with stairs
+375 b 750 1010 unfinished open concrete frame, 1 storey, columns
+378 t 440 590 unfinished open concrete frame, 1 storey, columns
+396 t 930 1300 building 3 storeys, red brick side wall, grey front
+396 b 700 1310 kindergarten two-storey red-brick building with white overhanging slanted roof, garden, low white wall with fence of coloured pencils
+397 b 860 1340 kindergarten red-brick building with white gable roof, coloured pencil fence, cypresses at the street
+398 b 1040 1280 building red-brick four-storey front with dark arched windows
+399 b 760 1270 office orange two-storey office with blue-grey roof edge, red band, flags, gate in blue and orange
+407 t 160 340 unfinished grey concrete frame, 4 storeys, sloping, at the main road
+407 b 180 460 building long dark blue-black glass building, 3 storeys, sign هەرێم on the roof
+407 b 0 1500 slope red paved embankment with grey diamonds, rails on top, between two roadways
+410 t 200 310 hospital white building with tall blue panels, 4 storeys, at the main road
+410 t 480 1000 building long dark glass building 3 storeys (same as 407b)
+410 t 370 1500 slope red paved embankment with a staircase
+410 b 280 1130 playground fenced children's playground with trampolines, blue mats, yellow poles with coloured lights
+411 t 390 1330 building long concrete back of the dark building, 4 storeys, open floors, shops below
+411 b 1270 1300 mast telephone mast, lattice
+412 t 200 830 kindergarten one-storey turquoise-blue-green house with white edge and red-orange yard wall, board on the roof
+412 t 820 1430 empty soil plot by the main road
+414 t 240 370 office low white house with balustrade, flag, board on the edge
+419 b 380 900 office pink one-storey women's union office with board
+426 b 390 1100 office two-storey cream party office with sign band, rounded roof edge
+437 t 110 270 unfinished grey block building, 4 storeys, sign board of a lawyer's office at the front
+437 b 150 1400 slope red paved embankment with yellow diamonds, stairs with white rails
+438 b 70 1010 building large white windowless building with roller door, like a store hall
+440 t 0 140 unfinished grey concrete frame, 4 storeys
+440 t 400 1460 slope red paved embankment, rails
+440 b 510 1160 unfinished two-storey concrete frame, open, at the corner of the main road
+441 b 530 1010 unfinished two-storey concrete frame, open
+441 b 1000 1395 building large white windowless side wall
+442 b 50 420 unfinished two-storey concrete frame with long white side wall
+443 t 0 490 park large tree park, wall of white stone with sagging edge and iron fence, iron gate
+443 b 1080 1500 park large tree park, white stone wall with sagging edge
+443 b 405 630 unfinished grey concrete frame, 4 storeys
+445 t 370 965 unfinished grey concrete frame, 4 storeys, curved front, at the main road
+445 b 10 1450 slope red paved embankment with grey diamonds
+445 b 280 1060 park tall trees behind the rails above the slope
+447 b 605 700 unfinished narrow grey block tower, 4 storeys
+448 t 1200 1500 institute long cream wall with battlements and pines, red-brick school behind
+448 b 0 340 institute long cream wall with battlements and pines, red-brick school behind
+449 b 50 1500 park big park with tall trees, lawn, white stone wall with iron fence
+450 b 0 950 park big park with tall trees, white stone wall, small building inside
+456 b 1020 1180 board large advertising board on the roof
+456 t 1170 1420 board large advertising board on the roof
+458 b 770 1290 office low yellow party office with a sign on the roof
+458 t 295 320 minaret thin grey-green minaret behind
+460 t 80 290 park fenced green plot with tall trees, iron fence, transformer
+461 t 410 1280 carpark big car park behind a block wall, P sign, minibuses
+463 t 0 80 kindergarten green block building of 464
+464 t 170 640 school big light green 3-storey block building
+464 t 330 930 kindergarten white wall with painted balloons, trees and children, board, private kindergarten
+466 b 700 860 school light green 3-storey building at the end of the alley
+467 t 670 845 office low yellow party office wall (458b)
+468 t 0 130 office low yellow party office wall (458b)
+468 b 1270 1500 office low yellow party office wall, palm, green minaret behind
+479 t 690 790 unfinished dark concrete frame, 2 storeys, at the end of the street
+479 b 60 95 minaret pinkish square-based minaret far behind (school hill)
+482 t 820 1240 soil heap of brown earth at the edge of a green plot full of bushes
+486 b 560 740 wall long white wall across the end of the alley (school)
+490 t 790 1500 park shady place under big old trees, low stone wall and iron rails (spring/rest place)
+495 t 480 1190 kindergarten low light-blue painted wall with stepped top, flowers and flag painted on, trees, yellow two-storey building with flags behind; electric transformer
+496 t 130 710 school long white wall, white cabin classrooms with blue edges, blue gate, flags (made of cabins)
+496 t 530 700 building yellow two-storey building behind (kindergarten of 495)
+497 t 570 1430 school long white wall, white cabin classrooms with blue edges, blue sunroof, flags, blue gate at 1410
+499 b 660 740 mosque golden dome with a thin brown brick minaret far off at the end of the street
+502 t 560 1210 office low yellow-green wall, green and white board on two posts at the open gateway, gravel, tall trees, small yellow buildings (social protection office); also 503t, 505b, 506t, 507t, 508t
+503 t 130 1500 office low yellow-green wall, tall trees behind
+505 b 750 900 office yellow-green building with small high windows, 1 storey, tall
+505 b 60 1380 grass open strip with young trees and gravel in front of the office wall
+506 t 110 1500 office low yellow-green wall, tall trees behind
+507 t 20 1390 office low yellow-green wall, yellow-green one-storey building with tall flat walls, trees
+508 t 20 480 office low yellow-green wall with a white gate, trees
+508 t 0 790 grass gravel strip with young trees
+509 b 100 1480 park park full of trees, white posts with black iron rails, lamps, playground
+515 b 265 285 minaret a mosque minaret far behind
+522 b 1100 1230 park the park with trees behind white posts and iron rails (509b, 527t, 528t)
+525 t 1290 1500 park the park (528t)
+527 t 0 780 park the park, white posts and iron rails, tall trees, lawn, lamps
+528 t 110 1360 park the park, white posts and iron rails, tall trees, lawn, lamps; electric transformer at 270
+529 t 80 1410 park the park (528t)
+530 t 900 1400 park the park (528t)
+531 t 240 1000 office yellow house with a board of an aid society, 2 storeys
+531 b 660 1430 mosque big old-stone dome (onion shape, grey) with a spire, cream wall with red-brown rhombs, pointed gateway with stars; two-storey house front with balustrades beside the gate
+532 b 1200 1400 mosque football-pattern white and dark dome with four thin minarets at the end of the street (201b, 220t)
+535 t 1080 1110 mosque two thin red-brown minarets far behind
+539 t 1010 1470 office yellow-green office building, 1 storey with rows of windows, low wall (502t)
+539 t 700 1000 grass open strip with trees and gravel
+540 t 110 1410 office yellow-green office building with white window frames, low wall, trees
+541 t 20 1450 office yellow-green low wall, big pines, small yellow gate house, rusty gate
+543 b 1260 1360 building long building with a red tiled roof far behind (545t)
+545 t 1300 1440 school red-brick building with an orange tiled roof, 2 storeys (157b, 273t)
+548 b 1430 1500 school red-brick building with an orange tiled roof, 3 storeys (545t)
+550 t 0 1170 office yellow-green low wall, trees, rusty sheet roof at the corner (502t)
+573 b 125 160 mast telephone mast red and white and a small minaret with a loudspeaker behind
+601 b 0 1450 road wide main road with two carriageways, median kerb with red posts and chains, orange-red lamp posts
+601 b 1360 1430 building white and blue building of several storeys far off
+605 b 350 390 mast red and white telephone mast
+605 b 1020 1500 road wide crossroads with grass triangle, twin lamp posts, trees along the median
+606 b 150 640 unfinished three-storey grey block building, open ground floor with pillars
+607 t 920 1270 kindergarten low white wall with blue rails and doors (609t)
+607 t 1280 1480 truck red truck parked
+607 b 640 1000 unfinished grey block building, 3 storeys, behind a row of small shops with sheet roofs
+607 b 1210 1310 school red-brick 3-storey building with an orange roof (545t)
+609 t 40 1360 kindergarten low yellowish building with rows of windows and a blue edge, blue sunshades on posts, white wall with bright blue rails, blue gate, big plane trees, round lamps
+610 t 260 700 kindergarten white wall and long white building with blue doors and small windows (609t); blue high water tower/lamp mast at 445
+610 b 1230 1310 school red roof of the red-brick school behind trees
+613 b 0 1300 road wide main street with a green median of trees and bushes, twin curved lamp posts, broad pavement and parked cars on both sides
+613 b 1020 1150 unfinished grey block building, 4 storeys (615b)
+615 t 200 760 garden public garden strip with round clipped trees, hedges, paving, a stone wall behind
+615 t 260 710 building long low two-storey office behind the garden
+615 b 1000 1170 unfinished grey block building, 4 storeys, open floors
+615 b 480 820 pavement wide paved corner with a yellow digger
+620 t 20 550 school red-brick 3-storey school with red-brown brick wall, black rails and palms (621t)
+620 t 960 1250 building tall building clad with white sheets, 4 storeys, narrow window strip
+620 b 650 970 unfinished open concrete frame, 5-6 storeys, a carpet shop on the ground floor (621b)
+621 t 100 1310 school red-brick school with orange tiled roof, 4 storeys in the middle and 2 to 3 at the sides, arched windows, broad black stairs, brick wall with black rails, round clipped trees; ئامادەیی ئەحمەد موختار جاف
+621 b 290 590 unfinished open concrete frame, 5-6 storeys
+622 t 540 850 building back of the tall grey block frame, 6 storeys (621b)
+625 b 100 1480 school back wing of the red-brick school, palms, lawn, brick wall with black rails (621t)
+626 b 0 1420 school garden of the red-brick school with pines, lawn, playground with yellow slides (620t)
+627 t 1000 1470 school two red roofs of the school, black gate in the brick wall (626b)
+628 t 60 1460 school sports ground with green turf and high black net, red-brick building with orange roof (621t); black water tank
+629 t 170 1390 school front of the red-brick school with stairs and flags (621t); parking bays with red posts
+629 b 160 345 unfinished concrete frame, 6 storeys (621b)
+630 t 0 1400 school end wing of the red-brick school behind brick wall with rails (621t)
+632 t 380 1020 school red-brick school (621t)
+634 t 0 70 building long dark glass building (635b)
+634 t 95 110 mast red and white telephone mast
+634 b 960 1390 office white two-storey office with turquoise board over the entrance and turquoise side wall
+635 t 240 260 mast telephone mast behind a wall
+635 b 860 1190 mall white tiled building with blue edges, 5 storeys, rounded corner, shop خەلیج مۆڵ on the ground floor
+635 b 740 830 building yellow and white building, 3 storeys
+635 b 1300 1390 building long dark glass building, 3 to 4 storeys (407b)
+637 t 290 310 mast telephone mast
+637 b 1250 1460 mall white and blue building of خەلیج مۆڵ (635b)
+645 t 510 1150 office low cream party office behind a wall with a painted stripe, big trees, telephone mast at 1125
+645 b 205 465 mall white and blue building with خەلیج مۆڵ (635b)
+645 b 470 1050 office low yellow office with a tall fir, long wall painted with bright pictures along the embankment
+645 b 1050 1310 building long black building, 3 storeys, هەرێم (407b)
+645 b 100 1450 embankment red paving with rail between two carriageways
+646 b 0 1140 school corner of the red-brick school wall with trees (621t)
+648 b 40 1450 school back of the red-brick school (621t), transformer on two poles outside
+649 b 0 1400 school garden side of the red-brick school (621t)
+650 t 110 410 building brown clad building, 4 storeys

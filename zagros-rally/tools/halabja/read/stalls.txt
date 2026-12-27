@@ -72,3 +72,42 @@
 137 b 435 trike -
 141 t 1300 stall sacks
 141 b 1100 stall home goods
+164 b 290 trike white roof
+172 t 320 counter white tent
+173 t 130 counter blue tent
+173 t 950 trike white
+173 b 1390 cart umbrellas
+199 t 1240 trike white roof
+199 b 1050 trike black
+204 t 830 cart blue umbrella
+211 b 1110 truck fruit
+234 b 1240 trike black
+244 b 1100 truck red cover
+244 b 1370 truck red cover
+291 b 1340 trike bike
+334 t 1290 trike white
+381 b 60 tractor blue
+390 b 1310 tractor blue
+456 t 940 trike white
+456 t 430 trike white
+456 b 780 trike black
+456 b 980 trike blue
+459 t 540 trike red blue
+460 t 1300 trike red
+460 t 545 cart vegetables
+460 b 1110 cart white frame blue cover
+460 b 985 trike black
+461 b 250 trike red fence with parasol
+461 b 1200 cart flat
+480 b 350 trike blue
+491 t 375 trike blue
+493 b 820 trike blue
+514 b 1330 trike black roof
+533 b 200 trike black roof
+555 b 210 trike black blue roof
+559 t 1240 trike orange cover
+573 t 1150 truck white cab yellow tipper
+602 t 650 trike blue cabin
+615 t 1130 hcart -
+621 b 1240 planters row of white flower boxes along the kerb
+643 t 950 truck white water tanker with a blue stripe

@@ -10,6 +10,9 @@ def pictures(d):
     for f in sorted(glob.glob(d+'/*/index.csv')):
         for r in csv.DictReader(open(f,encoding='utf-8-sig')):P[int(r['picture'][:4])]=((float(r['lon'])-45.94)*KX,(35.254-float(r['lat']))*KZ,float(r['heading_deg']))
     return P
+def by(P,x,z,r):                                               # within r metres of where a picture was taken
+    from scipy.spatial import cKDTree
+    return cKDTree([p[:2] for p in P.values()]).query(np.c_[x,z])[0]<r
 def rd(n,k):
     L=[]
     for l in open(HERE+'/read/'+n+'.txt',encoding='utf-8'):
@@ -26,7 +29,7 @@ def shops():
     return [tuple(q) for q in L]
 def load():
     M=json.load(open(W+'map.json'));R=np.fromfile(W+'roads.bin','<f4').reshape(-1,4);return M,R,FC.Net(M['edges'],R)
-TR=dict(tool='ftool',paint='build',melon='veg',pet='market')
+TR=dict(tool='ftool',paint='build',melon='veg',pet='market',sport='toy',car='caracc',cloth='women',office='estate',carwash='depot',laundry='tailor',gym='depot',clean='market')
 def rnd(*a):                                                  # the same number every time
     h=2166136261
     for v in repr(a).encode():h=(h^v)*16777619&0xffffffff
@@ -61,7 +64,7 @@ def rows(F,P,SH):
                     p=(c or R[-1])[-1];m=(p[1]+e[0])/2;p[1]=e[0]=m
             c.append(e)
         if c:R.append(c)
-        for c in R:O.append((nm,a+(b-a)*(c[0][0]/l),a+(b-a)*(c[-1][1]/l),n,c,sum(e[5] is not None for e in c)+len(c)*(1.5 if nm in('bazaar','south','great mosque') else .3 if nm[:5]=='loose' else 1)))
+        for c in R:O.append((nm,a+(b-a)*(c[0][0]/l),a+(b-a)*(c[-1][1]/l),n,c,sum(e[5] is not None for e in c)+len(c)*(1.5 if nm in('bazaar','south','great mosque','boulevard','ring') else .3 if nm[:5]=='loose' else 1)))
     return O
 WALL=[[.62,.55,.42],[.52,.50,.45],[.66,.62,.52],[.40,.40,.39],[.56,.47,.35],[.48,.46,.41]]
 UPW=[[.50,.47,.40],[.44,.42,.38],[.54,.46,.34],[.40,.40,.40],[.52,.42,.30]]
@@ -80,7 +83,7 @@ def build(H,PIC,SH,net,F,P):
             i=int(i)
             if HP[i].intersection(t).area>.12*HP[i].area or G[i].intersection(t).area>.3*G[i].area:drop.add(i)
     free=lambda q:bool(((np.hypot(net.R[None,:,0]-q[:,0:1],net.R[None,:,1]-q[:,1:2])-net.hw[None])>.3).all())
-    near=np.hypot(net.R[:,0]-4350,net.R[:,1]-8450)<650
+    near=by(PIC,net.R[:,0],net.R[:,1],130)
     class N2:R=net.R[near];hw=net.hw[near]
     free=lambda q:bool(((np.hypot(N2.R[None,:,0]-q[:,0:1],N2.R[None,:,1]-q[:,1:2])-N2.hw[None])>.3).all())
     def fits(m,nx,nz,w,D):
@@ -172,7 +175,7 @@ def homes(H,PIC,drop,taken,G):
     """every reading goes to the house whose plot its line of sight meets first"""
     from shapely.geometry import LineString
     from shapely.strtree import STRtree
-    ID=[i for i in range(len(H)) if i not in drop and np.hypot(H[i][0]-4350,H[i][1]-8450)<650];T=STRtree([G[i] for i in ID]);TK=STRtree([t for t,_ in taken]);R={};plots=[];miss=0
+    nb=by(PIC,[h[0] for h in H],[h[1] for h in H],90);ID=[i for i in range(len(H)) if i not in drop and nb[i]];T=STRtree([G[i] for i in ID]);TK=STRtree([t for t,_ in taken]);R={};plots=[];miss=0
     for q in rd('homes',8):
         n,hf,x0,x1=int(q[0]),q[1],int(q[2]),int(q[3]);x,z,h=PIC[n];V={}
         for f in(.3,.5,.7):
