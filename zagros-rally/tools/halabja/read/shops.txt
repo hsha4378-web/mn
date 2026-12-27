@@ -1521,3 +1521,386 @@
 650 b 510 890 elec+2 open گوڵان
 650 b 1085 1170 office open -
 650 b 1255 1390 mech open -
+651 t 500 880 office open محمد
+651 b 240 640 lab+3 open -
+652 b 130 380 office+2 open سێبەر
+655 b 300 660 market+2 open هەفتە بازاڕی دایک
+656 t 80 380 office+2 open عەریزەنووسی سیما
+656 t 470 640 market+2 open -
+656 t 1090 1330 office open عەریزەنووسی نریبار
+656 b 1230 1500 falafel+2 open -
+658 t 90 445 home+2 open ڕۆما دیکۆر
+658 t 210 460 tea open دایک
+658 t 480 1050 office open عەریزەنووسی لهۆن
+658 t 1180 1420 market+2 open -
+658 b 220 550 bread open فڕنی سەموونی سورا
+659 t 270 640 bread+2 open نانەوایی داریان
+659 t 680 860 market+2 shut -
+659 t 860 1010 juice+2 open هەستی
+659 t 1030 1180 falafel open بەخشین
+659 b 1040 1280 bread open -
+660 t 70 240 market+2 open -
+662 b 1160 1330 fun+2 open -
+662 b 1280 1380 market+2 open -
+664 t 140 310 cool open -
+664 t 310 720 home+2 open هیوای هەڵەبجە
+664 t 730 1150 home+2 open هیوای هەڵەبجە
+664 b 80 270 fun+2 open -
+664 b 260 680 sweet+2 open کارگەی نان و شیرینی هەڵەبجە
+666 t 720 870 market+2 open -
+666 t 1110 1250 office open -
+666 t 1260 1400 office+2 open -
+666 b 1290 1420 market+2 open -
+670 t 160 650 falafel+2 open کانی خانم
+675 t 1260 1500 depot open -
+682 t 120 460 market+2 open -
+686 t 490 730 meat+2 open -
+688 b 630 1140 women+2 open -
+689 t 1030 1500 office open عەریزەنووسی ئارام
+690 b 170 320 market+3 open -
+690 b 1020 1180 office open -
+694 t 80 500 veg open -
+694 t 460 690 falafel+2 open شاورمەی باخچەی شار
+697 t 840 980 market+2 open -
+722 b 980 1090 market open -
+722 b 1080 1250 phone open Halabja Store
+722 b 1250 1500 depot shut -
+733 t 170 440 market+2 shut بازاڕی میر
+733 t 1200 1400 depot shut -
+733 b 80 240 gas shut نەوت فرۆشی هەڵەبجە
+735 t 740 1010 home+2 open -
+735 t 1130 1370 market open -
+735 t 0 70 market+2 open -
+736 t 0 260 home+2 open -
+736 b 1310 1500 home+2 open -
+738 t 500 700 home+2 open -
+738 t 160 300 depot shut -
+738 b 850 1040 market+2 open مارکێتی هیوا
+739 t 0 540 market+2 open مارکێتی هیوا
+739 b 980 1500 market+2 open مارکێتی هیوا
+741 b 680 760 market+2 open مارکێتی هیوا
+742 t 640 780 market+2 open مارکێتی هیوا
+744 b 0 660 home+2 open مارکێتی ئەرینا
+744 b 640 740 market open ماڵی دایک
+745 t 890 1070 home+2 open مارکێتی ئەرینا
+745 t 950 1290 market open ماڵی دایک
+761 t 460 720 depot shut -
+767 b 250 500 depot+2 shut -
+773 t 260 450 depot shut -
+775 b 610 780 home+2 open -
+782 t 1110 1500 market open -
+782 b 0 200 market open -
+790 t 690 850 market+2 open هەفتە بازاڕی فریشتە خان
+791 t 1290 1500 market+2 open هەفتە بازاڕی فریشتە خان
+791 b 0 510 market+2 open هەفتە بازاڕی فریشتە خان
+792 b 550 680 market+2 open هەفتە بازاڕی فریشتە خان
+796 t 0 390 shoe+2 open -
+830 b 280 760 market+2 open مارکێتی هەڵکەوت
+831 b 1000 1230 depot open -
+839 t 1000 1200 depot+2 shut -
+839 t 1200 1290 pharm+2 open -
+845 t 200 510 market+2 open -
+848 t 1105 1370 market+2 open -
+853 t 970 1240 market+2 open -
+860 t 0 145 depot+2 open -
+860 b 80 250 market open مارکێتی هەژار
+860 b 1180 1300 barber open -
+860 b 1290 1480 depot shut -
+862 t 170 510 depot shut -
+862 t 500 710 market open مارکێتی هەژار
+862 b 540 780 depot+2 shut -
+863 b 590 830 market open مارکێتی هەژار
+863 b 1100 1330 depot+2 open -
+864 t 570 990 market+2 open -
+867 b 400 600 depot shut -
+869 t 1110 1500 depot+2 shut -
+869 b 0 275 depot+2 shut -
+874 t 1390 1450 barber open VIP
+874 b 290 800 elec+3 open -
+877 t 970 1080 elec+3 open -
+887 b 600 800 depot+2 open -
+893 t 180 330 depot+2 shut -
+893 t 1100 1500 depot shut -
+893 b 0 100 depot shut -
+894 b 640 760 depot+2 shut -
+895 t 610 800 depot shut -
+897 t 530 800 depot+3 shut -
+898 t 0 270 depot+3 shut -
+898 t 1070 1240 market open مارکێتی حەمەگیان
+898 b 0 400 depot+2 open -
+898 b 1110 1500 depot+3 shut -
+899 t 1110 1230 market open مارکێتی حەمەگیان
+902 t 580 1010 fixap+2 open -
+902 t 1040 1160 bread open نانەواخانە
+903 t 0 90 home+2 open ئاریان
+903 b 590 710 depot+2 shut -
+903 b 1020 1500 home+2 open هەرزان بازاڕی ئاریان
+904 t 0 390 fabric open کوتاڵ فرۆشی کارا
+904 t 440 780 home+2 open هەرزان بازاڕی ئاریان
+904 b 1380 1500 fabric open کوتاڵ فرۆشی کارا
+905 t 1020 1130 office+3 open -
+905 t 1330 1500 home+2 open -
+905 b 10 230 market open هەفتە بازاڕی برایان
+905 b 240 390 veg open -
+905 b 390 560 bread open شاهانە
+906 t 975 1080 lefe+2 open -
+906 b 350 700 kids+2 open DREAM SHOP
+906 b 700 780 kids+2 open -
+906 b 1080 1250 market open هەفتە بازاڕی برایان
+906 b 1000 1080 market open -
+906 b 1160 1330 meat open -
+907 t 1140 1500 depot+2 open -
+907 b 50 210 depot+2 open -
+907 b 210 340 depot open -
+907 b 340 630 fabric open -
+907 b 970 1110 market open هەفتە بازاڕی برایان
+908 t 950 1500 depot+2 shut -
+909 t 1060 1500 depot+2 shut -
+909 b 0 470 depot+2 shut -
+909 b 600 655 depot+2 shut -
+911 t 450 1080 sweet+2 open شیرینی پاوە
+912 t 0 390 tailor+2 open -
+914 t 650 940 depot shut -
+914 b 240 680 depot shut -
+915 t 1130 1270 women open صالون شاجوان
+921 t 250 670 depot open -
+921 t 900 1100 market open -
+922 t 0 610 depot+2 open -
+923 b 980 1050 depot+2 shut -
+927 t 0 510 depot shut -
+932 b 90 520 depot+2 shut -
+943 t 410 690 depot shut -
+946 t 0 280 market open مارکێتی ڕێبوار
+946 b 1140 1500 market open مارکێتی ڕێبوار
+951 b 295 420 depot+2 shut -
+952 t 620 830 depot open -
+953 b 110 630 home+2 open ماڵی مەیلی
+967 b 550 1180 kids+2 open -
+968 t 960 1060 depot shut -
+974 t 150 210 mob+2 shut -
+990 b 220 1190 market+2 open -
+996 b 1240 1420 market open -
+1002 t 0 55 depot shut -
+1002 t 55 145 depot shut -
+1002 t 145 245 depot shut -
+1002 t 245 330 barber shut -
+1002 t 330 395 depot shut -
+1002 b 1190 1265 depot open -
+1002 b 1410 1500 depot shut -
+1003 t 200 420 tyre open -
+1003 t 1090 1160 depot shut -
+1003 t 1160 1250 depot shut -
+1003 t 1270 1310 depot open -
+1003 b 280 420 depot+2 open -
+1003 b 440 610 caracc shut سەنتەری جوانکاری شکۆ
+1003 b 610 745 market open مارکێتی نامی
+1004 b 110 200 market open مارکێتی نامی
+1004 b 200 290 depot shut -
+1004 b 265 650 caracc open سەنتەری جوانکاری شکۆ
+1004 b 650 1090 caracc shut سەنتەری جوانکاری شکۆ
+1004 b 1090 1290 depot+3 shut -
+1005 t 780 900 depot+2 open -
+1005 t 900 960 caracc shut سەنتەری جوانکاری شکۆ
+1005 t 700 780 depot open -
+1005 b 840 1500 alum shut -
+1007 t 50 250 weld+2 open -
+1007 t 250 335 depot+2 shut -
+1007 t 335 415 depot+2 open -
+1007 t 415 500 bike+2 open -
+1007 t 950 1080 carwash open -
+1007 b 70 250 bike open -
+1007 b 250 390 depot open -
+1007 b 390 500 depot open -
+1007 b 500 660 depot+2 open -
+1007 b 1170 1310 caracc open جوانکاری حەمزە
+1007 b 1310 1500 depot shut -
+1009 t 1230 1340 depot shut -
+1009 b 125 460 mech open وەرشەی شاهۆ
+1009 b 460 540 depot open -
+1009 b 540 640 depot open -
+1009 b 940 1080 depot open -
+1009 b 1080 1180 depot+2 open -
+1009 b 1190 1450 bike open -
+1015 b 265 450 depot shut -
+1016 t 1070 1140 market open مارکێتی مەولانا
+1016 t 1140 1210 depot open مارکێتی مەولانا
+1016 t 1210 1285 tyre open -
+1018 b 110 250 depot open -
+1018 b 540 700 market open مارکێتی مەولانا
+1018 b 700 760 tyre open -
+1033 t 1000 1040 depot+2 shut -
+1033 t 1040 1095 depot+2 shut -
+1037 b 1220 1500 depot+2 shut -
+1040 b 590 640 depot shut -
+1040 b 690 740 depot shut -
+1041 t 1000 1110 depot shut -
+1041 t 1110 1180 depot shut -
+1042 t 780 880 depot+2 shut -
+1050 t 440 540 depot shut -
+1050 t 560 630 market open -
+1050 t 640 700 depot shut -
+1050 t 1000 1100 depot open -
+1050 t 1110 1210 depot shut -
+1053 b 465 610 market open مارکێتی پەپولە
+1055 t 580 655 depot shut -
+1057 t 415 535 depot shut -
+1057 t 535 605 depot shut -
+1057 t 605 660 depot shut -
+1057 b 1040 1085 fixap+2 open -
+1057 b 1085 1200 fixap+2 open -
+1058 b 240 500 depot shut -
+1058 b 1000 1050 depot shut -
+1058 b 1050 1120 depot shut -
+1058 b 1195 1300 depot shut -
+1062 b 590 660 depot open -
+1062 b 530 600 depot open -
+1063 t 680 780 depot+2 open -
+1064 t 240 340 depot shut -
+1064 t 1010 1130 depot open -
+1079 t 355 640 market open -
+1080 t 990 1200 market open -
+1081 b 560 740 market open -
+1085 t 790 895 depot+2 shut -
+1091 b 240 540 depot+2 shut -
+1091 b 540 610 depot+2 shut -
+1099 t 1210 1390 depot+2 shut -
+1099 b 160 560 depot+2 open -
+1099 b 560 690 depot+2 shut -
+1099 b 690 760 depot shut -
+1116 t 845 950 depot+2 shut -
+1117 b 1070 1230 market open مارکێتی دوارۆ
+1137 t 150 280 depot shut -
+1138 t 800 990 barber open سالۆنی جوانی
+1138 t 990 1240 barber shut -
+1144 b 1300 1400 market open -
+1147 t 0 80 depot shut -
+1147 b 1010 1130 depot shut -
+1147 b 1130 1440 depot shut -
+1148 t 1220 1255 depot shut -
+1148 t 1255 1285 depot shut -
+1151 t 385 510 tyre open -
+1151 t 770 930 tea+2 open کافێی تریفە
+1151 t 1030 1100 depot shut -
+1151 t 1100 1200 barber open -
+1151 t 1250 1490 tea+2 open -
+1151 b 225 330 farm open -
+1151 b 420 510 depot+3 open -
+1153 t 720 800 depot+3 open -
+1155 t 1130 1500 market+2 open -
+1155 b 0 370 market open -
+1157 t 330 540 office+2 open لۆیاڵ
+1158 t 110 250 depot+2 shut -
+1158 t 250 370 tea+2 open -
+1158 t 370 480 tea+2 open -
+1158 t 1030 1170 tool open -
+1158 b 830 1060 office+2 open لۆیاڵ
+1159 t 0 170 elect open -
+1159 b 240 470 tool open -
+1159 b 1020 1090 elect open -
+1159 b 1190 1380 elect open -
+1159 b 1380 1500 elect open -
+1160 t 860 1070 mob open -
+1170 b 70 380 tea open -
+1170 b 510 600 market open -
+1170 b 650 870 market open مارکێتی شەهیدان
+1170 b 920 1130 farm open -
+1198 t 1100 1190 depot+2 shut -
+1198 t 1200 1290 depot+2 shut -
+1198 t 1290 1380 parts+2 open -
+1200 t 130 940 market shut مارکێتی ئەسینا
+1201 t 1010 1270 gym+2 shut یانەی وەرزشی پەیام
+1202 t 880 1020 pen open تیک تیک
+1204 b 490 830 dent+2 open -
+1204 b 940 1120 home+2 open -
+1207 b 1160 1240 depot+2 shut -
+1212 b 200 320 market+2 open -
+1212 b 460 550 mob open -
+1222 t 700 1040 phone+3 shut Phone shop
+1222 b 580 900 women+3 open -
+1231 t 1330 1430 depot+2 shut -
+1236 t 700 1110 milk open خۆماڵی
+1236 b 260 330 depot shut -
+1236 b 330 480 cool open -
+1236 b 490 620 elect open -
+1236 b 620 790 depot shut -
+1246 b 1390 1500 women+2 open -
+1248 t 0 130 home+3 open مامۆستایان
+1248 t 130 380 home+3 open -
+1248 t 380 1010 market+2 open مارکێتی ئەوژین
+1248 b 1280 1460 depot+3 shut -
+1249 t 350 840 women+4 open خەلیج مۆڵ
+1249 t 840 1110 women+4 open خەلیج مۆڵ
+1249 t 1110 1310 tea open -
+1249 b 890 1200 cloth open -
+1249 b 1320 1400 depot+2 open -
+1252 t 90 260 depot shut -
+1252 t 260 540 depot shut -
+1252 t 550 800 depot shut -
+1269 b 1170 1360 depot+2 open -
+1270 t 60 520 market+2 open مارکێتی هەورامان
+1270 b 880 1030 depot+2 shut -
+1270 b 1030 1340 depot shut -
+1271 b 40 230 farm+2 open -
+1271 b 230 600 market+2 open -
+1271 b 600 910 toy+2 shut -
+1272 b 960 1180 market+2 open -
+1280 b 0 380 milk open عەواوەیلێ
+1280 b 550 700 depot shut -
+1280 b 820 1010 fixap+2 open -
+1284 t 470 570 market open -
+1287 t 160 290 market open مارکێتی شەهیدان
+1287 b 450 600 office+2 open پەیمانگای لۆیاڵ
+1287 b 1140 1260 elect open -
+1289 b 1380 1500 depot open -
+1290 t 550 730 market+2 open مارکێتی شەهیدان
+1290 t 1100 1330 depot+2 shut -
+1290 t 1330 1500 depot+2 shut -
+1291 b 910 1480 market+2 shut مارکێتی شەهیدان
+1306 t 1220 1360 depot+2 shut -
+1307 t 720 810 depot+2 shut -
+1324 t 870 1110 market open -
+1326 t 140 640 depot+2 shut -
+1327 b 430 1280 depot+2 shut -
+1328 t 130 480 market+2 open مارکێتی شەمێران
+1328 t 1330 1460 depot+2 shut -
+1330 t 960 1250 market+2 open مارکێتی شەمێران
+1331 t 80 340 market+2 open مارکێتی شەمێران
+1333 t 80 460 market+2 open فرۆشگای شوان
+1335 b 90 390 depot+2 open -
+1352 t 1330 1500 market+2 open -
+1352 b 0 440 market+2 open -
+1352 b 1070 1400 women+2 open -
+1367 t 200 640 elect+2 open نیما
+1380 t 1200 1500 market+2 open مارکێتی فۆکس
+1380 b 0 720 market+2 open مارکێتی فۆکس
+1392 t 0 700 depot+2 shut -
+1392 b 850 980 depot shut -
+1392 b 990 1500 depot+2 shut -
+1393 t 600 690 depot+2 shut -
+1395 b 850 960 depot+2 shut -
+1397 t 380 860 market open -
+1409 t 0 460 women open -
+1410 t 0 450 depot+2 shut -
+1410 b 470 730 market open -
+1410 b 1030 1500 depot+2 shut -
+1411 t 460 770 depot+2 shut -
+1411 t 950 1270 market open فرۆشگای جوتیار
+1411 t 1140 1500 mob+2 open کار مۆبێلات
+1413 t 430 580 depot shut -
+1413 t 990 1140 mob+2 open کار مۆبێلات
+1413 t 1130 1500 depot+2 shut -
+1413 b 0 640 depot+2 shut -
+1424 b 170 420 market+2 open -
+1435 b 990 1130 depot shut -
+1436 b 870 1020 depot+2 shut -
+1439 b 590 750 mob+2 open TEK
+1448 b 870 960 depot shut -
+1462 t 510 650 depot shut -
+1466 t 310 620 depot+2 open -
+1467 t 70 250 depot+2 open -
+1480 b 1000 1310 cloth+2 open -
+1486 t 120 540 alum open -
+1486 b 240 740 depot shut -
+1490 t 150 390 market shut -
+1490 t 370 650 market shut -
+1490 b 1030 1270 market shut -

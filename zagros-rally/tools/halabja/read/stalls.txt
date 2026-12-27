@@ -76,10 +76,8 @@
 172 t 320 counter white tent
 173 t 130 counter blue tent
 173 t 950 trike white
-173 b 1390 cart umbrellas
 199 t 1240 trike white roof
 199 b 1050 trike black
-204 t 830 cart blue umbrella
 211 b 1110 truck fruit
 234 b 1240 trike black
 244 b 1100 truck red cover
@@ -94,11 +92,8 @@
 456 b 980 trike blue
 459 t 540 trike red blue
 460 t 1300 trike red
-460 t 545 cart vegetables
-460 b 1110 cart white frame blue cover
 460 b 985 trike black
 461 b 250 trike red fence with parasol
-461 b 1200 cart flat
 480 b 350 trike blue
 491 t 375 trike blue
 493 b 820 trike blue
@@ -111,3 +106,33 @@
 615 t 1130 hcart -
 621 b 1240 planters row of white flower boxes along the kerb
 643 t 950 truck white water tanker with a blue stripe
+658 t 1230 stall blue tent
+659 t 200 stall blue tent
+771 t 750 tractor red tractor with blue trailer
+775 b 830 trike blue sheet, goods
+832 b 290 tractor red tractor and trailer
+838 t 1270 stall blue covered stall
+893 t 850 tractor red tractor with blue water trailer
+908 b 470 tractor red tractor with trailer
+954 b 160 trike black covered trike
+962 t 1160 trike under a small shade
+994 b 50 tractor red tractor
+1000 b 430 truck
+1007 t 1250 stall red metal frame at the kerb
+1007 t 1390 trike
+1007 b 280 trike
+1009 b 1120 stall small food stall with a shade
+1011 b 890 trike black covered trike
+1041 b 200 tractor with a small tank
+1052 b 560 trike blue covered trike
+1053 t 1070 trike blue covered trike
+1078 b 1050 trike blue covered trike
+1096 b 580 tractor red tractor
+1097 t 1450 kiosk white cabin with curtain
+1102 t 980 tractor old tractor
+1151 b 80 trike covered trike
+1169 t 260 trike covered white trike
+1169 t 180 trike dark covered trike
+1193 b 1160 tractor yellow digger
+1208 b 830 trike covered blue trike
+1270 t 330 stall fruit and vegetables before the shop

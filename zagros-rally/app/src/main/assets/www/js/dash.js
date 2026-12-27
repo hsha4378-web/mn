@@ -7,7 +7,7 @@ const GEARS=['P','R','N','D'],NAMES={P:'وەستاو',R:'دواوە',N:'بەتا
 export class Dash{
   /* o = {inp: the pressed keys, on(what, value): something was switched} */
   constructor(o){this.inp=o.inp;this.on=o.on;this.a=0;this.w=0;this.held=false;this.g='D';this.sig=0;this.arm=0;this.lamp=0;this.own=new Map();this.lit=false;this.t=0;this.wheel();this.pedals();this.lever();
-    for(const[i,v]of[['il',-1],['ih',2],['ir',1]])$(i).addEventListener('click',()=>{this.sig=this.sig===v?0:v;this.arm=0;this.t=0;this.on('sig',this.sig)});
+    for(const[i,v]of[['il',-1],['ih',2],['ir',1]])$(i).addEventListener('pointerdown',e=>{/* works with another finger on the wheel or the pedal */e.preventDefault();this.sig=this.sig===v?0:v;this.arm=0;this.t=0;this.on('sig',this.sig)});
     $('lt').addEventListener('click',()=>this.on('lamp'))}
   /* ── the wheel: turned round its middle; its hub is the horn ── */
   wheel(){const e=$('wh');let id=null,px=0,py=0,hub=false;const at=ev=>{const r=e.getBoundingClientRect();return[ev.clientX-r.left-r.width/2,ev.clientY-r.top-r.height/2,r.width/2]};

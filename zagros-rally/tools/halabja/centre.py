@@ -77,7 +77,7 @@ def build(H,PIC,SH,net,F,P):
     for h in H:
         c,s=math.cos(h[2]),math.sin(h[2]);W2,E=h[3]/2,h[4]/2;G.append(Polygon([(h[0]+c*a-s*b,h[1]+s*a+c*b) for a,b in((-W2,-E),(W2,-E),(W2,E),(-W2,E))]))
         b0,b1,m=h[7]-h[6]/2,h[7]+h[6]/2,h[10];HP.append(Polygon([(h[0]+c*a-s*b,h[1]+s*a+c*b) for a,b in((m-h[5]/2,b0),(m+h[5]/2,b0),(m+h[5]/2,b1),(m-h[5]/2,b1))]))
-    T=STRtree(G);drop=set();new=[];taken=[(Polygon(a['p']),Polygon()) for q in PLACES for a in q['parts']]+[(Polygon(q['p']),Polygon()) for q in CARPARKS+PARKS]
+    T=STRtree(G);drop=set();new=[];taken=[(Polygon(a['p']),Polygon()) for q in PLACES for a in q['parts']]+[(Polygon(q['p']),Polygon()) for q in CARPARKS+PARKS]+[(Point(*t[:2]).buffer(5),Polygon()) for q in PLACES for t in q.get('wtank',[])]+[(stand(*t[:3]),Polygon()) for q in PLACES for t in q.get('tiers',[])]
     for t,_ in taken+[(Polygon(q['wall']),0) for q in PLACES if q.get('wall')]:
         for i in T.query(t):
             i=int(i)
@@ -163,7 +163,7 @@ def mat(q):
     return[m if m in'pcr'else'p',C_[c],.45 if m=='p'else .25]
 def look(q):
     w,e,y,g,x=q;o={'w':mat(w),'s':['b'],'yh':1.7,'e':int(e[0]) if e[0].isdigit() else 1}
-    if len(e)>1 and e[1]!=w[1] and e[1] in C_:o['pp']=['c'if e[1]in'wcyoprbtes'else'p',C_[e[1]],.3]
+    if len(e)>1 and e[1]!=w[1:2] and e[1] in C_:o['pp']=['c'if e[1]in'wcyoprbtes'else'p',C_[e[1]],.3]
     if g!='-':o['gi']=int(g[0]) if g[0].isdigit() else 1;o['g']=GC.get(g[-1],GC['g'])
     o['q']=''.join(c for c in x if c in'ahDQRPzsvt')
     if y!='-':o['y']=mat(y)
@@ -245,9 +245,12 @@ def props(PIC,F,net,taken,H,drop,HP):
                             u=(i+.5)*l/max(1,int(l/gap))+s+(rnd(name,sd,i)-.5)*3;r=a+e*min(max(u,1),l-1)+nn*1.75
                             if ok(*r):put('hcart' if rnd(name,sd,round(a0),i,'c')<.6 else 'hcart2' if rnd(name,sd,i,'d')<.75 else 'trike',*map(float,r),*map(float,nn));break
     print('stalls and carts seen',seen,'more in the bazaar',len(PR)-seen,'no room for',lost,'men',len(SP));return PR,SP
+def stand(a,b,d):                                                # the ground under rows of seats
+    from shapely.geometry import Polygon
+    l=math.dist(a,b);x,z=-(b[1]-a[1])/l*d,(b[0]-a[0])/l*d;return Polygon([a,b,(b[0]+x,b[1]+z),(a[0]+x,a[1]+z)])
 CAR=[]
 if __name__=='__main__':
-    from outlines import PLACES,CARPARKS,PARKS
+    from outlines import PLACES,CARPARKS,PARKS,NAMES
     from shapely.geometry import Polygon,Point
     PIC=pictures(sys.argv[1]);SH=shops();M,R,net=load();F=FC.lines(net,PIC,SH);P,miss=FC.place(PIC,SH,F,net);print(len(SH),'read',len(P),'placed',len(F),'fronts')
     H=json.load(open(sys.argv[2]));H=[h[:14] for h in H];new,drop,taken,G,HP=build(H,PIC,SH,net,F,P);print(len(new),'rows',sum(len(h[14]['u']) for h in new),'shops',sum(1 for h in new if len(h)>15 for q in h[15] if q),'names',len(drop),'houses dropped')
@@ -276,12 +279,35 @@ if __name__=='__main__':
     for q in CARPARKS:
         for a,b in q['rows']:CAR.extend(cars(a,b))
     WL=[]
-    for q in PARKS:
-        g=Polygon(q['p']).buffer(-1.5);x0,z0,x1,z1=g.bounds;gp=q['gap']
+    # corners traced a little into a street go back to its edge
+    from big import BIG
+    for q in BIG:
+        for L in [a['p'] for a in q['parts']]+[q.get('wall') or []]:
+            for j,(x,z) in enumerate(L):
+                for _ in range(4):
+                    d=np.hypot(net.R[:,0]-x,net.R[:,1]-z)-net.hw;i=int(d.argmin())
+                    if d[i]>=.8:break
+                    v=np.array([x-net.R[i,0],z-net.R[i,1]]);v/=np.hypot(*v) or 1;x,z=float(x+v[0]*(.9-d[i])),float(z+v[1]*(.9-d[i]))
+                L[j]=[round(x,1),round(z,1)]
+    # the pitches of the open map: grass in the fenced place that is there already, or a place of its own
+    for n,p in M['pitch']:
+        g=Polygon(p).buffer(0);c=g.centroid
+        if math.dist((c.x,c.y),(3982,9618))<20:continue          # stands on a meadow, the real one is 70 m further south
+        p=[[round(x,1),round(z,1)] for x,z in p];o=next((q for q in PLACES if q['k']=='turf' and q.get('wall') and Polygon(q['wall']).intersects(g)),None)
+        if o:
+            if not any(e['k']=='turf' for e in o.get('court',[])):o['court']=[dict(p=p,k='turf')]
+        elif math.dist((c.x,c.y),(1955,5578))<30:next(q for q in PLACES if q['name']=='یاریگای هەڵەبجە')['court'].append(dict(p=p,k='turf'))
+        elif not any(Polygon(e['p']).intersects(g) for q in PLACES for e in q.get('court',[])):PLACES.append(dict(k='turf',name=n,at=[round(c.x,1),round(c.y,1)],wh=.6,parts=[],court=[dict(p=p,k='turf')]))
+    # what stands or is paved inside a garden stays free of trees; the gardens of the open map get trees as well
+    from shapely.ops import unary_union
+    held=unary_union([Polygon(a['p']).buffer(1.5) for q in PLACES for a in q['parts']+q.get('pave',[])+q.get('court',[])]+[Point(*q[k][:2]).buffer(q[k][2]+2) for q in PLACES for k in('mon',) if q.get(k)]+[Point(*r[:2]).buffer(r[2]+2) for q in PLACES for r in q.get('round',[])])
+    own=[Polygon(q['p']) for q in PARKS];OP=[dict(p=q[1],tree='oak',gap=9,wall=0) for q in M['parks'] if not any(Polygon(q[1]).buffer(0).intersects(a) for a in own)]
+    for q in PARKS+OP:
+        g=Polygon(q['p']).buffer(-1.5).difference(held);x0,z0,x1,z1=g.bounds;gp=q['gap'];nr=(net.R[:,0]>x0-9)&(net.R[:,0]<x1+9)&(net.R[:,1]>z0-9)&(net.R[:,1]<z1+9);RX,RH=np.vstack([net.R[nr][:,:2],[[1e6,1e6]]]),np.append(net.hw[nr],0)
         for i in range(int((x1-x0)/gp)+1):
             for j in range(int((z1-z0)/gp)+1):
                 x=x0+(i+.5+(rnd(i,j,'x')-.5)*.7)*gp;z=z0+(j+.5+(rnd(i,j,'z')-.5)*.7)*gp
-                if g.contains(Point(x,z)) and rnd(i,j,q['tree'])<.85:TREE.append([q['tree'],round(x,1),round(z,1),round(.75+rnd(i,j,'s')*.5,2)])
+                if g.contains(Point(x,z)) and rnd(i,j,q['tree'])<.85 and (np.hypot(RX[:,0]-x,RX[:,1]-z)-RH).min()>1:TREE.append([q['tree'],round(x,1),round(z,1),round(.75+rnd(i,j,'s')*.5,2)])
         if q['wall']:
             p=q['p'];BL=[[.55,.10,.08],[.62,.50,.10],[.10,.30,.50],[.12,.40,.22],[.60,.58,.54],[.55,.28,.08]]
             for a,b in zip(p,p[1:]+p[:1]):
@@ -289,7 +315,7 @@ if __name__=='__main__':
     PR,SP=props(PIC,F,net,taken,H,drop,HP)
     pl=[]
     for q in PLACES:
-        q=dict(q);pts=[p for a in q['parts'] for p in a['p']];q.pop('own',None);q.setdefault('at',[round(sum(p[i] for p in pts)/len(pts),1) for i in(0,1)] if pts else None);q.setdefault('wh',2.2)
+        q=dict(q);pts=[p for a in q['parts'] for p in a['p']];q.pop('own',None);q.setdefault('at',[round(sum(p[i] for p in pts)/len(pts),1) for i in(0,1)] if pts else q.get('at') or [round(sum(p[i] for p in q['wall'])/len(q['wall']),1) for i in(0,1)]);q.setdefault('wh',2.2)
         for k in('pave','court'):q.setdefault(k,[])
         i=int((np.hypot(net.R[:,0]-q['at'][0],net.R[:,1]-q['at'][1])).argmin());q['road']=[round(float(v),1) for v in net.R[i]];pl.append(q)
         for a in q['parts']+([dict(p=q['wall'])] if q.get('wall') else []):
@@ -309,6 +335,7 @@ if __name__=='__main__':
         for w,n in zip(h[14]['u'],h[15]):
             m=u+w[0]/2;u+=w[0]
             if n:v=h[6]/2;NM.append([n['n'],round(h[0]+c*m-s*v,1),round(h[1]+s*m+c*v,1),n['k']])
+    NM+=[[n,x,z,k] for k,n,x,z in NAMES]
     # houses keep their numbers: a row takes the number of something that is gone
     slot=sorted(drop,key=lambda i:(0 if H[i][9] else 1,i));out=list(H)
     for i in drop:out[i]=None
