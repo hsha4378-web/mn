@@ -2505,3 +2505,310 @@
 2242 t 245 330 depot+2 shut -
 2242 b 310 420 market+2 open -
 2242 b 410 535 elec open -
+2304 t 40 205 depot+3 shut -
+2342 b 1050 1290 depot+3 shut -
+2357 t 1380 1500 fixap+2 open -
+2357 b 25 230 fixap+2 open -
+2357 b 255 440 depot+2 shut -
+2357 b 445 560 depot+2 open -
+2358 t 305 370 fixap+2 open وەستا وریا
+2358 t 370 440 fixap+2 open -
+2358 t 440 525 depot+2 shut -
+2358 t 525 570 fixap open -
+2358 t 580 615 fixap open -
+2358 t 615 650 fixap open -
+2358 t 650 700 parts open -
+2358 t 700 740 fixap open -
+2367 t 345 460 depot+2 open -
+2367 t 470 640 depot+2 open -
+2367 t 640 730 depot+2 open -
+2367 t 250 340 depot+2 shut -
+2392 b 905 970 depot+2 shut -
+2394 t 235 470 depot open -
+2394 t 485 605 depot open -
+2394 b 935 1090 depot+2 shut -
+2394 b 1110 1260 depot+2 shut -
+2396 t 845 1020 bread open -
+2396 t 1040 1220 bread open -
+2402 t 235 310 depot shut -
+2402 b 430 530 market+2 open -
+2402 b 545 780 depot+2 open -
+2402 b 800 1035 depot+2 open -
+2402 b 1050 1170 depot+2 open -
+2402 b 1365 1500 build+1 open هالە
+2403 t 1345 1400 depot+2 shut -
+2405 b 400 570 market open لاوین
+2405 b 605 710 market open لاوین
+2405 b 870 1060 depot+2 open -
+2405 b 1070 1145 build open هالە
+2405 b 1145 1240 build open هالە
+2405 b 1240 1345 build open هالە
+2406 t 95 215 depot+2 open -
+2409 t 0 95 market+2 open -
+2412 t 940 1120 depot+2 shut -
+2412 t 1130 1230 market+2 open -
+2412 t 1235 1300 market+2 open -
+2432 t 140 300 build+2 open -
+2438 t 1340 1450 depot shut -
+2441 t 440 890 sweet+2 open -
+2441 t 890 1320 sweet+2 open -
+2442 t 0 50 clean shut سنتر قسی هەڵەبجە
+2442 t 50 108 clean shut سنتر قسی هەڵەبجە
+2442 t 110 198 clean shut سنتر قسی هەڵەبجە
+2442 t 440 535 depot+2 shut -
+2442 t 540 605 depot+2 shut -
+2442 t 620 680 home+2 open -
+2442 t 740 800 depot+2 shut -
+2442 t 825 870 depot+2 shut -
+2442 b 610 900 home open -
+2442 b 900 1080 home open -
+2443 b 185 220 depot+2 shut -
+2443 b 222 278 depot+2 shut -
+2443 b 285 370 depot+2 shut -
+2443 b 385 520 depot+2 shut -
+2443 b 545 735 depot+2 shut -
+2444 t 130 240 market+2 open -
+2444 t 240 410 depot shut -
+2444 t 485 700 cool+2 open شوێنکاری شیان
+2444 t 705 870 depot+2 shut -
+2446 t 385 570 gas open -
+2446 t 1190 1250 depot+2 shut -
+2455 t 1065 1300 depot shut -
+2455 t 1395 1500 depot shut -
+2456 t 400 430 depot shut -
+2456 t 430 462 depot shut -
+2456 t 478 505 depot shut -
+2456 t 505 535 depot shut -
+2471 t 68 160 depot shut -
+2471 t 165 272 depot shut -
+2465 b 1235 1325 depot shut -
+2481 b 940 1010 depot+2 open -
+2503 b 1440 1500 depot shut -
+2511 t 70 130 depot+2 shut -
+2512 b 995 1045 weld+3 open -
+2512 b 1050 1110 weld+3 open -
+2512 b 1130 1200 bike shut Yamaha
+2513 t 195 240 weld+2 open -
+2513 t 240 300 weld+2 open -
+2513 t 335 530 bike shut Yamaha Motor Cross
+2513 t 640 830 depot shut -
+2524 t 345 440 cafe+2 open -
+2539 t 20 200 depot+3 shut -
+2539 t 215 365 depot+3 shut -
+2539 t 395 495 depot+3 shut -
+2539 t 500 565 depot+3 shut -
+2539 b 1205 1315 depot+3 shut -
+2539 b 1325 1480 depot+3 shut -
+2540 b 735 875 market open مارکێتی شاد
+2540 b 880 1020 market open مارکێتی شاد
+2541 t 900 925 depot+2 shut -
+2541 t 930 955 depot+2 shut -
+2541 t 960 995 depot+2 shut -
+2531 b 1035 1180 depot+2 shut -
+2531 b 1190 1325 depot+2 shut -
+2531 b 1345 1500 depot+2 shut -
+2541 b 1180 1450 build open -
+2549 t 25 75 depot+2 shut -
+2549 t 90 245 depot+2 shut -
+2549 b 1135 1195 depot+2 shut -
+2549 b 1200 1320 depot+2 shut -
+2549 b 1330 1500 depot+2 shut -
+2555 t 282 338 depot+2 shut -
+2555 t 342 430 depot+2 shut -
+2555 t 1220 1295 women+3 open Lala Salon
+2555 t 1300 1345 depot+3 shut -
+2561 t 382 430 women+3 open Lala Salon
+2561 t 432 475 depot+3 shut -
+2565 t 505 690 depot+2 shut -
+2565 t 710 945 depot+2 shut -
+2567 t 328 380 depot+3 shut -
+2567 t 382 475 depot+3 shut -
+2567 t 1285 1330 depot+3 shut -
+2567 t 1420 1470 depot+3 shut -
+2574 t 432 475 depot+4 shut -
+2590 t 500 775 depot+2 shut -
+2590 t 800 1115 depot+2 shut -
+2590 t 1200 1238 depot+2 shut -
+2590 t 1262 1330 depot+2 shut -
+2590 t 1335 1385 depot+2 shut -
+2592 t 418 465 depot+2 shut -
+2592 t 468 525 depot+2 shut -
+2592 t 535 612 depot+2 shut -
+2592 t 628 735 depot+2 shut -
+2592 t 295 385 depot+2 shut -
+2594 t 1110 1270 market+2 open -
+2594 t 1300 1480 market+2 open -
+2582 t 215 260 market+2 open -
+2582 t 268 315 market+2 open -
+2600 t 180 245 depot+4 shut -
+2601 b 535 625 market open -
+2601 b 635 670 depot+2 shut -
+2601 b 785 860 market open -
+2607 b 665 700 market open -
+2666 t 775 1030 build+2 open پێشانگای بونیاد
+2666 t 1050 1160 build+2 open -
+2666 t 1170 1250 depot+2 open -
+2666 t 1255 1308 build+2 open -
+2667 t 285 480 depot open کارگەی کەوانتەری
+2667 t 505 730 depot shut -
+2679 t 1060 1155 depot+2 shut -
+2679 t 1175 1235 depot+2 shut -
+2679 b 675 865 depot+3 shut -
+2678 t 290 385 depot+2 shut -
+2687 b 885 980 depot+2 open -
+2688 t 420 505 depot+3 open -
+2688 t 515 650 depot+3 open -
+2681 b 385 660 market+3 open مارکێتی تاقانە
+2680 b 1090 1200 market+3 open مارکێتی تاقانە
+2687 b 640 805 home+2 open زانۆ هۆم
+2681 b 1215 1310 depot+2 open -
+2670 t 1340 1480 build open دیکۆراتی زانا
+2670 b 1170 1500 market+2 open هەرزان بازاڕی بەختیاری
+2671 b 110 330 market+2 open هەرزان بازاڕی بەختیاری
+2671 b 410 510 depot+2 open -
+2671 b 575 765 depot+2 open -
+2671 b 805 925 depot+2 open -
+2671 b 970 1080 depot+2 open -
+2678 t 385 485 estate+2 open -
+2678 b 270 335 home+2 open -
+2699 t 425 535 depot open -
+2717 t 865 920 depot+2 open -
+2719 t 1340 1455 depot open -
+2719 t 1455 1500 depot open -
+2722 b 1050 1210 depot+2 shut -
+2730 b 370 500 market open -
+2730 b 510 725 market open -
+2735 b 1015 1240 depot shut -
+2739 t 305 425 depot+2 shut کارگەی خانم
+2737 t 865 950 depot+2 open -
+2737 b 1060 1165 depot+2 open -
+2737 b 1200 1290 depot open -
+2737 b 1290 1450 depot shut -
+2744 t 450 1110 home open هەرزان بازاڕ و مۆبیلیاتی زانیار
+2744 b 460 535 depot+2 shut -
+2744 b 540 635 depot+2 shut -
+2745 t 460 665 depot+2 shut -
+2745 t 685 935 depot+2 shut -
+2745 t 265 450 depot+2 shut -
+2745 t 190 260 depot+2 shut -
+2748 t 260 455 depot+2 shut -
+2748 b 340 515 depot open -
+2746 b 430 545 depot+2 shut -
+2746 b 545 650 tailor+2 open -
+2773 t 420 565 depot shut -
+2776 b 355 450 depot shut -
+2778 t 135 180 depot shut -
+2796 t 0 165 food open فاست فوودی لەندەن
+2796 t 165 245 depot shut -
+2796 b 325 550 depot+2 shut -
+2796 b 550 660 depot+2 shut -
+2796 t 1015 1045 market open -
+2800 t 130 200 depot open -
+2800 t 210 275 depot open -
+2800 b 40 115 depot shut -
+2800 b 1060 1170 depot+3 open -
+2801 t 615 925 elec open کۆمپیوتەری احسان
+2801 t 400 610 mech shut -
+2801 t 940 1055 mech shut -
+2802 b 605 715 mech shut -
+2802 b 735 890 mech open -
+2810 t 1005 1180 mech shut -
+2810 t 1210 1290 mech shut -
+2811 t 70 110 mech shut -
+2813 t 1200 1280 mech open -
+2813 t 1280 1335 mech shut -
+2813 b 550 700 mech shut -
+2814 t 455 780 fixap open کارگەی کەوانتەری سۆران
+2814 t 1175 1300 mech open -
+2814 b 1055 1195 alum+2 open کارگەی هاوکاری
+2815 t 85 160 mech open -
+2815 t 165 265 depot shut -
+2819 b 695 960 mech shut شوێنکاری وەستا ئاری
+2819 b 970 1070 depot shut -
+2819 b 1075 1200 depot shut -
+2819 b 1205 1280 mech open -
+2819 b 1285 1350 mech open -
+2820 t 130 215 depot shut -
+2820 t 1150 1270 mech open کوردستان
+2820 b 730 810 depot shut -
+2822 t 265 585 mech open ڕۆنگۆڕ و پەنچەرچی ڕێباز
+2822 t 620 870 mech shut شوێنکاری وەستا صلاح هەورامی
+2822 t 900 1080 mech open -
+2822 t 1080 1235 mech shut -
+2822 b 605 720 depot+2 shut -
+2822 b 720 830 depot+2 shut -
+2822 b 850 950 depot+2 open -
+2823 t 505 680 mech shut -
+2823 t 700 885 mech shut -
+2823 t 980 1140 mech shut -
+2823 t 1145 1230 parts open -
+2823 t 1230 1310 mech shut ڕۆنگۆڕ و پەنچەرچی
+2823 b 470 730 caracc+3 open سەنتەری ئاوات
+2823 b 155 200 mech shut -
+2824 t 135 185 mech shut ڕۆنگۆڕ و پەنچەرچی
+2824 b 175 235 mech shut شوێنکاری وەستا ئاری
+2824 b 235 285 depot shut -
+2824 b 285 465 fixap shut دانش
+2824 b 480 620 depot shut هونەر
+2824 b 625 780 mech open شوێنکاری وەستا هاوار
+2824 b 805 1035 fixap shut کارگەی کەوانتەری ئاکار
+2824 b 1070 1195 mech open ڕۆنگۆڕ و پەنچەرچی
+2854 t 50 125 market open -
+2854 b 610 1060 bread open -
+2854 b 1225 1365 clean+2 open لیا
+2863 b 980 1185 mech+2 shut -
+2863 b 1185 1320 mech+2 shut -
+2864 t 1290 1370 market open -
+2864 b 165 450 clean+2 open -
+2892 t 160 300 market open -
+2892 t 305 435 market open -
+2892 t 620 820 food open -
+2892 t 820 920 food open -
+2893 t 460 590 food open -
+2893 t 620 795 food open هەورامان
+2893 t 845 1235 depot shut -
+2893 b 150 185 depot+2 shut -
+2893 b 180 270 depot+2 shut -
+2893 b 1200 1235 depot shut -
+2893 b 1250 1275 depot shut -
+2894 t 1150 1220 depot+2 open -
+2894 t 1255 1310 office+2 open -
+2896 t 110 185 veg+2 open -
+2896 b 690 820 depot+2 open -
+2896 b 820 1020 depot+2 shut -
+2896 b 1060 1190 barber+2 open -
+2896 b 120 610 food open -
+2899 t 270 500 food+2 open -
+2899 b 700 860 food open -
+2900 t 495 600 kebab open -
+2900 t 610 790 veg+2 open -
+2900 t 880 940 food open -
+2900 t 940 1030 food open -
+2900 t 1100 1200 market open -
+2913 t 1230 1350 market shut -
+2919 b 1010 1165 depot shut -
+2921 t 1040 1220 depot shut -
+2922 t 1085 1190 market open -
+2935 b 470 610 depot+3 shut -
+2935 b 615 765 depot+3 shut -
+2935 b 780 940 depot+3 shut -
+2935 b 950 1060 depot+3 open -
+2935 b 1090 1180 depot+2 shut -
+2935 b 1185 1250 depot+2 shut -
+2935 b 1250 1330 depot+2 shut -
+2940 t 300 510 depot shut -
+2947 t 380 530 office+2 open -
+2985 b 455 505 depot+3 shut -
+2985 b 800 1025 mech open -
+2985 b 1040 1125 depot+2 shut -
+2985 b 1130 1185 depot+2 open -
+2987 t 710 740 depot+3 shut -
+2987 t 755 860 depot+3 shut -
+2987 t 870 950 depot+3 shut -
+2990 t 1010 1195 depot+2 shut -
+2990 t 1215 1360 depot+2 shut -
+2998 b 1330 1460 depot+2 open -
+2999 b 690 780 men open -
+2999 b 800 870 women open -
+2999 b 920 1000 cloth open -
+2999 b 1010 1110 cloth open -
