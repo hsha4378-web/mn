@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Makes an update file for the game: every file of the game that differs from the ones in a finished APK, signed with the key of that APK.
   update.py <base.apk> <version> <out.zip> [keystore] [--since <the update before.zip>]
+With --also <another.apk> of the same versionCode the update serves both: it holds what differs from either.
 With --since the zip holds only what the update before did not have already; the phone takes the rest from there.
 Refuses when something outside the game's own files (assets/www) has to change: that needs a new APK. The app side is Update.java."""
 import sys,os,re,zipfile,hashlib,subprocess,tempfile
-since=None
+since=None;also=[]
+while '--also' in sys.argv:i=sys.argv.index('--also');also.append(sys.argv[i+1]);del sys.argv[i:i+2]
 if '--since' in sys.argv:i=sys.argv.index('--since');since=sys.argv[i+1];del sys.argv[i:i+2]
 apk,ver,out=sys.argv[1:4];ks=sys.argv[4] if len(sys.argv)>4 else os.path.expanduser('~/.android/debug.keystore')
 here=os.path.dirname(os.path.abspath(__file__));www=os.environ.get('WWW') or os.path.join(here,'../app/src/main/assets/www');sdk=os.environ.get('ANDROID_HOME','/opt/asdk');bt=sorted(os.listdir(sdk+'/build-tools'))[-1]
 run=lambda *a,**k:subprocess.run(a,check=True,capture_output=True,**k).stdout
-base=re.search(r"versionCode='(\d+)'",run(f'{sdk}/build-tools/{bt}/aapt2','dump','badging',apk).decode()).group(1)
-old={n[11:]:z for z in [zipfile.ZipFile(apk)] for n in z.namelist() if n.startswith('assets/www/') and not n.endswith('/')}
+code=lambda a:re.search(r"versionCode='(\d+)'",run(f'{sdk}/build-tools/{bt}/aapt2','dump','badging',a).decode()).group(1)
+base=code(apk);assert all(code(a)==base for a in also),'the APKs have not the same code'
+olds=[(z,set(z.namelist())) for z in map(zipfile.ZipFile,[apk,*also])]
 files=[]
 for d,_,fs in os.walk(www):
     for f in fs:
         p=os.path.join(d,f);n=os.path.relpath(p,www).replace(os.sep,'/');b=open(p,'rb').read()
-        if n in old and old[n].read('assets/www/'+n)==b:continue
+        if all('assets/www/'+n in N and z.read('assets/www/'+n)==b for z,N in olds):continue
         assert re.fullmatch(r'[A-Za-z0-9_./-]+',n),n
         files.append((n,b))
 files.sort()

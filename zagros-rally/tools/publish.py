@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes an update that reaches every phone by itself: updates/<zip> and updates/latest.txt, to be committed and pushed.
-  publish.py <base.apk> <version> [keystore]
+  publish.py <base.apk> <version> [keystore] [--also <a later full APK with the same versionCode>]
 Everything since the APK is in the zip, because a phone may have missed the ones before. The place is public: refuses files that must not be.
 The update before stays beside it for phones that still read the old latest.txt."""
 import sys,os,re,glob,subprocess,zipfile
