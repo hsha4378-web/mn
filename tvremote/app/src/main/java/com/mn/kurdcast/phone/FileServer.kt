@@ -5,14 +5,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.mn.kurdcast.App
 import com.mn.kurdcast.R
+import com.mn.kurdcast.common.FileSlice
 import com.mn.kurdcast.common.Net
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.UrlUtil
@@ -23,38 +30,75 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Serves a video chosen on the phone to the TV over Wi-Fi (with seeking: HTTP Range). */
 class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
-    class Shared(val uri: Uri, val name: String, val size: Long, val mime: String)
+    /**
+     * [fd] is opened while the app may read the file, and stays open: the permission another app gives with
+     * "Share" ends as soon as the share screen closes, but the TV asks again at every jump in the film.
+     */
+    class Shared(val uri: Uri, val size: Long, val mime: String, private val fd: ParcelFileDescriptor?) {
+        val channel = if (fd != null) FileInputStream(fd.fileDescriptor).channel else null
+        fun close() { try { channel?.close() } catch (e: Exception) { }; try { fd?.close() } catch (e: Exception) { } }
+    }
 
     override fun serve(s: IHTTPSession): Response {
         val id = s.uri.removePrefix("/f/").substringBefore('/')
         val f = files[id] ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "gone")
         val range = UrlUtil.parseRange(s.headers["range"], f.size)
         return try {
-            val pfd = ctx.contentResolver.openFileDescriptor(f.uri, "r") ?: throw IllegalStateException()
-            val input = FileInputStream(pfd.fileDescriptor)
-            val r = if (range != null && f.size > 0) {
-                input.channel.position(range.first)
-                newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, f.mime, AutoCloseStream(input, pfd), range.last - range.first + 1).also {
+            val ch = f.channel
+            keepAwake(ctx)
+            val r = if (ch == null) {
+                // not a plain file (some cloud apps): from the start only
+                newChunkedResponse(Response.Status.OK, f.mime, ctx.contentResolver.openInputStream(f.uri) ?: throw IllegalStateException())
+            } else if (range != null) {
+                val n = range.last - range.first + 1
+                newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, f.mime, FileSlice(ch, range.first, n) { keepAwake(ctx) }, n).also {
                     it.addHeader("Content-Range", "bytes ${range.first}-${range.last}/${f.size}")
                 }
-            } else newFixedLengthResponse(Response.Status.OK, f.mime, AutoCloseStream(input, pfd), f.size)
-            r.addHeader("Accept-Ranges", "bytes")
+            } else newFixedLengthResponse(Response.Status.OK, f.mime, FileSlice(ch, 0, f.size) { keepAwake(ctx) }, f.size)
+            if (ch != null) r.addHeader("Accept-Ranges", "bytes")
             r
         } catch (e: Exception) {
             newFixedLengthResponse(Response.Status.INTERNAL_ERROR, "text/plain", e.toString())
         }
     }
 
-    private class AutoCloseStream(val inner: FileInputStream, val pfd: android.os.ParcelFileDescriptor) : java.io.InputStream() {
-        override fun read() = inner.read()
-        override fun read(b: ByteArray, off: Int, len: Int) = inner.read(b, off, len)
-        override fun close() { try { inner.close() } finally { pfd.close() } }
-    }
-
     companion object {
         private val files = ConcurrentHashMap<String, Shared>()
         private var server: FileServer? = null
         val active get() = server?.isAlive == true && files.isNotEmpty()
+
+        // ---------- the phone must not doze off while the TV reads ----------
+        private const val AWAKE = 3 * 60_000L
+        private val main = Handler(Looper.getMainLooper())
+        private var cpu: PowerManager.WakeLock? = null
+        private var wifi: WifiManager.WifiLock? = null
+        @Volatile private var touched = 0L
+        private val letSleep = Runnable { sleep() }
+
+        /** Holds the processor and the Wi-Fi for three more minutes, also with the screen off. */
+        private fun keepAwake(ctx: Context) {
+            val now = SystemClock.elapsedRealtime()
+            if (touched != 0L && now - touched < 15_000) return
+            touched = now
+            synchronized(this) {
+                try {
+                    val c = cpu ?: (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kurdcast:file").also { it.setReferenceCounted(false); cpu = it }
+                    c.acquire(AWAKE)
+                    @Suppress("DEPRECATION")
+                    val w = wifi ?: (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "kurdcast:file").also { it.setReferenceCounted(false); wifi = it }
+                    if (!w.isHeld) w.acquire()
+                } catch (e: Exception) { com.mn.kurdcast.common.Diag.log("file", "awake: $e") }
+            }
+            main.removeCallbacks(letSleep); main.postDelayed(letSleep, AWAKE)
+        }
+
+        private fun sleep() {
+            main.removeCallbacks(letSleep)
+            synchronized(this) {
+                touched = 0
+                try { cpu?.let { if (it.isHeld) it.release() }; wifi?.let { if (it.isHeld) it.release() } } catch (e: Exception) { }
+            }
+        }
 
         /** Starts serving [uri]; returns the address the TV should open, or null without Wi-Fi. */
         fun share(ctx: Context, uri: Uri, nameOverride: String? = null): Pair<String, String>? {
@@ -70,10 +114,13 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
             } catch (e: Exception) { }
             if (nameOverride != null) name = nameOverride
             if (size <= 0 && uri.scheme == "file") size = java.io.File(uri.path.orEmpty()).length()
-            if (size <= 0) size = try { ctx.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1 } catch (e: Exception) { -1 }
+            var fd = try { ctx.contentResolver.openFileDescriptor(uri, "r") } catch (e: Exception) { com.mn.kurdcast.common.Diag.log("file", "open: $e"); null }
+            // a real file knows its own size; a pipe does not, and cannot jump
+            val real = fd?.statSize ?: -1
+            if (real > 0) size = real else { try { fd?.close() } catch (e: Exception) { }; fd = null }
             val mime = ctx.contentResolver.getType(uri) ?: "video/mp4"
             val id = (files.size + 1).toString() + "x" + System.currentTimeMillis().toString(36)
-            files[id] = Shared(uri, name, size, mime)
+            files[id] = Shared(uri, size, mime, fd)
             synchronized(this) {
                 if (server?.isAlive != true) server = FileServer(ctx.applicationContext).also { it.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true) }
             }
@@ -83,7 +130,9 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
 
         fun stop(ctx: Context) {
             synchronized(this) { server?.stop(); server = null }
+            files.values.forEach { it.close() }
             files.clear()
+            sleep()
             ctx.stopService(Intent(ctx, FileShareService::class.java))
         }
     }

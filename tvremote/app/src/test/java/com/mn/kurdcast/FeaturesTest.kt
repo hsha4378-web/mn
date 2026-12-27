@@ -113,4 +113,15 @@ class AssTest {
         assertTrue(n.isMobile("rmnet_data0") && n.isMobile("tun0")); assertFalse(n.isMobile("wlan0") || n.isMobile("swlan0") || n.isMobile("eth0"))
         java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { s -> n.factory.createSocket("127.0.0.1", s.localPort).use { assertTrue(it.isConnected) } }
     }
+
+    @Test fun fileSlices() {
+        val f = java.io.File.createTempFile("slice", ".bin"); val data = ByteArray(100_000) { (it * 31).toByte() }; f.writeBytes(data)
+        java.io.FileInputStream(f).channel.use { ch ->
+            val a = com.mn.kurdcast.common.FileSlice(ch, 0, 100_000); val b = com.mn.kurdcast.common.FileSlice(ch, 70_000, 500)
+            val head = ByteArray(1000); assertEquals(1000, a.read(head, 0, 1000))
+            assertArrayEquals(data.copyOfRange(70_000, 70_500), b.readBytes()); assertEquals(-1, b.read()); b.close()
+            assertArrayEquals(data, head + a.readBytes()) // reading and closing one does not disturb the other
+        }
+        f.delete()
+    }
 }
