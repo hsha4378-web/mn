@@ -122,6 +122,7 @@ def main():
     groups = load("all" in sys.argv[1:])
     parts = Path.home() / ".sirwan_parts"  # not in Download, where other apps can delete files
     parts.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     draw_map(groups, OUT / "map.png")
     total = sum(map(len, groups.values()))
     print(f"{total} wene, {len(groups)} zip -> {OUT}")
