@@ -3094,3 +3094,336 @@
 3633 t 893 1245 carwash open غەسلی کراون
 3634 t 85 320 carwash open غەسلی کراون
 3748 b 0 435 market open -
+3752 t 900 1060 women+2 open NMNM Beauty
+3752 t 1060 1240 clean open -
+3758 t 715 1035 depot shut -
+3760 t 840 1165 depot+3 shut -
+3768 t 300 420 empty shut -
+3768 t 420 585 depot shut -
+3768 t 1045 1135 depot shut -
+3785 b 890 1040 depot shut -
+3789 t 950 1080 kitchen+2 open شووشەوانی محمد
+3789 t 1080 1190 food+2 open -
+3789 t 820 940 depot+2 shut -
+3799 b 1100 1345 market shut مارکێتی باوان
+3807 t 815 1270 depot+2 shut -
+3811 t 570 1110 women shut قوماش و بەرگدرووی نوێکار
+3823 b 740 880 cloth+2 open -
+3828 b 440 560 depot shut -
+3834 b 145 340 market open -
+3853 b 300 420 depot open -
+3853 b 475 540 home+2 open مۆبیلیاتی مێدیا
+3853 b 1100 1180 build open -
+3854 t 1040 1290 tool open -
+3854 b 965 1080 office open نووسینگەی دەروازە
+3854 b 1115 1480 home+2 open مۆبیلیاتی مێدیا
+3855 t 0 95 pen shut -
+3855 t 1220 1500 depot open -
+3855 b 225 370 home+2 open مۆبیلیاتی مێدیا
+3855 b 1155 1280 build open کاشی کوالێتی
+3855 b 1325 1480 build open کاشی و پەردەی نوێ
+3856 t 0 65 office+2 open -
+3856 t 65 118 office+3 open -
+3856 t 118 243 estate+4 open مۆبیلیات و هەورازی ژیان
+3856 t 243 350 clinic+2 open -
+3856 b 310 670 build open کاشی و پەردەی نوێ
+3863 t 0 260 depot shut -
+3863 t 270 400 office+3 open نووسینگەی لاوران
+3863 b 1035 1170 car open -
+3863 b 1400 1500 depot shut -
+3885 t 270 480 car open -
+3891 t 1140 1230 depot+2 shut -
+3891 t 1230 1500 cafe shut کافتریا و یانەی پاریس
+3892 b 750 1110 home+2 shut -
+3893 t 805 955 cafe shut کافتریا و یانەی پاریس
+3895 t 410 660 home+2 shut -
+3896 b 1030 1135 cafe shut کافتریا و یانەی پاریس
+3905 t 190 350 office open عەریزە نووس
+3906 t 405 1205 empty+2 shut -
+3918 t 1080 1275 veg shut -
+3918 t 1275 1460 office open عەریزە نووس
+3921 t 390 580 kiosk open -
+3937 b 195 325 empty+2 shut -
+3939 b 390 700 empty+2 shut -
+3941 b 1250 1500 empty+2 shut -
+3944 t 1290 1380 empty+2 shut -
+3946 t 1075 1150 empty+2 shut -
+3950 t 640 725 empty+2 shut -
+3952 t 1045 1300 empty+2 shut -
+3953 t 345 620 kiosk shut -
+3990 t 850 1390 market+2 open -
+3990 b 130 610 office+2 shut -
+3848 b 190 370 depot+2 shut -
+3851 t 100 460 depot+2 shut -
+3851 t 490 675 depot shut -
+3851 t 680 780 depot shut -
+3961 t 475 635 depot+2 shut -
+3962 t 0 370 depot+2 shut -
+3962 b 1240 1500 depot+2 shut -
+3963 b 470 575 depot+2 shut -
+3964 t 1045 1195 depot+2 shut -
+3971 b 815 950 depot shut -
+3972 b 60 370 empty+2 shut -
+3999 b 155 470 empty shut -
+4011 b 410 845 empty+2 shut -
+4014 b 1050 1500 depot shut -
+4015 b 930 1085 depot shut -
+4021 b 710 1065 empty shut -
+4022 b 1110 1290 empty shut -
+4034 b 1040 1190 empty+2 shut -
+4035 t 0 80 empty+2 shut -
+4035 b 1300 1500 empty+2 shut -
+4036 t 195 430 empty+2 shut -
+4037 b 510 640 empty+2 shut -
+4038 t 715 840 empty+2 shut -
+4039 t 850 940 empty+2 shut -
+4055 t 1020 1500 empty shut -
+4057 b 480 690 depot open -
+4057 b 1215 1430 market+2 open -
+4058 b 0 610 market+2 open -
+4059 t 0 185 home+2 open مارکێتی مۆردێرن
+4059 t 180 420 home+2 open مارکێتی مۆردێرن
+4059 t 845 1065 garden open -
+4059 b 870 1050 depot open -
+4061 t 1010 1500 home open -
+4061 b 0 340 home open -
+4061 b 265 475 home+2 open مارکێتی مۆردێرن
+4062 t 190 385 parts+2 open -
+4062 t 710 830 home open -
+4073 t 215 460 empty shut -
+4079 t 745 865 empty+4 shut -
+4083 t 965 1050 empty open -
+4084 t 945 1080 empty+4 shut -
+4084 b 600 735 empty shut -
+4106 t 390 530 empty+3 shut -
+4111 b 1110 1355 depot shut -
+4112 t 240 490 depot shut -
+4119 t 1190 1300 iron open شوێنکاری هەرێم
+4119 t 1285 1500 empty shut -
+4119 b 0 235 empty shut -
+4098 t 505 690 empty+2 shut -
+4098 b 875 1355 depot open -
+4099 t 460 640 depot open -
+4099 t 630 700 empty+2 shut -
+4100 b 85 610 market open -
+4124 t 295 640 empty shut -
+4124 b 1010 1500 empty shut -
+4125 b 500 635 empty shut -
+4125 b 410 500 empty shut -
+4129 t 620 725 empty shut -
+4131 t 0 320 empty shut -
+4131 b 1310 1500 empty shut -
+4133 t 835 1040 cafe+2 open -
+4135 t 440 545 cafe+2 open -
+4135 b 1170 1365 carwash+2 open -
+4136 b 1200 1500 food open ڕێستۆرانتی وەستا ئەمین
+4141 b 465 535 cafe+2 open -
+4153 b 715 1155 empty open -
+4155 t 510 975 depot shut -
+4161 t 720 1190 empty shut -
+4163 b 355 450 empty shut -
+4163 b 1070 1175 caracc open سەنتەری ئەباد
+4165 b 525 735 caracc open سەنتەری ئەباد
+4165 b 1065 1310 empty+2 open -
+4166 b 455 755 empty+2 open -
+4167 b 1035 1175 empty+2 open -
+4168 b 1065 1285 depot shut -
+4172 t 865 1280 carwash open Royal Car Wash
+4174 b 418 645 carwash open Royal Car Wash
+4175 t 170 360 carwash open Royal Car Wash
+4189 b 1255 1390 market+2 open -
+4192 b 1015 1260 mini open مینی مارکێتی لانە
+4196 b 75 130 mini open مینی مارکێتی لانە
+4196 b 930 1130 empty shut -
+4198 b 275 470 empty+2 shut -
+4200 b 85 142 empty+2 shut -
+4203 t 135 540 empty open -
+4203 t 0 135 empty shut -
+4204 b 925 1115 empty open -
+4204 b 1110 1325 empty shut -
+4211 b 590 920 bike open پێشانگای تۆفیق
+4212 t 590 665 empty open -
+4212 t 450 530 empty shut -
+4231 t 790 1220 caracc+2 open -
+4233 t 25 125 empty shut -
+4235 t 420 1320 empty shut -
+4238 b 830 1260 depot+2 shut -
+4243 t 485 735 kebab+2 shut -
+4245 t 190 860 mini+2 open -
+4245 b 730 850 empty+2 shut -
+4247 t 320 590 depot+2 shut -
+4247 t 980 1085 empty+2 open -
+4247 b 890 1010 empty+2 open -
+4248 t 100 300 tool+2 open -
+4248 t 300 540 empty+2 open -
+4248 t 490 940 alum shut ئاسنگەری و پلاستیکی فایەق
+4214 b 540 625 empty open -
+4215 b 415 475 empty shut -
+4215 b 500 590 empty open -
+4216 b 185 300 empty open -
+4216 b 325 480 empty open -
+4219 t 0 250 depot shut -
+4219 b 995 1300 depot open -
+4219 b 1420 1500 depot open -
+4220 b 185 280 empty+2 open -
+4224 t 180 400 empty shut -
+4224 t 390 970 market+2 open مارکێتی کاردۆ
+4224 t 940 1200 empty+2 open -
+4224 t 1175 1360 empty+2 open -
+4224 b 935 1075 empty+2 open -
+4225 t 305 480 empty open -
+4225 t 480 640 empty shut -
+4225 t 1075 1220 depot open -
+4225 t 1220 1345 empty+2 open -
+4225 b 310 480 market+2 open مارکێتی کاردۆ
+4225 b 590 970 empty+2 open -
+4226 t 510 650 depot shut -
+4226 t 635 935 weld open -
+4228 t 755 1035 empty+2 open -
+4228 t 1035 1230 empty shut -
+4228 t 1225 1290 market+2 open مارکێتی کاردۆ
+4228 b 575 715 empty+2 open -
+4229 t 1175 1305 market+2 open مارکێتی کاردۆ
+4229 b 230 610 depot shut -
+4229 b 600 1140 depot shut -
+4274 t 50 205 empty shut -
+4365 t 280 545 mini+2 open -
+4366 t 900 1290 mini+2 open -
+4366 t 1250 1500 empty+2 open -
+4366 b 0 440 empty+2 open -
+4367 t 850 1160 empty+2 open -
+4367 t 1210 1500 food open -
+4367 b 0 310 food open خواردنەوەی دەروازە
+4367 b 320 555 tool open -
+4368 b 0 550 empty+2 shut -
+4369 t 990 1310 tool open -
+4369 t 845 1000 food open -
+4369 b 280 525 empty shut -
+4369 b 525 615 empty+2 open -
+4371 t 930 1240 depot+2 shut -
+4373 t 880 1025 market open -
+4378 t 1040 1460 empty shut -
+4378 b 125 410 empty+3 open -
+4378 b 410 680 empty+2 shut -
+4378 b 1150 1400 empty open -
+4379 t 890 1080 home+2 open مۆبیلیاتی مینا
+4379 t 1070 1500 paint shut پێشانگای کاشی ساڤیۆ
+4379 b 160 440 build+3 open -
+4379 b 440 620 elec+3 open AGORA
+4379 b 610 680 home+3 open مۆبیلیاتی چاودێر
+4380 t 870 1020 elec+3 open AGORA
+4380 t 1015 1500 home+2 open مۆبیلیاتی چاودێر
+4380 b 0 285 home+2 open مۆبیلیاتی چاودێر
+4380 b 285 460 office+2 open -
+4380 b 455 545 empty+2 open -
+4380 b 540 620 empty+2 open -
+4384 t 645 770 mini+2 open -
+4390 t 495 640 mini+2 open -
+4390 b 90 480 depot shut -
+4390 b 540 650 iron+2 open -
+4391 b 990 1300 depot shut -
+4392 b 230 590 market open -
+4394 t 1030 1340 market open -
+4395 b 730 835 market open -
+4399 t 675 1250 depot+2 shut -
+4423 t 475 640 kiosk shut -
+4434 b 1045 1190 mini open -
+4435 t 420 595 mini open -
+4446 b 20 360 depot open -
+4447 t 1410 1500 depot shut -
+4447 b 0 550 depot shut -
+4449 b 820 950 depot shut -
+4450 t 815 990 depot shut -
+4453 t 490 750 chick shut -
+4455 t 1325 1415 chick shut -
+4483 t 580 700 women shut ئارایشتگای لێوژە
+4506 b 130 1090 home2 open -
+4512 t 530 780 market open -
+4518 b 1155 1255 empty2 shut -
+4526 t 0 105 empty2 shut -
+4526 b 685 855 depot2 shut -
+4526 b 1400 1490 empty2 shut -
+4527 t 190 550 depot shut -
+4528 b 905 1050 empty2 shut -
+4530 t 1085 1185 depot2 shut -
+4532 b 90 210 depot2 shut -
+4543 t 0 320 empty2 shut -
+4544 t 795 1035 market open -
+4547 b 1080 1190 office2 open -
+4549 b 465 595 office2 open -
+4550 b 530 770 office2 open -
+4557 t 200 560 empty2 shut -
+4559 t 1330 1450 empty2 shut -
+4576 t 525 835 office shut کۆمپانیای بەرێز
+4588 t 975 1080 cloth open بەرگدرووی هانسا
+4599 b 580 1255 market open فرۆشگای شاری گۆران
+4602 b 410 625 empty2 shut -
+4605 t 935 1105 depot shut -
+4609 b 1355 1395 empty shut -
+4610 t 1060 1175 tyre open -
+4610 t 875 975 paint2 open -
+4610 b 500 700 women2 open بارین دیزاین
+4611 t 365 505 women2 open بارین دیزاین
+4611 t 505 540 home3 open دایک
+4611 b 1340 1500 paint2 open -
+4612 t 770 830 women2 open بارین دیزاین
+4612 b 1185 1500 empty shut -
+4613 t 1005 1500 women2 open بارین دیزاین
+4613 b 170 565 home3 open دایک
+4613 b 560 625 empty2 shut -
+4614 t 105 260 women2 open بارین دیزاین
+4614 t 258 382 home3 open دایک
+4614 t 382 475 empty2 shut -
+4615 t 165 550 empty3 shut -
+4615 b 580 655 empty shut -
+4616 t 868 985 home3 open دایک
+4616 t 1030 1500 empty2 shut -
+4616 b 100 440 clean2 open -
+4616 b 420 545 empty2 shut -
+4616 b 510 635 weld open -
+4618 t 1200 1310 women2 open بارین دیزاین
+4618 t 1310 1500 home3 open دایک
+4618 b 0 190 empty2 shut -
+4618 b 500 580 weld open -
+4619 t 0 100 home2 open -
+4619 b 1310 1425 office4 open -
+4619 b 1420 1500 home2 open -
+4620 b 795 880 office4 open -
+4620 b 875 1000 home2 open -
+4621 b 605 680 office4 open -
+4621 b 665 770 home2 open -
+4624 t 915 1305 home3 open مۆبیلیاتی کەشکە
+4624 t 860 920 home2 open -
+4624 t 818 935 office4 open -
+4624 b 10 200 empty shut -
+4624 b 300 600 market2 open -
+4624 b 600 700 market2 open -
+4628 t 1010 1255 clean2 open -
+4628 t 1250 1500 market open هەفتە بازاڕی هەڵەبجە
+4628 t 835 1000 home3 open -
+4628 b 0 565 market open هەفتە بازاڕی هەڵەبجە
+4630 t 0 385 clean2 open -
+4630 b 1000 1500 clean2 open -
+4630 b 960 1005 empty2 shut -
+4631 t 820 970 market open هەفتە بازاڕی هەڵەبجە
+4631 t 1230 1500 door open دەرگای بەهەشت
+4631 b 0 275 door open دەرگای بەهەشت
+4632 b 270 500 empty3 shut -
+4632 b 1090 1225 empty2 shut -
+4634 b 120 295 build2 open کۆمپانیای دەریا حسین
+4634 b 435 530 home2 open -
+4635 t 1035 1335 build2 open کۆمپانیای دەریا حسین
+4635 t 1300 1500 clinic2 open نۆرینگەی پزیشکی ڕەنج
+4635 b 0 480 clinic2 open نۆرینگەی پزیشکی ڕەنج
+4635 b 470 570 sport open یاڵەی کەشخە
+4635 b 485 620 home2 open -
+4638 t 625 790 women2 open بارین دیزاین
+4638 t 310 390 home2 open -
+4639 t 1040 1112 empty shut -
+4639 b 0 200 chick open -
+4640 t 1000 1500 empty shut -
+4641 b 1040 1260 food open -
+4643 b 860 1170 empty2 shut -
+4672 t 1110 1500 market shut -
+4672 b 200 585 empty shut -
+4690 t 600 775 empty shut -

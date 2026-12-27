@@ -2,6 +2,7 @@
 """The centre of Halabja as the street pictures show it (read/*.txt): every shop at its place, with its trade, name, width and storeys; plots, car parks, carts.
   centre.py <index of the pictures: folder with */index.csv> <houses.json as join.py wrote it> [picture for checking]"""
 import sys,os,json,math,csv,glob,numpy as np
+from keepno import keep
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import facades as FC
 W=os.path.join(HERE,'../../app/src/main/assets/www/map/halabja/')
 KX,KZ=90907,110850
@@ -383,11 +384,7 @@ if __name__=='__main__':
             if n:v=h[6]/2;NM.append([n['n'],round(h[0]+c*m-s*v,1),round(h[1]+s*m+c*v,1),n['k']])
     NM+=[[n,x,z,k] for k,n,x,z in NAMES]
     # houses keep their numbers: a row takes the number of something that is gone
-    slot=sorted(drop,key=lambda i:(0 if H[i][9] else 1,i));out=list(H)
-    for i in drop:out[i]=None
-    for h in new+MORE:
-        if slot:out[slot.pop(0)]=h
-        else:out.append(h)
+    out=keep(H,drop,new+MORE,json.load(open(W+'houses.json')));slot=[q for q in out if not q]
     json.dump(out,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(places=pl,pr=PR,sp=SP,cars=CAR,tr=TREE,wl=WL,names=NM,men=[[4330,8330,260],[4200,8500,260],[4480,8160,120]]),open(W+'centre.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(new=new,drop=sorted(drop)),open(sys.argv[3],'w'),ensure_ascii=False);print('names',len(NM),'cars',len(CAR),'trees',len(TREE),'empty numbers',len(slot),'houses',len(out),os.path.getsize(W+'houses.json')//1024,'KB',os.path.getsize(W+'centre.json')//1024,'KB')

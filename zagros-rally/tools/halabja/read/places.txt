@@ -3220,3 +3220,1280 @@
 3740 b 1170 1500 mosque corner of the white mosque hall with arched windows, white wall
 3741 b 1010 1305 mosque white mosque hall with round corner and grey trim, eleven tall arched windows in groups of three, white wall
 3742 b 890 965 mosque white mosque hall with arched windows
+3752 b 0 1450 garden trees in the middle strip of the double road
+3753 b 0 1450 garden trees in the middle strip of the double road
+3765 t 110 780 school long low cream building with ribbon wall
+3767 t 355 1340 kindergarten yellow fence with blue rails and tall trees
+3767 t 0 350 garden small park with trees at the corner
+3768 t 1140 1380 kindergarten yellow fence with blue rails
+3770 t 0 430 garden planted plot behind green netting
+3772 t 160 1390 garden planted plot behind green netting
+3773 t 40 1240 school long low pink-cream building behind a ribbon wall
+3775 t 210 1450 garden planted plot behind blue and green netting
+3778 t 90 1400 garden triangle garden with trees between the streets
+3789 b 280 800 kindergarten low lilac building with red band behind fence and trees
+3789 b 1190 1340 office white two-storey building with blue frames
+3789 b 1200 1500 garden small lawn triangle with trees
+3790 b 1050 1450 kindergarten long cream wall with tall trees behind
+3791 t 230 900 hall هۆڵی شەهید ئەحمەد گریانەیی low cream hall behind a cream wall
+3791 t 890 1340 mosque white mosque with dome (Rayan)
+3791 b 130 1400 garden large tree-filled plot behind an orange wall
+3792 t 860 1300 mosque white mosque with grey frame and big dome
+3793 t 1340 1480 mosque minaret and dome (Rayan)
+3793 b 180 1390 garden large tree-filled plot behind a wall
+3794 t 180 1190 mosque مزگەوتی ڕەیان grey-white with lattice fence and one minaret
+3795 t 820 1450 office low cream compound with flags and a round badge on the gate, cream ribbon wall
+3797 t 350 1400 office low lilac building with large metal tanks and a white building behind a cream ribbon wall
+3800 t 185 1390 office long low cream building with flags behind a cream ribbon wall
+3801 t 0 700 orchard trees behind a wire fence
+3801 b 780 1500 orchard trees behind a wire fence
+3802 t 0 640 orchard tall trees on an earth bank
+3802 b 870 1500 orchard tall trees on an earth bank
+3803 t 0 680 orchard vines and tall trees on a red earth bank
+3803 b 860 1500 orchard vines on a red earth bank
+3815 t 870 1500 orchard tall trees on an earth bank
+3815 b 0 640 orchard trees behind the road
+3816 t 920 1500 orchard tall trees on an earth bank
+3816 b 0 650 orchard trees behind the road
+3817 t 850 1500 orchard vines and tall trees on a red earth bank
+3817 b 0 640 orchard tall trees on an earth bank
+3823 t 0 510 garden pink fence with white rails and trees
+3823 b 930 1500 office low pink building with flags behind a pink fence with white rails
+3825 b 1000 1370 pitch fenced playground with nets and coloured floor
+3827 b 160 330 pitch fenced playground
+3827 b 560 1420 office low pink building with arched metal shelters behind a stepped pink wall
+3829 b 0 1350 garden trees behind a stepped pink wall of the low pink building
+3831 b 80 300 garden trees behind a pink wall
+3853 t 420 545 gas petrol station with red canopy
+3853 t 855 895 building tall blue building with half-built block behind
+3853 t 1060 1180 office cream building with round front
+3853 b 0 200 shelter bus shelter
+3853 b 555 665 office white three-storey with dark top
+3853 b 1315 1430 building far block of flats
+3854 t 100 610 garden round garden strip with trees behind banners
+3854 b 180 580 building bare concrete columns, foundation of a building
+3855 b 415 600 office white three-storey row with green boards
+3855 b 1060 1145 office white five-storey block
+3856 t 1100 1240 office white five-storey block alone on a field
+3856 t 1090 1500 store yard of water tanks and pipes
+3856 b 0 200 store clay ovens and jars for sale in the field
+3857 b 1010 1310 mast tall lattice mast in a blue sheet yard
+3859 b 120 340 mast tall lattice mast in a blue sheet yard
+3861 t 1155 1280 building bare three-storey concrete frame
+3861 b 30 290 garden tall trees
+3863 t 1020 1150 school red-white college with round corner
+3863 t 1385 1500 building bare three-storey concrete frame
+3865 b 295 470 school red-white college with round corner behind a scalloped cream wall
+3865 b 690 810 building bare three-storey concrete frame
+3866 b 1215 1395 school red-white college
+3866 b 835 1030 building blocks of flats, three or four storeys
+3867 b 715 945 school red-white college behind a scalloped cream wall
+3867 b 345 540 building blocks of flats, three or four storeys
+3868 t 285 340 office white five-storey block alone on a field
+3868 t 845 1005 building blocks of flats, three or four storeys
+3868 t 1330 1500 school red-white college behind a scalloped cream wall with red rails
+3869 t 995 1155 building bare three-storey concrete frame
+3869 t 715 1380 yard large plot with a grey concrete wall with posts
+3870 t 940 1110 building bare three-storey concrete frame
+3870 t 180 1450 yard large plot with a grey concrete wall with posts
+3877 t 1120 1205 building one-storey open concrete frame with vans inside
+3878 t 660 810 building tall blue building with half-built block behind
+3878 t 700 1390 orchard fruit trees on a slope
+3880 b 1255 1380 building tall blue building with half-built block behind
+3881 t 895 1275 building one-storey open concrete frame with vans inside
+3883 t 965 1040 school red-white college
+3883 t 1230 1320 building bare three-storey concrete frame
+3883 b 190 600 building one-storey open concrete frame with vans inside
+3885 t 990 1085 school red-white college
+3885 t 1300 1405 building bare three-storey concrete frame
+3885 b 510 690 building one-storey open concrete frame with vans inside
+3886 b 70 1100 orchard fruit trees on a slope
+3886 b 1370 1390 mast tall lattice mast in a blue sheet yard
+3887 b 60 660 orchard fruit trees on a slope
+3887 b 525 590 building tall blue building
+3887 b 1440 1470 mast tall lattice mast in a blue sheet yard
+3890 t 1000 1500 wall long smooth cream wall behind the petrol station
+3890 b 0 520 wall long smooth cream wall behind the petrol station
+3891 t 905 1015 building tall blue building
+3891 b 195 600 gas petrol station with long red rounded canopy
+3891 b 640 780 office long low cream office in a garden
+3893 t 900 1500 gas petrol station with long red rounded canopy
+3893 t 765 830 building tall blue building
+3893 b 0 500 gas petrol station with long red rounded canopy
+3894 t 940 1180 office long low cream office in a garden
+3895 b 325 345 minaret tall thin minaret far off
+3896 t 375 550 office long low cream office in a garden
+3896 t 985 1185 gas petrol station with flat red-edged canopy
+3896 t 945 980 office white five-storey block
+3896 b 895 970 building tall blue building
+3896 b 1145 1240 gas petrol station with long red rounded canopy
+3897 t 1110 1450 office long low cream office in a garden
+3898 t 755 935 gas petrol station with long red rounded canopy
+3898 t 725 780 building tall blue building
+3898 b 300 620 office long low cream office in a garden
+3898 b 1140 1275 gas petrol station with flat red-edged canopy
+3899 b 660 800 office long low cream office in a garden
+3900 t 20 190 office long low cream office in a garden with boards on its roof
+3900 t 1195 1450 gas petrol station with flat red-edged canopy
+3900 t 950 995 office white five-storey block
+3900 b 870 935 building tall blue building
+3900 b 1000 1145 gas petrol station with long red rounded canopy
+3904 b 90 1500 orchard dense garden of mulberry and fruit trees
+3905 b 330 950 graveyard large graveyard behind a wire fence with a blue-roofed shelter
+3905 b 1005 1240 office low white office with yellow gate
+3905 b 1165 1450 office blue and white building behind a white fence with cypress trees
+3906 b 220 1160 graveyard large graveyard behind a wire fence with a blue-roofed shelter
+3906 b 1310 1450 office blue and white building behind a white fence with cypress trees
+3907 b 1265 1500 wall white wall with grey rails of a large compound
+3908 t 500 610 office cream two-storey office in a large walled compound with blue roofs
+3908 t 370 1080 yard long pale wall of the compound
+3909 b 390 430 mast red and white lattice mast
+3910 t 1065 1160 office cream two-storey office in a large walled compound with blue roofs
+3910 b 690 720 mast red and white lattice mast
+3911 t 1305 1385 office cream two-storey office in a large walled compound with blue roofs
+3911 b 470 490 mast red and white lattice mast
+3913 t 1195 1305 office cream two-storey office in a large walled compound with blue roofs
+3913 b 598 618 mast red and white lattice mast
+3914 t 935 1050 office cream two-storey office in a large walled compound with blue roofs
+3914 b 1070 1100 mast red and white lattice mast
+3915 b 110 220 office cream two-storey office in a large walled compound with blue roofs
+3916 t 470 645 office cream two-storey office in a large walled compound with blue roofs
+3916 t 260 1030 yard long pale wall of the compound
+3916 b 730 750 mast red and white lattice mast
+3917 t 510 750 office white two-storey office with light blue band and flags behind a white and blue wall
+3917 t 400 1060 gate blue gate of the office
+3917 b 418 434 mast red and white lattice mast
+3918 b 415 880 park garden of the office behind a white wall with yellow rails
+3918 b 885 1140 office white two-storey office with light blue band, flags and a round-roofed hall
+3920 t 1345 1405 office white two-storey office with light blue band and flags
+3929 t 640 790 school long white two-storey building behind a stone wall with trees
+3929 b 80 1500 park young tree plot behind a green wire fence with a big steel water tank
+3930 b 50 1390 park young tree plot behind a green wire fence
+3933 b 140 1420 park young tree plot behind a green wire fence
+3937 b 660 1500 office guarded compound behind concrete slabs with big white tents
+3938 b 100 810 park young tree plot behind a green wire fence
+3939 b 975 1130 building bare one-storey concrete frame
+3939 b 1080 1500 office guarded compound behind concrete slabs with big white tents
+3941 t 105 290 office guarded compound behind concrete slabs with big white tents
+3944 t 665 910 building bare one-storey concrete frame
+3946 t 615 785 building bare one-storey concrete frame
+3950 t 305 430 building bare one-storey concrete frame
+3839 t 80 1390 office low pink building in a garden behind a pink fence with white rails
+3840 t 110 1420 office low pink building with white rails behind a pink wall
+3844 t 920 1450 office low pink building in a garden behind a pink fence with white rails and a red sign
+3852 t 110 300 gas small petrol station with red and white canopy
+3852 t 860 900 building blue five-storey building
+3852 t 1170 1420 office single-storey yellow-cream round-fronted centre with two black boards and a blue banner
+3852 b 690 725 shelter bus stop shelter
+3961 t 1060 1190 store plant nursery with potted trees by the road
+3961 t 1200 1500 orchard gardens with cypress trees on a red bank
+3961 b 0 590 orchard gardens with cypress trees on a red bank
+3961 b 1085 1155 sign white board on a red bank
+3962 t 800 1500 orchard gardens and orchards along the big road
+3962 b 0 310 store plant nursery with potted trees by the road
+3962 b 390 640 orchard gardens with cypress trees on a red bank
+3963 t 20 690 orchard gardens with cypress trees on a red bank
+3963 b 870 1250 orchard gardens with cypress trees on a red bank
+3963 b 1250 1495 gate red iron gate of a garden
+3964 t 0 520 orchard gardens and orchards along the big road
+3964 b 1080 1240 hut small grey room with turquoise edge in the orchard
+3964 b 780 1500 orchard gardens and orchards along the big road
+3971 t 1000 1500 orchard gardens with cypress trees on a red bank
+3971 b 0 220 orchard gardens on a red bank
+4001 t 100 1450 park big park with ferris wheel behind a long cream post wall
+4001 b 1100 1245 watertower square water tower on concrete legs in a fenced garden
+4002 b 100 1290 park big park behind a long cream post wall
+4003 t 70 1450 park big park with ferris wheel behind a long cream post wall
+4004 t 50 1450 park big park with ferris wheel behind a long cream post wall
+4004 b 835 1050 watertower square water tower on concrete legs in a fenced garden with blue rails
+4005 t 270 1240 orchard walled orchard with tall trees
+4006 b 260 1200 orchard long orchard by the road
+4008 t 160 1110 homes big white three-storey villa with red tower roofs and walled garden
+4008 t 1270 1490 hall long low white hall in the park behind a white post wall
+4009 t 60 340 homes big white three-storey villa with red tower roofs and walled garden
+4009 t 690 1500 park corner of the big park with white post wall, guard hut, gate and long white hall
+4010 b 310 1330 pool long low white pool hall in the park behind a white post wall
+4011 t 60 890 pool long white pool hall behind a white post wall with a sign board
+4011 t 890 1440 park playground of the big park behind a post wall
+4012 t 130 910 watertower square water tower in a fenced garden with blue rails
+4012 b 60 1420 park big park with ferris wheel and pool hall behind a post wall
+4013 t 1280 1500 park ferris wheel lit at night seen from the park
+4014 t 860 1500 park white post wall of the big park beyond a grass field
+4014 b 0 800 park second gate of the big park, white post wall, rides behind
+4015 t 980 1500 park white post wall of the big park beyond a grass field
+4015 b 0 760 park white post wall of the big park, pink building and rides behind, gate
+4015 b 1380 1450 sign white sign to the parking of Halabja amusement park
+4016 t 575 860 park white post wall of the big park beyond a grass field
+4017 t 1030 1500 park white post wall of the big park beyond a grass field
+4017 b 0 650 park white post wall of the big park beyond a grass field
+4018 t 1110 1500 park white post wall of the big park, rides behind
+4018 b 0 675 park white post wall of the big park beyond a grass field
+4019 t 380 1290 park white post wall and gate of the big park, roller coaster and ferris wheel behind
+4020 b 260 850 orchard walled orchard by the road
+4023 t 0 1330 orchard olive orchard behind a wire fence
+4023 b 20 1400 orchard long orchard by the road
+4024 t 0 1220 orchard olive orchard behind a wire fence
+4024 b 60 1400 orchard long orchard with pines by the road
+4025 b 100 1400 orchard long orchard with pines behind green netting
+4026 b 200 1400 orchard long orchard with pines behind green netting
+4027 t 700 1450 orchard long orchard with pines behind green netting
+4028 t 0 1450 orchard olive orchard behind a wire fence
+4028 b 80 1460 orchard long orchard by the road
+4029 t 0 1430 orchard olive orchard behind a wire fence
+4029 b 60 1460 orchard long orchard by the road
+4030 t 0 1460 orchard fenced orchard with tall trees
+4030 b 570 960 homes round cream villa with three dark pointed roofs and pillars, low block wall round it
+4030 b 0 680 orchard long orchard by the road
+4030 b 1000 1300 orchard orchard with fence
+4030 b 1300 1385 homes red-white blocks of flats far away
+4031 t 0 1460 orchard fenced orchard with tall trees
+4031 b 60 1180 orchard long orchard by the road
+4032 t 0 1480 orchard fenced orchard with a red gate
+4032 b 90 1420 orchard long orchard by the road
+4033 t 0 1400 orchard fenced orchard with olives and cypress
+4033 b 60 1400 orchard long orchard by the road
+4034 t 0 850 orchard orchard by the dirt road
+4034 t 880 1140 orchard orchard by the dirt road
+4036 b 880 1500 park white post wall of the big park beyond a grass field
+4037 t 860 1500 park white post wall of the big park beyond a grass field
+4037 b 0 250 park end of the white post wall of the big park
+4040 t 0 500 orchard orchard by the dirt road
+4040 b 810 1500 orchard orchard by the dirt road
+4041 t 0 760 orchard orchard by the dirt road
+4041 b 850 1500 orchard orchard by the dirt road
+4042 t 0 800 orchard orchard by the dirt road
+4042 t 870 1500 orchard orchard behind a hedge by the dirt road
+4042 b 0 800 orchard orchard behind a hedge by the dirt road
+4042 b 850 1500 orchard orchard by the dirt road
+4043 t 860 1500 orchard orchard behind a hedge by the dirt road
+4043 t 0 820 orchard orchard by the dirt road
+4043 b 870 1500 orchard orchard by the dirt road
+4044 t 820 1330 orchard orchard behind a hedge by the dirt road
+4044 t 0 790 orchard orchard by the dirt road
+4044 b 910 1500 orchard orchard by the dirt road
+4045 t 890 1320 school wide two-storey pale school in a long white wall in the fields, blue stand
+4046 t 870 1100 school wide two-storey pale school in a long white wall in the fields, blue stand
+4047 t 410 455 sign small blue-white arrow sign on a lamp post at the crossing
+4047 b 840 1500 orchard orchard by the dirt road
+4048 b 840 1350 orchard orchard by the dirt road
+4049 t 850 1500 school wide two-storey pale school behind a long white wall, sports ground beside it
+4049 b 0 565 school end of the long white school wall with a blue steel stand and a sports ground
+4050 t 850 1420 school wide two-storey pale school in a long white wall, blue stand at the corner
+4051 b 560 585 mast red-white lattice mast on a roof far away
+4055 t 845 1035 pitch football pitch with high net fence
+4062 b 800 1155 pitch football pitch with high net fence
+4062 b 1240 1500 hut white cabins behind a block wall with a red notice board
+4077 b 825 835 mast red-white lattice mast far away
+4079 t 625 645 mast white lattice mast
+4082 t 120 135 mast lattice mast on a building
+4084 t 945 1080 building tall narrow building with blue advert side beside a mast
+4085 t 1040 1305 building tall narrow building with blue advert side beside a mast
+4085 b 345 380 minaret small loudspeaker post on a roof
+4105 t 70 385 hospital long low white building of the hospital with red-white board
+4105 t 370 690 hospital cream block-shaped hospital building behind a low cream wall
+4105 t 920 1500 hospital orange post wall with mint rails, cream store buildings and white container behind
+4105 b 0 665 hospital orange post wall with mint rails, big pale tank and white store behind
+4105 b 880 1350 clinic بانکی خوێنی هەڵەبجە, low light grey building with black band and dark box over the door
+4106 t 0 240 clinic low white prefabricated building behind a dark rail fence
+4106 t 200 370 office large two-storey beige office
+4106 t 530 675 hut small white house with flat roof by the field
+4106 b 1030 1500 clinic long low white prefabricated building with blue-grey roof behind a dark rail fence
+4107 t 0 640 clinic بانکی خوێنی هەڵەبجە, low light grey building with black band and dark glass box over the door
+4107 t 820 1290 hospital orange post wall with mint rails, blue hospital building behind
+4107 b 0 560 clinic وەفا, long low building with dark band, flags, dark rail fence and garden
+4107 b 205 260 sign grey board of the blood bank and thalassemia centre
+4108 t 0 640 office pale green low office behind a pale green wall with white pattern rails
+4108 t 340 590 building white and blue-grey four-storey unfinished building
+4108 b 1150 1500 office pale green wall with white pattern rails
+4109 t 0 390 office pale green plain wall
+4109 b 1080 1500 office pale green plain wall with low pale green office behind
+4109 b 1235 1460 building white and blue-grey four-storey unfinished building
+4109 b 700 745 mast steel lattice power pylon
+4110 t 0 490 office pale green plain wall
+4110 b 415 540 mast steel lattice power pylon by the road
+4110 b 880 1500 office electricity substation behind a cream wall with green gate, flag and guard hut
+4111 t 0 275 building white and blue-grey four-storey unfinished building in a field
+4111 t 780 960 roundabout small roundabout with a T-shaped sign pole
+4111 b 1310 1500 building white and blue-grey four-storey unfinished building in a field
+4111 b 850 1090 office pale green wall with cypress trees behind
+4112 t 135 490 building white and blue-grey four-storey unfinished building in a field
+4112 b 870 1500 office pale green wall with white pattern rails, red tank and tall cypresses
+4113 t 0 410 office wide beige stone office behind stone post wall with round trees
+4113 t 410 520 kiosk small white cabin shop
+4113 t 520 800 hospital orange post wall and blue wall with yellow gate of the hospital car park
+4113 b 890 1500 office wide two-storey beige stone office with board on the roof, stone post wall, round trees
+4113 b 865 920 homes blocks of flats far away
+4114 t 50 290 hospital blue two-storey hospital building
+4114 t 0 740 parking hospital car park with blue wall and yellow rails and yellow gate
+4114 t 580 700 hospital beige hospital building with pointed fin wall
+4114 b 980 1285 office wide two-storey beige stone office with board on the roof
+4114 b 1220 1350 kiosk فرۆشگای تەندروست, white cabin shop
+4115 t 0 750 parking hospital car park with blue wall and yellow rails
+4115 t 285 435 hospital low green building in the hospital
+4115 t 420 680 hospital beige hospital building with pointed fin wall
+4115 t 620 720 hut yellow building with blue roof edge in the car park
+4115 b 860 1500 parking hospital car park with blue wall and yellow rails
+4115 b 1225 1480 hospital blue two-storey hospital building
+4116 t 315 630 hut yellow building with thick blue roof edge in the corner of the hospital car park
+4116 t 0 205 hospital low green building in the hospital
+4116 t 0 710 parking hospital car park with blue wall and yellow rails
+4116 b 850 1500 parking hospital car park with blue wall and yellow rails
+4116 b 1115 1470 hospital blue two-storey hospital building with gate board
+4117 t 0 570 hospital round-fronted beige brick hospital building with pointed fin wall behind a pale wall
+4117 t 900 1330 parking blue wall with yellow rails of the hospital car park
+4117 b 80 310 hospital green building behind orange post wall
+4117 b 1050 1500 hospital long round-fronted beige brick hospital building behind a pale wall
+4118 t 50 420 hospital long round-fronted beige brick hospital building
+4118 b 150 550 mosque cream building with pointed arch window behind orange post wall
+4118 b 1100 1460 hospital cream stores and generators behind a white rail gate
+4119 t 135 385 hospital beige hospital building with pointed fin wall in a garden
+4119 b 1300 1500 hospital beige hospital building with pointed fin wall in a garden
+4120 b 0 280 hospital beige hospital building with pointed fin wall, white guard house and gate
+4120 t 840 1500 garden garden with trees before the hospital
+4120 b 280 740 garden garden with trees before the hospital
+4121 t 860 1500 hospital beige hospital building with palms and pointed fin wall behind a low wall
+4121 b 0 620 garden garden with cypress trees before the hospital
+4121 b 830 1030 bridge tall grey retaining wall with rails along the ramp of the big road
+4122 t 0 690 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4122 t 1050 1230 hospital beige hospital building with pointed fin wall
+4122 t 1050 1500 school pale two-storey building behind a wall with stone posts and coloured gate
+4122 b 0 620 school pale two-storey building behind a wall with stone posts and coloured panels
+4122 b 820 1500 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4087 t 1100 1500 kindergarten low building with red tiled hip roof behind a grey wall
+4087 b 130 595 garden garden with trees behind a long grey concrete wall
+4087 b 800 1070 office white building with blue painted corner in a low white wall with blue gate
+4088 t 840 866 tower striped ball on a tall stem by the big road
+4089 t 630 910 kindergarten low building with red tiled hip roof behind a stone wall
+4091 t 415 600 office white two-storey building in a low white wall
+4096 t 583 597 mast tall lattice mast behind the houses
+4097 t 340 356 mast tall lattice mast behind the houses
+4100 t 1392 1404 mast tall lattice mast far away
+4101 t 680 1500 orchard fenced young orchard beside a wheat field
+4102 t 0 780 orchard fenced ploughed orchard by the dirt road
+4102 b 920 1500 orchard fenced ploughed orchard by the dirt road
+4103 t 400 640 hall long low white hall with a grey fence at the edge of fields
+4103 t 100 300 building cream buildings at the edge of fields far away
+4103 t 770 870 build bare three-storey concrete frame far away
+4103 t 890 960 building cream-red three-storey building far away
+4103 b 550 1500 orchard fenced orchard beside a field
+4104 t 0 700 orchard wide orchards seen from a high place
+4123 t 0 400 hut yellow building with thick blue roof edge in the corner of the hospital car park
+4123 t 430 580 hospital low green building in the hospital
+4123 t 975 1445 hospital beige brick hospital building with tall pointed fin wall behind a pale wall
+4123 b 1240 1500 parking blue wall with yellow rails of the hospital car park
+4124 t 1090 1500 school long pale building with a row of posts behind pine trees
+4125 b 1120 1410 school long pale building with a row of posts behind pine trees
+4126 t 0 760 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4126 t 880 1500 school wall with stone posts, pale blue panels and rails, trees behind
+4126 b 0 530 school long building with a row of posts behind a wall with stone posts and pine trees
+4126 b 830 1500 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4127 t 0 800 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4127 t 870 1500 school wall with stone posts and pale blue panels, advert board, long building with a row of posts
+4127 b 0 440 school wall with stone posts and pale blue panels, round trees along it
+4127 b 880 1500 bridge tall grey retaining wall with coloured rails along the ramp of the big road
+4128 t 410 1170 school long building with a row of posts behind a wall with stone posts, white sliding gate, round trees
+4128 t 0 320 parking open car park beside the ramp
+4128 b 0 760 garden thick tree plot
+4128 b 870 1500 bridge grey retaining wall with rails and stairs at its end
+4129 t 0 610 orchard orchard along the big road
+4129 b 900 1500 orchard orchard along the big road
+4130 t 0 670 orchard orchard behind a low block wall along the big road
+4130 b 960 1500 orchard orchard along the big road
+4131 t 320 760 orchard orchard along the big road
+4131 b 860 1070 garden small planted triangle between two roads
+4132 t 0 700 orchard orchard behind a wire fence along the big road
+4132 b 880 1500 orchard orchard behind a wire fence along the big road
+4133 t 675 812 build large white block-shaped building in scaffolding
+4134 t 130 700 garden small planted triangle with lawn between two roads
+4135 t 125 248 build large white block-shaped building in scaffolding
+4136 t 220 770 orchard orchard behind a wire fence along the big road
+4137 t 0 770 orchard orchard behind a wire fence along the big road
+4137 b 1030 1500 orchard orchard behind a wire fence, red tiled roof behind
+4138 b 0 380 orchard orchard behind a dark net fence
+4138 b 900 1400 orchard orchard along the big road
+4139 t 0 700 orchard orchard on a red bank along the big road
+4139 b 820 1500 orchard orchard on a red bank along the big road
+4140 t 0 700 orchard orchard on a red bank along the big road
+4140 b 1010 1500 orchard orchard on a red bank along the big road
+4140 b 210 320 gate dark garden gate in a white wall
+4141 t 0 440 orchard orchard behind a dark net fence with a dark gate
+4141 t 410 640 orchard orchard behind a green net fence
+4141 b 840 1500 orchard orchard behind a dark net fence
+4142 t 0 160 gate white garden wall with dark rails and small cypresses
+4142 t 160 650 orchard orchard behind a low stone wall and green net fence
+4142 t 905 965 office square pale stone two-storey office on a field
+4142 t 1020 1500 orchard orchard behind a low stone wall
+4142 b 0 600 orchard orchard on a red bank along the big road
+4142 b 820 1360 orchard orchard along the big road
+4142 b 1265 1430 gate dark garden gate in a white wall
+4143 t 0 740 orchard young orchard with a wire gate
+4143 t 1240 1500 orchard orchard along the big road
+4143 b 0 640 orchard orchard along the big road
+4143 b 955 1080 office square pale stone two-storey office on a field
+4144 t 970 1500 orchard orchard along the big road
+4144 b 0 530 orchard orchard along the big road
+4144 b 1070 1265 office square pale stone two-storey office with glass corner and flags on a field
+4144 b 810 1010 hut white guard house in a white wall of the office
+4145 t 0 470 orchard orchard behind a low stone wall and green net fence
+4145 t 955 1035 office square pale stone two-storey office on a field
+4145 t 1220 1500 orchard orchard behind a low stone wall
+4145 b 0 430 orchard orchard behind a low stone wall
+4145 b 920 1500 orchard orchard behind a low stone wall and green net fence
+4146 t 40 1410 orchard fenced ploughed field with orchard behind
+4146 b 590 830 office square pale stone two-storey office with glass corner on a field
+4147 t 740 1500 orchard fenced ploughed field with orchard behind
+4147 b 495 770 office square pale stone two-storey office with glass corner and board on the roof
+4148 t 0 175 office square pale stone two-storey office with board and flags on the roof
+4148 t 0 550 office white wall with grey rails, sliding gate and guard house
+4148 t 1100 1500 orchard orchard along the big road
+4148 b 1155 1500 office white wall with grey rails of the office
+4149 t 315 490 office square pale stone two-storey office with glass corner on a field
+4149 b 790 1270 orchard orchard along the big road
+4150 t 355 640 orchard orchard along the big road
+4150 t 850 1150 orchard orchard along the big road
+4150 b 130 300 office square pale stone two-storey office in a white wall
+4150 b 790 1500 orchard orchard behind a low stone wall along the big road
+4151 b 710 1195 mosque large unfinished concrete mosque with a big bare dome, pointed arches on two storeys and a concrete frame beside it
+4152 t 0 820 garden thick tree plot at a corner
+4152 t 820 1165 homes orange-tan three-storey block of flats behind a green net fence with trees
+4152 b 100 270 homes orange-tan three-storey block of flats
+4152 b 830 1110 homes orange-tan three-storey block of flats with round trees
+4153 t 430 1055 homes cream three-storey block of flats with green balconies
+4153 t 1310 1500 homes orange three-storey block of flats
+4153 b 0 385 homes orange three-storey block of flats
+4154 t 0 700 garden garden with round trees behind a green net fence
+4154 t 680 1045 homes orange-tan three-storey block of flats
+4154 b 0 1000 garden thick trees along the street
+4154 b 1060 1170 homes orange three-storey block of flats
+4155 t 1275 1500 homes cream three-storey block of flats
+4155 b 0 1160 homes three-storey block of flats behind thick trees
+4156 t 1185 1280 homes cream three-storey block of flats
+4157 t 400 895 homes orange-tan three-storey block of flats
+4157 t 895 990 homes red three-storey block of flats
+4157 b 1160 1480 homes orange-tan three-storey block of flats
+4158 t 0 200 mosque big cream mosque with golden dome and two rows of arched windows
+4158 t 180 830 park corner park with round trees, low red-white wall and green rails
+4158 t 985 1475 homes orange-tan three-storey block of flats behind a wire fence
+4158 b 1440 1500 mosque big cream mosque
+4158 b 870 1170 yard yard with tanks and containers in a field
+4159 t 0 900 park corner park with round trees and low red-white wall
+4159 b 50 985 mosque big cream mosque with two rows of windows behind a cream wall with brown arched rails
+4159 b 955 1000 minaret small purple-gold minaret
+4160 t 0 420 park corner park with small red pump house, low red-white wall and round trees
+4160 t 705 1095 homes red three-storey block of flats
+4160 t 1360 1500 homes orange-tan three-storey block of flats
+4160 b 0 245 homes orange-tan three-storey block of flats
+4160 b 480 1150 homes cream three-storey block of flats behind thick trees
+4161 b 750 865 mosque big cream mosque with golden dome
+4161 b 990 1085 homes orange-tan three-storey block of flats
+4161 b 1145 1290 homes orange-tan three-storey block of flats
+4161 b 1345 1500 homes cream three-storey block of flats
+4163 t 210 340 mosque big cream mosque with golden dome
+4163 t 500 635 homes orange-tan three-storey block of flats
+4163 t 720 900 homes orange-tan three-storey block of flats
+4163 t 955 1140 homes cream three-storey block of flats
+4165 t 220 380 mosque big cream mosque with golden dome
+4165 t 610 785 homes orange-tan three-storey block of flats
+4165 t 885 1040 homes orange-tan three-storey block of flats
+4165 t 1055 1225 homes cream three-storey block of flats
+4166 t 260 480 mosque big cream mosque with golden dome, corner tower and round porch
+4166 t 810 1015 homes orange-tan three-storey block of flats
+4166 t 1080 1175 homes orange-tan three-storey block of flats
+4166 t 1175 1300 homes cream three-storey block of flats
+4167 t 710 1090 mosque big cream mosque with golden dome, battlements and corner tower with round porch
+4167 t 150 1090 mosque cream mosque wall with brown fan-shaped rails and brown gate
+4167 t 1200 1500 park corner park with low red-white wall and round trees
+4168 t 180 275 mosque big cream mosque with golden dome
+4168 t 355 430 homes orange-tan three-storey block of flats
+4168 t 460 620 homes orange-tan three-storey block of flats
+4168 t 685 855 homes cream three-storey block of flats
+4169 t 455 1000 homes orange-tan three-storey block of flats behind thick trees
+4169 b 0 450 homes orange-tan three-storey block of flats behind thick trees
+4170 t 0 500 homes orange-tan three-storey block of flats
+4170 t 610 775 homes red-tan three-storey block of flats
+4170 t 600 1230 garden garden between blocks of flats with a wire gate and lawn
+4170 b 560 970 homes orange-tan three-storey block of flats
+4170 b 945 1165 homes cream three-storey block of flats with green balconies
+4170 b 1360 1500 homes cream three-storey block of flats with green balconies
+4171 b 1100 1450 office long white fence wall on a slope
+4172 b 135 160 mosque big cream mosque with golden dome
+4174 t 120 180 mosque big cream mosque with golden dome
+4175 b 130 200 mosque big cream mosque with golden dome
+4176 b 1220 1270 homes orange-tan three-storey block of flats
+4176 b 1290 1400 homes orange-tan three-storey block of flats
+4176 b 1440 1500 homes cream three-storey block of flats
+4177 b 150 225 mosque big cream mosque with golden dome
+4177 b 275 310 homes orange-tan three-storey block of flats
+4177 b 330 450 homes orange-tan three-storey block of flats
+4177 b 475 565 homes cream three-storey block of flats
+4178 t 165 250 mosque big cream mosque with golden dome
+4178 t 305 360 homes orange-tan three-storey block of flats
+4178 t 380 520 homes orange-tan three-storey block of flats
+4178 t 560 690 homes cream three-storey block of flats
+4186 t 1190 1340 homes orange-tan three-storey block of flats
+4186 t 1370 1485 homes cream three-storey block of flats
+4187 b 1195 1295 homes orange-tan three-storey block of flats
+4187 b 1340 1460 homes orange-tan three-storey block of flats
+4187 b 1010 1045 mosque golden dome of the big mosque
+4188 b 580 1490 school long white one-storey school with grey roof edge behind a low white wall with grey rails
+4191 t 200 1140 school long white school wall with round trees, grey gate and board, low white school behind
+4192 t 0 830 school long white school wall with trees
+4194 t 1085 1400 school white school wall with low white school behind
+4195 t 210 1330 school white school wall with cypress trees behind
+4196 t 30 1370 school white school wall with trees, low white school and sports ground behind
+4197 b 895 1190 graveyard graveyard wall with pale rails and trees
+4198 t 470 1100 graveyard graveyard with trees behind a wide meadow
+4199 b 520 1240 graveyard graveyard with trees behind a wide meadow
+4200 t 530 1050 graveyard graveyard with green posts and white rails, trees
+4203 b 1050 1075 mosque golden dome of the big mosque
+4203 b 150 370 orchard long block wall with trees by the big road
+4211 t 1300 1340 mosque golden dome of the big mosque
+4212 t 1025 1500 orchard long brown block wall with cypress trees behind by the big road
+4212 b 0 640 orchard long brown block wall with trees behind by the big road
+4212 b 1110 1140 mosque golden dome of the big mosque
+4236 t 1215 1240 mosque golden dome of the big mosque
+4213 b 160 400 build wide field of bare concrete columns of a building just begun
+4213 t 1005 1220 orchard long brown block wall by the big road
+4214 t 0 435 orchard orchard behind a brown block wall on a stone foot by the big road
+4214 b 830 1500 orchard orchard behind a brown block wall on a stone foot by the big road
+4215 t 0 635 orchard orchard behind a low stone wall by the big road
+4215 b 840 1500 orchard orchard behind a low stone wall by the big road
+4216 t 0 645 orchard orchard with tall pines behind a low stone wall by the big road
+4216 t 1095 1115 mosque golden dome of the big mosque
+4216 b 985 1500 orchard long brown block wall on a stone foot by the big road
+4219 t 1000 1500 orchard low brown wall with trees behind by the big road
+4219 b 0 440 build wide field of bare concrete columns of a building just begun
+4220 t 440 865 mosque big cream mosque with golden dome, checker band, corner tower with round porch
+4220 t 190 1415 mosque cream mosque wall with brown fan-shaped rails on a stone foot
+4220 b 664 675 mast lattice mast behind the houses
+4221 t 1015 1455 mosque big cream mosque with tall arched porch and checker band
+4221 t 760 815 gate tall pointed brick gate of the mosque
+4221 b 0 260 mosque cream mosque wall with brown fan-shaped rails
+4221 b 810 818 mast lattice mast behind the houses
+4222 t 325 775 mosque big cream mosque with golden dome and tall arched porch along the whole front
+4222 t 965 1000 gate tall pointed brick gate of the mosque
+4222 t 210 240 gate tall pointed brick gate of the mosque
+4223 b 15 240 mosque big cream mosque with golden dome and tall arched porch
+4224 t 170 215 mosque golden dome of the big mosque
+4225 b 105 250 mosque big cream mosque with golden dome and tall arched porch
+4225 b 130 160 gate tall pointed brick gate of the mosque
+4226 t 870 980 mosque big cream mosque with golden dome
+4228 t 135 400 mosque big cream mosque with golden dome, checker band and tall arched porch
+4228 t 225 295 gate tall pointed brick gate of the mosque with white board
+4229 t 920 1050 mosque big cream mosque with golden dome
+4249 b 560 705 mosque big cream mosque with golden dome
+4250 b 335 705 mosque big cream mosque with golden dome, round corner porch, white wall with brown fan-shaped rails
+4250 b 820 1240 homes cream and orange blocks of flats on the slope
+4252 t 0 530 orchard dry field with bushes behind a low wall at the town edge
+4254 b 160 500 orchard trees behind a block wall
+4254 b 500 920 orchard trees behind a block wall with a red gate
+4256 t 0 830 yard open meadow with farm machines
+4259 t 460 1005 school big two-storey yellow school with white pillars and round porch, board UNITED BROTHERS SCHOOL, cream wall with rails
+4259 b 915 1500 park green park with brown crossed-bar fence, trees, benches and lamps
+4261 t 0 700 park green park with brown crossed-bar fence and a small cream hut with red roof
+4261 b 600 1500 park green park with brown crossed-bar fence
+4262 b 730 1110 park green park with brown crossed-bar fence and a small cream hut with red roof
+4262 b 1115 1270 school big two-storey yellow school with white pillars and round porch
+4263 t 780 1420 yard open meadow
+4265 t 0 700 park green park with brown crossed-bar fence along the big road
+4265 b 175 625 school big two-storey yellow school with white cornice behind a cream wall with paintings
+4266 t 340 500 school big two-storey yellow school
+4266 t 820 1500 park green park with brown crossed-bar fence, benches and lamps
+4266 b 0 640 park green park with brown crossed-bar fence
+4267 t 0 930 park green park with brown crossed-bar fence and benches
+4267 b 780 1500 park green park with brown crossed-bar fence and benches
+4268 t 830 1500 park green park with brown crossed-bar fence and benches
+4268 b 325 700 garden planted triangle with bushes between the streets
+4270 t 950 1215 school back of the big yellow school with white cornice
+4271 b 500 905 school back of the big yellow school, three storeys with long open galleries and white cornice, cream wall
+4272 t 0 710 school back of the big yellow school with open galleries, white bands, steps and cream wall with black rails
+4272 b 910 1500 school big yellow school with white cornice, cream wall with black rails
+4273 t 0 260 school cream wall with black rails of the yellow school
+4273 b 895 1500 school big yellow school with white cornice, cream wall with black rails
+4274 t 205 600 school white wall with light blue bands and trees behind
+4276 b 1310 1410 school three-storey cream building with rows of windows
+4277 t 380 780 orchard trees behind a brown block wall
+4278 b 560 935 mosque white wall with light blue bands and small white building with small minaret behind trees, white board over the gate
+4279 t 885 1245 school big yellow school with white cornice and cream wall
+4282 t 0 640 school big yellow school with white cornice, cream wall with black rails
+4282 b 780 1500 school big yellow school with white cornice, cream wall with black rails
+4285 t 830 1165 school big two-storey yellow school with white cornice behind a cream wall with trees
+4287 t 0 700 school big two-storey yellow school with white pillars and cream wall with black rails
+4287 b 1000 1500 school big two-storey yellow school with white pillars, cream wall with black rails and black gate
+4287 b 150 700 park green park with brown crossed-bar fence
+4288 t 415 565 school big yellow school with white cornice
+4291 b 910 1500 orchard trees behind blue netting
+4292 b 370 500 school long two-storey pale pink building with orange pillars on the meadow
+4293 t 495 665 building wide yellow building with orange edge behind trees
+4293 b 410 530 school long two-storey pale pink building with orange pillars on the meadow
+4294 t 1100 1395 building wide yellow building with orange roof edge and small tower among olive trees
+4296 t 770 870 building wide yellow building with orange edge and small tower
+4297 t 0 690 orchard fruit and olive trees behind a wire fence
+4298 b 385 545 school long two-storey pale pink building with orange pillars on the meadow
+4298 b 190 325 building long white two-storey building
+4299 b 375 515 school long two-storey pale pink building with orange pillars on the meadow
+4299 b 210 325 building long white two-storey building
+4300 b 900 1290 yard open meadow
+4301 t 0 1180 pines tall pine wood with parked cars and picnic people beside a dirt road
+4301 b 0 780 pines tall pine trees along a dirt road above a green valley
+4302 t 20 1440 pines dense tall pine wood beside a dirt road
+4302 b 0 1500 pines tall pine trees along a dirt road above a green valley
+4303 t 0 1430 pines dense tall pine wood beside a dirt road
+4303 b 0 1490 pines tall pine trees along a dirt road above a valley
+4304 t 30 1450 pines tall pine wood beside a dirt road, picnic people
+4304 b 0 680 pines groups of pines along a dirt road
+4304 b 690 1450 pines single pines and young firs along a dirt road
+4305 t 0 410 pines tall pines at a fork of dirt roads
+4305 t 410 1155 pines dense pine wood on a hill beside a dirt road
+4305 b 0 650 pines pines on a red earth bank beside a dirt road
+4305 b 980 1500 pines tall pines below the dirt road
+4305 b 650 990 orchard wide green orchards below the pine hill with the town far off
+4306 t 350 1500 pines pine wood both sides of a dirt road, red earth bank
+4306 b 0 700 pines pine wood on a red earth bank
+4306 b 700 1500 orchard wide green orchards below the pine hill
+4307 t 0 1360 pines pine wood behind an earth bank by a dirt road
+4307 b 0 1500 pines pines by a dirt road with young firs in the valley
+4308 t 320 1500 pines pine wood on a hill both sides of a dirt road, sheep on the meadow
+4308 b 0 670 pines pine wood on a red earth bank
+4308 b 650 1500 orchard wide green orchards below the pine hill
+4309 t 0 1500 pines tall pine wood with parked cars
+4309 b 20 1440 pines pines along a dirt road above a valley with young firs
+4310 t 50 1500 pines tall pine wood with parked cars and picnic people
+4310 b 0 1500 pines pines along a dirt road above a valley
+4311 t 0 740 orchard orchard behind a wire fence by a dirt road
+4311 t 790 1500 orchard thick trees and pines by a dirt road
+4311 b 0 620 orchard thick trees by a dirt road
+4311 b 620 1500 orchard orchard behind a wire fence with bent posts
+4312 t 0 660 orchard orchard behind a wire fence with bent posts, pine hill behind
+4312 t 760 1500 orchard thick trees by a dirt road
+4312 b 0 710 orchard thick trees by a dirt road
+4312 b 790 1500 orchard orchard behind a wire fence with bent posts
+4313 t 540 1220 pines pine wood on a hill at a fork of dirt roads
+4313 t 0 560 orchard big trees behind a fence
+4313 b 470 990 orchard thick trees between two dirt roads
+4313 b 0 560 yard green field behind a wire fence with a gate
+4314 t 0 280 hut small grey hut with a water tank and cypress in an orchard
+4314 t 760 1500 orchard pines and trees on a red earth bank behind a wire fence
+4314 b 0 1500 orchard thick green orchards both sides of a dirt road
+4315 t 0 1500 pines tall pines above a green valley
+4315 b 120 1420 pines pine wood on a round grass hill with an earth bank
+4316 t 0 690 pines pines on an earth bank by a dirt road
+4316 t 750 1500 pines dense pine wood across a small valley, olive bushes at the road edge
+4316 b 0 800 pines pine wood across a small valley
+4316 b 830 1500 pines pines on an earth bank by a dirt road
+4317 t 0 1400 pines tall pines above a green valley
+4317 b 0 1500 pines pine wood on a grass hill with an earth bank
+4318 t 0 640 pines pines on a high earth bank by a dirt road
+4318 t 680 1500 pines dense pine wood across a small valley
+4318 b 90 780 pines olive bushes and pines on a low bank
+4318 b 900 1500 pines pines on a high earth bank by a dirt road
+4319 t 40 1460 pines dense tall pines by a dirt road
+4319 b 0 1500 pines pine wood on a grass hill
+4320 t 0 580 pines pine wood on an earth bank
+4320 b 240 620 pines pines on a dark earth bank
+4320 b 860 1500 pines pines below the road with the town far off
+4321 t 0 1410 pines tall pine wood above a green valley
+4321 b 0 1500 pines pine wood on a grass hill with an earth bank
+4322 t 200 730 pines pines below a dirt road
+4322 t 870 1500 pines tall pines on a high earth bank
+4322 b 0 600 pines pines on a high earth bank
+4322 b 750 1400 pines pines below a dirt road with a wide view of the town
+4323 t 0 930 pines pines below a dirt road
+4323 t 970 1500 pines pines on a high earth bank
+4323 b 0 720 pines pines on a high earth bank
+4323 b 730 1500 pines pines below a dirt road
+4324 t 0 900 pines tall pines by a dirt road above a green meadow
+4324 t 830 1410 pines round hill covered with pines behind a green meadow
+4324 b 0 1420 pines pine wood on a grass hill
+4325 t 0 790 pines pine row on a grass bank by a dirt road
+4325 t 810 1500 pines dense pine wood by a dirt road
+4325 b 0 650 pines dense pine wood by a dirt road
+4325 b 660 1500 pines pines on a grass bank by a dirt road
+4326 t 40 1150 pines tall pines by a dirt road above a green meadow
+4326 t 1000 1300 pines round hill covered with pines
+4326 b 0 1500 pines pine wood on a grass hill
+4327 t 0 820 pines pine row on a grass bank by a dirt road
+4327 t 820 1500 pines dense pine wood by a dirt road
+4327 b 0 540 pines dense pine wood across a small valley
+4327 b 760 1500 pines pines on an earth bank by a dirt road
+4328 t 0 1410 pines tall pines above a green valley, small concrete channel head
+4328 b 0 170 pines pines by a dirt road
+4328 b 250 1400 pines grass hill with a wire fence and pines on top
+4329 t 0 770 pines pines on an earth bank by a dirt road
+4329 t 780 1500 pines pine wood across a small valley, olive bushes at the road edge
+4329 b 0 510 pines pine wood across a small valley
+4329 b 800 1500 pines pines on an earth bank by a dirt road
+4330 t 200 420 hut low farm huts with a water tank below the road
+4330 t 430 1000 orchard wide green valley with orchards and fields
+4330 b 0 1500 pines pine wood on a steep grass hill
+4331 t 250 550 hut low farm huts with a water tank below the road
+4331 t 550 1200 orchard wide green valley with orchards and fields
+4331 b 0 1500 pines pine wood on a steep grass hill
+4332 t 450 810 hut flat-roofed farm hut with a water tank and a red gate between concrete posts below the road
+4332 t 60 460 orchard green orchards below the road
+4332 b 0 1500 pines pine wood on a steep hill with an earth cut
+4333 t 0 760 pines long hill covered with pines behind a green meadow with dirt roads
+4333 t 730 1500 pines big pines by a dirt road
+4333 b 160 1050 pines grass hill with pines on top and a red earth bank
+4334 t 0 1490 pines big pines by a dirt road, long pine hill behind
+4334 b 180 1050 pines grass hill with pines on top and a high red earth bank
+4335 t 0 725 pines long hill covered with pines, dirt road at its foot
+4335 t 1000 1270 pines group of pines in a green meadow
+4335 b 0 690 pines pine wood on a slope above a green meadow
+4335 b 880 1500 pines pine hill with a dirt track going straight up
+4336 t 0 740 pines pine row on a grass bank by a dirt road
+4336 t 760 1500 pines dense pine wood by a dirt road
+4336 b 0 710 pines dense pine wood by a dirt road
+4336 b 720 1500 pines pines on a grass bank by a dirt road
+4337 t 520 925 pines group of pines in a green meadow
+4337 t 920 1410 pines round hill covered with pines
+4337 b 0 1450 pines pine wood on a grass hill
+4338 t 0 730 pines pine row on a grass bank by a dirt road
+4338 t 750 1500 pines dense pine wood by a dirt road
+4338 b 0 655 pines dense pine wood by a dirt road
+4338 b 670 1500 pines pines on a grass bank by a dirt road
+4357 t 990 1500 watertower square concrete water tower on tall legs in a garden with blue rails and gates
+4358 b 980 1340 watertower square concrete water tower on tall legs in a garden with blue rails and cream posts
+4359 b 870 1010 watertower square concrete water tower on tall legs
+4361 b 880 1255 watertower square concrete water tower on tall legs with blue rails
+4362 b 855 870 mast red and white lattice mast
+4363 t 1205 1225 mast lattice mast
+4363 b 800 950 watertower square concrete water tower on tall legs
+4365 t 950 1430 build one-storey open concrete frame with many columns behind a low post wall
+4365 t 845 960 build two-storey bare concrete building
+4365 b 270 620 build one-storey open concrete frame with machines
+4366 t 0 540 build two-storey bare brick and concrete building joined to a one-storey open concrete frame, grey post wall
+4366 b 1030 1500 build two-storey bare yellow brick and concrete building behind a pink-grey post wall with a red tank
+4367 t 0 560 build two-storey bare yellow brick and concrete building behind a pink-grey post wall with a red tank
+4367 b 870 1130 build field of bare concrete columns of a building just begun
+4368 b 715 905 build one-storey open concrete frame with many columns
+4369 t 415 645 build two-storey bare yellow brick and concrete building behind a pink-grey wall
+4369 b 1020 1500 build field of bare concrete columns of a building just begun with steel tanks in front
+4371 t 640 940 build two-storey bare yellow brick building behind a pink-grey wall with a red tank
+4380 t 0 550 garden green strip with trees and a small shelter between the side street and the big road
+4381 b 270 670 build two-storey bare concrete frame and yellow brick building behind a pink-grey post wall
+4384 t 135 150 minaret thin stone minaret with two balconies behind the houses
+4384 b 1330 1500 build two-storey bare concrete frame
+4387 t 655 1110 build two-storey bare concrete frame and brick building behind a pink-grey wall
+4388 t 850 1420 build two-storey and one-storey bare concrete frames and brick building in a big empty plot
+4389 t 345 660 build one-storey open concrete frame
+4389 t 955 1420 build one-storey open concrete frame with many columns behind a low post wall
+4389 b 0 315 build two-storey bare concrete frame and yellow brick building
+4390 t 925 1360 build one-storey open concrete frame with machines and a truck
+4391 t 1220 1500 build two-storey bare concrete frame behind a pink-grey post wall
+4391 t 940 950 minaret thin minaret behind the houses
+4391 b 0 580 build two-storey bare concrete frame and yellow brick building behind a pink-grey wall
+4392 t 0 280 pitch football pitch with high nets behind a low cream wall
+4392 t 280 565 office small low yellow-cream building with orange-yellow roof edge at the football pitch
+4392 b 1090 1500 pitch football pitch with high nets behind a low cream wall with rails
+4339 t 0 820 pines pine wood on a grass bank by a dirt road
+4339 t 830 1500 pines dense pine wood across a small valley
+4339 b 0 730 pines dense pine wood by a dirt road
+4339 b 780 1500 pines pines on a grass bank by a dirt road
+4340 t 0 740 pines pines below a dirt road
+4340 t 890 1500 pines tall pines on an earth bank
+4340 b 0 710 pines tall pines on an earth bank
+4340 b 820 1500 pines pines below a dirt road with a wide view of the town
+4341 t 0 690 pines pines below a dirt road
+4341 t 760 1500 pines pine wood on a high earth bank
+4341 b 0 650 pines pine wood on a high earth bank
+4341 b 730 1500 pines pines below a dirt road with a wide view of the town
+4342 t 0 750 pines pines below a dirt road
+4342 t 800 1500 pines dense pine wood on a grass bank
+4342 b 0 660 pines dense pine wood by a dirt road
+4342 b 680 1280 pines pines below a dirt road with a wide view of the town
+4343 t 0 820 pines pines below a dirt road
+4343 t 850 1500 pines dense pine wood by a dirt road
+4343 b 0 720 pines dense pine wood across a small hollow
+4343 b 770 1500 pines pines on a grass bank by a dirt road
+4344 t 60 1400 orchard wide green valley with orchards, pines and a hill below the road
+4344 b 0 1490 pines dense pine wood on a hill with an earth bank
+4345 t 40 1450 orchard fruit trees behind a wire fence below the road
+4345 b 0 1470 pines pine wood on a steep grass hill
+4346 t 330 1500 orchard wide green valley with orchards and pines below the road
+4346 t 0 250 hut low farm huts and concrete wall below the road
+4346 b 0 1440 pines pine wood on a steep grass hill
+4347 t 60 760 orchard green orchard with a gate behind a wire fence
+4347 t 430 1480 pines tall pines at a fork of dirt roads
+4347 b 0 1500 pines pine wood on a grass hill
+4348 t 100 1290 orchard wide green valley full of orchards with small huts below the road
+4348 b 0 1470 pines pine wood on a grass hill with a high earth cut
+4349 t 0 760 pines pines on a high earth bank, bare hills on the other side
+4349 b 300 740 pines group of pines on a knoll by a dirt road
+4349 b 800 1500 pines pines on a high earth bank
+4350 t 0 780 pines pines on a high earth bank, bare hills on the other side
+4350 b 350 750 pines group of pines on a knoll by a dirt road
+4350 b 820 1500 pines pines on a high earth bank
+4351 t 1400 1425 mast lattice mast behind the houses
+4351 b 790 880 watertower square concrete water tower on legs
+4354 t 695 760 watertower square concrete water tower on legs
+4355 t 1150 1290 watertower square concrete water tower on tall legs in a fenced plot with light blue rails
+4394 t 0 350 pitch football pitch with high nets behind a low cream wall with rails
+4394 b 950 1225 office small low yellow building with orange-yellow roof edge at the football pitch
+4394 b 1180 1500 pitch football pitch with high nets behind a low cream wall
+4395 t 0 480 garden fenced garden with small sheds and young trees beside the football pitch
+4395 b 1210 1500 pitch football pitch with high nets behind a low cream wall
+4398 t 110 470 pitch football pitch with high nets behind trees
+4398 t 490 570 mosque white mosque with a thin minaret behind the football pitch
+4401 t 0 640 park green park with brown crossed-bar fence, young trees and a small red-roofed hut
+4401 b 820 1050 mosque cream mosque with arched windows behind a low cream wall
+4401 b 1100 1115 minaret yellow and blue minaret
+4401 b 1190 1500 park green park with brown crossed-bar fence and young trees
+4402 t 0 520 park green park with brown crossed-bar fence and young trees
+4402 b 910 1030 mosque cream mosque with arched windows and a yellow minaret
+4402 b 900 1500 park green park with brown crossed-bar fence and a small red-roofed hut
+4405 b 1000 1500 park green park with brown crossed-bar fence, trees, benches and white lamps
+4407 t 0 370 park green park with brown crossed-bar fence and white lamps
+4407 b 1160 1500 park green park with brown crossed-bar fence and white round lamps
+4408 b 990 1240 park corner of the green park with brown crossed-bar fence
+4409 b 330 1270 park green park with brown crossed-bar fence, white lamps, round bushes and a small cream hut with a red roof
+4412 t 640 840 mosque cream mosque with a yellow-green minaret behind trees
+4413 t 0 300 park corner of the green park with brown crossed-bar fence and white lamps
+4413 b 930 1500 park green park with brown crossed-bar fence, trees and white lamps
+4414 t 650 915 park green park with brown crossed-bar fence and white lamps
+4415 t 185 470 park corner of the green park with brown crossed-bar fence
+4415 t 625 890 mosque mosque with a green-yellow minaret behind thick trees
+4416 b 640 905 pitch football pitch with high nets
+4417 t 800 1500 park long green park with brown crossed-bar fence and round trees
+4417 b 0 635 park long green park with brown crossed-bar fence, round trees and a pergola
+4418 t 800 1500 park long green park with brown crossed-bar fence and trees
+4418 b 0 740 park long green park with brown crossed-bar fence and trees
+4419 t 0 680 park green park with brown crossed-bar fence and young trees
+4419 t 910 1500 mosque white mosque with green edges, arched windows, stepped white wall and a green minaret with gold balcony
+4419 b 960 1500 park green park with brown crossed-bar fence and round trees
+4420 t 580 665 pitch football pitch with high nets
+4420 b 945 1400 mosque white mosque with green edges, arched green windows, white wall and a green minaret with gold balcony
+4423 b 860 1500 pitch football pitch with high nets and round trees behind a low cream wall
+4423 b 800 900 mosque mosque with a green minaret
+4424 t 1130 1150 minaret green minaret with gold balcony
+4424 b 0 690 pitch football pitch with very high nets, lamp posts and trees behind a low cream wall
+4426 t 940 958 mast tall blue lattice mast
+4430 t 0 355 park green park with brown crossed-bar fence, benches and white lamps
+4430 b 910 1500 park green park with brown crossed-bar fence, benches and a small cream hut with a red roof
+4432 b 45 690 garden long planted middle island with cypresses, bushes and street lamps
+4433 t 800 960 park corner of the green park with brown crossed-bar fence
+4433 b 400 870 garden planted middle island with cypresses, bushes and street lamps
+4434 t 0 580 park green park with brown crossed-bar fence, round trees, benches and lamps
+4434 b 1130 1500 park green park with brown crossed-bar fence, benches and trees
+4435 t 595 900 park green park with brown crossed-bar fence and white lamps
+4441 t 495 690 garden planted middle island with bushes and street lamps
+4443 t 1070 1500 orchard thick trees beside a dirt road
+4447 t 830 1270 garden long planted middle island with trees and bushes
+4447 t 1275 1385 school big yellow school with white pillars and round porch at the end of the road
+4448 t 780 1500 garden long planted middle island with thick trees
+4448 b 0 560 garden long planted middle island with thick trees
+4451 t 1345 1500 wall long white retaining wall with white rails along the big road
+4451 b 0 590 wall long white retaining wall with white rails and a flight of steps along the big road
+4455 t 220 340 pitch fenced sports pitch with high posts beside the pink school
+4455 t 335 595 school long two-storey pink-red school with cream panels
+4455 b 330 1500 wall grey rail fence along the raised big road
+4456 t 0 640 wall long white retaining wall with white rails along the big road
+4456 b 1010 1500 wall long white retaining wall with white rails along the big road
+4456 b 1240 1425 school pink-red school behind the white wall
+4457 t 120 200 build three-storey red-brown building with rows of windows alone by the big road
+4460 t 85 195 build three-storey building alone by the big road
+4460 b 0 1380 garden high planted slope with young trees between the two halves of the big road
+4461 t 925 1200 school pink-red school with a fence and pines
+4462 b 960 972 mast tall red and white lattice mast
+4463 b 342 356 mast tall red and white lattice mast
+4484 b 1118 1225 build two long four-storey red brick buildings alone on a field
+4486 b 350 1500 wall white retaining wall with light blue rails between two halves of the big road
+4490 t 298 588 build long four-storey red brick and concrete building with rows of empty windows, unfinished
+4491 t 135 342 build long four-storey red brick and concrete building with rows of empty windows, unfinished
+4492 t 495 1108 build very long three to four-storey unfinished building, red and tan brick with concrete frame, two stair bays and small roof house
+4493 b 65 380 build very long three to four-storey unfinished brick building
+4494 t 322 775 build very long four-storey unfinished building, red and tan brick with concrete frame
+4495 t 257 580 build very long four-storey unfinished building, red and tan brick with concrete frame
+4496 b 708 950 build very long four-storey unfinished building, red brick with concrete frame
+4497 b 652 880 build very long four-storey unfinished building, red brick with concrete frame
+4498 t 222 437 build very long four-storey unfinished building, red brick with concrete frame
+4499 b 693 1260 build very long three to four-storey unfinished building, red and tan brick with concrete frame, two stair bays and small roof house
+4500 b 0 205 build very long four-storey unfinished building, red brick with concrete frame
+4465 b 555 745 build large unfinished four-storey red-brown brick building with rows of windows alone on a field
+4466 t 180 345 build large unfinished four-storey red-brown brick building with rows of windows alone on a field
+4466 t 1220 1310 mosque low red-white building with a loudspeaker mast at the big road
+4466 b 408 420 mast tall red and white lattice mast
+4467 b 495 660 build large unfinished four-storey red-brown brick building alone on a field
+4468 t 632 645 mast tall red and white lattice mast
+4468 b 260 400 build large unfinished four-storey red-brown brick building alone on a field
+4468 b 1150 1300 mosque low red-white building with a loudspeaker mast at the big road
+4469 b 450 595 build large unfinished four-storey red-brown brick building alone on a field
+4471 t 1340 1375 mast tall lattice mast
+4472 t 1120 1138 mast tall red and white lattice mast
+4473 t 610 640 mast tall lattice mast
+4474 t 125 285 build large unfinished four-storey red-brown brick building alone on a field
+4474 t 1415 1500 mosque low red-white building at the crossing of the big roads
+4475 t 120 255 build large unfinished four-storey red-brown brick building alone on a field
+4475 t 1320 1490 mosque low red-white building with a loudspeaker mast and yellow wall at the crossing of the big roads
+4475 b 570 582 mast tall red and white lattice mast
+4476 t 415 910 mosque low white building with red parts, round front, red roof edge, loudspeaker mast, low yellow wall and red gate
+4476 b 220 320 build large unfinished four-storey red-brown brick building alone on a field
+4477 t 330 430 build large unfinished four-storey red-brown brick building alone on a field
+4477 t 1030 1270 office low white pump house with light blue door and pale wall alone on a grass bank
+4477 b 170 1310 wall white retaining wall with grey-white rails between two halves of the road
+4477 b 1040 1300 mosque low grey and red-white building with a loudspeaker mast
+4478 t 490 1045 mosque back of the low red, pink-white and grey building with a sheet roof, low yellow wall and red gate
+4478 t 90 190 build large unfinished four-storey red-brown brick building alone on a field
+4478 b 750 762 mast tall red and white lattice mast
+4479 t 300 385 build large unfinished four-storey red-brown brick building alone on a field
+4479 t 455 665 office low white pump house with pale wall alone on a grass bank
+4479 b 215 1500 wall white retaining wall with grey-white rails between two halves of the road
+4480 t 110 190 build large unfinished four-storey red-brown brick building alone on a field
+4480 t 190 430 mosque low red-grey building with a low yellow wall
+4482 b 770 895 build large unfinished four-storey red-brown brick building of two wings alone on a field
+4482 b 200 315 office low white pump house on a grass bank
+4502 t 1238 1312 mosque large unfinished concrete mosque with a bare dome on the hill
+4503 t 670 1060 office low cream building in a garden behind an orange-pink wall with white rails
+4503 b 200 1190 wall long low pale stone-block wall along the big road
+4504 t 965 1085 sign overhead road sign frame over the big road seen from behind
+4504 b 0 420 wall long cream compound wall with pines, shelter and a cream guard tower with outside stairs
+4504 b 310 372 tower cream guard tower with outside stairs at the compound wall
+4505 t 1310 1400 mosque big cream mosque with golden dome
+4507 t 1355 1375 mosque big cream mosque with golden dome
+4507 b 230 1230 wall long low pale stone-block wall along the big road
+4509 t 1185 1500 build wide building site with many bare concrete columns beside the big road
+4509 b 100 300 build wide building site with many bare concrete columns beside the big road
+4509 b 305 480 hut light blue and grey site cabins
+4510 t 1200 1500 build wide building site with many bare concrete columns beside the big road
+4511 t 20 365 build wide building site with many bare concrete columns beside the big road
+4511 b 1240 1500 build wide building site with many bare concrete columns and a row of white tanks
+4511 b 790 1500 wall long low brown stone-block wall along the big road
+4516 b 800 1430 office low white building with green roof band in a garden of pines behind a white wall with green posts and green rails
+4517 t 460 1130 office long low white building with dark green roof band in a garden behind a white wall with green posts and rails, guard hut and white gate
+4518 b 0 360 wall long cream compound wall with pines and a cream guard tower with outside stairs
+4518 b 440 900 office long low cream building with cream wall and a guard tower at each end
+4519 t 400 760 office cream building in a garden behind an orange-cream wall with cream rails and gate
+4519 b 230 1240 wall long low pale stone-block wall along the big road
+4520 t 1320 1380 sign overhead road sign frame over the big road seen from behind
+4520 b 45 480 wall long cream compound wall with pines and a cream guard tower with outside stairs
+4520 b 385 440 tower cream guard tower with outside stairs at the compound wall
+4525 b 470 515 mosque unfinished concrete mosque with a bare dome
+4526 b 1280 1335 mosque unfinished concrete mosque with a bare dome
+4528 t 595 950 office long low cream building behind a cream compound wall with guard towers
+4528 t 785 900 tower cream guard tower with outside stairs at the compound wall corner
+4529 t 105 380 tower cream guard tower at the corner of the cream compound wall
+4530 t 1312 1440 mosque large unfinished concrete mosque with bare dome, pointed arches and a concrete frame beside it
+4531 b 1253 1412 mosque large unfinished concrete mosque with a bare dome and a row of pointed arches
+4532 b 1242 1370 mosque large unfinished concrete mosque with a bare dome and pointed arches
+4533 b 883 1115 mosque large unfinished concrete mosque with a bare dome, five pointed arches and a concrete frame beside it
+4535 b 965 1055 mosque large unfinished concrete mosque with a bare dome and pointed arches
+4536 t 635 795 school long two to three-storey white and light grey building behind a white wall
+4537 b 1060 1132 mosque large unfinished concrete mosque with a bare dome
+4538 t 330 362 mosque large unfinished concrete mosque with a bare dome
+4539 t 315 390 mosque large unfinished concrete mosque with a bare dome and a row of pointed arches
+4540 t 0 760 homes three-storey red block of flats with balconies and window bars behind a wire fence
+4540 b 195 1020 homes three-storey orange-tan block of flats with glazed balconies behind a wire fence
+4540 b 1055 1160 homes three-storey tan block of flats
+4540 b 1440 1500 homes three-storey red block of flats
+4541 t 0 160 homes three-storey red block of flats
+4541 b 660 1080 homes three-storey orange-tan block of flats with glazed balconies behind a wire fence
+4541 b 1255 1500 homes three-storey red block of flats
+4546 t 720 1500 mosque big cream mosque with golden dome, two-storey arched windows, low stepped wall with fan rails and a small minaret on a blue and gold cone
+4546 b 0 380 mosque side building and stepped cream wall with fan rails of the big mosque with golden dome
+4546 b 1120 1300 homes three-storey red block of flats
+4546 b 1300 1360 homes three-storey cream block of flats
+4547 t 150 1180 mosque big cream mosque: arched porch with checker band, low cream wing with outside stairs, small minaret on blue and gold cone, stepped wall with brown fan rails and brick gate with green board
+4548 t 0 640 homes three-storey pink-red block of flats behind trees
+4549 t 1295 1500 mosque big cream mosque with golden dome and long stepped cream wall
+4549 b 0 735 wall stepped cream wall of the garden of the big mosque
+4550 t 420 1330 mosque big cream mosque with golden dome, side building and long stepped cream garden wall
+4550 t 590 670 homes three-storey red block of flats
+4561 b 120 260 school long low red building behind the houses
+4564 b 135 1275 school red-pink low building in a garden of pines behind a pink-red wall with posts and cream curved rails
+4565 t 940 1500 school long low red building with pines behind a pink-red wall with posts and curved rails
+4566 t 470 1260 school long low red building of several parts with pines behind a pink-red wall with posts and curved rails
+4568 t 185 1375 school pink-red wall with posts and cream curved rails around the pines and low red building
+4569 t 0 275 school long low red building behind a pink-red wall with posts and curved rails
+4570 t 0 320 school pink-red wall with posts and cream curved rails
+4571 b 215 690 school low red building of several parts with pines, pink-red wall with posts and curved rails and a grey gate
+4572 t 110 240 school low red building behind a pink-red wall
+4573 b 255 540 school pink and tan two-storey school, round tan end block, behind trees
+4573 b 535 850 pitch sports pitch in a tall rusty net cage beside the school
+4574 b 240 950 school قوتابخانەی سەردەشتی بنەڕەتی two-storey pink and tan school with round tan end, brown entrance block, pale blue painted wall with sea pictures, curved rails, white gate and flags
+4574 b 1000 1245 pitch sports pitch in a tall net cage beside the school
+4575 b 167 180 mast lattice mast
+4576 b 340 1355 school wide two-storey pink and tan school with brown entrance block, steps, round tan end on posts, pines, pink-red wall with curved rails and turquoise-yellow gate, board LEADERS
+4578 b 260 1490 school pink-red wall with posts and curved cream rails around pines and the two-storey school, board of the educational kindergarten and school
+4580 b 20 215 school two-storey pink-red and tan school at the end of the street
+4581 t 440 790 wall long pale wall across the field
+4583 b 200 320 school two-storey pink and tan school at the end of the street
+4584 b 405 930 depot light-blue container, yellow generator and round water tanks behind a wire fence
+4584 b 943 1410 pitch red and green sports pitch in a tall net cage
+4584 b 1130 1500 school two-storey pink school with cream panels and wall
+4585 t 470 1025 pitch sports pitch in a tall net cage
+4585 t 560 1000 school two-storey pink school with cream panels
+4585 t 1065 1370 depot white container with blue frame, generator and tanks
+4586 b 165 1500 wall white retaining wall with light blue rails between two halves of the big road
+4586 b 778 970 school two-storey pink school behind the road
+4586 b 862 938 kiosk small white kiosk with a blue board
+4587 t 960 1360 build plot of bare foundation columns in a field
+4587 b 290 1500 school pink-red wall with posts and curved cream rails around the trees of the school
+4588 b 950 1080 school two-storey pink school
+4588 b 250 1500 wall white retaining wall with light blue rails between two halves of the big road
+4591 b 1280 1310 school low red school building with a small tower among pines
+4592 b 1060 1390 school low red school building with a small tower, pines and pink-red wall with curved rails
+4595 b 160 1490 school low dark red and orange school with a small square roof tower in a thick garden behind a pink-red wall with posts and curved cream rails
+4596 b 915 1500 school low red school building with small tower, pines and pink-red wall with curved rails
+4608 t 0 175 school pale yellow building close to the street
+4608 b 865 1500 school long pale yellow building with a row of brown windows close to the street and a two-storey part with outside stairs
+4609 t 30 130 mosque low pale green mosque with a small minaret
+4611 t 1215 1460 build big modern building with slanting grey panel wing and tall orange-brown round tower
+4611 t 1000 1105 kiosk white cabins with boards
+4611 b 528 615 hospital five-storey white building with dark glass front corner, AMEZ hospital
+4611 b 640 670 mast tall flagpole in the roundabout
+4611 b 200 390 gas red and orange petrol station beside low shops
+4612 t 850 995 build big modern building with orange round tower across the big road
+4613 t 10 190 build big modern building with slanting grey wing and orange round tower
+4613 b 970 1110 sign bare steel billboard frame on a tall pole in the green strip
+4614 t 475 515 sign bare steel billboard frame on a tall pole
+4614 t 1060 1330 depot low grey sheet hall and small buildings with cypresses behind a gravel yard
+4614 b 30 320 build big modern building: slanting grey panel wing with arched entrance and round tower with orange slanting panel and dark blue base, palms in front
+4614 b 620 672 hospital five-storey white hospital building with dark glass front corner
+4614 b 175 440 kiosk beige hut and white cabins with boards beside a glass bus shelter
+4616 t 260 305 build big modern building with orange round tower
+4616 t 400 500 sign bare steel billboard frame on a tall pole in the green strip
+4618 t 285 480 build big modern building with slanting panel wing and dark round tower with orange-red panel
+4618 t 1230 1365 sign bare steel billboard frame on a tall pole
+4618 b 720 955 sign overhead road sign frame over both halves of the big road seen from behind
+4618 b 1270 1460 depot low grey sheet hall and small buildings behind a gravel yard
+4619 t 1265 1500 hospital five-storey white hospital building seen from behind with a blue-green board
+4619 t 985 1040 build big modern building with orange round tower
+4619 b 850 1010 sign overhead road sign frame over the big road
+4619 b 400 800 depot yard with many round water tanks behind a wire fence
+4620 t 1050 1390 hospital five-storey white hospital building seen from behind with a blue-green board, car park and lawn
+4620 t 730 825 gas red and orange petrol station
+4620 t 565 600 build big modern building with orange round tower
+4620 t 580 595 mast tall flagpole in the roundabout
+4620 b 510 590 sign overhead road sign frame over the big road
+4621 t 1080 1500 hospital five-storey white hospital building with dark glass front corner, car park with round trees and lawn
+4621 t 65 100 statue white statue of a standing person on a white base in the roundabout beside a tall flagpole
+4621 t 430 660 gas red petrol station with a flat red-orange canopy
+4621 t 310 350 build big modern building with orange round tower
+4621 b 890 1500 roundabout green roundabout with round bushes and lawn
+4622 t 1460 1490 statue white statue of a standing person in the green roundabout
+4622 t 1295 1440 gas red petrol station with a flat canopy
+4622 t 1030 1095 build big modern building with orange round tower
+4622 b 238 450 hospital five-storey white hospital building with dark glass front corner
+4622 b 0 700 roundabout green roundabout with round bushes and lawn
+4623 t 1260 1335 build big modern building with orange round tower
+4623 b 235 435 gas red petrol station with a flat red-orange canopy, low white wall
+4623 b 90 195 gas small white LPG station beside the petrol station
+4623 b 805 965 hospital five-storey white hospital building with dark glass front corner, AMEZ
+4623 b 1105 1150 statue white statue of a standing person on a white base in the roundabout beside a tall flagpole
+4632 b 165 225 hospital five-storey white hospital building behind trees with a tall flagpole
+4634 t 20 100 gas red petrol station across the roundabout
+4634 t 375 440 hospital five-storey white hospital building beyond the roundabout
+4634 t 1180 1500 park small fenced park with white arch gate and green and yellow bud-shaped lamps, trees, pool with blue sheet
+4634 b 0 420 park small park with white posts, cypresses, round bushes and white arches
+4635 t 0 700 park long planted park strip with cypresses and bushes between service road and big road
+4635 b 1050 1500 park planted park strip with cypresses
+4638 t 1255 1400 build big modern building with slanting panel wing, orange round tower with dark blue base and palms
+4638 b 695 815 hospital five-storey white hospital building with dark glass front corner, AMEZ
+4638 b 410 545 gas red petrol station with flat canopies
+4638 b 840 870 statue white statue in the green roundabout beside a tall flagpole
+4638 b 0 420 yard gravel yard with a digger and a roller
+4639 b 975 1005 mast red and white lattice mast with antennas
+4640 t 1090 1145 mast red and white lattice mast behind the open concrete hall
+4644 t 1030 1050 mast red and white lattice mast with antennas
+4645 t 565 595 mast red and white lattice mast with antennas
+4648 t 630 648 mast red and white lattice mast with antennas
+4650 t 860 872 mast red and white lattice mast with antennas
+4651 t 1080 1135 mast red and white lattice mast behind the house
+4652 t 0 665 yard gravel yard of lorries, tankers and diggers behind a low pink post wall with orange rails
+4652 t 375 425 office low pink office building behind the lorry yard
+4652 b 180 205 mast red and white lattice mast with antennas
+4652 b 940 1310 gate orange-pink gate and low rails of the lorry yard at the edge of the fields
+4654 t 865 880 mosque mosque with cream dome and two minarets far down the street
+4654 b 345 410 mast red and white lattice mast just behind the brown block house
+4655 t 575 625 mast red and white lattice mast just behind the house
+4656 t 915 930 mosque mosque with cream dome and two minarets down the street
+4656 b 618 640 mast red and white lattice mast
+4656 b 985 1085 frame open concrete frame in the field
+4657 t 833 847 mast red and white lattice mast with antennas
+4658 t 1018 1033 mast red and white lattice mast with antennas
+4658 b 805 845 mosque white mosque with cream dome and two minarets at the end of the street
+4659 t 700 830 park low pale wall with white curved rails and trees at the end of the street
+4659 b 663 677 mast red and white lattice mast with antennas
+4660 t 933 947 mast red and white lattice mast with antennas
+4660 b 800 860 mosque white mosque with cream dome and two pointed minarets
+4661 t 0 700 yard gravel yard with diggers, blue and green containers behind a low pink post wall with orange rails and thick trees
+4661 b 345 360 mast red and white lattice mast with antennas
+4661 b 815 895 frame open concrete frame in the field
+4661 b 880 1500 yard yard of lorries, graders and tankers behind a low pink post wall with orange rails
+4662 t 0 290 office low pink office with pillars at the back of a concrete yard and a cream-pink guard house, orange gate, pink post wall with orange rails
+4662 t 635 730 wall high grey wall with a watch box and a flag
+4662 t 800 1090 park round low wall with white curved rails and white mosque with cream dome behind it
+4662 b 505 517 mast red and white lattice mast with antennas
+4662 b 890 1500 yard pink post wall with orange rails, thick trees and containers
+4664 t 218 455 frame three-storey bare concrete frame building on a meadow
+4665 t 640 930 park large tree park with lawns
+4666 t 0 575 frame large three-storey bare concrete frame building in two wings with open columns between, low cream wall and small guard hut
+4666 t 880 1500 park large tree park with lawns
+4666 b 0 400 park large tree park
+4666 b 1320 1500 frame large three-storey bare concrete frame building
+4667 b 860 1050 mosque pale yellow-green mosque with gold-blue minarets among trees
+4668 t 295 1090 frame large bare concrete frame building in two three-storey wings with open columns between, low cream wall and small hut in front
+4668 b 815 905 mosque pale green mosque with two gold minarets
+4668 b 800 1500 park large tree park with lawns
+4669 t 495 940 frame large bare concrete frame building in two wings
+4669 t 0 680 park large tree park with lawns
+4669 b 83 95 mast red and white lattice mast with antennas
+4669 b 820 960 mosque pale yellow-green two-storey mosque with arched windows and two gold minarets
+4669 b 900 1500 park large tree park with lawns
+4670 t 575 840 frame large bare concrete frame building in two wings
+4670 t 0 720 park large tree park with lawns
+4670 t 1420 1433 mast red and white lattice mast with antennas
+4670 b 900 1215 mosque pale yellow-green two-storey mosque with arched windows, gold minaret and pale green wall among trees
+4671 t 130 755 yard large meadow plot behind a low pink post wall with orange rails and round trees
+4671 t 1172 1190 mast red and white lattice mast with antennas
+4671 b 970 1450 frame large bare concrete frame building behind a grey-cream wall with a round block guard tower on the corner
+4671 b 450 780 park tree park
+4672 t 0 500 mosque pale yellow-green mosque with pale green wall and steel pergola
+4672 t 610 860 frame bare concrete frame building at the end of the street
+4672 b 910 1500 mosque pale green wall and yellow-green mosque among trees
+4673 t 868 888 mast red and white lattice mast with antennas
+4674 t 655 705 minaret two minarets of the pale green mosque behind the houses
+4674 b 495 515 mast red and white lattice mast with antennas
+4675 t 110 710 wall low pink post wall with orange rails and round trees around the meadow yard
+4675 t 1470 1492 mast red and white lattice mast with antennas
+4675 b 890 1075 frame bare concrete frame building behind trees
+4675 b 820 1500 wall low pink post wall with orange rails and round trees
+4676 b 52 65 mast red and white lattice mast with antennas
+4679 b 1340 1490 frame large three-storey bare concrete frame building on the meadow
+4681 t 538 690 frame bare concrete frame building on the meadow
+4683 t 455 680 frame three-storey bare concrete frame building on the meadow
+4685 t 1300 1425 school long low building alone on the meadow
+4685 b 350 840 pump small cream pump house in a garden with trees behind a cream post wall with blue-grey curved rails, alone on the meadow
+4686 t 1100 1500 pump garden with trees behind a cream post wall with blue-grey curved rails, alone on the meadow beside a transformer
+4687 t 1000 1300 pump small pump house in a garden with pale post wall and trees on the meadow
+4687 b 490 575 frame bare concrete frame building in the distance
+4689 b 310 390 frame bare concrete frame building in the distance
+4696 b 80 650 mosque white two-storey mosque with green edges, arched windows, blue and gold minaret, white wall with green caps
+4696 b 800 1500 park green park with brown crossed-bar fence, trees and a small cream hut with red roof
+4697 t 0 525 mosque long low white building with green window frames beside the white mosque
+4697 t 530 720 park green park with brown crossed-bar fence
+4697 b 1150 1500 mosque long low white building with green window frames beside the white mosque
+4697 b 930 1160 pitch football pitch with high nets
+4698 t 85 490 mosque white two-storey mosque مزگەوتی ئیمام ئەحمەد with green edges, arched windows and blue and gold minaret behind a garden and white wall with green caps
+4698 t 455 650 mosque long low white building with green window frames beside the white mosque
+4698 b 1000 1500 pitch football pitch with very high nets behind a garden with wire fence and low cream wall
+4699 t 0 360 pitch football pitch with very high nets and light poles behind low wall and trees
+4699 t 405 580 mosque white two-storey mosque with arched windows and blue and gold minaret
+4699 t 580 670 mosque long low white building beside the mosque
+4699 b 1185 1500 pitch football pitch with very high nets behind low wall and trees
+4700 b 620 880 pitch football pitch with very high nets
+4701 t 0 600 orchard young orchard behind a wire fence
+4701 t 800 1500 pines pine forest on the hill behind a wide meadow
+4701 b 0 770 pines long pine forest under grass hills behind a wide meadow
+4701 b 820 1500 orchard young orchard with small block huts
+4702 t 1310 1470 mosque large unfinished concrete mosque with bare dome and pointed arches on the hill
+4703 t 780 1500 pines pine forest behind a meadow with picnic cars
+4703 b 0 410 pines pine forest behind a meadow and dirt road
+4703 b 820 930 hut small hut with a shelter beside the road
+4703 b 930 1500 orchard olive orchard
+4704 t 0 660 orchard orchard with tall bushes beside the road
+4704 t 800 1500 pines pine forest behind a meadow with picnic cars
+4704 b 0 520 pines pine forest behind a meadow with a white cabin and picnic cars
+4705 t 105 210 hut small block hut in a ploughed plot
+4705 t 850 1500 pines pine forest behind a wide meadow
+4705 b 0 700 pines pine forest behind a wide meadow with picnic cars
+4705 b 930 1500 orchard orchard and ploughed plot behind a wire fence
+4706 t 0 600 orchard young orchard behind a wire fence
+4706 t 870 1500 pines pine forest behind a wide meadow
+4706 b 0 720 pines pine forest behind a wide meadow with picnic cars
+4707 t 810 1500 pines pine forest behind a meadow with fork of dirt roads
+4707 t 0 310 orchard olive orchard
+4707 b 0 400 pines pine forest behind a meadow
+4707 b 835 890 hut white cabin beside the road
+4707 b 1130 1450 hut small farm hut with blue sheets and a water tank
+4708 t 0 300 orchard small orchard behind a steel gate
+4708 t 740 1500 pines pine forest behind a wide meadow
+4708 b 1200 1420 hut low grey block farm hut among trees
+4708 b 770 930 orchard row of round trees beside the road
+4709 t 900 1500 pines pine forest behind a wide meadow
+4709 b 840 1070 hut small farm plot with a shed behind a fence
+4710 t 310 450 hut small white farm hut
+4710 t 940 1500 pines pine forest above a red earth bank
+4710 b 0 350 pines pine forest behind a meadow
+4710 b 825 985 hut small farm hut in an orchard
+4711 t 335 565 hut small farm hut with blue sheets and a shelter beside the road
+4711 t 820 1500 pines pine forest behind a meadow
+4711 b 0 355 pines pine forest behind a meadow
+4711 b 980 1100 hut white cabin in a meadow
+4711 b 1265 1490 hut white cabin beside the road
+4712 t 0 1000 garden big garden of cypresses, pines and round trees behind a wire fence
+4712 b 605 960 frame three-storey bare concrete frame building beside the unfinished mosque on the meadow
+4712 b 1250 1500 garden big garden of cypresses and pines
+4713 t 0 1160 garden big garden of tall trees and cypresses behind a wire fence with a mesh gate
+4713 b 380 865 frame three-storey bare concrete frame building with round top edge
+4713 b 800 925 mosque unfinished concrete mosque with bare dome and pointed arches behind the frame
+4714 t 750 1180 garden big garden of tall trees and cypresses
+4714 b 65 545 frame three-storey bare concrete frame building with round top edge
+4714 b 540 805 mosque large unfinished concrete mosque with bare dome, pointed arches and high round-arched gate
+4715 t 0 580 mosque large unfinished concrete mosque with bare dome and two rows of pointed arches between thick posts, low block wall
+4715 b 1430 1500 mosque corner of the unfinished concrete mosque
+4716 t 750 1200 garden big garden of tall trees behind a block wall
+4716 t 1440 1500 frame three-storey bare concrete frame building
+4716 b 0 240 frame three-storey bare concrete frame building
+4716 b 262 612 mosque large unfinished concrete mosque with bare dome, pointed arches and high round-arched gate
+4717 t 560 1045 mosque large unfinished concrete mosque with bare dome, pointed arches and high round-arched gate
+4718 t 1400 1500 frame three-storey bare concrete frame building
+4718 b 0 280 mosque large unfinished concrete mosque with bare dome, pointed arches and high round-arched gate
+4720 t 1345 1500 mosque unfinished concrete mosque with bare dome and three-storey concrete frame beside it on the hill
+4720 b 0 92 mosque unfinished concrete mosque with bare dome and pointed arches
+4721 t 0 790 garden big garden of cypresses, pines and round trees
+4721 b 855 1060 frame three-storey bare concrete frame building beside the unfinished mosque on the meadow
+4721 b 1235 1500 garden big garden of cypresses and pines
+4722 t 470 560 hut small block farm hut with blue sheets beside the road
+4722 t 895 1080 hut long low farm shed on the hill
+4722 t 0 380 orchard orchard below the road
+4722 b 230 650 orchard orchard with a block hut
+4722 b 710 1500 orchard long orchard below the road
+4723 t 1180 1390 hut two low farm sheds on the hill
+4723 t 0 400 orchard thick orchard with a block hut
+4723 b 1050 1500 hut small block hut with blue sheets among fruit trees
+4723 b 120 380 pines pine wood on the slope
+4724 t 0 680 orchard orchard with tall trees behind a fence
+4724 b 50 185 hut two low farm sheds on the hill
+4724 b 890 1500 orchard row of tall trees and orchard beside the road
+4725 t 360 680 orchard row of round trees and small hut beside the road
+4725 t 730 1300 pines pine forest behind a meadow
+4725 b 730 1500 orchard row of round trees beside the road
+4726 t 800 1500 wall long white stone-block wall with posts and pale green ring rails, thick vineyard garden behind
+4726 t 0 720 orchard thick orchard behind a wire fence
+4726 b 0 640 wall long white stone-block wall with posts and pale green ring rails, thick vineyard garden behind
+4726 b 800 1500 orchard thick orchard behind a wire fence
+4727 t 1020 1500 wall long white stone-block wall with posts and pale green ring rails, thick vineyard garden behind
+4727 t 0 700 orchard thick orchard behind a wire fence
+4727 b 0 620 wall long white stone-block wall with posts and pale green ring rails, thick vineyard garden behind
+4727 b 740 1500 orchard thick orchard behind a wire fence
+4728 t 890 1400 orchard fenced orchard with a farm shed on the slope above a red earth bank
+4728 t 0 630 orchard thick orchard behind a wire fence
+4728 b 460 640 wall long white stone-block wall with pale green ring rails, garden behind
+4728 b 720 1500 orchard thick orchard with big trees
+4729 t 860 1020 hut low farm sheds on the hill
+4729 b 0 370 orchard orchard and pines above a red earth bank
+4729 b 620 672 wall end of the long white stone-block wall with rails
+4729 b 730 1500 orchard row of big trees and orchard below the road
+4730 t 0 460 orchard planted trees on the slope
+4730 b 1060 1500 orchard planted trees and orchard
+4731 t 740 1340 orchard large orchard with cypress row
+4739 b 640 1280 orchard large orchard with rows of trees and cypresses
+4743 b 950 1500 orchard large orchard with cypress row above a ploughed field
+4745 b 980 1500 orchard large orchard with cypress row on the slope
+4746 b 1010 1500 orchard large orchard on the slope
+4747 t 745 1500 wall long white stone-block wall with posts, pale green ring rails and a red door, thick garden with climbers behind
+4747 t 0 680 orchard orchard behind a wire fence with bent concrete posts
+4747 b 0 760 wall long white stone-block wall with posts, thick climbers over it
+4747 b 780 1500 orchard orchard behind a wire fence with bent concrete posts
+4748 t 800 1500 wall long white stone-block wall with posts and pale green ring rails, thick garden behind
+4748 t 0 700 orchard thick orchard behind a wire fence with bent concrete posts
+4748 b 0 720 wall long white stone-block wall with posts and pale green ring rails, thick garden behind
+4748 b 740 1500 orchard thick orchard behind a wire fence with bent concrete posts
+4749 t 800 1500 wall long white stone-block wall with posts and pale green ring rails, thick garden behind
+4749 t 0 680 orchard thick orchard behind a wire fence with bent concrete posts
+4749 b 0 640 wall long white stone-block wall with posts and pale green ring rails, thick garden behind
+4749 b 700 1500 orchard thick orchard behind a wire fence with bent concrete posts
+4750 t 60 435 pines pine wood on the slope of a green hill
+4750 t 805 1260 pines pine wood on the hill above a green meadow
+4750 b 900 1500 pines pine wood on the slope

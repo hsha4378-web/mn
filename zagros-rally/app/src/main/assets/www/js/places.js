@@ -135,7 +135,18 @@ export function makePlaces(HB,K){
       for(const y of[1.1,1.75,2.4]){const r=Math.sqrt(1.4*1.4-(y-1.75)**2);turn(B,x,yt+y,z,[[r,0],[r+.03,.04],[r,.08]],GOLD,20)}o.FS.push(x,z,3,3,1,0,g+h+1,g+H)}
     if(q.bridge){const[x,z,u,v,...L_]=q.bridge,m=[(x+u)/2,(z+v)/2],l=Math.hypot(u-x,v-z),g=ground(...m);for(const h of L_)for(const M of[B,BF]){here(...m);bx(M,m[0],g+h,m[1],l,.25,1,(u-x)/l,-(v-z)/l,T.wall,T.trim,13);bx(M,m[0],g+h+1.7,m[1],l,.2,1,(u-x)/l,-(v-z)/l,T.wall,T.trim,13);for(const e of[.25,.5,.75])bar2(M,[lerp(x,u,e),g+h,lerp(z,v,e)],[lerp(x,u,e),g+h+1.8,lerp(z,v,e)],.07,T.trim)}}
     /* water towers: a round tank on eight legs, a square one on four, a round shaft of concrete */
-    for(const[x,z,H,k]of q.wtank||[]){here(x,z);const g=ground(x,z),L_=k===1?4:8,R=k===1?2.6:3.6,t=k===1?MT(L.metal,[.46,.07,.05],0,.45,sd):CEM,lg=k?CEM:MT(L.paint,[.46,.58,.68],0,.4,sd);
+    /* a square tank of concrete on nine legs */
+    for(const[x,z,H,k,al,W]of q.wtank||[])if(k===3){here(x,z);const g=ground(x,z),c=Math.cos(al),s=Math.sin(al),Y=g+H-3.4,e=W/2-.5,P=(a,b)=>[x+c*a+s*b,z-s*a+c*b];
+      for(const m of[B,BF]){bx(m,x,Y,z,W,3.4,W,c,s,CEM,CEM);bx(m,x,Y+3.4,z,W+.5,.22,W+.5,c,s,CEM,CEM);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const p=P(i*e,j*e);bx(m,p[0],g-.5,p[1],.6,Y-g+.5,.6,c,s,CEM,CEM);if(m===B)solid(p[0],g-.5,p[1],.6,H,.6,c,s)}
+        for(const y of[lerp(g,Y,.34),lerp(g,Y,.68)])for(let i=-1;i<2;i++){const a=P(i*e,0),b=P(0,i*e);bx(m,a[0],y,a[1],.34,.45,e*2,c,s,CEM,CEM);bx(m,b[0],y,b[1],e*2,.45,.34,c,s,CEM,CEM)}}}
+    /* a lattice mast of the telephone: red and white, or grey */
+    for(const[x,z,H,k]of q.lmast||[]){here(x,z);const g=ground(x,z),rd=MT(L.paint,[.50,.05,.04],0,.2,sd),wt=MT(L.paint,[.74,.74,.72],0,.2,sd),R=y=>lerp(1.5,.45,y/H),P=(i,y)=>{const a=i*TAU/4+.785;return[x+Math.sin(a)*R(y),g+y,z+Math.cos(a)*R(y)]},n=Math.round(H/3);
+      for(const m of[B,BF])for(let j=0;j<n;j++){const a=j*H/n,b=(j+1)*H/n,t=k?j*7/n%2<1?rd:wt:STEEL;for(let i=0;i<4;i++){bar2(m,P(i,a-(j?0:.4)),P(i,b),.07,t);bar2(m,P(i,a),P(i+1,b),.03,t);if(m===B)bar2(m,P(i,b),P(i+1,b),.03,t)}}
+      for(let i=0;i<3;i++){const a=i*TAU/3,c=Math.cos(a),s=Math.sin(a);for(const m of[B,BF])for(const y of[H-2.6,H-6])bx(m,x+s*1.1,g+y,z+c*1.1,.4,2,.18,c,s,wt,wt)}
+      solid(x,g-.5,z,2.4,H,2.4,1,0)}
+    /* the white statue of a standing man in a long coat */
+    for(const[x,z]of q.statue||[]){here(x,z);const y=ground(x,z)+1.9;for(const m of[B,BF]){const n=m===B?16:7;bx(m,x,y-2.4,z,2.6,.9,2.6,1,0,WHITE,WHITE);bx(m,x,y-1.5,z,1.7,1.5,1.7,1,0,WHITE,WHITE);turn(m,x,y,z,[[.52,0],[.46,.5],[.38,1.3],[.44,1.9],[.46,2.25],[.3,2.5],[.13,2.6],[.13,2.7],[.2,2.82],[.21,3],[.27,3.02],[.29,3.12],[.22,3.24],[.01,3.3]],WHITE,n);for(const S of[-1,1])bar2(m,[x+S*.42,y+2.3,z],[x+S*.22,y+1.45,z+.42],.1,WHITE)}solid(x,y-2,z,2.6,5,2.6,1,0)}
+    for(const[x,z,H,k]of q.wtank||[]){if(k===3)continue;here(x,z);const g=ground(x,z),L_=k===1?4:8,R=k===1?2.6:3.6,t=k===1?MT(L.metal,[.46,.07,.05],0,.45,sd):CEM,lg=k?CEM:MT(L.paint,[.46,.58,.68],0,.4,sd);
       if(k===2){for(const m of[B,BF])turn(m,x,g-.5,z,[[2.6,0],[2.6,H*.62],[3.4,H*.72],[3.4,H],[.02,H+.7]],CEM,m===B?20:8);solid(x,g-.5,z,5,H,5,1,0);continue}
       const Y=g+H-(k?2.6:3.2);for(const m of[B,BF]){for(let i=0;i<L_;i++){const a=(i+.5)/L_*TAU+.5,b=(i+1.5)/L_*TAU+.5,A=[x+Math.sin(a)*R,z+Math.cos(a)*R],C=[x+Math.sin(b)*R,z+Math.cos(b)*R];bar2(m,[A[0],g-.4,A[1]],[A[0],Y,A[1]],.26,lg);for(let j=1;j<4;j++)bar2(m,[A[0],lerp(g,Y,j/3.6),A[1]],[C[0],lerp(g,Y,j/3.6),C[1]],.15,CEM);if(m===B)solid(A[0],g-.4,A[1],.5,H,.5,1,0)}
         if(k)bx(m,x,Y,z,4.6,2.6,4.6,Math.cos(.5),-Math.sin(.5)*-1,t,t);else turn(m,x,Y-.3,z,[[.1,-.05],[R+.9,0],[R+.9,.3],[R+.2,.35],[R+.2,3],[R*.6,3.5],[.02,3.7]],t,m===B?24:10)}

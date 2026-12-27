@@ -204,3 +204,7 @@
 3286 b 130 cow grazing cows
 3287 b 710 cow grazing cows
 3371 t 430 truck white dump truck with green box
+3854 t 1010 umbrella red umbrella stall beside water tanks
+4245 t 220 cart small stand by the shops
+4613 t 85 umbrella green umbrella with a white pickup selling fruit at the big road
+4618 b 1130 umbrella red umbrella stand at the edge of the big road
