@@ -715,3 +715,646 @@
 1467 b 570 1230 mosque new round-fronted mosque being built: white stone tiles with orange-brown brick pilasters, tall pointed windows, tall porch, thick square tapering minaret (scaffolding), grey pillars wall with black rails
 1477 b 60 720 yard long plain wall with pines, long low white-roofed building behind
 1481 b 0 730 mosque مزگەوتی هاوکاری: low cream hall with yellow-green edge, two slender white minarets with yellow-green gallery side by side at the porch, green-white sign, yellow-green wall, white gates
+1503 b 360 990 office health directorate office: low pink-edged hall, cream pillars wall with pink rails, wide pink gate
+1503 b 1030 1500 park trees behind a low rail, a red swing
+1505 b 140 1280 yard cream panel wall, red shipping containers, tall pines, low cream halls
+1506 t 100 740 park low decorated grey rail, lawn, benches
+1510 b 80 1300 park long park behind a low decorated rail, dense trees, small white gate
+1511 b 290 1300 park the same park, red swing, lawn
+1542 t 130 1230 park green island with hedges, roses, tall pines, brick planters along the paving
+1542 b 670 910 yard empty ground, zinc sheet fence
+1543 t 110 1090 park the same green island: big pines, lawn, benches, red posts with chains
+1544 t 460 1230 park the same island, hedges, brick planters
+1545 t 90 1110 park triangular green with pines and roses
+1547 b 580 1190 park the same green
+1547 b 440 470 tower thin lattice tower with a cup on top, painted green and yellow at the foot
+1549 t 100 520 park tip of the island, sign, red umbrella
+1550 b 160 1220 office white wall, trees, flags of Kurdistan and Iraq beside a dark sign, low white hall behind
+1552 b 1185 1215 minaret steel frame minaret with a small cup and crescent (1554t)
+1554 t 0 770 mosque مزگەوتی ابوبکری صدیق: long pink wall, white wall with writing, blue sign on the roof
+1554 t 355 390 minaret steel frame minaret with a cup and crescent
+1554 b 1090 1500 mosque white wall, wide brown gate with the sign مزگەوتی ابوبکری صدیق
+1554 b 910 1260 school long two-storey white hall with a tin roof behind an orange-pink panel wall
+1561 t 505 850 school cream panel wall with tall pines behind
+1562 t 0 780 school orange-cream panel wall, pines, two-storey blue-white hall
+1562 b 930 1500 school long low orange hall with water tanks, white-green gate, blue-white two-storey hall
+1563 t 0 830 school long two-storey blue hall behind a panel wall, big pines
+1563 b 1000 1500 school the same blue hall and pines
+1564 b 0 540 school painted wall with children's figures, blue halls, big pines, water tank on a frame (1564t 1130-1500 too)
+1571 t 320 840 mosque long low grey hall, brick wall, green gate (behind the pink wall of 1554t), minaret cup at 470
+1586 t 1000 1500 mosque مزگەوتی کاک ئەحمەدی موفتی زادە: white tiled wall with dark red bands and arches, yellow brick gate, white gates
+1586 b 0 60 minaret two slender cream minarets with a bridge between them, green-white cups
+1586 b 0 180 mosque the same white wall with dark red arches
+1590 b 380 480 mosque the same mosque, two minarets joined by a bridge
+1591 t 1060 1500 mosque white-dark red wall, half-round sign over the white gate
+1591 b 0 610 mosque low white hall with dark red arches and bands
+1593 b 690 730 minaret two slender cream minarets joined by two bridges
+1595 t 0 360 garden trees behind a green net fence
+1605 b 910 930 minaret slender green-gold minaret
+1606 b 1040 1060 minaret green with a golden cup
+1608 b 1100 1450 mosque pale green wall with dark green edge, gate with a dark green sign (… وەلید)
+1608 t 0 670 mosque same mosque, pale green hall with dark green window frames
+1609 t 695 730 minaret slender green minaret with golden bands, square gallery, golden cup and crescent
+1609 t 700 760 mosque pale green wall
+1611 t 905 1500 mosque long low pale green hall, dark green frames round the windows
+1611 b 0 750 mosque the same hall and wall
+1612 t 990 1500 mosque pale green wall with dark green frames
+1612 b 0 830 mosque the same hall, narrow gate, minaret at 685
+1612 t 720 880 office PORT CENTER: two-storey white-black glass building
+1620 t 765 785 minaret slender green-gold minaret
+1615 b 10 760 school low orange hall behind an orange wall with trees
+1616 t 880 1500 school orange low hall, water tanks on a stand, orange wall
+1616 b 0 800 school the same orange hall and wall
+1618 t 910 1500 school cream panel wall, long pink-white halls, pines
+1618 b 0 840 school the same wall, pines
+1619 t 0 720 school orange wall round a wide ground with grass, pines, white halls
+1619 b 890 1500 school the same wall, pines and trees
+1621 t 1040 1500 school orange wall round a field with trees
+1621 b 0 800 school orange wall, field, tall pines, two-storey pink hall
+1622 t 1170 1500 school pink wall with a white railing on top, pines
+1622 b 0 820 school the pink wall with a railing, two-storey pink hall, tall cypresses
+1622 t 920 1160 school orange wall of the field
+1629 t 705 720 minaret tall slender minaret with bands
+1628 t 755 765 minaret the same tall minaret
+1630 t 475 710 mosque sand-coloured hall with a dark red arched window, sheet roof over the gate, white-green ringed minaret at 557 (lattice), a small second one at 457
+1625 b 770 950 mosque long two-storey cream hall with a small spire at its corner
+1634 b 0 390 school orange panel wall with trees along it
+1634 b 560 1060 office long wall hidden by big trees
+1635 t 0 770 office cream panel wall with a double-pointed gate, white railing gates, row of trees
+1635 b 1050 1500 office the same panel wall
+1636 b 90 950 office red-white hall with a flag behind an orange wall, arched gate, row of trees, cars parked in front
+1637 b 170 540 tower big concrete water tower on columns with a gallery
+1640 t 1100 1500 tower white wall with blue railings, low white pump house
+1640 b 0 500 tower concrete water tower on columns behind white-blue railings
+1643 t 0 560 tower concrete water tower with a gallery, cream pump house, white wall with blue railings
+1645 b 450 560 tower the same water tower
+1650 b 1080 1230 kiosk white cabin
+1651 b 340 1150 build open concrete frame of a two-storey hall on columns, stairs at both ends
+1651 t 1295 1340 mast tall lattice mast
+1654 t 785 800 tower tall round chimney-like tower far away
+1670 b 0 1400 garden dense trees behind a leaning wire fence
+1671 t 30 240 mosque long white wall with pines behind; two small spires at 310 and 385, cream hall
+1672 t 0 1250 garden orchard behind a wire fence with rusty posts
+1674 t 0 1400 garden orchard behind a wire fence
+1675 b 100 1450 garden pomegranate orchard behind a wire fence
+1676 b 0 1350 garden the orchard behind a wire fence
+1677 t 0 1400 garden the orchard behind a wire fence
+1678 b 0 1220 garden pomegranate orchard behind a wire fence
+1679 b 1090 1500 garden ploughed ground and orchard
+1680 t 0 1340 garden vines and trees behind a fence, small block house
+1673 t 1300 1370 mosque long white wall with pines
+1661 b 225 245 mast tall lattice mast
+1663 b 865 885 mast tall lattice mast
+1704 b 695 735 minaret two slender minarets joined by bridges far away
+1720 t 0 560 garden ploughed field and orchard behind a wire fence
+1720 b 1290 1500 garden orchard
+1727 t 450 950 school big two-storey white school with red-brown roof band, white wall and yellow rails between brown posts
+1729 t 870 1500 school the same school, brown gate posts, cream sheet and bar gate
+1729 b 0 780 school the same school from the gate
+1731 b 1135 1215 school the same school behind houses
+1738 b 900 1500 school the same school, corner of its white wall
+1739 b 690 830 school the same school
+1741 t 0 750 garden field with a brushwood fence and trees
+1741 b 900 1500 garden field with trees
+1742 t 1225 1500 school garden corner of the school, yellow rails and brown posts
+1742 b 0 780 school garden of the school with pines, yellow rails
+1743 t 920 1500 school long front of the school
+1743 b 0 750 school end of the school with pines
+1733 b 600 810 park cream wall with white rails and dense trees behind
+1735 b 680 820 park cream wall with rails and dense trees
+1738 t 930 1500 park cream wall with white rails, pines
+1738 b 0 100 park corner of the same wall
+1738 b 320 550 tower square light-blue concrete water tower on pillars with painted gallery, orange wall
+1740 t 1170 1360 tower the same blue water tower
+1739 t 0 620 office yellow building with red-brown roof edge by the water tower
+1739 b 1060 1500 office the same yellow building with a porch and white rails
+1735 b 665 690 minaret white-gold minaret behind the park
+1731 b 805 820 minaret white-gold minaret
+1740 b 270 285 minaret gold top of the minaret
+1744 t 820 1270 garden orchard behind an old sheet and block fence
+1744 b 460 775 build many bare concrete columns with iron ends on grass
+1745 t 985 1390 build bare concrete columns
+1746 t 410 1140 garden orchard
+1746 b 1255 1455 build bare concrete columns
+1746 b 700 830 school two-storey white and brown school
+1747 b 560 800 school two-storey white and brown school
+1748 b 330 1215 garden dense trees at the end of the street
+1749 b 640 850 garden dense trees at the end of the street
+1750 b 390 1070 school whole front: two storeys, white ends, red-brown middle with a recessed balcony, brown roof band, stair hall on top; white wall with yellow rails and brown posts
+1751 t 310 685 office two-storey cream building, yellow wall, trees on the pavement
+1753 t 1120 1500 office cream wall and white panel gate, trees
+1753 b 70 680 office two-storey pink-white building with wide white roof band with holes, cream wall
+1754 b 815 1230 office the same building from the other side
+1751 t 850 1060 office yellow two-storey building with outside stair, concrete barrels before it
+1753 t 270 930 office the yellow building
+1753 b 800 830 mast brown lattice mast by the car park
+1753 b 870 1480 parking many parked cars under trees
+1754 b 0 640 parking gravel lot with parked cars and trees
+1752 t 1100 1500 office big two-storey brown stone party building with tall pillared entrance and glass front, white wall with yellow pillars
+1752 b 0 640 office wing of the same building, palms in the garden
+1751 t 950 1500 office low orange houses with numbers, orange wall
+1751 b 0 440 office low orange houses with numbers, orange wall and vines
+1757 b 100 1080 park park with trees, white hooped rails between cream posts, green gate under an arch
+1758 b 100 1340 park the same park, white building inside, hooped rails
+1761 b 440 880 kindergarten low white-blue building, white wall with hooped rails and swings
+1764 b 120 490 office white two-storey and orange low building with flags, grey wall
+1762 b 880 900 mast red and white lattice mast
+1764 b 1030 1040 mast white mast
+1762 b 52 64 minaret
+1765 t 510 700 office low orange building with a palm, white halls on top
+1766 b 1090 1106 mast blue lattice mast
+1767 t 480 670 garden tall palm and dense trees, cream wall
+1767 t 610 655 tower small water tank on legs
+1768 b 38 46 minaret
+1768 b 96 105 minaret
+1769 b 1275 1290 mast white mast
+1772 t 405 520 office two-storey building with flags
+1772 t 520 720 office long two-storey cream building with white wall
+1777 t 145 765 garden dense trees behind a block wall
+1778 t 0 470 garden dense trees
+1778 b 1040 1500 garden dense trees, poplars
+1778 t 1265 1395 build unfinished five-storey frame
+1779 t 970 1500 office orange ground floor with white sheet halls with gable roofs on top, long grey wall
+1779 b 0 710 office the same with flags, long grey wall
+1780 b 285 780 office the same halls, long grey wall
+1780 t 935 1500 office long grey wall with green gates
+1781 b 135 610 office low building with signs of the farmers union, flag, grey wall and two green gates
+1781 t 1030 1280 office two-storey white building with blue roof band, flags
+1782 b 50 500 office the same white building with blue band, white wall and blue gate
+1782 t 890 1500 office the long party building: brown stone, white wall with yellow pillars, white gate
+1782 t 495 510 tower round water tower with wide dish far away
+1783 t 735 750 minaret white minaret pair with dark cap and loudspeakers
+1784 t 502 517 minaret white minaret pair with dark cap
+1785 t 1395 1440 minaret two slim white minarets joined by a bridge, dark green pointed caps
+1786 t 575 605 minaret pair of slim white minarets with dark caps
+1787 b 1160 1195 minaret the same pair joined by bridges, mosque sign and low long building before it
+1787 t 1165 1500 build concrete slab on columns in a green plot
+1788 b 440 660 build concrete slab on columns in a green plot
+1788 t 1200 1500 build open concrete frame of one storey
+1788 b 0 320 build open concrete frame of one storey
+1790 t 1160 1180 minaret
+1790 t 1215 1250 minaret
+1792 t 1435 1480 minaret two gold minarets
+1792 t 1340 1350 minaret
+1793 t 1160 1175 minaret gold
+1793 t 1345 1360 minaret gold
+1793 t 1385 1405 minaret gold
+1793 t 830 840 mast white mast
+1798 t 222 340 minaret four slim gold minarets
+1798 b 1280 1298 mast white mast
+1799 b 255 275 mast red and white mast
+1797 b 1068 1080 minaret gold
+1790 b 770 1240 parking buses waiting on a gravel lot
+1838 t 0 1330 park park corner: cream-orange wall with white rails, dense trees
+1840 t 20 680 park the same park, hooped rails, cream wall
+1842 b 0 1370 kindergarten low white building with wide roof edges and small windows, long white wall, trees
+1846 t 780 1420 kindergarten the same white wall and trees, hall with a gable roof behind
+1847 b 270 1230 mosque مزگەوتی هاوکاری: small white mosque with olive-green roof band, rounded corner, pointed windows framed in green, two slim white minarets on the roof, white wall with pointed posts
+1690 t 350 1160 garden orchard behind a wire fence with a tall rusty gate
+1690 b 390 1240 garden dense fruit trees behind a blue net
+1699 t 30 1200 garden dense orchard behind a wire fence
+1701 t 1190 1205 minaret slender minaret far behind the houses
+1811 t 550 600 mosque green dome behind the houses
+1815 t 710 1220 office long low brown building in a big grass yard, low cream wall with graffiti (clinic or school)
+1816 t 0 640 garden mosque garden: tall pines behind a white wall
+1816 t 575 745 mosque green sign مزگەوتی شێخ عارفی تاوێرەیی over the gate, built 2007
+1818 t 1160 1360 mosque the same mosque gate with green sign, white wall
+1818 t 850 1160 garden trees behind a brown block wall beside the mosque
+1823 b 540 1050 tower tall white concrete water tower on six pillars with ladder, cream posts and dark rails
+1825 t 1175 1335 tower the same white water tower with gallery
+1824 b 570 1280 garden cypresses and trees behind a brown wall with pointed top
+1825 t 0 1210 garden dense trees behind a cream wavy wall, white gate
+1826 t 60 1400 garden dense trees behind a cream wavy wall
+1827 b 180 1110 office low sand building with barred window and roof shelter, low wall with graffiti (electric or water station)
+1850 t 150 370 tower white concrete water tank with painted gallery on six pillars
+1851 t 0 1430 park park with big trees, light-blue zigzag fence and rail gate between two blue posts, round basin inside
+1868 t 60 730 office long low white building with orange roof band, white wall
+1869 t 100 1390 office the same: two-storey white building with orange band at the corner, low wing behind, white wall
+1868 b 200 240 mast red-white lattice telephone mast
+1868 b 270 290 mast lattice floodlight mast by the pitch
+1868 b 350 800 yard fenced green football pitch, high net
+1868 b 830 1410 office low orange-brown building with a stepped orange-brown wall, cypresses
+1868 b 0 180 office brown two-storey building with rounded end on a rise
+1869 b 90 1100 garden trees behind the orange-brown wall
+1856 b 260 1000 garden green strip with trees between the two roads
+1870 t 1140 1345 office back wall of the office with orange band
+1871 t 330 1000 office the two-storey cream-white office with orange band, stepped white wall, flag, traffic lights at the corner
+1871 b 0 270 park youth centre garden with painted wall, corner bus stop
+1871 b 790 1100 park park with blue zigzag fence across the crossing
+1872 t 165 1400 office long cream-white back wall of the same office, trees along it
+1873 t 80 1330 office front of the office: two wings, cream-white with orange-red band, arched windows, tall door with columns, two flags, white wall and gate, cypresses
+1874 b 320 960 office the same office front
+1875 t 20 1240 office end wing with red-brown band, stepped pink-white wall
+1877 t 640 1300 office the same office from the crossing side
+1880 t 140 1300 park youth and sport centre garden: pines and cypresses, painted wall with white bent rails, white gate with a long sign, big screen on legs at the corner
+1881 t 480 1390 park the same garden from the other side, blue bus stop, big screen
+1881 b 720 1070 park the park with blue fence
+1882 b 30 1180 park the same park, low stone wall, dense trees
+1883 b 80 1330 park the same park, long side, green gate arch
+1884 t 40 1450 park the same park, blue zigzag fence, lamp posts
+1885 t 0 1420 park the same park, lawn and picnic seats
+1886 b 140 960 park pine park behind the block yard
+1888 t 700 1500 park pine park with lawn, low chain fence, benches
+1888 b 0 580 park the same pine park
+1889 t 150 750 office low sand building with arched windows, orange-brown wavy wall, white gate
+1889 t 750 1460 yard fenced football pitch, cream wall with white curved rails, high net
+1890 t 620 1500 park the same pine park with lawn
+1890 b 390 1100 office the orange-brown wall from the other side, white sign board
+1888 t 685 695 mast lattice telephone mast far
+1891 t 970 1500 office low offices: orange wall with rails, corner painted white
+1891 b 455 560 mast painted green and yellow lattice tower with a bowl on top on the traffic island
+1891 b 600 1040 park round island garden with fountain and trees
+1892 t 60 990 park youth centre garden wall with painted portraits, pitch behind
+1892 t 1170 1200 mast the lattice tower with bowl on the island
+1893 t 790 810 mast the lattice tower with bowl
+1894 t 840 1110 yard fenced futsal field with cream gate house
+1894 t 1110 1500 yard stone wall of the stadium, lattice floodlight mast
+1894 b 0 460 yard stadium: pink stand with arches, high fence
+1895 b 310 1010 yard futsal field: cream house with sign, cream wall with curved rails, gate
+1895 b 1010 1390 yard stone wall of the stadium, floodlight mast
+1896 b 70 430 office brown stone two-storey building with white parts, on a rise
+1896 b 650 665 mast floodlight mast
+1896 b 760 800 mast tall lattice telephone mast
+1896 b 900 1120 yard fenced green pitch
+1898 b 90 720 office brown stone and white two-storey building with a round-cornered end, flags, white wall with rails
+1898 b 1090 1120 mast tall lattice telephone mast
+1899 b 30 1410 yard green football pitch with wire fence, trees along the pavement, floodlight mast
+1901 b 0 540 yard the same pitch, wire fence
+1901 b 600 790 office civil defence station of Halabja: red-brown building with tower, white sign wall
+1902 t 1000 1500 yard the same pitch, floodlight mast
+1902 b 290 1340 office civil defence gate: guard house, big sign, water truck
+1907 t 0 400 park garden with cypresses, cream-orange posts and rails
+1907 t 830 950 office white hall with sheet roof
+1907 t 980 1380 school two-storey school, cream with red-orange band, low wing, white wall
+1907 b 0 620 garden garden with cream posts and ringed rails
+1907 b 640 1500 park park with pines, pink posts and rails, small cream house, gate
+1908 t 820 1420 school long white school wall with pines and cypresses
+1909 t 70 1230 school school yard: white hall with red band, low white wall with red posts, white sheet-roofed hall
+1909 b 0 1350 office blue-green glass building with curved roof in a garden, cream posts and pointed rails with rings, gate
+1910 b 1010 1500 school cypresses and dark block hall behind the white wall
+1911 b 0 580 office the same glass building with curved blue-green roof, cream posts and rails
+1911 b 715 1230 school the school: low white wing with red band and small windows, two-storey block behind, cypresses
+1916 t 410 875 build two-storey white hall with pink roof band, small windows, block wall
+1916 t 1170 1500 tower wide low round concrete water tank in the pine park, cracked, rails on cream posts
+1917 t 90 640 school white school wall, white hall with gable, band red-orange
+1917 t 680 1260 build the white hall with pink band, white gates below
+1918 t 370 1390 build the same hall: cream with red band, red front with outside ramp stairs, sign, long block wall
+1918 b 560 1060 tower the wide round concrete water tank, block repair on top, park rails with cream posts
+1918 b 200 1340 park pines and eucalyptus round the tank
+1919 t 30 1200 school school side: white wall with red-brown gate posts, cream building with orange bands, white gable hall, pines
+1925 b 1355 1375 mast floodlight mast of the pitch
+1955 t 360 1230 office yellow one-storey driving school: نوسینگەی شۆفێریی هەڵەبجە, white wall painted with road signs and traffic lights, outside stair
+1961 t 0 560 garden pine and olive hill behind a wire fence, stone kerb wall
+1961 t 700 1440 garden terraced grass hill with pines on the other side of the double road
+1961 b 0 560 garden the same hill, low stone wall
+1961 b 720 1500 garden pine hill with dark green wire fence, round white building on top
+1962 t 490 800 garden pine corner behind a cream wall
+1964 t 710 1500 graveyard martyrs' cemetery: rows of white stones on grass, trees along a brown wall with grey rails and cream posts
+1964 b 0 320 graveyard the same cemetery wall and rails
+1964 b 320 610 office red brick posts and rails of the event hall below, red tiled roof
+1965 t 0 1500 graveyard inside the martyrs' cemetery: long rows of white pointed-top stones on lawn, round trees, wall with rails
+1965 b 0 1500 graveyard the same: rows of white stones, round paved place with trees and a black bench, paths
+1966 t 140 560 yard stone terraces with red brick posts
+1966 t 760 1500 office event hall with red tiled roof, red brick posts and dark rails on a stone wall
+1966 b 0 530 office the event hall roof, brick posts and rails down the slope
+1966 b 370 1400 garden hill park with pines, stone steps to the top
+1967 t 0 470 parking paved court with painted lines below stone terraces
+1967 t 290 550 office event hall
+1967 t 820 1500 garden pine hill, stone wall, black-gold street lamps
+1967 b 810 1500 parking paved court and stone terraces
+1967 b 0 600 garden pine hill across the road
+1968 t 0 340 office event hall هۆڵی بۆنەکانی حاجی ئەحمەد: red-brown walls with arches, white roof edge, red tiled roof, brick posts, dark rails, white gate
+1968 t 1050 1500 garden pine hill, stone wall
+1968 b 0 660 garden pine hill
+1968 b 860 1500 office event hall, brick posts and dark rails on stone wall
+1972 t 195 395 kiosk small orange-brown pump house on grass
+1937 t 290 1430 office light grey low office with taller middle and T-shaped roof frame, clipped round trees, big lawn, low white wall with green mesh fence, gate with sign
+1937 b 1035 1295 build five-storey grey-brown building, glass shops below
+1938 b 750 1500 office the same office: lawn and green mesh fence on a low white wall, flag
+1938 b 875 985 build the same five-storey building
+1938 b 1410 1500 yard white arched tent hall with black stripes
+1939 t 160 1090 office the same office and lawn from the corner
+1939 b 1235 1400 build the same five-storey building
+1940 t 1170 1500 office the same office and white arched tent hall behind
+1947 t 150 1410 office the same office: white block with taller back part, flag, lawn with green mesh fence
+1947 b 0 1240 yard big soil plot with grey posts and bars fence, white arched tent hall with black stripes
+1948 t 270 1150 office the same office, lawn, low white wall with green mesh fence
+1948 t 1150 1500 yard the plot with the white arched tent hall, grey bars fence
+1952 t 700 1225 build two-storey grey concrete building with glass front, unfinished
+1980 b 360 640 garden cemetery corner: low orange-brown wall with pale rails
+1981 t 530 1500 garden fenced green slope with pines and cypresses
+1982 t 830 1500 graveyard cemetery wall with cream posts, bowed rails, big rusty water tank on its side
+1982 b 0 600 graveyard the same wall with cream posts and rails, trees inside
+1983 b 135 570 office two-storey pink-cream office with outside stair and two flags at the cemetery
+1983 b 40 1240 graveyard cemetery wall with bowed white rails, trees, tank
+1984 b 1330 1500 graveyard cemetery rails at the end
+1985 t 740 1500 graveyard cemetery wall and rails, dark trees
+1985 b 0 650 graveyard cemetery wall and rails
+1986 b 0 280 office red roof and brick posts of the event hall
+1986 b 130 460 parking paved courts and steps
+1986 b 280 1500 garden pine hill behind a wire fence with bent posts
+1987 t 115 1420 office two-storey pale green office with darker green band, recessed middle with columns, two flags, white gate, cream wall with tall posts, white cabin beside
+1988 b 970 1500 office the same pale green office, cream wall
+1989 t 0 1500 garden pine and cypress strip behind wire fence with bent posts
+1990 t 100 1500 garden the same pine strip, green slope, wire fence
+1991 t 0 600 garden pine and olive hill behind wire fence
+1991 t 790 1500 garden pine hill across the double road
+1991 b 720 1500 garden the same pine hill, wire fence
+1991 b 0 530 garden pine hill, stone kerb
+1992 t 0 280 office one-to-two-storey orange office, wavy orange wall
+1992 t 275 550 office the pale green office with flag from the side
+1992 t 950 1500 garden garden with willows, orange-brown posts, blue diamond rails with fans
+1992 b 0 560 garden the same garden rails and willows
+1992 b 560 740 minaret two brown minarets far behind houses
+1992 b 850 1500 office the same orange office and wavy wall
+1993 t 0 530 office the pale green office, umbrella trees, cream wall
+1993 b 50 600 garden the willow garden, orange-brown wall, two-storey orange building behind
+1993 b 790 1200 office the orange office, two storeys at the back
+1993 b 980 1500 office cream wall and white gate of the pale green office
+1994 t 450 840 garden pine and cypress strip at the street end
+1994 b 730 1500 office garden trees and cream wall of the pale green office
+1995 t 250 920 office two-storey orange and white office with curved white sheet top, flags, cream rounded corner wall with white rails
+1995 t 1030 1500 office low pale pink building, blue-white picket rails between cream posts
+1996 t 80 500 garden orchard garden with cream posts and grey rails
+1996 t 500 1360 office the orange and white office with white curved top, flags, cream wall with white rails and sign board
+1996 t 1240 1400 office two-storey grey office with flags further on
+1997 t 1000 1120 garden orchard behind low cream wall
+1998 t 390 580 office blue-white picket rails and blue gate of the pale pink building
+1998 t 710 1500 office the orange and white office from the side
+1998 b 0 300 office the same orange office with roof tanks
+1998 b 790 1280 parking car shelter with blue frames behind blue-white picket rails
+2000 t 830 1500 garden garden with dark trees, orange-brown wavy wall and wire rails
+2000 b 0 330 garden the same garden wall
+2000 b 785 885 kiosk small orange-brown pump house
+2001 t 850 1340 garden green strip with trees and hedge in the middle of the double road
+2002 b 0 270 garden middle strip with trees
+2002 b 800 1190 garden fenced garden triangle between the roads
+2006 t 0 890 garden fenced garden triangle: beds, small trees, wire fence, yellow-white kerb
+2006 b 960 1500 garden the same garden triangle
+2007 b 100 1110 garden the same fenced garden triangle from the big road
+2008 t 45 790 office white low party office with flags, big steel tank on the roof, sign wall, grey wall
+2008 b 40 1160 garden the same garden triangle with hedge
+2016 t 0 690 garden the garden triangle's end, wire fence
+2016 b 850 1500 garden the same garden
+2021 b 1320 1500 minaret two tall brown minarets of the big mosque far along the double road
+2025 b 900 1290 mosque low cream mosque with green-grey roof edge, pointed windows, two slim white pole minarets with dark caps, cream wall
+2027 t 605 740 mosque the same low mosque from the other side, two slim minarets
+2029 t 0 660 mosque the same mosque: arcade with blue columns, cream wall, turquoise round-arched gates, stone pillar with stacked ball top
+2029 b 970 1500 mosque the same mosque: big tree, arcade, turquoise arched gates
+2033 t 410 760 yard fuel seller: big steel tank, coloured barrels
+2038 b 1100 1340 office low quarter office with white sign board, sign frame in front
+2040 b 1010 1140 office the same low office with white sign board on the corner, awning
+2044 t 0 620 garden orchard along the lane
+2044 b 700 1500 garden orchard along the lane
+2045 t 0 650 garden orchard thicket
+2045 b 730 1500 garden orchard thicket
+2053 t 1165 1175 minaret slim white minaret far
+2054 t 1470 1480 minaret slim white minaret far
+2080 b 150 740 park green railed field across the junction
+2081 t 0 780 park stone base wall with bowed brown rails and stone posts, field, trees
+2081 b 910 1500 park the same rails
+2082 b 1180 1500 park the same rails far
+2083 t 1370 1380 minaret slim white minaret far
+2085 t 0 780 park rails and gate with bowed rails, small grey guard house among trees
+2085 b 890 1500 park the same rails and trees
+2086 t 0 710 park the same rails, trees
+2086 b 860 1500 park the same rails, low grey hut inside
+2087 b 800 1500 park the same rails to the field's corner
+2089 t 900 1500 park upper part of the field: cream rails with stone posts, oleanders
+2089 b 0 830 park the same
+2090 t 75 150 mosque house with small light-blue dome far
+2091 b 380 1080 park the field's rails across the road
+2092 t 900 1500 park the same rails, oleanders
+2092 b 0 860 park the same field, cream rails, stone posts
+2093 t 0 560 garden trees strip and plot in the middle of the double earth road
+2093 b 930 1500 garden the same strip with young trees
+2094 t 900 1500 park the field's rails
+2094 b 0 860 park the same rails
+2095 t 1140 1500 garden kitchen garden with young trees
+2095 b 0 850 garden the same garden, long pale wall of the football pitch behind
+2096 t 840 1500 yard football pitch: pale wall painted with big blue letters KANY ASHQAN (کانی عاشقان), high green wire fence on green posts, goal inside
+2096 b 0 700 yard the same football pitch: pale wall, high green fence, cedar and trees
+2097 t 900 1500 park field with cream rails, stone gate posts
+2097 b 0 830 park the same field with cows, cream rails
+2098 t 240 940 park the same field across the junction
+2099 t 1000 1500 park park of Kani Ashqan: green wire fence, trees, low white building with blue windows and open middle
+2099 b 0 760 park the same park: lawn, trees, green wire fence, paved walk
+2100 t 720 810 park the low white building with blue windows across the road
+2059 t 0 690 garden orchard trees along the soil road
+2059 b 990 1500 garden the same orchard
+2060 t 0 530 garden orchard with red-brown wire gate
+2060 b 860 1500 garden orchard trees
+2061 b 960 1500 garden orchard and garden trees with cypresses
+2062 b 1055 1065 minaret green-white ringed minaret
+2063 b 345 750 mosque two-storey cream mosque with deep square front frame, two thin white-capped minarets on square corner shafts, cream wall
+2065 t 0 75 mosque the same cream mosque's two minarets
+2065 b 1030 1500 mosque white low hall with dark windows, white wall, tank on roof, green-white ringed minaret behind, two-storey cream part with small arched windows
+2067 t 0 560 office white low hall with dark band and white wall beside the mosque
+2067 b 1170 1500 mosque white wall with dark gate and trees, ringed minaret
+2069 b 1000 1500 mosque white wall, dark gate, trees, green-white ringed minaret
+2070 b 990 1000 minaret the same ringed minaret far
+2071 b 975 985 minaret the same ringed minaret far
+2073 t 850 1500 yard high pale concrete wall with wire fence on top, trees inside
+2073 b 0 520 yard the same high wall corner with wire fence
+2075 t 1000 1500 yard wide green field on a slope behind cream stone posts and white bowed rails
+2075 b 0 700 yard the same field and rails
+2076 t 690 1000 yard the pale concrete wall with wire fence, corner
+2077 t 1000 1500 yard the same field, posts and bowed rails, brown sign
+2077 b 0 700 yard the same field and rails
+2079 t 1110 1500 yard the same field and rails
+2079 b 0 390 yard the end corner of the same field's rails
+2101 t 445 880 office two-storey brown-cream building in three parts, low cream wall, pines
+2103 b 275 1400 office the same two-storey building behind trees, long cream wall with stepped top
+2104 t 10 510 office the same building from its gate side: cream wall, white-red gate, pine, tank
+2104 b 1050 1500 office the same long cream wall with stepped top
+2106 t 1000 1500 graveyard graves with block walls and trees behind a wire fence
+2106 b 0 640 graveyard gravestones and trees behind a wire fence
+2107 b 750 1430 school garden with trees, orange-cream wall with white rails, cream halls inside
+2108 t 0 650 school the same garden, orange-cream posts with white rails
+2108 b 185 620 graveyard trees of the graveyard, open concrete frame building beyond
+2108 b 900 1500 school the same garden and cream hall with arched sheet roof
+2109 t 0 740 school cream hall with arched sheet roof, orange-cream wall with white rails
+2109 t 1130 1500 graveyard trees of the graveyard
+2109 b 0 260 graveyard the graveyard's corner
+2109 b 470 650 build open concrete frame building with blue fence
+2109 b 1240 1500 office brown-cream two-storey office with low wall and cypress
+2110 t 530 850 office the same brown-cream office
+2110 t 1100 1500 school the cream hall with arched sheet roof
+2110 b 230 830 graveyard trees across the road
+2110 b 1010 1180 build open concrete frame, blue fence, double road with black lamps and trees
+2111 t 0 830 office brown-cream office with rounded front, flags, white guard box, low wall, cypresses, mast behind
+2111 t 1340 1500 school the garden's corner
+2111 b 0 610 school cream hall with arched sheet roof, garden and wall
+2114 t 780 1500 school low cream building with yellow bands, orange wall with white rails
+2114 b 0 480 school the same garden
+2115 t 360 870 school the same garden and wall along the double road
+2118 t 940 1500 school orange-cream wall with white rails, cream building, trees
+2118 b 0 660 school the same garden, cream halls behind
+2118 b 740 1250 office brown-cream two-storey office with flags, low wall, grey gate
+2119 b 900 1170 office the same office
+2122 b 100 620 school garden with orange-cream wall, cream halls with arched sheet roofs
+2122 b 870 1500 office brown-cream two-storey office corner, stepped cream wall, trees
+2133 b 740 1050 school the garden and cream hall with orange-cream wall
+2135 t 860 1500 graveyard big old graveyard with trees, block-edged graves, wire fence
+2135 b 0 740 graveyard the same graveyard
+2136 t 400 860 graveyard trees of the graveyard across the field
+2137 t 750 1500 graveyard the same graveyard, wire fence
+2137 b 0 560 graveyard the same graveyard, pines
+2138 t 0 900 graveyard trees of the graveyard
+2139 t 850 1500 graveyard the same graveyard
+2139 b 0 620 graveyard the same graveyard, fence
+2139 b 850 915 school cream hall far
+2140 t 1020 1390 garden row of bushes behind the field
+2145 b 330 710 garden hedge of thick bushes along the road
+2149 b 480 515 mosque two cream minarets far
+2151 b 720 735 mast telephone mast far
+2151 b 980 1000 mast telephone mast
+2156 b 745 830 mosque white mosque with olive band and brick-red ringed minaret with blue band
+2157 t 1280 1295 mast telephone mast far
+2157 b 1145 1420 mosque white two-storey mosque, olive-green bands, big brick-red round-headed tower dome at the back, pointed windows
+2158 b 225 620 mosque مزگەوتی ڕەسوولوڵڵا: white mosque with olive band, pointed windows, recessed entry with black sign, round-topped door, brick-red minaret with blue ring, brown dome, white yard wall
+2160 t 1225 1350 mosque the same mosque with dome and minaret
+2161 t 0 540 mosque side of the same white mosque, olive bands, white yard wall
+2161 b 980 1500 mosque side with sheet-roofed glazed porch: women's condolence hall of the same mosque, pointed windows
+2162 t 0 560 garden dense trees
+2164 t 0 760 garden thick orchard behind wire fence
+2164 b 900 1500 garden orchard behind wire fence
+2165 t 0 740 garden orchard with scrap fence and gate posts
+2165 b 60 790 garden orchard trees
+2165 b 1160 1500 garden orchard behind block wall
+2166 t 850 1500 garden orchard behind scrap fence
+2166 b 0 870 garden orchard, tall cypress
+2167 t 0 640 garden pomegranate hedges along narrow soil track
+2167 t 670 1500 garden pomegranate orchard
+2167 b 0 590 garden orchard
+2167 b 730 1500 garden orchard with small block hut
+2168 t 680 1500 garden orchard
+2168 b 0 640 garden orchard
+2168 b 690 1500 garden orchard
+2169 t 0 270 garden orchard
+2169 t 700 960 garden orchard
+2169 b 560 1500 garden orchard behind wire fence
+2170 t 700 1500 garden orchard
+2170 b 0 610 garden orchard
+2170 b 820 1500 garden orchard
+2171 t 0 640 garden orchard
+2171 t 660 1500 garden orchard
+2171 b 0 240 garden orchard, grapevine
+2171 b 810 1500 garden orchard
+2172 t 720 1500 garden orchard, one tall pine
+2172 b 0 640 garden orchard behind net fence
+2173 t 0 590 garden orchard behind net fence
+2176 t 0 740 garden orchard trees
+2177 b 740 770 mosque ringed minaret and white mosque at the street's end
+2178 t 0 480 garden orchard with white rose bush
+2178 b 150 540 yard yellow generator housing with big exhaust and rusty tank
+2178 b 780 1500 garden orchard, red-white telephone mast behind
+2178 b 1340 1390 mast red-white telephone mast
+2178 b 770 785 minaret cream minaret far
+2179 t 845 870 mast red-white telephone mast
+2179 b 730 1090 garden trees between the forking roads, white road sign
+2180 b 185 200 mast red-white telephone mast behind trees
+2181 t 565 580 mast grey telephone mast
+2181 b 640 685 mast red-white telephone mast
+2182 t 0 800 garden dense orchard
+2182 b 895 1500 garden dense orchard
+2182 b 795 900 mosque cream two-storey flat building with window band and cream lantern minaret behind
+2183 b 740 885 mosque the same cream two-storey mosque building with open lantern minaret
+2184 t 535 680 mosque the same cream mosque with open lantern minaret
+2207 t 0 280 park trees with dark edge along the road
+2207 b 780 995 yard yellow-green generator housing behind sheet wall
+2207 b 1390 1500 park trees behind rustic rails
+2208 t 160 1440 park dense park: rustic log-shaped concrete rails on stone wall, stone hut with pink-red gable roof, pines
+2210 t 0 850 park the same park, rustic rails, lawn
+2210 b 960 1500 park the same park, pines, rustic rails
+2216 b 170 740 park the same park, rustic log-shaped rails, trees
+2217 t 220 1500 park the same park: big pines, playground with slides and climbing towers, lawn, rustic rails
+2217 b 0 110 park the same park's trees
+2218 b 210 1500 park the same park, rustic rails, pines, playground
+2219 t 15 30 mast red-white telephone mast
+2219 b 200 1500 park long park with round trees, green mesh rails on low white-pink wall, white curved lamps
+2220 b 165 600 park the same park's round trees, green rails
+2220 b 260 268 mast red-white telephone mast
+2221 b 890 1060 park the same park's round trees
+2221 b 962 970 mast red-white telephone mast
+2224 t 1060 1250 park trees of the rustic-railed park
+2226 b 980 1500 park round trees, low pink wall, red bin
+2227 t 1155 1170 mast red-white telephone mast
+2228 t 1370 1410 mast red-white telephone mast
+2228 b 230 870 park the same park: round trees, hedge, low white-pink wall
+2229 b 140 1500 park the same park: round trees, black gate between pink posts, white curved lamps
+2229 b 310 335 mast red-white telephone mast
+2185 t 1010 1500 garden dense trees with wire fence
+2185 b 0 760 garden orchard with two tall poplars
+2186 t 710 730 mast telephone mast
+2186 t 930 1170 garden orchard behind blue sheets
+2186 b 350 830 garden orchard trees at the fork
+2187 b 760 775 mast red-white telephone mast behind trees
+2188 b 640 940 garden orchards beyond the open place
+2189 t 0 500 garden orchard
+2189 t 880 1500 garden orchard behind wire fence
+2189 b 835 845 mast telephone mast
+2189 b 900 1500 garden orchard
+2190 t 0 820 garden orchard hedge
+2190 b 845 855 mast telephone mast
+2190 b 950 1500 garden orchard
+2191 t 0 860 garden orchard behind low stone wall along the road
+2191 t 895 905 mast telephone mast
+2191 t 940 1500 garden orchard on the slope, bent fence posts
+2191 b 0 800 garden orchard on the slope
+2191 b 870 1500 garden orchard behind low stone wall
+2192 t 665 690 mast telephone mast
+2192 t 1010 1500 garden orchard behind blue sheets
+2192 b 0 380 garden orchard behind blue sheets
+2193 t 0 600 parking yellow water lorry under two trees
+2193 t 610 1160 garden orchard across the road
+2193 b 0 690 garden orchard behind patterned sheet fence
+2193 b 1445 1470 mast telephone mast
+2194 t 0 740 garden orchard behind low wall
+2194 t 845 855 mast red-white telephone mast
+2194 t 800 1170 garden orchard behind stone wall, one pine
+2194 b 160 820 garden slope with fence posts and orchard
+2194 b 970 1500 garden orchard
+2195 t 0 840 garden orchard
+2195 b 735 760 mast red-white telephone mast
+2195 b 420 480 yard yellow generator housing
+2195 b 760 1500 garden orchard behind stone wall, one pine
+2196 t 0 780 garden orchard behind low stone wall with bent fence posts
+2196 t 900 1500 garden orchard on the slope
+2196 b 0 880 garden dense orchard
+2196 b 940 1500 garden orchard behind low stone wall
+2197 t 0 500 garden orchard, tall cypress
+2197 b 820 1500 garden orchard
+2198 t 0 830 garden orchard with oleanders
+2198 b 830 1500 garden orchard
+2199 t 0 830 garden orchard behind wire fence, red gate
+2199 t 895 1500 garden orchard
+2199 b 0 890 garden orchard
+2199 b 910 1500 garden orchard behind wire fence
+2200 t 930 1500 garden orchard behind wire fence
+2200 b 0 850 garden wide pomegranate orchard
+2200 b 865 875 mast telephone mast
+2201 t 940 1500 park shady park with dark green rails on low white-brown wall, palms, round trees
+2201 b 0 790 park the same park
+2202 t 1230 1500 park the same park's corner
+2202 b 0 800 park the same park, dark rails, lawn, palms
+2203 b 490 505 mast telephone mast
+2205 t 1000 1500 park dark trees behind low brown-white wall
+2205 b 0 780 park the same park, black rails
+2231 b 480 495 mast red-white telephone mast
+2231 b 1050 1060 mast red-white telephone mast
+2232 b 20 35 mast red-white telephone mast
+2234 t 712 722 mast telephone mast
+2235 t 48 56 mast red-white telephone mast
+2235 b 385 1040 build long low concrete frame with square pillars and block walls
+2237 t 663 670 mast telephone mast
+2239 t 197 207 mast telephone mast
+2239 b 230 750 school long low building with flat roof behind stepped orange-cream wall, garden, blue hall
+2240 t 675 682 mast telephone mast
+2242 t 222 235 mast red-white telephone mast
+2243 t 670 680 mast telephone mast
+2244 t 895 912 mast telephone mast
+2245 b 160 575 school two-storey pink-brown building behind stepped cream wall, trees, blue hall
+2246 t 440 850 school two-storey cream-brown building with stepped cream wall, white-blue halls, pines
+2247 t 650 780 school the same school behind its wall
+2250 b 220 790 park round trees behind low cream wall

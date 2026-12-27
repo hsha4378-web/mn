@@ -136,3 +136,24 @@
 1193 b 1160 tractor yellow digger
 1208 b 830 trike covered blue trike
 1270 t 330 stall fruit and vegetables before the shop
+1542 t 1365 stall red umbrella
+1549 t 140 stall red umbrella
+1609 b 915 trike blue roof
+1650 t 690 cart wooden stall with a thatched roof
+1734 b 780 trike blue
+1736 t 905 trike blue
+1759 t 615 trike blue
+1798 t 1410 cart red parasol
+1798 b 225 cart red parasol
+1790 t 895 cart red
+1825 t 1290 trike red
+1882 b 670 trike blue
+1891 t 905 cart striped umbrella
+1892 t 130 cart red umbrella on a pickup
+1923 t 260 trike black
+1936 b 910 trike blue
+1936 b 1190 trike grey
+1951 t 60 trike black
+1993 t 730 trike red
+1994 b 460 trike red
+2243 t 795 trike
