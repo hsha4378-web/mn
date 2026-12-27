@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بەرزیی سیروان و هەڵەبجە</title>
+<meta name="claude:search" content="An elevation map of the Sirwan and Halabja area, in Kurdish. Tap the relief map or paste a location to read its height above sea level, save named points, and compare two points with a terrain profile. Also gives the matching height in a game. Similar to a topographic map or elevation finder.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eaf1ee);--soft:light-dark(#4d5f68,#a5b8bf);--line:light-dark(#d5d8c8,#2b414c);--field:light-dark(#fff,#142832);--brown:light-dark(#a8551b,#eba36c);--pin:light-dark(#c70f6d,#ff6db5);--fill:light-dark(#e6cfae,#5c4029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
+#map{position:sticky;top:0;height:100vh;overflow:hidden;background:#cfd8c4}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+canvas:focus-visible{outline:3px solid var(--pin);outline-offset:-3px}
+.zoom{position:absolute;inset-block-end:16px;inset-inline-start:16px;display:grid;gap:8px}
+aside{padding:20px;display:grid;gap:22px;align-content:start}
+h1{font-size:32px;line-height:1.2;font-weight:800;margin:0}
+h2{font-size:18px;margin:0 0 8px;font-weight:800}
+p{margin:0}.soft{color:var(--soft);font-size:14px}
+.big{font-size:52px;line-height:1.15;font-weight:800;color:var(--brown)}.big small{font-size:18px;font-weight:600}
+button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;width:100%}
+button{cursor:pointer;width:auto;font-weight:600}button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--pin);outline-offset:1px}
+.zoom button{width:46px;font-size:22px;padding:0}
+form,.row{display:flex;gap:8px}form button{flex:none}.row>*{flex:1}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+ul{list-style:none;margin:0 0 10px;padding:0}li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+li .go{flex:1;display:flex;justify-content:space-between;gap:10px;border:0;background:none;padding:4px 0;text-align:start}li b{color:var(--brown);white-space:nowrap}
+li .del{border:0;background:none;color:var(--soft);font-size:20px;width:44px;padding:0}
+svg{display:block;width:100%;height:150px;margin-top:10px}
+a{color:var(--pin)}#msg{min-height:1.6em;color:var(--pin);font-size:14px;margin-top:4px}
+#wait{position:absolute;inset:0;display:grid;place-content:center;color:#13242e;font-weight:600}#wait[hidden]{display:none}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#map{position:relative;height:54vh}aside{padding:16px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<div id="map"><canvas id="cv" tabindex="0" aria-label="نەخشەی بەرزی: دەست لە شوێنێک بدە"></canvas><p id="wait">بەرزییەکان دەکرێنەوە…</p>
+<div class="zoom"><button id="zi" aria-label="نزیککردنەوە">+</button><button id="zo" aria-label="دوورخستنەوە">−</button></div></div>
+<aside>
+<header><h1>بەرزیی سیروان و هەڵەبجە</h1><p class="soft">دەست لە هەر شوێنێکی نەخشەکە بدە.</p></header>
+<section aria-live="polite"><p id="nm"></p><p class="big"><span id="hh">—</span> <small>مەتر لە ئاستی دەریاوە</small></p><p id="gy"></p><p class="soft"><bdi id="ll"></bdi> · <a id="gm" target="_blank" rel="noopener">لە Google Maps بیبینە</a></p></section>
+<section><label for="loc">لۆکیشن دابنێ (ژمارە یان لینکی درێژی Google Maps)</label><form id="f1"><input id="loc" dir="ltr" autocomplete="off" placeholder="35.1792, 45.9874"><button class="main">بیدۆزەوە</button></form><p id="msg" role="status"></p></section>
+<section><h2>بەراوردی دوو شوێن</h2><div class="row"><div><label for="pa">لە</label><select id="pa"></select></div><div><label for="pb">بۆ</label><select id="pb"></select></div></div><p id="cmp" style="margin-top:10px;font-weight:600"></p><svg id="pr" role="img" aria-label="بڕگەی زەوی لە نێوان دوو شوێنەکە"></svg></section>
+<section><h2>شوێنەکانم</h2><ul id="ls"></ul><form id="f2"><input id="pn" autocomplete="off" placeholder="ناوی شوێنی دیاریکراو" aria-label="ناوی شوێنی دیاریکراو"><button>زیادی بکە</button></form><div class="row" style="margin-top:8px"><button id="cp">لیستەکە کۆپی بکە</button><button id="un" hidden>گەڕاندنەوەی سڕاوە</button></div></section>
+<p class="soft">بەرزی: Copernicus GLO-30، ‏© DLR e.V. 2010–2014 و © Airbus Defence and Space GmbH 2014–2018، لەلایەن یەکێتی ئەوروپا و ESA ـەوە دابین کراوە. هەر خاڵێک نزیکەی ٣٠ مەترە و دەکرێت چەند مەترێک هەڵەی هەبێت؛ لەسەر خانوو و دار بەرزی سەربانیش تێکەڵ دەبێت. ڕێگا و ناو: © OpenStreetMap contributors.</p>
+</aside>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),W=1800,H=1260,KX=Math.cos(35.254*Math.PI/180)*111320,KY=110850;
+const GAME=477.4; // real height minus height in the game, median over the game's map of Sirwan
+const ku=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.','٫');
+const X=lo=>(lo-45.75)*KX,Y=la=>(35.4-la)*KY,LO=x=>x/KX+45.75,LA=y=>35.4-y/KY,MX=.5*KX,MY=.35*KY;
+const cv=$('cv'),cx=cv.getContext('2d');let G=null,relief=null,v={x:X(45.965),y:Y(35.215),s:.03},cur={la:35.254,lo:45.94},gone=null,LV=[];
+const START=[{n:'سیروان',la:35.25417,lo:45.93994},{n:'هەڵەبجە',la:35.17921,lo:45.98737}];
+let S={pts:START,a:0,b:1};
+const okS=s=>s&&Array.isArray(s.pts)&&s.pts.every(p=>typeof p.n==='string'&&isFinite(p.la)&&isFinite(p.lo));
+try{const s=JSON.parse(localStorage.getItem('heights1'));if(okS(s))S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('heights1',JSON.stringify(S))}catch(e){}};
+const inside=(la,lo)=>la>35.0505&&la<35.3995&&lo>45.7505&&lo<46.2495;
+function height(la,lo){const x=Math.min(W-1.001,Math.max(0,(lo-45.75)*3600)),y=Math.min(H-1.001,Math.max(0,(35.4-la)*3600)),i=x|0,j=y|0,t=x-i,u=y-j,k=j*W+i,q=k=>(G[k]>>1)/2;return(q(k)*(1-t)+q(k+1)*t)*(1-u)+(q(k+W)*(1-t)+q(k+W+1)*t)*u}
+async function load(){
+  const b=Uint8Array.from(atob(window.HEIGHTS),c=>c.charCodeAt(0)),r=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=W*H;G=new Int32Array(n);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,d=(r[k]|r[k+n]<<8)<<16>>16;G[k]=d+(i?G[k-1]:j?G[k-W]:0)}
+  relief=document.createElement('canvas');relief.width=W;relief.height=H;const c=relief.getContext('2d'),I=c.createImageData(W,H),D=I.data;
+  const R=[[450,150,186,128],[560,190,208,146],[720,226,222,164],[950,222,196,136],[1300,196,155,104],[1800,164,122,90],[2300,170,150,136],[3000,250,250,248]];
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=G[k]/4,x0=G[j*W+Math.max(0,i-1)]/4,x1=G[j*W+Math.min(W-1,i+1)]/4,y0=G[Math.max(0,j-1)*W+i]/4,y1=G[Math.min(H-1,j+1)*W+i]/4;
+    let a=1;while(a<7&&h>R[a][0])a++;const p=R[a-1],q=R[a],t=Math.min(1,Math.max(0,(h-p[0])/(q[0]-p[0]))),gx=(x1-x0)/50*1.6,gy=(y1-y0)/62*1.6;
+    let l=(.55*gx+.55*gy+.63)/Math.hypot(gx,gy,1)/.63;l=.35+.65*Math.min(1.35,Math.max(0,l));const w=G[k]&1,o=k*4;
+    const f=!w&&(Math.floor(h/50)!==Math.floor(x1/50)||Math.floor(h/50)!==Math.floor(y1/50))?.86:1;
+    for(let z=0;z<3;z++)D[o+z]=w?[120,180,205][z]:(p[z+1]+(q[z+1]-p[z+1])*t)*l*f;D[o+3]=255}
+  c.putImageData(I,0,0);
+  LV=window.LINES.map(L=>{const P=new Path2D();for(const l of L)for(let i=0;i<l.length;i+=2)P[i?'lineTo':'moveTo'](l[i]*KX/1e5,l[i+1]*KY/1e5);return P});
+  $('wait').hidden=true;all()}
+let cw=1,ch=1,dp=1,q=0;
+const paint=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})},sx=x=>(x-v.x)*v.s+cw/2,sy=y=>(y-v.y)*v.s+ch/2;
+function lab(t,x,y,f,c,al='center'){cx.font=f+' Vazirmatn,Tahoma,sans-serif';cx.textAlign=al;cx.lineWidth=4;cx.strokeStyle='rgba(255,255,245,.88)';cx.lineJoin='round';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y);return cx.measureText(t).width}
+function draw(){
+  if(!relief)return;const mn=Math.max(cw/MX,ch/MY);v.s=Math.min(1.2,Math.max(mn,v.s));v.x=Math.min(MX-cw/2/v.s,Math.max(cw/2/v.s,v.x));v.y=Math.min(MY-ch/2/v.s,Math.max(ch/2/v.s,v.y));
+  cx.setTransform(dp,0,0,dp,0,0);cx.direction='rtl';cx.imageSmoothingEnabled=true;cx.drawImage(relief,sx(-.5*KX/3600),sy(-.5*KY/3600),MX*v.s,MY*v.s);
+  cx.setTransform(dp*v.s,0,0,dp*v.s,dp*sx(0),dp*sy(0));cx.lineCap=cx.lineJoin='round';const u=1/v.s,ln=(i,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w*u;cx.stroke(LV[i])};
+  ln(4,'#5b9fbd',1.8);if(v.s>.05)ln(3,'#fffdf4',Math.max(1,6*v.s));if(v.s>.03)ln(2,'#fffdf4',1.8);ln(1,'#fffdf4',2.2);ln(0,'#8b4a1c',4.2);ln(0,'#ffe2a8',2.4);
+  cx.setTransform(dp,0,0,dp,0,0);const used=[];const free=(x,y,w)=>{const b=[x-w/2-4,y-14,x+w/2+4,y+6];if(used.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))return false;used.push(b);return true};
+  const pin=(p,n,cu)=>{const x=sx(X(p.lo)),y=sy(Y(p.la));if(x<-60||y<-20||x>cw+60||y>ch+40)return;cx.beginPath();cx.arc(x,y,cu?9:6,0,7);cx.fillStyle=cu?'#d6127e':'#13242e';cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#fff';cx.stroke();const t=n?n+'  '+ku(Math.round(height(p.la,p.lo))):ku(Math.round(height(p.la,p.lo)))+' م';cx.font='800 15px Vazirmatn,Tahoma';const ty=cu&&!n?y+27:y-14;free(x,ty,cx.measureText(t).width);used.push([x-10,y-10,x+10,y+10]);lab(t,x,ty,'800 15px',cu?'#b00c66':'#13242e')};
+  const same=S.pts.find(p=>Math.abs(p.la-cur.la)<1e-5&&Math.abs(p.lo-cur.lo)<1e-5);for(const p of S.pts)if(p!==same)pin(p,p.n);pin(cur,same&&same.n,1);
+  for(const k of[0,1,2]){if(k===2&&v.s<.045||k===1&&v.s<.02)continue;for(const[t,a,b,n]of window.NAMES){if(t!==k||S.pts.some(p=>p.n===n))continue;const x=sx(a*KX/1e5),y=sy(b*KY/1e5);if(x<0||y<0||x>cw||y>ch)continue;const f=k===0?'600 15px':'600 13px';cx.font=f+' Vazirmatn';const s=k===1?'▲ '+n:n;if(free(x,y,cx.measureText(s).width))lab(s,x,y,f,k===1?'#7a3a10':'#13242e')}}
+  const m=[100,200,500,1000,2000,5000,10000].filter(m=>m*v.s<130).pop()||100,w=m*v.s;cx.fillStyle='#13242e';cx.fillRect(16,ch-22,w,4);lab(m<1000?ku(m)+' م':ku(m/1000)+' کم',16+w/2,ch-28,'600 13px','#13242e')}
+function info(){const h=height(cur.la,cur.lo),s=S.pts.find(p=>Math.abs(p.la-cur.la)<1e-5&&Math.abs(p.lo-cur.lo)<1e-5);$('nm').textContent=s?s.n:'شوێنی دیاریکراو';$('hh').textContent=ku(Math.round(h));$('gy').textContent='بەرزی لە یاریەکەدا: '+ku(Math.round(h-GAME))+' مەتر';const t=cur.la.toFixed(5)+', '+cur.lo.toFixed(5);$('ll').textContent=t;$('gm').href='https://www.google.com/maps?q='+cur.la.toFixed(6)+','+cur.lo.toFixed(6)}
+function list(){
+  $('ls').replaceChildren(...S.pts.map((p,i)=>{const l=document.createElement('li'),g=document.createElement('button'),n=document.createElement('span'),b=document.createElement('b'),d=document.createElement('button');g.className='go';n.textContent=p.n;b.textContent=ku(Math.round(height(p.la,p.lo)))+' م';g.append(n,b);g.onclick=()=>go(p.la,p.lo);d.className='del';d.textContent='×';d.setAttribute('aria-label','سڕینەوەی '+p.n);d.onclick=()=>{gone=[i,p];S.pts=S.pts.filter(q=>q!==p);if(S.a>=i&&S.a)S.a--;if(S.b>=i&&S.b)S.b--;$('un').hidden=false;all()};l.append(g,d);return l}));
+  for(const[k,id]of[['a','pa'],['b','pb']]){$(id).replaceChildren(...S.pts.map((p,i)=>new Option(p.n,i)));S[k]=Math.min(S[k],Math.max(0,S.pts.length-1));$(id).value=S[k]}save()}
+function profile(){
+  const e=$('pr'),a=S.pts[S.a],b=S.pts[S.b];e.replaceChildren();if(!G)return;if(!a||!b||a===b){$('cmp').textContent='دوو شوێنی جیاواز هەڵبژێرە.';return}
+  const n=160,h=Array.from({length:n+1},(_,i)=>height(a.la+(b.la-a.la)*i/n,a.lo+(b.lo-a.lo)*i/n)),d=Math.round(h[n])-Math.round(h[0]),km=Math.hypot(X(a.lo)-X(b.lo),Y(a.la)-Y(b.la))/1000;
+  $('cmp').textContent=(d===0?b.n+' و '+a.n+' لە یەک ئاستدان':b.n+' '+ku(Math.abs(d))+' مەتر لە '+a.n+(d>0?' بەرزترە':' نزمترە'))+'؛ دوورییان '+ku(km.toFixed(1))+' کم بە هێڵی ڕاست.';
+  const w=e.clientWidth,T=22,B=122,lo=Math.min(...h),hi=Math.max(...h),r=Math.max(20,hi-lo),x=i=>w-i/n*w,y=v=>B-14-(v-lo)/r*(B-14-T),mk=(t,o,s)=>{const q=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in o)q.setAttribute(k,o[k]);if(s)q.textContent=s;e.append(q)};
+  const l=h.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');mk('polygon',{points:w+','+B+' '+l+' 0,'+B,style:'fill:var(--fill)'});mk('polyline',{points:l,style:'fill:none;stroke:var(--brown);stroke-width:2.5'});
+  const tx=(X_,Y_,an,s)=>mk('text',{x:X_,y:Y_,'text-anchor':an,direction:'rtl',style:'fill:var(--ink);font:600 13px Vazirmatn,Tahoma'},s);
+  tx(w-2,B+19,'start',a.n+' '+ku(Math.round(h[0])));tx(2,B+19,'end',b.n+' '+ku(Math.round(h[n])));
+  const m=h.indexOf(hi);if(m>n*.06&&m<n*.94)tx(Math.min(w-60,Math.max(60,x(m))),y(hi)-7,'middle','بەرزترین '+ku(Math.round(hi)))}
+function all(){list();info();profile();paint()}
+function go(la,lo){cur={la,lo};v.x=X(lo);v.y=Y(la);if(v.s<.06)v.s=.06;info();paint()}
+function parse(t){t=t.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/٫/g,'.').replace(/،/g,',');try{t=decodeURIComponent(t)}catch(e){}
+  let m=t.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/);if(m)return[+m[1],+m[2]];const D=[...t.matchAll(/(\d+)\s*°\s*(\d+)\s*['′’]\s*([\d.]+)\s*(?:["″”]|'')/g)].map(q=>+q[1]+q[2]/60+q[3]/3600);if(D.length>1)return D;
+  m=t.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/(-?\d+\.\d+)\s*[,\s]\s*\+?(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null}
+$('f1').onsubmit=e=>{e.preventDefault();const t=$('loc').value,p=parse(t),m=$('msg');if(!G)return;if(!p)m.textContent=/goo\.gl/.test(t)?'لینکی کورت ژمارەی تێدا نییە. لە Google Maps پەنجە لەسەر شوێنەکە ڕابگرە و ژمارەکانی کۆپی بکە.':'ژمارەی لۆکیشنم تێدا نەدۆزییەوە. نموونە: 35.1792, 45.9874';else{let[a,b]=p;if(a>45&&b<36)[a,b]=[b,a];if(!inside(a,b))m.textContent='ئەم شوێنە لە دەرەوەی نەخشەکەیە (ناوچەی سیروان، هەڵەبجە، خورماڵ و هەورامان).';else{m.textContent='';go(a,b)}}};
+$('f2').onsubmit=e=>{e.preventDefault();if(!G)return;const n=$('pn').value.trim()||'شوێنی '+ku(S.pts.length+1);S.pts=[...S.pts,{n,la:+cur.la.toFixed(6),lo:+cur.lo.toFixed(6)}];cur={la:+cur.la.toFixed(6),lo:+cur.lo.toFixed(6)};S.b=S.pts.length-1;$('pn').value='';all()};
+$('un').onclick=()=>{if(gone){S.pts=[...S.pts.slice(0,gone[0]),gone[1],...S.pts.slice(gone[0])];gone=null;$('un').hidden=true;all()}};
+$('cp').onclick=async()=>{if(!G)return;const t=S.pts.map(p=>p.n+' | '+p.la.toFixed(6)+', '+p.lo.toFixed(6)+' | '+Math.round(height(p.la,p.lo))+' m').join('\n'),b=$('cp');try{await navigator.clipboard.writeText(t);b.textContent='کۆپی کرا'}catch(e){b.textContent='کۆپی نەکرا'}setTimeout(()=>b.textContent='لیستەکە کۆپی بکە',1800)};
+$('pa').onchange=e=>{S.a=+e.target.value;save();profile()};$('pb').onchange=e=>{S.b=+e.target.value;save();profile()};
+const zoom=(f,x=cw/2,y=ch/2)=>{const a=v.x+(x-cw/2)/v.s,b=v.y+(y-ch/2)/v.s,mn=Math.max(cw/MX,ch/MY);v.s=Math.min(1.2,Math.max(mn,v.s*f));v.x=a-(x-cw/2)/v.s;v.y=b-(y-ch/2)/v.s;paint()};
+$('zi').onclick=()=>zoom(1.7);$('zo').onclick=()=>zoom(1/1.7);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+const P=new Map();let moved=0;
+cv.onpointerdown=e=>{if(!P.size)moved=0;P.set(e.pointerId,[e.offsetX,e.offsetY]);try{cv.setPointerCapture(e.pointerId)}catch(x){}};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(P.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>6){v.x-=(n[0]-o[0])/v.s;v.y-=(n[1]-o[1])/v.s;paint()}}else{moved=99;const z=[...P].find(p=>p[0]!==e.pointerId)[1];zoom(Math.hypot(n[0]-z[0],n[1]-z[1])/Math.max(1,Math.hypot(o[0]-z[0],o[1]-z[1])),z[0],z[1])}P.set(e.pointerId,n)};
+cv.onpointerup=e=>{if(P.size===1&&moved<=6&&G){cur={la:LA(v.y+(e.offsetY-ch/2)/v.s),lo:LO(v.x+(e.offsetX-cw/2)/v.s)};info();paint()}P.delete(e.pointerId)};cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!G)return;e.preventDefault();const la=cur.la-d[1]*12/v.s/KY,lo=cur.lo+d[0]*12/v.s/KX;if(inside(la,lo)){cur={la,lo};v.x=X(lo);v.y=Y(la);info();paint()}};
+const ro=new ResizeObserver(()=>{dp=Math.min(3,devicePixelRatio||1);cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*dp;cv.height=ch*dp;draw();profile()});ro.observe($('map'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,cur,loc:$('loc').value,pn:$('pn').value}));
+const start=d=>{if(d&&okS(d.S)){S=d.S;cur=d.cur||cur;$('loc').value=d.loc||'';$('pn').value=d.pn||''}else cur={la:START[1].la,lo:START[1].lo};load().catch(()=>$('wait').textContent='بەرزییەکان نەکرانەوە. لاپەڕەکە نوێ بکەرەوە.');document.fonts?.ready.then(paint)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
