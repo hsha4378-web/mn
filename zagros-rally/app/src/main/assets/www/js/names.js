@@ -10,7 +10,7 @@ export class Names{
   build(m,key){this.m=m;const P=this.P=[],c=!!m.city,H=c?[20,62,80,125]:[24,48,72,98],R=c?[640,3600,5000,7000]:[0,2700,4400,7200],seen=new Set();
     const add=(n,x,z,s)=>{if(!n||seen.has(n))return;seen.add(n);P.push({n,x,z,s,g:m.base(x,z),h:H[s],r:R[s]})};
     for(const t of m.towns)if(t[5]!=='p')add(t[0],t[1],t[2],t[3]);if(c){for(const q of m.city.places||[])add(q.name,q.at[0],q.at[1],0);for(const t of m.towns)if(t[5]==='p'&&t[0]!=='مزگەوت'&&t[0]!=='یاریگا')add(t[0],t[1],t[2],0)}
-    for(const[n,x,z,s]of FAR[key]||[])P.push({n,x,z,s,far:Math.hypot(x,z)});for(const s of this.S){s.p=null;s.o=0;s.e.style.opacity=0}}
+    for(const[n,x,z,s]of FAR[key]||[])if(!(m.city&&m.city.more&&n==='ھەڵەبجە'))P.push({n,x,z,s,far:Math.hypot(x,z)});for(const s of this.S){s.p=null;s.o=0;s.e.style.opacity=0}}
   /* where a name stands on the screen: [x, y, size of the letters, y of the ground below it] or null */
   at(p,cam,W,H,out){const c=cam.position,f=H/2/Math.tan(cam.fov*Math.PI/360),u=clamp(H/390,.85,1.7);let x=p.x,z=p.z,y,D;if(p.far){/* on the horizon, in its true direction */const dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz);x=c.x+dx/l*4000;z=c.z+dz/l*4000;y=c.y+175;D=l}else{y=p.g+p.h;D=Math.hypot(x-c.x,y-c.y,z-c.z)}
     V.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);const q=-V.z;if(q<6)return null;V.applyMatrix4(cam.projectionMatrix);if(Math.abs(V.x)>1.15||V.y>1.25||V.y<-1)return null;

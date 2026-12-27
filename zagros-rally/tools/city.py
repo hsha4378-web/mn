@@ -20,11 +20,15 @@ TOWNS={
    boards={'n':['سەیدسادق','سلێمانی'],'s':['هەڵەبجە']},far=(61,33),
    # satellite picture for the houses: its area, how far it is moved to lie on the streets, and the same for the public footprints
    img=dict(box=(-1000,-1300,1100,1500),shift=(.6,-5.9)),foot=(-2.4,-4.8)),
+ # its square begins where that of Sirwan ends: 4096 m further east, 8192 m further south, in the same metres (tools/halabja/join.py puts both on one map).
+ # osm: footprints from Overture (OpenStreetMap, ODbL) only; those of GlobalBuildingAtlas may not be sold
+ 'halabja':dict(n='هەڵەبجە',lon=45.940+4096/(math.cos(math.radians(35.254))*111320),lat=35.254-8192/110850,kx=math.cos(math.radians(35.254))*111320,center=(270,150),osm=True,plot=11.,
+   fix={},boards={'n':['سیروان','سلێمانی'],'s':['هەڵەبجە']},far=(61,33)),
 }
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY,CMD=sys.argv[1],sys.argv[2];T=TOWNS[KEY];TMP=os.environ.get('CITY_TMP',os.path.join(ROOT,'build/city',KEY));os.makedirs(TMP,exist_ok=True)
 OUT=os.environ.get('CITY_OUT',os.path.join(ROOT,'app/src/main/assets/www/map',KEY))
-HALF=4096;LON0,LAT0=T['lon'],T['lat'];KX=math.cos(math.radians(LAT0))*111320;KY=110850
+HALF=4096;LON0,LAT0=T['lon'],T['lat'];KX=T.get('kx',math.cos(math.radians(LAT0))*111320);KY=110850
 BB=(LON0-HALF/KX,LAT0-HALF/KY,LON0+HALF/KX,LAT0+HALF/KY)
 W=H=512;C=16;X0=Z0=-HALF
 f_=lambda n:os.path.join(TMP,n)
@@ -250,6 +254,8 @@ def terrain(Z,bb,name):
         r=np.asarray(Image.open(io.BytesIO(S().get(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{Z}/{p[0]}/{p[1]}.png',timeout=60).content)).convert('RGB'),float);return p,r[...,0]*256+r[...,1]+r[...,2]/256-32768
     with cf.ThreadPoolExecutor(10) as ex:
         for(x,y),v in ex.map(g,[(x,y) for x in range(x0,x1+1) for y in range(y0,y1+1)]):A[(y-y0)*256:(y-y0+1)*256,(x-x0)*256:(x-x0+1)*256]=v
+    bad=ni.binary_dilation(A<0,iterations=6)&(A<A.max())   # holes in the data
+    if (A<0).any() and Z>12:A=A[tuple(ni.distance_transform_edt(bad,return_distances=False,return_indices=True))]
     np.savez(f_(name),H=A,x0=x0,y0=y0,Z=Z);print(name,A.shape,A.min(),A.max(),flush=True)
 def raster(urls,w,px,half,bands,name,near):
     import rasterio;from rasterio.vrt import WarpedVRT;from rasterio.enums import Resampling;from affine import Affine
@@ -262,7 +268,7 @@ def fetch():
     s2=lambda b:sorted({'https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N%02d/ESA_WorldCover_10m_2021_v200_N%02dE%03d_S2RGBNIR.tif'%(y,y,x) for y in range(int(LAT0-b/KY),int(LAT0+b/KY)+1) for x in range(int(LON0-b/KX),int(LON0+b/KX)+1)})
     wc=sorted({'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N%02dE%03d_Map.tif'%(y//3*3,x//3*3) for y in(int(BB[1]),int(BB[3])) for x in(int(BB[0]),int(BB[2]))})
     J=[(overture,('buildings','building',['geometry','height','num_floors','subtype','class','names'])),(overture,('transportation','segment',['geometry','subtype','class','subclass','names','access_restrictions'])),(overture,('base','water',['geometry','subtype','class','names'])),(overture,('base','land_use',['geometry','subtype','class','names'])),
-       (overture,('base','infrastructure',['geometry','subtype','class','names'])),(overture,('places','place',['geometry','names'])),(overture,('divisions','division',['geometry','subtype','class','names'])),(footprints,()),(terrain,(15,BB,'ele.npz')),(terrain,(10,(LON0-FAR/KX*1.05,LAT0-FAR/KY*1.05,LON0+FAR/KX*1.05,LAT0+FAR/KY*1.05),'far.npz')),
+       (overture,('base','infrastructure',['geometry','subtype','class','names'])),(overture,('places','place',['geometry','names'])),(overture,('divisions','division',['geometry','subtype','class','names'])),*([] if T.get('osm') else [(footprints,())]),(terrain,(15,BB,'ele.npz')),(terrain,(10,(LON0-FAR/KX*1.05,LAT0-FAR/KY*1.05,LON0+FAR/KX*1.05,LAT0+FAR/KY*1.05),'far.npz')),
        (raster,(s2(HALF),1024,8,HALF,3,'s2.npy',False)),(raster,(wc,1024,8,HALF,1,'wc.npy',True)),(raster,(s2(FAR),600,200,FAR,3,'s2far.npy',False))]
     def picture():
         import roofs;roofs.fetch(S,T['img'],LON0,LAT0,KX,KY,f_('img.npy'));print('picture',flush=True)
@@ -279,12 +285,20 @@ big=lambda g:max(getattr(g,'geoms',[g]),key=lambda q:q.area)
 def build():
     from PIL import Image
     rd=lambda n:(lambda d:(d.reset_index(drop=True),(flat if n=='gba' else proj)(shapely.from_wkb(d.geometry.values))))(pd.read_pickle(f_(n+'.pkl')))
-    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');gb,gG=rd('gba');bd,bG=rd('building');sG=lanes(sg,sG);gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
+    sg,sG=rd('segment');wa,wG=rd('water');lu,lG=rd('land_use');inf,iG=rd('infrastructure');bd,bG=rd('building')
+    if T.get('osm'):
+        k=[i for i,g in enumerate(bG) if 'Polygon' in g.geom_type and g.area>14];gb=bd.iloc[k].reset_index(drop=True);gG=np.array([big(g) for g in bG[k]])
+        # no heights on the map: most houses have one storey, a good part of them two
+        c_=shapely.centroid(gG);ha=np.modf(np.abs(np.sin(shapely.get_x(c_)*12.9898+shapely.get_y(c_)*78.233)*43758.5453))[0];fn=pd.to_numeric(gb.num_floors,errors='coerce').values;gb['height']=np.where(fn>0,fn*3.1-.3,np.where(ha<.36,5.6,3.2))
+    else:gb,gG=rd('gba')
+    sG=lanes(sg,sG);gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
     # ground
     e=np.load(f_('ele.npz'));gx,gz=np.meshgrid(X0+(np.arange(W)+.5)*C,Z0+(np.arange(H)+.5)*C);B=ni.gaussian_filter(height(e,gx,gz),2.6);OFF=float(ni.map_coordinates(B,[[H/2],[W/2]])[0])-42;B-=OFF
     samp=lambda A,x,z:ni.map_coordinates(A,[(np.asarray(z)-Z0)/C-.5,(np.asarray(x)-X0)/C-.5],order=1,mode='nearest')
     # where people live
-    res=[(fixn(nm(r['names'])),g) for (_,r),g in zip(lu.iterrows(),lG) if r['class']=='residential'];home=big([g for n,g in res if n==T['n']][0]);UR=shapely.union_all([g for _,g in res])
+    res=[(fixn(nm(r['names'])),g) for (_,r),g in zip(lu.iterrows(),lG) if r['class']=='residential'];home=[g for n,g in res if n==T['n']]
+    # no outline of the town on the map: where the houses stand
+    home=big(home[0]) if home else big(shapely.union_all([g.centroid.buffer(45) for g in gG if box.contains(g.centroid)]).buffer(-30).simplify(3));UR=shapely.union_all([g for _,g in res]+[home])
     LU=lambda c:[(fixn(nm(r['names'])),big(g)) for (_,r),g in zip(lu.iterrows(),lG) if r['class']==c and g.intersects(box)]
     parks,pitch,orch=LU('park'),LU('pitch'),LU('orchard')+LU('plant_nursery')
     # streams
@@ -642,4 +656,4 @@ def build():
         for g in gG:dr.line(Q(shapely.get_coordinates(big(g).exterior)),fill='#f00')
         for l,_ in st:dr.line(Q(shapely.get_coordinates(l)),fill='#06f',width=4)
         im.save(f_('check.png'))
-{'fetch':fetch,'build':build}[CMD]()
+{'fetch':fetch,'build':build}.get(CMD,lambda:0)()
