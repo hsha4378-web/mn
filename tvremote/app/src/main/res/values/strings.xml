@@ -412,7 +412,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="shrink_original">وەک خۆی · %1$s · %2$s</string>
     <string name="shrink_about">نزیکەی %1$s</string>
     <string name="shrink_busy">ڤیدیۆیەکی تر ئامادە دەکرێت؛ ئەمە وەک خۆی دەنێردرێت</string>
-    <string name="shrink_started">کوالیتییەکە کەم دەکرێتەوە، پاشان خۆی دەنێردرێت بۆ تیڤی</string>
+    <string name="shrink_started">پاش کەمێک لە تیڤی دەست بە لێدان دەکات، و ئەوەی ماوە لەو کاتەدا ئامادە دەکرێت</string>
     <string name="shrink_working">⏳ کوالیتیی ڤیدیۆکە کەم دەکرێتەوە: %1$d%%</string>
     <string name="shrink_left">%1$s ماوە</string>
     <string name="shrink_ready">✓ ڤیدیۆکە ئامادەیە، بەڵام تیڤی وەڵامی نەدایەوە. لە ئەپەکەدا دەستی لێبدە بۆ ناردن</string>
@@ -420,4 +420,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="shrink_failed">مۆبایلەکە نەیتوانی کوالیتیی ئەم ڤیدیۆیە کەم بکاتەوە</string>
     <string name="shrink_space">شوێنی بەتاڵی پێویست لە مۆبایلەکەدا نییە</string>
     <string name="shrink_cancel">کەمکردنەوەی کوالیتییەکە ڕابگیرێت؟</string>
+    <string name="shrink_playing">▶ لە تیڤی لێدەدرێت · ئامادەکراو: %1$d%%</string>
+    <string name="shrink_cancel_playing">تیڤی تەنها ئەو بەشە لێدەدات کە ئامادە کراوە. ڕابگیرێت؟</string>
 </resources>

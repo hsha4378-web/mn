@@ -172,7 +172,7 @@ object TvHub {
         val cls = when {
             youtube != null -> YouTubeActivity::class.java
             !usePlayer -> BrowserActivity::class.java
-            engine == "vlc" -> VlcPlayerActivity::class.java
+            engine == "vlc" && cmd.optLong("total") <= 0 -> VlcPlayerActivity::class.java
             else -> PlayerActivity::class.java
         }
         val i = Intent(app, cls)
@@ -180,7 +180,7 @@ object TvHub {
             .putExtra("referer", cmd.optString("referer")).putExtra("ua", cmd.optString("ua"))
             .putExtra("sub", cmd.optString("sub")).putExtra("start", cmd.optLong("start", 0))
             .putExtra("page", cmd.optString("page")).putExtra("ch", cmd.optInt("ch", -1))
-            .putExtra("quality", cmd.optInt("quality", 0))
+            .putExtra("quality", cmd.optInt("quality", 0)).putExtra("total", cmd.optLong("total", 0))
             .putExtra("autoplay", cmd.optBoolean("autoplay")).putExtra("fromBrowser", cmd.optBoolean("fromBrowser"))
             .putExtra("headers", cmd.optJSONObject("headers")?.toString() ?: "")
         if (cmd.optInt("ch", -1) < 0 && !cmd.optBoolean("dial")) Prefs(app).addHistory(url, title, if (usePlayer) Protocol.MODE_PLAYER else Protocol.MODE_BROWSER, "tv_history", 30)

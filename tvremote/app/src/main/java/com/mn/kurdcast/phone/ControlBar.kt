@@ -85,6 +85,7 @@ class ControlBar(private val root: View, private val prefs: Prefs, private val o
         show(R.id.bar_rew, timed); show(R.id.bar_fwd, timed)
         if (timed && !seeking) {
             seek.max = (dur / 1000).toInt(); seek.progress = (at / 1000).toInt()
+            seek.secondaryProgress = (s.optLong("ready", 0) / 1000).toInt() // the phone still makes the rest
             pos.text = UrlUtil.formatTime(at)
         }
         if (timed) root.findViewById<TextView>(R.id.bar_dur).text = UrlUtil.formatTime(dur)

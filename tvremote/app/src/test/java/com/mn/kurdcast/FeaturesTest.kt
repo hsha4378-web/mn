@@ -2,6 +2,7 @@ package com.mn.kurdcast
 
 import com.mn.kurdcast.common.AdBlock
 import com.mn.kurdcast.common.M3u
+import com.mn.kurdcast.common.ShrinkPlan
 import com.mn.kurdcast.common.ShrinkPlan.Video
 import com.mn.kurdcast.common.Site
 import com.mn.kurdcast.common.Subs
@@ -139,5 +140,36 @@ class AssTest {
         assertEquals(listOf(480), P.options(film).map { it.lines }); assertNull(P.suggested(film))
         assertTrue(P.options(Video(640, 360, min, 90_000_000)).isEmpty()); assertTrue(P.options(Video(0, 0, 0, 5)).isEmpty())
         assertEquals(-1L, P.left(60_000, 1)); assertEquals(60_000L, P.left(60_000, 50))
+    }
+
+    @Test fun startsBeforeTheCopyIsDone() {
+        val P = ShrinkPlan
+        assertFalse(P.canStart(20_000, 5_000, 600_000))            // too little yet
+        assertTrue(P.canStart(40_000, 20_000, 600_000))            // twice as fast as the film
+        assertFalse(P.canStart(60_000, 75_000, 600_000))           // slower than the film: 0.8
+        assertTrue(P.canStart(220_000, 275_000, 600_000))
+    }
+
+    /** Two fragments as Media3's muxer writes them, handed over in odd pieces. */
+    @Test fun partsOfAGrowingMp4() {
+        fun box(t: String, vararg c: ByteArray): ByteArray { val b = c.fold(ByteArray(0)) { a, x -> a + x }; return java.nio.ByteBuffer.allocate(8 + b.size).putInt(8 + b.size).put(t.toByteArray()).put(b).array() }
+        fun ints(vararg v: Int) = java.nio.ByteBuffer.allocate(v.size * 4).also { b -> v.forEach { b.putInt(it) } }.array()
+        fun traf(id: Int, at: Int, off: Int) = box("traf", box("tfhd", ints(1, id, 0, at)), box("trun", ints(0x01000701, 2, off, 3000, 5, 0, 3000, 5, 0)))
+        fun moof(at: Int) = box("moof", box("mfhd", ints(0, 1)), traf(1, at, 200), traf(2, at, 210))
+        val out = java.io.ByteArrayOutputStream(); val m = com.mn.kurdcast.common.LiveMp4(out)
+        m.addTrack(48_000, false); m.addTrack(90_000, true)
+        fun put(b: ByteArray) = b.toList().chunked(7).forEach { m.write(it.toByteArray(), 0, it.size) }
+        val init = box("ftyp", ints(1)) + box("moov", ints(1, 2, 3)); put(init)
+        m.sample(0, 0); m.sample(1, 0); m.sample(0, 21_000); m.sample(1, 33_000)
+        m.nextVideoUs = 4_000_000; put(moof(init.size) + box("mdat", ByteArray(20)))
+        assertEquals(4000L, m.readyMs); assertTrue(m.playlist().contains("EVENT")); assertFalse(m.playlist().contains("ENDLIST"))
+        m.sample(0, 4_000_000); m.sample(1, 4_000_000); m.sample(0, 4_021_000); m.sample(1, 4_033_000)
+        m.nextVideoUs = -1; put(moof(300) + box("mdat", ByteArray(20))); m.end()
+        val size = moof(0).size + 24 + 28
+        assertTrue(m.playlist().contains("BYTERANGE:$size@${init.size + size}")); assertTrue(m.playlist().contains("ENDLIST"))
+        assertEquals(init.size + 2 * size, out.size())
+        val b = java.nio.ByteBuffer.wrap(out.toByteArray()); val text = String(out.toByteArray(), Charsets.ISO_8859_1)
+        val last = text.lastIndexOf("tfdt"); assertEquals(360_000L, b.getLong(last + 8))
+        assertEquals(234, b.getInt(text.lastIndexOf("trun") + 12))
     }
 }

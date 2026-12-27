@@ -22,6 +22,13 @@ object ShrinkPlan {
     /** Home Wi-Fi and TV boxes manage about 10 Mbit/s without stopping: above that the best lighter one is suggested, else the video as it is (null). */
     fun suggested(v: Video): Option? = if (v.bps > 10_000_000) options(v).firstOrNull() else null
 
+    /** Enough is ready to begin: at the speed so far the TV never catches up with the phone. All in ms of film, [spent] in ms of clock. */
+    fun canStart(ready: Long, spent: Long, total: Long): Boolean {
+        if (ready < 40_000 || spent <= 0) return false
+        val speed = ready.toDouble() / spent
+        return ready >= total * (1.15 - speed)
+    }
+
     /** What is left, from the time spent on [pct] percent; -1 while it is too early to say. */
     fun left(spentMs: Long, pct: Int): Long = if (pct < 3 || spentMs < 5000) -1 else spentMs * (100 - pct) / pct
 }

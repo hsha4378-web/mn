@@ -134,12 +134,14 @@ class PlayerActivity : BasePlayerActivity() {
 
     override fun engineRelease() { player?.release(); player = null }
     override val position get() = player?.currentPosition ?: 0
-    override val duration get() = player?.duration?.takeIf { it != C.TIME_UNSET } ?: -1
+    private val growing get() = item.optLong("total") > 0 && player?.isCurrentMediaItemDynamic == true
+    override val ready get() = if (growing) ((player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0) - 6000).coerceAtLeast(0) else -1
+    override val duration get() = if (growing) item.optLong("total") else player?.duration?.takeIf { it != C.TIME_UNSET } ?: -1
     override var playing: Boolean
         get() = player?.let { it.playWhenReady && it.playbackState != Player.STATE_ENDED } ?: false
         set(v) { player?.let { if (v && it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.playWhenReady = v } }
     override val buffering get() = player?.playbackState == Player.STATE_BUFFERING
-    override val live get() = player?.isCurrentMediaItemLive ?: false
+    override val live get() = item.optLong("total") <= 0 && player?.isCurrentMediaItemLive ?: false
     override fun seekTo(ms: Long) { player?.seekTo(ms) }
     override var speed: Float
         get() = player?.playbackParameters?.speed ?: 1f

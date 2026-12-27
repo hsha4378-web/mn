@@ -34,7 +34,7 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
      * [fd] is opened while the app may read the file, and stays open: the permission another app gives with
      * "Share" ends as soon as the share screen closes, but the TV asks again at every jump in the film.
      */
-    class Shared(val uri: Uri, val size: Long, val mime: String, private val fd: ParcelFileDescriptor?) {
+    class Shared(val uri: Uri, val size: Long, val mime: String, private val fd: ParcelFileDescriptor?, val playlist: (() -> String)? = null) {
         val channel = if (fd != null) FileInputStream(fd.fileDescriptor).channel else null
         fun close() { try { channel?.close() } catch (e: Exception) { }; try { fd?.close() } catch (e: Exception) { } }
     }
@@ -42,7 +42,13 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
     override fun serve(s: IHTTPSession): Response {
         val id = s.uri.removePrefix("/f/").substringBefore('/')
         val f = files[id] ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "gone")
-        val range = UrlUtil.parseRange(s.headers["range"], f.size)
+        if (f.playlist != null && s.uri.endsWith(".m3u8")) {
+            keepAwake(ctx)
+            return newFixedLengthResponse(Response.Status.OK, "application/vnd.apple.mpegurl", f.playlist.invoke()).also { it.addHeader("Cache-Control", "no-store") }
+        }
+        // a copy that is still being made grows
+        val size = if (f.playlist != null) try { f.channel?.size() ?: 0 } catch (e: Exception) { 0 } else f.size
+        val range = UrlUtil.parseRange(s.headers["range"], size)
         return try {
             val ch = f.channel
             keepAwake(ctx)
@@ -52,9 +58,9 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
             } else if (range != null) {
                 val n = range.last - range.first + 1
                 newFixedLengthResponse(Response.Status.PARTIAL_CONTENT, f.mime, FileSlice(ch, range.first, n) { keepAwake(ctx) }, n).also {
-                    it.addHeader("Content-Range", "bytes ${range.first}-${range.last}/${f.size}")
+                    it.addHeader("Content-Range", "bytes ${range.first}-${range.last}/$size")
                 }
-            } else newFixedLengthResponse(Response.Status.OK, f.mime, FileSlice(ch, 0, f.size) { keepAwake(ctx) }, f.size)
+            } else newFixedLengthResponse(Response.Status.OK, f.mime, FileSlice(ch, 0, size) { keepAwake(ctx) }, size)
             if (ch != null) r.addHeader("Accept-Ranges", "bytes")
             r
         } catch (e: Exception) {
@@ -121,11 +127,28 @@ class FileServer(private val ctx: Context) : NanoHTTPD(Protocol.FILE_PORT) {
             val mime = ctx.contentResolver.getType(uri) ?: "video/mp4"
             val id = (files.size + 1).toString() + "x" + System.currentTimeMillis().toString(36)
             files[id] = Shared(uri, size, mime, fd)
+            begin(ctx)
+            return address(ip, id, name) to name
+        }
+
+        /** Serves a film in parts, also while it is still being made: [playlist] tells what is there. */
+        fun shareParts(ctx: Context, file: java.io.File, playlist: () -> String): String? {
+            val ip = Net.localIp() ?: return null
+            val fd = try { ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) } catch (e: Exception) { return null }
+            val id = (files.size + 1).toString() + "x" + System.currentTimeMillis().toString(36)
+            files[id] = Shared(Uri.fromFile(file), file.length(), "video/mp4", fd, playlist)
+            begin(ctx)
+            return address(ip, id, "video.m3u8")
+        }
+
+        private fun address(ip: String, id: String, name: String) =
+            "http://$ip:${Protocol.FILE_PORT}/f/$id/" + URLEncoder.encode(name, "UTF-8").replace("+", "%20")
+
+        private fun begin(ctx: Context) {
             synchronized(this) {
                 if (server?.isAlive != true) server = FileServer(ctx.applicationContext).also { it.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true) }
             }
             ContextCompat.startForegroundService(ctx, Intent(ctx, FileShareService::class.java))
-            return "http://$ip:${Protocol.FILE_PORT}/f/$id/" + URLEncoder.encode(name, "UTF-8").replace("+", "%20") to name
         }
 
         fun stop(ctx: Context) {

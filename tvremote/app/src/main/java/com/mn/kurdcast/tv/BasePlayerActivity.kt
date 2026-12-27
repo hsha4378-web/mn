@@ -56,6 +56,8 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
     abstract fun engineRelease()
     abstract val position: Long
     abstract val duration: Long           // -1 when unknown
+    /** The phone still makes this film: how far it can be played now; -1 when all of it is there. */
+    open val ready: Long get() = -1
     abstract var playing: Boolean
     abstract val buffering: Boolean
     abstract val live: Boolean
@@ -114,6 +116,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         for (k in listOf("url", "title", "mode", "ua", "sub", "page", "referer")) item.put(k, i.getStringExtra(k).orEmpty())
         item.put("ch", i.getIntExtra("ch", -1))
         item.put("quality", i.getIntExtra("quality", 0))
+        item.put("total", i.getLongExtra("total", 0))
         item.put("fromBrowser", i.getBooleanExtra("fromBrowser", false))
         if (item.optString("title").isBlank()) item.put("title", UrlUtil.titleOf(url))
         headers = try { JSONObject(i.getStringExtra("headers").orEmpty().ifBlank { "{}" }) } catch (e: Exception) { JSONObject() }
@@ -264,7 +267,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         if (cls == javaClass) return
         val i = Intent(this, cls)
         for (k in listOf("url", "title", "mode", "ua", "sub", "page")) i.putExtra(k, item.optString(k))
-        i.putExtra("quality", item.optInt("quality"))
+        i.putExtra("quality", item.optInt("quality")).putExtra("total", item.optLong("total"))
         i.putExtra("ch", item.optInt("ch", -1)).putExtra("headers", headers.toString()).putExtra("start", position.coerceAtLeast(1)).putExtra("fromBrowser", item.optBoolean("fromBrowser"))
         startActivity(i)
         finish()
@@ -284,9 +287,12 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         h.postDelayed(hideOsd, ms)
     }
 
+    /** No further than what the phone has made. */
+    private fun reach(ms: Long) = ready.let { if (it >= 0 && ms > it) maxOf(it, position) else ms }
+
     protected fun seekRel(ms: Long) {
         val dur = duration
-        val target = (position + ms).coerceAtLeast(0).let { if (dur > 0) it.coerceAtMost(dur) else it }
+        val target = reach((position + ms).coerceAtLeast(0).let { if (dur > 0) it.coerceAtMost(dur) else it })
         seekTo(target)
         showOsd((if (ms >= 0) "⏩ +" else "⏪ −") + (Math.abs(ms) / 1000) + "s   " + UrlUtil.formatTime(target) + " / " + UrlUtil.formatTime(dur))
     }
@@ -304,7 +310,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
                 "play" -> playing = true
                 "pause" -> playing = false
                 "stop" -> { saveProgress(); finish() }
-                "seek" -> { seekTo(cmd.optLong("v").coerceAtLeast(0)); showOsd(UrlUtil.formatTime(cmd.optLong("v"))) }
+                "seek" -> { val to = reach(cmd.optLong("v").coerceAtLeast(0)); seekTo(to); showOsd(UrlUtil.formatTime(to)) }
                 "rel" -> seekRel(cmd.optLong("v"))
                 "speed" -> { val s = cmd.optDouble("v", 1.0).toFloat().coerceIn(0.25f, 3f); speed = s; showOsd("${s}x") }
                 "audio" -> showOsd("🔈 " + cycleAudio())
@@ -360,6 +366,7 @@ abstract class BasePlayerActivity : AppCompatActivity(), RemoteScreen {
         o.put("title", channelPrefix() + title).put("url", url).put("engine", engineName)
         o.put("playing", playing).put("buffering", buffering)
         o.put("pos", position).put("dur", duration).put("speed", speed.toDouble()).put("live", live)
+        if (ready >= 0) o.put("ready", ready)
         o.put("audio", audioName())
         o.put("sub", if (cues.isNotEmpty()) (if (extSubOn) getString(R.string.sub_external) else "") else embeddedSubName())
         o.put("subDelay", subDelay).put("filmMuted", muted)

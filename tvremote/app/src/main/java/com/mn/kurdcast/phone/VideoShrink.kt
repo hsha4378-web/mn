@@ -26,6 +26,7 @@ import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import com.mn.kurdcast.R
 import com.mn.kurdcast.common.Diag
+import com.mn.kurdcast.common.LiveMp4
 import com.mn.kurdcast.common.Protocol
 import com.mn.kurdcast.common.ShrinkPlan
 import com.mn.kurdcast.common.UrlUtil
@@ -50,6 +51,12 @@ object VideoShrink {
     private var original = ""
     private var ready: File? = null
     private var part: File? = null
+    private var live: LiveMp4? = null
+    private var total = 0L
+    /** The TV plays the copy already, while the rest is being made. */
+    private var playing = false
+    private var asking = false
+    private var askAgain = 0L
 
     // ---------- choosing ----------
     /** Asks for the quality when a lighter one is possible, and sends. [original] sends the video as it is; [done] is called once the choice is made. */
@@ -91,10 +98,10 @@ object VideoShrink {
         original = shared.first; title = shared.second.substringBeforeLast('.')
         val dir = File(app.externalCacheDir ?: app.cacheDir, "shrunk").apply { mkdirs() }
         val out = File(dir, Integer.toHexString((shared.second + v.size + "/" + v.durationMs).hashCode()) + "-${o.lines}.mp4")
-        ready = out
+        ready = out; total = v.durationMs; live = null; playing = false; asking = false; askAgain = 0
         if (out.exists() && out.length() > 0) { send(app); return } // made before
         val old = System.currentTimeMillis() - 24 * 3600_000L
-        dir.listFiles()?.forEach { if (it.name.endsWith(".part") || it.lastModified() < old) it.delete() }
+        dir.listFiles()?.forEach { if (it.name.contains(".part") || it.lastModified() < old) it.delete() }
         if (dir.usableSpace < o.size + o.size / 4 + 200_000_000) { fail(app, R.string.shrink_space); return }
 
         val tmp = File(dir, out.name + ".part"); part = tmp
@@ -108,12 +115,22 @@ object VideoShrink {
             .setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(DefaultEncoderFactory.Builder(app).setEnableFallback(true)
                 .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(o.videoBps).build()).build())
+            .setMuxerFactory(LiveMuxer.Factory { m -> h.post { if (part === tmp) live = m } })
             .setMaxDelayBetweenMuxerSamplesMs(60_000)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(c: Composition, r: ExportResult) {
                     Diag.log("shrink", "${o.lines}p done in ${(SystemClock.elapsedRealtime() - started) / 1000} s, ${tmp.length() / 1_000_000} MB")
                     transformer = null; part = null
-                    if (tmp.renameTo(out)) send(app) else fail(app, R.string.shrink_failed)
+                    // the finished list goes beside the film, for the next time
+                    val list = live?.playlist()
+                    try { if (list != null) side(out).writeText(list) } catch (e: Exception) { }
+                    val kept = tmp.renameTo(out)
+                    when {
+                        playing -> set(app, State.IDLE)
+                        asking -> { }           // its answer decides
+                        kept -> send(app)
+                        else -> fail(app, R.string.shrink_failed)
+                    }
                 }
                 override fun onError(c: Composition, r: ExportResult, e: ExportException) {
                     Diag.log("shrink", "error ${e.errorCodeName}: ${e.cause}")
@@ -131,19 +148,44 @@ object VideoShrink {
                 val p = ProgressHolder()
                 if (x.getProgress(p) == Transformer.PROGRESS_STATE_AVAILABLE) pct = p.progress
                 FileServer.keepAwake(app)
+                val now = SystemClock.elapsedRealtime()
+                val m = live
+                if (m != null && !playing && !asking && now > askAgain && ShrinkPlan.canStart(m.readyMs, now - started, total)) begin(app, tmp, m)
                 set(app, State.WORKING)
                 h.postDelayed(this, 1500)
             }
         }, 1500)
     }
 
+    private fun side(f: File) = File(f.path + ".m3u8")
+
+    private fun open(url: String) = JSONObject().put("a", "open").put("url", url).put("title", title).put("mode", Protocol.MODE_PLAYER)
+
+    /** The first minutes are ready: the TV begins, the rest is made meanwhile. */
+    private fun begin(app: Context, f: File, m: LiveMp4) {
+        val url = FileServer.shareParts(app, f) { m.playlist() } ?: return
+        asking = true
+        Diag.log("shrink", "TV begins with ${m.readyMs / 1000} s of ${total / 1000} s, after ${(SystemClock.elapsedRealtime() - started) / 1000} s")
+        TvClient.cmd(open(url).put("total", total)) { a ->
+            if (live !== m) return@cmd // stopped meanwhile
+            asking = false
+            playing = a.optBoolean("ok")
+            if (playing) Toast.makeText(app, app.getString(R.string.file_playing, title), Toast.LENGTH_LONG).show()
+            else askAgain = SystemClock.elapsedRealtime() + 20_000
+            if (transformer != null) set(app, State.WORKING) else if (busy) { if (playing) set(app, State.IDLE) else send(app) }
+        }
+    }
+
     private fun send(app: Context) {
         val f = ready ?: return
-        f.setLastModified(System.currentTimeMillis())
-        val r = FileServer.share(app, Uri.fromFile(f), "$title.mp4")
+        val list = side(f)
+        f.setLastModified(System.currentTimeMillis()); list.setLastModified(System.currentTimeMillis())
+        val text = try { if (list.exists()) list.readText() else null } catch (e: Exception) { null }
+        val r = if (text != null) FileServer.shareParts(app, f) { text } else FileServer.share(app, Uri.fromFile(f), "$title.mp4")?.first
         if (r == null) { set(app, State.READY); return }
-        TvClient.cmd(JSONObject().put("a", "open").put("url", r.first).put("title", title).put("mode", Protocol.MODE_PLAYER)) { a ->
-            if (busy) return@cmd
+        val sent = f
+        TvClient.cmd(open(r)) { a ->
+            if (transformer != null || ready !== sent) return@cmd // another one began
             val ok = a.optBoolean("ok")
             set(app, if (ok) State.IDLE else State.READY)
             Toast.makeText(app, if (ok) app.getString(R.string.file_playing, title) else app.getString(R.string.shrink_ready), Toast.LENGTH_LONG).show()
@@ -151,14 +193,20 @@ object VideoShrink {
     }
 
     private fun fail(app: Context, why: Int) {
-        part?.delete(); part = null; ready = null
+        drop()
         set(app, State.ERROR)
         Toast.makeText(app, why, Toast.LENGTH_LONG).show()
     }
 
+    /** The TV can still play what it was offered: the open file stays readable, and its list gets an end. */
+    private fun drop() {
+        live?.end(); live = null; asking = false; playing = false
+        part?.delete(); part = null; ready = null
+    }
+
     fun cancel(app: Context) {
         try { transformer?.cancel() } catch (e: Exception) { }
-        transformer = null; part?.delete(); part = null; ready = null
+        transformer = null; drop()
         set(app, State.IDLE)
     }
 
@@ -173,7 +221,7 @@ object VideoShrink {
         State.IDLE -> null
         State.WORKING -> {
             val left = ShrinkPlan.left(SystemClock.elapsedRealtime() - started, pct)
-            ctx.getString(R.string.shrink_working, pct) + if (left >= 0) " · " + ctx.getString(R.string.shrink_left, "\u2066" + UrlUtil.formatTime(left) + "\u2069") else ""
+            ctx.getString(if (playing) R.string.shrink_playing else R.string.shrink_working, pct) + if (left >= 0) " · " + ctx.getString(R.string.shrink_left, "\u2066" + UrlUtil.formatTime(left) + "\u2069") else ""
         }
         State.READY -> ctx.getString(R.string.shrink_ready)
         State.ERROR -> ctx.getString(R.string.shrink_error)
@@ -183,7 +231,7 @@ object VideoShrink {
     fun tapped(act: androidx.appcompat.app.AppCompatActivity) {
         val app = act.applicationContext
         when (state) {
-            State.WORKING -> AlertDialog.Builder(act).setMessage(R.string.shrink_cancel).setPositiveButton(R.string.yes) { _, _ -> if (busy) cancel(app) }
+            State.WORKING -> AlertDialog.Builder(act).setMessage(if (playing) R.string.shrink_cancel_playing else R.string.shrink_cancel).setPositiveButton(R.string.yes) { _, _ -> if (busy) cancel(app) }
                 .setNegativeButton(R.string.cancel, null).show()
             State.READY -> send(app)
             State.ERROR -> {

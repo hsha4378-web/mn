@@ -1,28 +1,28 @@
 {
- "ver": 15,
- "name": "2.12",
+ "ver": 16,
+ "name": "2.13",
  "apks": {
   "arm64-v8a": {
-   "url": "kurdcast-2.12-tv-arm64-v8a.apk",
-   "size": 29221064,
-   "sha256": "96d603869dc188a428901287e6e133e8be4354abe505d21d356e3b3a2baabbab"
+   "url": "kurdcast-2.13-tv-arm64-v8a.apk",
+   "size": 29233270,
+   "sha256": "91813fab01b81e4c28d764da80b447d1d1fcce60c0ed6052b000d1494270e5b3"
   },
   "armeabi-v7a": {
-   "url": "kurdcast-2.12-tv-armeabi-v7a.apk",
-   "size": 29055603,
-   "sha256": "a25609368c75b753ab4e15296b4e86830df18357fc2f0c9b9a84f53c66459b72"
+   "url": "kurdcast-2.13-tv-armeabi-v7a.apk",
+   "size": 29067815,
+   "sha256": "56518e684b6a5c3dc4d515e35aa1d5a64b1e2c9c07454c5064d65ae5b66e125f"
   }
  },
  "phone": {
   "arm64-v8a": {
-   "url": "kurdcast-2.12-phone-arm64-v8a.apk",
-   "size": 29221271,
-   "sha256": "6c1803d7e0b0c46a9d5286c907791e6be45ca8bd90783bfed71fc0cb5b30f9fd"
+   "url": "kurdcast-2.13-phone-arm64-v8a.apk",
+   "size": 29232833,
+   "sha256": "d79da79357eae68a6ed3c660d0b0b57aa0dc0f1d49f583d5365bed1d4ccc80a6"
   },
   "armeabi-v7a": {
-   "url": "kurdcast-2.12-phone-armeabi-v7a.apk",
-   "size": 29055809,
-   "sha256": "7794d82be171292ae5c881418c3ddedd749cd7ee56bd3593c7563e26ea09be34"
+   "url": "kurdcast-2.13-phone-armeabi-v7a.apk",
+   "size": 29067367,
+   "sha256": "793fb3db8499bdd9c6d0e267a28c19a6ea542532279276bddcfd4efd437712a7"
   }
  }
 }
