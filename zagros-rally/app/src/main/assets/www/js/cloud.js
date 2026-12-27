@@ -3,7 +3,7 @@
 const K='zr-cloud',get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},put=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}};
 export const mailOk=s=>{const m=String(s).trim().toLowerCase();return/^[^@\s\/?#]+@[^@\s\/?#]+\.[a-z]{2,}$/.test(m)?m:null};
 const fail=e=>{throw{cloud:e}};
-const flat=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,v.integerValue!==undefined?+v.integerValue:v.stringValue]));
+/* at: when the server got it */const flat=d=>({...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,v.integerValue!==undefined?+v.integerValue:v.stringValue])),at:Date.parse(d.updateTime)||0});
 export class Cloud{
   constructor(){this.s=get();this.cfg=null;this.tok=null;this.until=0;this.ready=fetch('cloud.json').then(r=>r.ok?r.json():null).then(c=>this.cfg=c).catch(()=>null)}
   get mail(){return this.s&&this.s.mail||''}
@@ -29,7 +29,8 @@ export class Cloud{
   async req(path,o={},q=''){const t=await this.token();return this.call(this.url(path)+q,{...o,headers:{authorization:'Bearer '+t,'content-type':'application/json'}})}
   async id(){await this.token();return this.s.uid}
   async read(path,only=[]){const[st,j]=await this.req(path,{},only.length?'?'+only.map(k=>'mask.fieldPaths='+k).join('&'):'');if(st===404&&!/does not exist/i.test(j&&j.error&&j.error.message||''))return null;if(st!==200)fail(st===403?'deny':st===404?'db':'net');return flat(j)}
-  async set(path,o){const[st]=await this.req(path,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})});if(st!==200)fail(st===403?'deny':st===404?'db':'net')}
+  /* the clock of the server, known from the last write: the clocks of the phones do not agree */now(){return Date.now()+(this.skew||0)}
+  /* part: only these fields, the others stay */async set(path,o,part){const[st,j]=await this.req(path,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))})},part?'?currentDocument.exists=true&'+Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'):'');if(st===200&&j&&j.updateTime)this.skew=Date.parse(j.updateTime)-Date.now();if(st!==200)fail(st===403?'deny':st===404?'db':'net')}
   async list(path,q=''){const[st,j]=await this.req(path,{},q);if(st!==200)fail(st===403?'deny':'net');const L=(j.documents||[]).map(d=>({...flat(d),id:d.name.split('/').pop()}));L.next=j.nextPageToken;return L}
   /* the sheets of a list whose field holds just this */
   async where(from,field,v,limit=60){const t=await this.token(),[st,j]=await this.call(this.url('').slice(0,-1)+':runQuery',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:from}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:v}}},limit}})});if(st!==200)fail(st===403?'deny':'net');return j.filter(q=>q.document).map(q=>({...flat(q.document),id:q.document.name.split('/').pop()}))}

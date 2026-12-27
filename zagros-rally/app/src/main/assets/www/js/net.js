@@ -1,9 +1,10 @@
-/* Playing together, up to ten: the phones talk to each other directly (WebRTC: where everybody is, and the voice). Firestore is only the place where they find each other:
+/* Open rooms: open/<code> {host,name,n,who,t} is kept fresh by the one who made the room, so that anybody can come in with one touch (quick).
+   Playing together, up to ten: the phones talk to each other directly (WebRTC: where everybody is, and the voice). Firestore is only the place where they find each other:
    rooms/<code> {host}, rooms/<code>/join/<who> {sdp,name,n} written by the one who comes, rooms/<code>/ans/<who> {sdp,n} by the one who made the room. Once there is one line to him,
    the rest of the introductions go over it. Who may write what: firestore.rules. Everything that arrives from another phone is checked before it is used. */
 import {T} from './gfx.js';
 export const MAX=10;
-const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}],sleep=ms=>new Promise(r=>setTimeout(r,ms)),fail=e=>{throw{net:e}};
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}],STALE=42e3,BEAT=15e3,sleep=ms=>new Promise(r=>setTimeout(r,ms)),fail=e=>{throw{net:e}};
 const num=(v,d=0)=>Number.isFinite(v)?v:d,clean=s=>String(s||'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,14)||'یاریزان',hex=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#888888';
 export class Net{
   constructor(h){this.h=h;this.p=new Map;this.on=false;this.host=false;this.code='';this.mic=null;this.gen=0;this.v=new T.Vector3}
@@ -13,22 +14,31 @@ export class Net{
   all(d){if(this.host)for(const p of this.p.values())if(!p.via)this.send(p,{t:'g',d})}
   up(d){const h=this.p.get(this.hostId);if(h)this.send(h,{t:'g',d})}
   /* ——— coming and going ——— */
-  async create(name){this.leave();const g=this.gen,C=this.h.cloud,id=await C.id();this.name=clean(name);
+  async create(name,pub=false){this.leave();const g=this.gen,C=this.h.cloud,id=await C.id();this.name=clean(name);
     let code='';for(let i=0;i<4&&!code;i++){const c=String(10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000);try{await C.set('rooms/'+c,{host:id,t:Date.now()});code=c}catch(e){if(e.cloud!=='deny'||i===3)throw e}}
-    if(g!==this.gen)return;this.me=id;this.code=code;this.host=true;this.on=true;this.seen=new Set;this.start();this.watch(g)}
+    if(g!==this.gen)return;this.me=id;this.code=code;this.host=true;this.on=true;this.seen=new Set;if(pub)try{await this.shout();if(g!==this.gen)return;this.pub=true}catch(e){if(g===this.gen)this.leave();throw e}this.start();this.watch(g)}
+  /* the sheet of an open room */
+  async shout(){this.shT=Date.now();this.shN=this.count;await this.h.cloud.set('open/'+this.code,{host:this.me,name:this.name,n:this.count,who:[this.name,...this.list().map(p=>p.name)].join('،').slice(0,160),t:this.h.cloud.now()})}
+  /* the open rooms of this moment with a place free, the fuller ones first */
+  async rooms(){const C=this.h.cloud,id=await C.id(),L=await C.list('open','?pageSize=30&orderBy='+encodeURIComponent('t desc')),now=C.now();return L.filter(q=>now-q.at<STALE&&q.host!==id&&/^\d{5}$/.test(q.id)).map(q=>({code:q.id,n:Math.max(1,Math.min(MAX,num(q.n,1))),name:clean(q.name),who:String(q.who||'').split('،').slice(0,MAX).map(clean)}))}
+  /* one touch: into any room with a place free, and if there is none, into a new one which waits for others */
+  async quick(name){const at=await this.rooms(),L=at.filter(r=>r.n<MAX).map(r=>[r,Math.random()+(r.n>1?1:0)]).sort((a,b)=>b[1]-a[1]).slice(0,2);for(const[r]of L)try{await this.join(r.code,name,true);if(this.on)return}catch(e){if(!e.net)throw e}await this.create(name,true)}
+  /* two who touched at the same moment are each alone in a room: the one with the higher number goes over to the other */
+  async meet(g){if(this.p.size||this.h.lock())return false;/* all of them choose the same one, and that one stays where it is */const o=(await this.rooms()).filter(r=>r.n<MAX&&(r.n>1||r.code<this.code)).sort((a,b)=>(b.n>1)-(a.n>1)||(a.code<b.code?-1:1))[0];if(!o||g!==this.gen||this.p.size)return false;const nm=this.name;try{await this.join(o.code,nm,true);if(this.on)this.h.met()}catch(e){if(!this.on)await this.create(nm,true).catch(()=>this.h.change())}return true}
   async watch(g){const C=this.h.cloud;while(g===this.gen){await sleep(4000);if(g!==this.gen)return;if(document.hidden)continue;
-    try{for(const q of await C.list('rooms/'+this.code+'/join')){if(g!==this.gen)return;const key=q.id+'|'+q.n;if(this.seen.has(key))continue;this.seen.add(key);this.drop(q.id);
+    try{if(this.pub&&(this.count!==this.shN||Date.now()-this.shT>BEAT)){await this.shout();if(this.count===1&&await this.meet(g))return}
+      for(const q of await C.list('rooms/'+this.code+'/join')){if(g!==this.gen)return;const key=q.id+'|'+q.n;if(this.seen.has(key))continue;this.seen.add(key);this.drop(q.id);
       if(this.p.size>=MAX-1){await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp:'full',n:q.n});await C.del('rooms/'+this.code+'/join/'+q.id);continue}
       const p=this.peer(q.id,q.name),sdp=await this.answer(p,q.sdp);await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp,n:q.n});await C.del('rooms/'+this.code+'/join/'+q.id);this.patience(p)}}catch(e){this.h.log('room '+(e.cloud||e))}}}
-  async join(code,name){this.leave();const g=this.gen,C=this.h.cloud,id=await C.id();this.name=clean(name);code=String(code).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
+  async join(code,name,pub=false){this.leave();const g=this.gen,C=this.h.cloud,id=await C.id();this.name=clean(name);code=String(code).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
     if(code.length!==5)fail('noroom');const r=await C.read('rooms/'+code);if(!r)fail('noroom');if(g!==this.gen)return;
     this.me=id;this.code=code;this.host=false;this.hostId=r.host===id?null:r.host;if(!this.hostId)fail('self');
     const p=this.peer(this.hostId,''),n=Date.now();try{const sdp=await this.offer(p);await C.set('rooms/'+code+'/join/'+id,{sdp,name:this.name,n});
-      let a=null;for(let i=0;i<15&&g===this.gen;i++){await sleep(2000);const q=await C.read('rooms/'+code+'/ans/'+id);if(q&&q.n===n){a=q;break}}
+      let a=null;for(let i=0;i<(pub?6:15)&&g===this.gen;i++){await sleep(2000);const q=await C.read('rooms/'+code+'/ans/'+id);if(q&&q.n===n){a=q;break}}
       if(g!==this.gen)return;if(!a)fail('noans');if(a.sdp==='full')fail('full');await p.pc.setRemoteDescription({type:'answer',sdp:a.sdp});
-      for(let i=0;i<40&&!p.open&&g===this.gen;i++)await sleep(500);if(g!==this.gen)return;if(!p.open)fail('nat')}catch(e){if(g===this.gen)this.leave();throw e}
-    this.on=true;this.start();this.h.change()}
-  leave(){this.gen++;for(const id of[...this.p.keys()])this.drop(id,true);if(this.on&&this.host)this.h.cloud.del('rooms/'+this.code).catch(()=>{});this.on=this.host=false;this.code='';clearInterval(this.iv);this.iv=0;this.micOff();this.h.change()}
+      for(let i=0;i<(pub?20:40)&&!p.open&&g===this.gen;i++)await sleep(500);if(g!==this.gen)return;if(!p.open)fail('nat')}catch(e){if(g===this.gen)this.leave();throw e}
+    this.pub=pub;this.on=true;this.start();this.h.change()}
+  leave(){this.gen++;for(const id of[...this.p.keys()])this.drop(id,true);if(this.on&&this.host){const C=this.h.cloud,c=this.code;(this.pub?C.del('open/'+c):Promise.resolve()).catch(()=>{}).then(()=>C.del('rooms/'+c)).catch(()=>{})}this.on=this.host=this.pub=false;this.code='';clearInterval(this.iv);this.iv=0;this.micOff();this.h.change()}
   start(){clearInterval(this.iv);this.iv=setInterval(()=>this.tell(),100);this.h.change()}
   /* ——— one line to one player ——— */
   peer(id,name){const pc=new RTCPeerConnection({iceServers:this.h.cloud.cfg.ice||STUN}),p={id,name:clean(name),pc,dc:null,open:false,last:0,a:null,b:null,who:null,car:null,el:null,au:null,snd:null,no:new Set,mute:false};this.p.set(id,p);

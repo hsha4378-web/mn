@@ -25,6 +25,43 @@ service cloud.firestore {
         allow get: if signed() && (request.auth.uid == who || room(code).host == request.auth.uid);
       }
     }
+    // the open rooms: only the one who made the room writes its sheet; everybody may see them and come in
+    match /open/{code} {
+      allow read: if signed();
+      allow create, update: if signed() && code.matches('[0-9]{5}') && request.resource.data.host == request.auth.uid
+        && room(code).host == request.auth.uid
+        && request.resource.data.keys().hasOnly(['host', 'name', 'n', 'who', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.who is string && request.resource.data.who.size() <= 160
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 10
+        && request.resource.data.t is int && request.resource.data.t < request.time.toMillis() + 300000;
+      allow delete: if signed() && resource.data.host == request.auth.uid;
+    }
+    // friends (js/friends.js): one sheet for every two players. One asks, only the other one can say yes, both can end it
+    function pair(o) { return request.auth.uid < o ? request.auth.uid + '_' + o : o + '_' + request.auth.uid; }
+    match /friends/{two} {
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      allow read: if signed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if signed() && now().keys().hasOnly(['a', 'b', 'an', 'bn', 'by', 'ok', 'ca', 'cb'])
+        && now().a is string && now().b is string && now().a < now().b && two == now().a + '_' + now().b
+        && (now().a == request.auth.uid || now().b == request.auth.uid) && now().by == request.auth.uid && now().ok == 0
+        && now().an is string && now().an.size() <= 14 && now().bn is string && now().bn.size() <= 14 && now().ca == '' && now().cb == '';
+      allow update: if signed()
+        && (was().a == request.auth.uid && now().diff(was()).affectedKeys().hasOnly(['an', 'ca', 'ok'])
+          || was().b == request.auth.uid && now().diff(was()).affectedKeys().hasOnly(['bn', 'cb', 'ok']))
+        && (now().ok == was().ok || was().ok == 0 && now().ok == 1 && was().by != request.auth.uid)
+        && now().an is string && now().an.size() <= 14 && now().bn is string && now().bn.size() <= 14
+        && now().ca is string && now().ca.size() <= 30 && now().cb is string && now().cb.size() <= 30;
+      allow delete: if signed() && (was().a == request.auth.uid || was().b == request.auth.uid);
+    }
+    // who is playing and in which room: only his friends can see it
+    match /people/{who} {
+      allow get: if signed() && (request.auth.uid == who || get(/databases/$(database)/documents/friends/$(pair(who))).data.ok == 1);
+      allow create, update: if signed() && request.auth.uid == who && request.resource.data.keys().hasOnly(['name', 'room'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.room is string && request.resource.data.room.size() <= 5;
+    }
     // the list of the best players: everybody writes only his own line
     match /board/{who} {
       allow read: if signed();
