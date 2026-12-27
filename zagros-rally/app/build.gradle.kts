@@ -11,8 +11,8 @@ android {
         manifestPlaceholders["icon"] = if (project.hasProperty("pub")) "@mipmap/ic_launcher" else "@mipmap/ic_launcher_own"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "8.20.0"
+        versionCode = if (project.hasProperty("coins")) 40 else 39
+        versionName = if (project.hasProperty("coins")) "8.33.0" else "8.20.0"
     }
     buildTypes {
         release {

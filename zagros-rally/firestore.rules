@@ -6,17 +6,19 @@ service cloud.firestore {
     function signed() { return request.auth != null && request.auth.token.email_verified == true; }
     function owner() { return signed() && request.auth.token.email == 'OWNER_EMAIL'; }
     function mine(mail) { return signed() && request.auth.token.email == mail; }
+    // the owner has not closed this account (control/<uid>, below)
+    function free() { return !exists(/databases/$(database)/documents/control/$(request.auth.uid)) || get(/databases/$(database)/documents/control/$(request.auth.uid)).data.ban < request.time.toMillis(); }
     // rooms of the online game (js/net.js)
     function room(code) { return get(/databases/$(database)/documents/rooms/$(code)).data; }
     match /rooms/{code} {
       allow get: if signed();
-      allow create: if signed() && request.resource.data.host == request.auth.uid;
+      allow create: if signed() && request.resource.data.host == request.auth.uid && free();
       // a number is free again when its owner takes it, or after six hours
       allow update: if signed() && request.resource.data.host == request.auth.uid
-        && (resource.data.host == request.auth.uid || resource.data.t + 21600000 < request.time.toMillis());
+        && (resource.data.host == request.auth.uid || resource.data.t + 21600000 < request.time.toMillis()) && free();
       allow delete: if signed() && resource.data.host == request.auth.uid;
       match /join/{who} {
-        allow create, update: if signed() && request.auth.uid == who && request.resource.data.sdp.size() < 20000;
+        allow create, update: if signed() && request.auth.uid == who && request.resource.data.sdp.size() < 20000 && free();
         allow get, delete: if signed() && (request.auth.uid == who || room(code).host == request.auth.uid);
         allow list: if signed() && room(code).host == request.auth.uid;
       }
@@ -46,7 +48,7 @@ service cloud.firestore {
       allow create: if signed() && now().keys().hasOnly(['a', 'b', 'an', 'bn', 'by', 'ok', 'ca', 'cb'])
         && now().a is string && now().b is string && now().a < now().b && two == now().a + '_' + now().b
         && (now().a == request.auth.uid || now().b == request.auth.uid) && now().by == request.auth.uid && now().ok == 0
-        && now().an is string && now().an.size() <= 14 && now().bn is string && now().bn.size() <= 14 && now().ca == '' && now().cb == '';
+        && now().an is string && now().an.size() <= 14 && now().bn is string && now().bn.size() <= 14 && now().ca == '' && now().cb == '' && free();
       allow update: if signed()
         && (was().a == request.auth.uid && now().diff(was()).affectedKeys().hasOnly(['an', 'ca', 'ok'])
           || was().b == request.auth.uid && now().diff(was()).affectedKeys().hasOnly(['bn', 'cb', 'ok']))
@@ -55,8 +57,25 @@ service cloud.firestore {
         && now().ca is string && now().ca.size() <= 30 && now().cb is string && now().cb.size() <= 30;
       allow delete: if signed() && (was().a == request.auth.uid || was().b == request.auth.uid);
     }
-    // who is playing and in which room: only his friends can see it
+    // every player's own line for the owner (js/guard.js): his Gmail, name and coins; nobody else can read it
+    match /players/{who} {
+      allow read: if owner();
+      allow create, update: if signed() && request.auth.uid == who && request.resource.data.keys().hasOnly(['mail', 'name', 'coins', 'ver'])
+        && request.resource.data.mail == request.auth.token.email.lower()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.coins is int && request.resource.data.ver is string && request.resource.data.ver.size() <= 20;
+    }
+    // what the owner decided about a player: closed or silent until this time
+    match /control/{who} {
+      allow get: if owner() || signed() && request.auth.uid == who;
+      allow list, delete: if owner();
+      allow create, update: if owner() && who != request.auth.uid && request.resource.data.keys().hasOnly(['ban', 'mute', 'why', 't'])
+        && request.resource.data.ban is int && request.resource.data.mute is int && request.resource.data.t is int
+        && request.resource.data.why is string && request.resource.data.why.size() <= 80;
+    }
+    // who is playing and in which room: only his friends can see it, and the owner
     match /people/{who} {
+      allow list: if owner();
       allow get: if signed() && (request.auth.uid == who || get(/databases/$(database)/documents/friends/$(pair(who))).data.ok == 1);
       allow create, update: if signed() && request.auth.uid == who && request.resource.data.keys().hasOnly(['name', 'room'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 14
@@ -112,11 +131,11 @@ service cloud.firestore {
         && request.resource.data.k is string && request.resource.data.k.size() <= 20
         && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 5000
         && request.resource.data.p is int && request.resource.data.p >= 1 && request.resource.data.p <= 100000
-        && request.resource.data.t is int && request.resource.data.b == '' && request.resource.data.bn == '';
+        && request.resource.data.t is int && request.resource.data.b == '' && request.resource.data.bn == '' && free();
       allow update: if signed() && resource.data.b == '' && resource.data.uid != request.auth.uid
         && request.resource.data.b == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 'bn'])
-        && request.resource.data.bn is string && request.resource.data.bn.size() <= 14;
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 14 && free();
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
     // inviting friends: a code belongs to one player; everybody can be invited once, by somebody else

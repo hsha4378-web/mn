@@ -53,6 +53,15 @@ public class CoinsActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    /** Closes an open sheet first. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        web.evaluateJavascript("window.onBack?onBack():false", r -> {
+            if (!"true".equals(r)) super.onBackPressed();
+        });
+    }
+
     private WebResourceResponse serve(Uri u) {
         String path = u.getPath();
         if (HOST.equals(u.getHost()) && path != null && !path.contains("..")) {
