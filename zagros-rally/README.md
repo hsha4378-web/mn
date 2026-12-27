@@ -95,6 +95,7 @@
 - 8.28.0: the alley at code 3530-3708 (`tools/sirwan/fix40.py`, `js/pens.js`): houses only on the side towards Halabja, opposite them one unbroken row of cattle sheds, folds and coops with their animals; the workshop for sale moved to the empty field behind it.
 - 8.29.0: in the same alley (`tools/sirwan/fix41.py`, `js/bigtree.js`) the row of sheds runs from the main road as far as code 3521-3720; from there on the ground is empty, with one big old mulberry and its shade.
 - 8.30.0: online with one touch (js/net.js quick, `open/<code>`: any room with a place free, else a new one; two who are alone meet by themselves; when the host leaves the others meet again), the names of who is inside, friends (js/friends.js, `friends/<a_b>`, `people/<uid>`: ask, accept, see who plays, go to, call), a new lobby and a garage page of its own. Needs the new firestore.rules; with the old ones rooms by number go on working.
+- 8.31.0: the cattle sheds open and can be entered, one can be rented, milk and eggs bought (`js/village.js`); mulberries, a rug and tea under the big tree; a turn at the bakery.
 - To make Sirwan again: `python3 tools/city.py sirwan fetch`, then `tools/sirwan/build.sh <pictures> <work folder>`.
 - The player can leave the vehicle anywhere, walk, run, jump, climb over walls, enter open shops and yards, and take any other vehicle; its driver gets out. Vehicles near the player are complete ones with seats, clear glass and a driver.
 - `localStorage` keeps the settings; `window.Z` is there for tests.

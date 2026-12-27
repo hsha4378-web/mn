@@ -99,7 +99,7 @@ export class Farm{
   get gdn(){return!this.h.pub||!!this.h.S.farm.gd}
   left(){const S=this.h.S.farm;if(S.gt&&Date.now()-S.gt>REGROW){S.gt=0;S.gp=[]}return PICKS-(S.gp||[]).length/2}
   pick_(){const S=this.h.S.farm,m=this.me,P=S.gp||(S.gp=[]);if(this.left()<=0)return null;for(let i=0;i<P.length;i+=2)if(Math.hypot(P[i]-m.x,P[i+1]-m.z)<4)return false;return true}
-  do(k){if(k==='finish'){const f=this.f;if(f&&!f.own&&f.o.j){if(this.cover(f)<.9&&!(this.t-this.sure<5)){this.sure=this.t;this.h.toast('هێشتا '+fa(100-this.cover(f)*100)+'٪ی ماوە','بۆ جێهێشتن جارێکی تر دایبگرە');return}this.sure=-9;this.settle(f)}return}if(/^[rchtdpsweyafbvn]:/.test(k)){this.h.more(k);return}const f=this.f,h=this.h,L=h.S.farm.load;
+  do(k){if(k==='finish'){const f=this.f;if(f&&!f.own&&f.o.j){if(this.cover(f)<.9&&!(this.t-this.sure<5)){this.sure=this.t;this.h.toast('هێشتا '+fa(100-this.cover(f)*100)+'٪ی ماوە','بۆ جێهێشتن جارێکی تر دایبگرە');return}this.sure=-9;this.settle(f)}return}if(/^[rchtdpsweyafbvng]:/.test(k)){this.h.more(k);return}const f=this.f,h=this.h,L=h.S.farm.load;
     if(k==='gbuy'){if(this.gdn||!h.pay(LAND2))return h.sfx('no');h.S.farm.gd=1;h.sfx('buy');h.save();h.toast('پیرۆزە! باخەکە هی تۆیە','هەنارەکان لێ بکەرەوە');return}
     if(k==='gran'){if(!this.gdn||!this.pick_())return;const S=h.S.farm;S.gp.push(+this.me.x.toFixed(1),+this.me.z.toFixed(1));this.put('gran',APIECE);h.cr.count('gran',APIECE);h.sfx('step');h.sfx('coin');if(this.left()<=0)S.gt=Date.now();h.toast('+'+fa(APIECE)+' کیلۆ هەنار',this.left()>0?'بڕۆ بۆ دارێکی تر':'هەموویت لێکردەوە، بیبە بۆ بازاڕ');h.save();return}if(k==='market'){if(L)h.nav(this.D.market);return}if(!f)return;const o=f.o;
     if(k==='tractor'){this.bring(f,this.me.x,this.me.z);return}

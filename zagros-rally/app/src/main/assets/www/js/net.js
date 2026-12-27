@@ -63,7 +63,7 @@ export class Net{
       if(m.sdp&&this.p.size<MAX){this.drop(id,true);const n=this.peer(id,m.name);this.send(p,{t:'sig',to:id,ans:await this.answer(n,m.sdp)});this.patience(n)}
       else if(m.ans){const n=this.p.get(id);if(n)n.pc.setRemoteDescription({type:'answer',sdp:m.ans}).catch(()=>{})}return}
     if(m.t==='nolink'&&this.host){p.no.add(m.id);const q=this.p.get(m.id);if(q)q.no.add(p.id)}}
-  state(p,m){const s={at:performance.now(),x:num(m.x),y:num(m.y),z:num(m.z),yaw:num(m.yaw),v:Math.min(90,Math.abs(num(m.v))),car:!!m.car,q:Array.isArray(m.q)&&m.q.length===4&&m.q.every(Number.isFinite)?m.q:null,k:this.h.who(m.k),c:this.h.kind(m.c),col:hex(m.col),mic:!!m.mic,...this.h.look(m)};
+  state(p,m){const s={at:performance.now(),x:num(m.x),y:num(m.y),z:num(m.z),yaw:num(m.yaw),v:Math.min(90,Math.abs(num(m.v))),car:!!m.car,q:Array.isArray(m.q)&&m.q.length===4&&m.q.every(Number.isFinite)?m.q:null,k:this.h.who(m.k),c:this.h.kind(m.c),col:hex(m.col),mic:!!m.mic,si:!!m.si,...this.h.look(m)};
     if(p.b&&s.ms&&s.ms!==p.b.ms){const t=this.h.said(s.ms);if(t){p.say=t;p.sayT=s.at+6000;this.h.heard(p,t)}}p.a=p.b||s;p.b=s}
   /* ten times a second: where I am */
   tell(){if(!this.on)return;const s={t:'s',...this.h.me(),mic:!!this.mic},now=performance.now();
@@ -85,7 +85,7 @@ export class Net{
         if(!p.car){p.car=this.h.car(b.c,b.col);p.car.kk=b.c;p.car.cc=b.col}const o=p.car.o;o.position.set(x,y,z);this.h.under(p.car,b.gl);this.h.plate(p.car,b.pl);if(b.q){const q=o.quaternion.set(...b.q).normalize();if(a.q)q.slerp(new T.Quaternion(...a.q).normalize(),Math.max(0,1-u))}else o.rotation.set(0,yaw,0)}
       else{if(p.car){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}if(p.who&&p.who.k!==b.k){PP.del(p.who);p.who=null}
         if(!p.who){if(!PP.t[b.k]){if(!this.loading){this.loading=true;PP.load([b.k]).catch(()=>{}).finally(()=>this.loading=false)}}else{p.who=PP.add(b.k,x,y,z,yaw);if(p.who&&b.k[0]==='w')p.who.gait=['walkw','jog','run']}}
-        const w=p.who;if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;PP.go(w,b.v);this.h.style(w,b)}}
+        const w=p.who;if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;if(b.si){if(w.cur!=='floor')PP.play(w,'floor',.2)}else PP.go(w,b.v);this.h.style(w,b)}}
       this.label(p,x,y,z,b)}}
   /* the name over a friend; when he is out of sight it waits at the edge of the screen on his side */
   home(p,h){const c=this.h.cam;if(!h){if(p.house)p.house.hidden=true;return}if(!p.house){p.house=document.createElement('div');this.h.names.append(p.house)}const v=this.v.set(h[0],this.h.ground(h[0],h[1])+6,h[1]).applyMatrix4(c.matrixWorldInverse),near=v.z<0&&-v.z<110;p.house.hidden=!near;if(!near)return;v.applyMatrix4(c.projectionMatrix);const t='🏠 ماڵی '+p.name;if(p.house.textContent!==t)p.house.textContent=t;p.house.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-100%)`}

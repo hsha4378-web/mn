@@ -7,7 +7,7 @@ import {SIZE,SMALL,build,out} from './stead.js';
 const q2=a=>[a[0],a[1]],PLACE={sirwan:{barn:[-206.5,-862.5,16],herd:[[-198.5,-861.4],[-199.4,-866.8],[-202.4,-858.1],[-207,-868],[-213.5,-861],[-210,-857.5],[-203,-869.5],[-215.5,-864]],fold:[-208.5,-863.5],
   coops:[[-195.2,-776.9],[-200.2,-788.1],[-204.4,-797.7],[-211.4,-811.8],[-214.6,-820.7]],cam:[-196.28,-150.59,-2.653],week:[-199.31,-148.98,-2.653]}};
 const NEAR=60,PI2=Math.PI/2,MIN=60e3,FED=12*MIN,MILKT=5*MIN,EGGT=2.5*MIN,WOOLT=8*MIN,LITRES=12,hyp=Math.hypot;
-export const GOODS={milk:{n:'شیر',u:'لیتر',pay:1.6},egg:{n:'هێلکە',u:'دانە',pay:1.5},wool:{n:'خوری',u:'کیلۆ',pay:9}};
+export const GOODS={milk:{n:'شیر',u:'لیتر',pay:1.6},egg:{n:'هێلکە',u:'دانە',pay:1.5},wool:{n:'خوری',u:'کیلۆ',pay:9},tut:{n:'توو',u:'کیلۆ',pay:5}};
 /* [price, name] */
 const BUY={cow:[600,'مانگایەک'],goat:[180,'بزنێک'],sheep:[220,'مەڕێک'],hen:[40,'مریشکێک'],hay:[30,'ئالیک'],grain:[20,'دان'],milker:[450,'ئامێری شیردۆشین'],hatch:[300,'ئامێری جووجکەهەڵهێنان'],lamp:[120,'گڵۆپی کولانە'],food:[10,'خواردن'],cams:[60,'کامێرا'],rod:[45,'قولاپی ماسیگرتن']},
   MAX={cow:6,sheep:8,goat:8,hen:20},CALF=350,JOB=160,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0];

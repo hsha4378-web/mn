@@ -4,13 +4,14 @@
 import {friday} from './fun.js';
 import {T,clamp} from './gfx.js';
 const MIN=60e3,hyp=Math.hypot,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),pick=a=>a[Math.random()*a.length|0],$=i=>document.getElementById(i);
-export const TRADE={farm:'جووتیار',ranch:'ئاژەڵدار',taxi:'شۆفێری تەکسی',cam:'کامێرای چاودێری',help:'یارمەتیدانی خەڵک',bus:'شۆفێری پاس',post:'گەیاندن',amb:'ئەمبولانس'};
-const GIFT={farm:[[3,'گاسنی پانتر'],[5,'گاسنی زۆر پانتر']],ranch:[[3,'شیری زیاتر'],[5,'خوری زیاتر']],taxi:[[3,'نەفەری زیاتر']],cam:[[3,'دەستی ئارامتر']],help:[],bus:[],post:[],amb:[]};
+export const TRADE={farm:'جووتیار',ranch:'ئاژەڵدار',taxi:'شۆفێری تەکسی',cam:'کامێرای چاودێری',help:'یارمەتیدانی خەڵک',bus:'شۆفێری پاس',post:'گەیاندن',amb:'ئەمبولانس',bake:'نانەوا'};
+const GIFT={farm:[[3,'گاسنی پانتر'],[5,'گاسنی زۆر پانتر']],ranch:[[3,'شیری زیاتر'],[5,'خوری زیاتر']],taxi:[[3,'نەفەری زیاتر']],cam:[[3,'دەستی ئارامتر']],help:[],bus:[],post:[],amb:[],bake:[]};
 const TASK=[['taxi',2,'٢ نەفەر بە تەکسی بگەیەنە',120],['plough',1,'زەویی دراوسێیەک بە جوانی بکێڵە',130],['cam',1,'کامێرایەک بە جوانی دابنێ',120],['help',1,'داواکاریی کەسێک جێبەجێ بکە',110],['milk',24,'٢٤ لیتر شیر بدۆشە',90],['egg',12,'١٢ هێلکە کۆبکەرەوە',80],['gran',36,'٣٦ کیلۆ هەنار لێبکەرەوە',80],['crop',1,'بەرهەمی کێڵگەیەک دروێنە بکە',120],['sell',300,'بە ٣٠٠ بەرهەم لە بازاڕ بفرۆشە',100],['good',1,'کارێک بە ٩٥٪ یان باشتر تەواو بکە',140]];
 TASK.push(['bus',1,'گەشتێکی پاس بە باشی تەواو بکە',120],['post',1,'کارتۆنەکان بە ساغی بگەیەنە',110],['amb',1,'نەخۆشێک بگەیەنە نەخۆشخانە',140]);
 const SAY=[[.95,['دەستت خۆش بێت، کارێکی زۆر جوانە!','لە تۆ باشترم نەبینیوە، هەر بانگت دەکەمەوە']],[.8,['دەستخۆش، باش بوو','کارەکە باشە، سوپاس']],[.5,['خراپ نەبوو، بەڵام دەبوو باشتر بێت','بەشێکی بە دڵم نەبوو']],[.3,['ئەمە ئەو کارە نییە کە ڕێککەوتین','پارەی تەواوت نادەمێ']],[-1,['کارەکەت بە نیوەچڵی جێهێشت!','جارێکی تر بانگت ناکەمەوە']]];
 /* what is paid for a job of quality q */
 TASK.push(['graze',1,'مێگەلەکەت بلەوەڕێنە',130],['wish',1,'داوایەکی خێزانەکەت جێبەجێ بکە',110],['mate',1,'ئارامی هاوڕێت ببە بۆ شوێنێک',100],['meal',1,'لەگەڵ خێزانەکەت نان بخۆ',80],['shop',150,'لە دوکانەکەت ١٥٠ بفرۆشە',120],['fix',2,'دوو بەشی سەیارەیەک چاک بکەرەوە',140]);
+/* new ones only at the end: the tasks of today are kept by their number */TASK.push(['bake',1,'نانی باش بۆ نانەواخانە بکە',100]);
 export const share=q=>q>=.95?1.15:q>=.8?q:q>=.5?q*.7:q>=.3?q*.35:0;
 export class Career{
   constructor(h){this.h=h;if(h.pub)delete TRADE.cam;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.gb=this.gg.querySelector('b');this.gg.onpointerdown=e=>{e.preventDefault();e.stopPropagation();this.stop()};this.rep_.onclick=()=>{if(this.rep_.className==='op')this.hide();else{this.rep_.className='op';this.hd=9}}}
