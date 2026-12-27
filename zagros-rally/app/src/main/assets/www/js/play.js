@@ -2,6 +2,7 @@
 // h: what main.js lends (see PL there). hold() is asked at every step on foot and moves the player while one of the three goes on.
 import {T,clamp,lerp} from './gfx.js';
 import {MEN} from './town.js';
+import {Cycle,COST} from './cycle.js';
 const hyp=Math.hypot,PI=Math.PI,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),fa=(n,d=0)=>n.toFixed(d).replace('.','٫').replace(/\d/g,q=>'٠١٢٣٤٥٦٧٨٩'[q]);
 const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:o.r??.7,metalness:o.m??0}),mesh=(g,m)=>{const q=new T.Mesh(g,m);q.castShadow=true;return q};
 const drop=o=>{if(!o)return;o.parent&&o.parent.remove(o);o.traverse(q=>{if(q.geometry){q.geometry.dispose();q.material.map&&q.material.map.dispose();q.material.dispose()}})};
@@ -11,12 +12,12 @@ const FISH=[['شەبوت',.6,3.2,3,14,0xb9a36a],['کارپ',.8,5,4,9,0xa8843f],[
 const SELLER=[-237.97,-186.37],STABLE=[-517.5,-607.5],HIRE=15,PRICE=700,PITCH=[-324.3,195.5],PU=[.8547,-.5191],HL=26,HW=16,GOAL=2,MATCH=180;
 const v0=new T.Vector3();
 export class Play{
-  constructor(h){this.h=h;this.F=null;this.R=null;this.B=null;this.t=0;this.H=null;this.lk=0;this.lift=0}
+  constructor(h){this.h=h;this.F=null;this.R=null;this.B=null;this.t=0;this.H=null;this.lk=0;this.lift=0;/* C: the bicycle while it is ridden */this.C=null;this.cy=new Cycle(this)}
   get S(){const S=this.h.S;return S.play||(S.play={fish:[],best:0,horse:0,won:0,games:0})}
   /* one of the three goes on */
-  get on(){return!!(this.F||this.R||this.B)}
+  get on(){return!!(this.F||this.R||this.B||this.C)}
   /* ── every step on foot: true when the player is moved from here ── */
-  hold(dt,mg,wx,wz,run,jump){this.mg=mg;if(this.F)return this.stand(dt,mg);if(this.R)return this.gallop(dt,mg,wx,wz,run,jump);if(this.B)return this.kicking(dt);return false}
+  hold(dt,mg,wx,wz,run,jump){this.mg=mg;if(this.F)return this.stand(dt,mg);if(this.R)return this.gallop(dt,mg,wx,wz,run,jump);if(this.C)return this.cy.ride(dt,mg,wx,wz,run);if(this.B)return this.kicking(dt);return false}
   /* ── fishing ── */
   shore(m){const h=this.h,w=h.map(),y=Math.PI+h.view();for(const a of[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.6,-2.6,PI])for(let d=2.2;d<7.5;d+=.9){const x=m.x+Math.sin(y+a)*d,z=m.z+Math.cos(y+a)*d,l=w.water(x,z);if(l>-1e8&&l>w.ground(x,z)+.12&&Math.abs(l-m.y)<3.5){/* a little further out where there is room */let D=d;for(let e=d+.5;e<9;e+=.5){const X=m.x+Math.sin(y+a)*e,Z=m.z+Math.cos(y+a)*e,L=w.water(X,Z);if(L>-1e8&&L>w.ground(X,Z)+.25)D=e;else break}D=Math.min(D,d+rnd(1.5,5));return[m.x+Math.sin(y+a)*D,l,m.z+Math.cos(y+a)*D,y+a]}}return null}
   cast(){const h=this.h,m=h.me(),s=this.shore(m);if(!s||this.on||!m.foot)return;const g=new T.Group(),rod=mesh(new T.CylinderGeometry(.004,.016,2.7,8).translate(0,1.35,0),mat(0x2b2016,{r:.45})),grip=mesh(new T.CylinderGeometry(.021,.021,.42,10).translate(0,.1,0),mat(0x9b7444,{r:.9})),reel=mesh(new T.CylinderGeometry(.045,.045,.05,14).rotateZ(PI/2).translate(0,.38,-.06),mat(0x9aa0a5,{r:.3,m:.8}));g.add(rod,grip,reel);
@@ -100,20 +101,22 @@ export class Play{
     const near=t=>{let b=null,bd=1e9;for(const a of B.A)if(a.tm===t&&!a.gk){const q=this.L(a.w.x,a.w.z),d=hyp(q[0]-B.b.u,q[1]-B.b.v)-(B.ch&&B.ch[t]===a?1:0);if(d<bd){bd=d;b=a}}return b};B.ch=[near(0),near(1)];/* his own people leave him the ball he has */if(B.own===0&&hyp(this.mq[0]-B.b.u,this.mq[1]-B.b.v)<3.5)B.ch[0]=null;
     if(B.st==='on'){B.t+=dt;if(B.t>MATCH){h.sfx('beep');this.end();return}}else if((B.w-=dt)<0){if(B.st==='goal'){B.b={u:0,v:0,y:.115,a:0,b:0,c:0,cd:0};B.st='go';B.w=2.6}else{B.st='on';B.own=-1;h.sfx('beep')}}this.ball(dt,m)}
   /* ── every frame; returns [text, buttons] for the box, or null ── */
-  update(dt,m,city){this.dt=dt;this.t+=dt;const h=this.h,S=this.S;if(!city){if(this.on||this.H)this.over();return null}if(m.dead&&this.on){this.F?this.reel():this.R?this.down(1):this.end(1);return null}
-    if((this.lk-=dt)<0){this.lk=.4;this.horse(m);this.sh=m.foot&&!this.on&&h.rod()&&!!this.shore(m)}
+  update(dt,m,city){this.dt=dt;this.t+=dt;const h=this.h,S=this.S;if(!city){if(this.on||this.H)this.over();return null}if(m.dead&&this.on){this.C?this.cy.down():this.F?this.reel():this.R?this.down(1):this.end(1);return null}
+    if((this.lk-=dt)<0){this.lk=.4;this.horse(m);this.cy.near(m);this.sh=m.foot&&!this.on&&h.rod()&&!!this.shore(m)}
     /* a hired horse goes home */if(this.H&&!S.horse&&!this.R&&hyp(this.H.x-STABLE[0],this.H.z-STABLE[1])>40&&hyp(m.x-this.H.x,m.z-this.H.z)>60)this.off();
     this.set(dt);if(this.F){this.rod(dt);const s=this.F.st;return s==='wait'||s==='cast'?['چاوەڕێی ماسی بکە…',[['p:pull','ڕایکێشە'],['p:stop','هەڵیبگرەوە']]]:s==='bite'?['نوقم بوو! ئێستا!',[['p:pull','ڕایکێشە!']]]:null}
+    if(this.C)return this.cy.v<1.6?['',[['p:cdown','دابەزە']]]:null;
     if(this.R)return this.H.v<2.2?['',[['p:down','دابەزە']]]:null;
     if(this.B){this.match(dt,m);const B=this.B;if(!B)return null;const l=Math.max(0,MATCH-B.t);return['تۆ '+fa(B.sc[0])+' – '+fa(B.sc[1])+' ئەوان · '+fa(l/60|0)+':'+fa(l%60|0).padStart(2,'٠'),B.st==='on'?[]:[['p:quit','بەسە']]]}
     if(!m.foot||m.wk.st!=='foot'||h.busy())return null;
     if(S.fish.length&&hyp(m.x-SELLER[0],m.z-SELLER[1])<4.5)return['ماسی فرۆشی هێمن',[['p:sell',fa(S.fish.length)+' ماسی بفرۆشە · '+h.ku(S.fish.reduce((a,b)=>a+b[2],0))]]];
+    if(this.cy.b&&S.bat&&hyp(m.x-S.bat[0],m.z-S.bat[1])<1.9)return['',[['p:cride','سواری پاسکیلەکەت ببە']]];
     const H=this.H;if(H&&hyp(m.x-H.x,m.z-H.z)<2.6)return S.horse?['',[['p:ride','سواری ئەسپەکەت ببە']]]:['ئەسپی سواری',[['p:ride','بەکرێی بگرە · '+h.ku(HIRE)],['p:buy','بیکڕە · '+h.ku(PRICE)]]];
     if(hyp(m.x-PITCH[0],m.z-PITCH[1])<34)return['یاریگای تاتان',[['p:ball','یاری تۆپی پێ بکە']]];
     if(this.sh)return['',[['p:cast','قولاپەکە هەڵبدە']]];return null}
-  do(k){const h=this.h,S=this.S;k=k.slice(2);if(k==='pull')this.pull();else if(k==='stop')this.reel();else if(k==='down')this.down();else if(k==='quit')this.end(1);else if(h.busy())h.toast('ئێستا ناکرێت','');else if(k==='cast')this.cast();else if(k==='sell')this.sell();else if(k==='ride')this.mount();else if(k==='ball')this.play();else if(k==='call'){h.back();this.call()}else if(k==='buy'){if(!h.pay(PRICE)){h.sfx('no');return}S.horse=1;const H=this.H;S.at=H?[H.x,H.z,H.yaw]:null;h.sfx('buy');h.toast('ئەسپەکە هی تۆیە!','لە «کارەکانم» بانگی بکە، بۆت دێت');h.save()}else if(k[0]==='g'){const D={gh:['ئەسپی سواری',...STABLE],gb:['یاریگای تاتان',...PITCH],gf:['ماسی فرۆشی هێمن',...SELLER],gw:['گۆماوەکە',46,-363]}[k];h.back();h.nav(D)}}
-  list(){const S=this.S,h=this.h,n=S.fish.length,kg=S.fish.reduce((a,b)=>a+b[1],0);return[['','ڕاوەماسی',(h.rod()?n?fa(n)+' ماسیت پێیە · '+fa(kg,1)+' کیلۆ':'لە لێواری ئاو قولاپەکە هەڵبدە':'قولاپ لە مارکێتی محەممەد بکڕە')+(S.best?' · گەورەترین '+fa(S.best,1)+' کیلۆ':''),[...(h.rod()?[['p:gw','ڕێگای گۆماوەکە']]:[]),...(n?[['p:gf','ڕێگای ماسی فرۆش']]:[])]],['','ئەسپسواری',S.horse?'ئەسپی خۆت':'بەکرێ '+h.ku(HIRE)+' · کڕین '+h.ku(PRICE),S.horse?[['p:call','بانگی بکە']]:[['p:gh','ڕێگا']]],['','تۆپی پێ',S.games?fa(S.games)+' یاری · '+fa(S.won)+' بردنەوە':'یارییەکی سێ خولەکی لەگەڵ گەنجەکان',[['p:gb','ڕێگا']]]]}
+  do(k){const h=this.h,S=this.S;k=k.slice(2);if(k==='pull')this.pull();else if(k==='stop')this.reel();else if(k==='down')this.down();else if(k==='cdown')this.cy.down();else if(k==='quit')this.end(1);else if(h.busy())h.toast('ئێستا ناکرێت','');else if(k==='cast')this.cast();else if(k==='sell')this.sell();else if(k==='ride')this.mount();else if(k==='cride')this.cy.mount();else if(k==='ccall'){h.back();this.cy.call()}else if(k==='cbuy'){if(!S.bike){if(h.me().foot)h.back();this.cy.buy()}}else if(k==='ball')this.play();else if(k==='call'){h.back();this.call()}else if(k==='buy'){if(!h.pay(PRICE)){h.sfx('no');return}S.horse=1;const H=this.H;S.at=H?[H.x,H.z,H.yaw]:null;h.sfx('buy');h.toast('ئەسپەکە هی تۆیە!','لە «کارەکانم» بانگی بکە، بۆت دێت');h.save()}else if(k[0]==='g'){const D={gh:['ئەسپی سواری',...STABLE],gb:['یاریگای تاتان',...PITCH],gf:['ماسی فرۆشی هێمن',...SELLER],gw:['گۆماوەکە',46,-363]}[k];h.back();h.nav(D)}}
+  list(){const S=this.S,h=this.h,n=S.fish.length,kg=S.fish.reduce((a,b)=>a+b[1],0);return[['','پاسکیل',S.bike?'پاسکیلی خۆت':'هەرزانترین ڕێگا بۆ گەڕان لە کۆڵانەکان',[S.bike?['p:ccall','بیهێنە']:['p:cbuy','بیکڕە · '+h.ku(COST)]]],['','ڕاوەماسی',(h.rod()?n?fa(n)+' ماسیت پێیە · '+fa(kg,1)+' کیلۆ':'لە لێواری ئاو قولاپەکە هەڵبدە':'قولاپ لە مارکێتی محەممەد بکڕە')+(S.best?' · گەورەترین '+fa(S.best,1)+' کیلۆ':''),[...(h.rod()?[['p:gw','ڕێگای گۆماوەکە']]:[]),...(n?[['p:gf','ڕێگای ماسی فرۆش']]:[])]],['','ئەسپسواری',S.horse?'ئەسپی خۆت':'بەکرێ '+h.ku(HIRE)+' · کڕین '+h.ku(PRICE),S.horse?[['p:call','بانگی بکە']]:[['p:gh','ڕێگا']]],['','تۆپی پێ',S.games?fa(S.games)+' یاری · '+fa(S.won)+' بردنەوە':'یارییەکی سێ خولەکی لەگەڵ گەنجەکان',[['p:gb','ڕێگا']]]]}
   /* put everything away at once */
-  over(){this.reel();if(this.R)this.down(1);this.end(1);this.off()}
+  over(){if(this.C)this.cy.down();this.reel();if(this.R)this.down(1);this.end(1);this.off()}
 }
 const Q=new T.Quaternion(),s_=(a,b,k)=>a+ang(b-a)*Math.min(1,k);

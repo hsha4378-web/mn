@@ -11,7 +11,7 @@ TASK.push(['bus',1,'گەشتێکی پاس بە باشی تەواو بکە',120],
 const SAY=[[.95,['دەستت خۆش بێت، کارێکی زۆر جوانە!','لە تۆ باشترم نەبینیوە، هەر بانگت دەکەمەوە']],[.8,['دەستخۆش، باش بوو','کارەکە باشە، سوپاس']],[.5,['خراپ نەبوو، بەڵام دەبوو باشتر بێت','بەشێکی بە دڵم نەبوو']],[.3,['ئەمە ئەو کارە نییە کە ڕێککەوتین','پارەی تەواوت نادەمێ']],[-1,['کارەکەت بە نیوەچڵی جێهێشت!','جارێکی تر بانگت ناکەمەوە']]];
 /* what is paid for a job of quality q */
 TASK.push(['graze',1,'مێگەلەکەت بلەوەڕێنە',130],['wish',1,'داوایەکی خێزانەکەت جێبەجێ بکە',110],['mate',1,'ئارامی هاوڕێت ببە بۆ شوێنێک',100],['meal',1,'لەگەڵ خێزانەکەت نان بخۆ',80],['shop',150,'لە دوکانەکەت ١٥٠ بفرۆشە',120],['fix',2,'دوو بەشی سەیارەیەک چاک بکەرەوە',140]);
-/* new ones only at the end: the tasks of today are kept by their number */TASK.push(['bake',1,'نانی باش بۆ نانەواخانە بکە',100]);
+/* new ones only at the end: the tasks of today are kept by their number */TASK.push(['bake',1,'نانی باش بۆ نانەواخانە بکە',100],['pig',1,'کۆترەکانت بفڕێنە و بانگیان بکەرەوە',70]);
 export const share=q=>q>=.95?1.15:q>=.8?q:q>=.5?q*.7:q>=.3?q*.35:0;
 export class Career{
   constructor(h){this.h=h;if(h.pub)delete TRADE.cam;this.sk=null;this.nx=100;this.t=0;this.rep_=$('rep');this.gg=$('gg');this.gb=this.gg.querySelector('b');this.gg.onpointerdown=e=>{e.preventDefault();e.stopPropagation();this.stop()};this.rep_.onclick=()=>{if(this.rep_.className==='op')this.hide();else{this.rep_.className='op';this.hd=9}}}

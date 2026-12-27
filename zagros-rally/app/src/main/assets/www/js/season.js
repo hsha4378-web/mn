@@ -23,7 +23,7 @@ export class Season{
   /* what the next part of the day looks like: a theme */
   next(ph,high){if(ph===3)return 2;const r=Math.random(),y=this.y;return r<y.snow&&high?4:r<y.snow+y.rain?3:[1,1,0][ph]}
   /* what people in the street say about it */
-  talk(){if(Math.random()<.45)return null;const h=this.h,d=this.deg();return h.dark()?SKY.cut:h.snow()>.5?SKY.snow:h.wet()>.6?SKY.rain:d>=36?SKY.heat:this.s===2?SKY.fall:null}
+  talk(){const f=this.h.feast&&this.h.feast();if(f)return f;if(Math.random()<.45)return null;const h=this.h,d=this.deg();return h.dark()?SKY.cut:h.snow()>.5?SKY.snow:h.wet()>.6?SKY.rain:d>=36?SKY.heat:this.s===2?SKY.fall:null}
   row(){return[['','کەشوهەوا',SEASON[this.s]+'، ڕۆژی '+fa(this.R.d%LONG+1)+' لە '+fa(LONG)+' · '+(this.deg()<0?'−':'')+fa(Math.abs(this.deg()))+' پلە'+(this.y.grow!==1?' · کێڵگەکان '+(this.y.grow>1?'خێراتر':'هێواشتر')+' گەورە دەبن':''),[['w:turn','وەرزی دواتر']],2]]}
   drink(){this.dry=0;this.said=0}
   update(dt,me){this.apply(0);const h=this.h;
