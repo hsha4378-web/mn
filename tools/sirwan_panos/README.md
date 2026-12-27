@@ -36,4 +36,4 @@ Results are in `sirwan_data/`: `sirwan_panos.csv`, `sirwan_panos.json`,
 - Google's terms restrict bulk downloading, and the pictures belong to their uploader.
   Ask Halabja Municipalities before publishing them or anything made from them.
 
-Halabja: scan with `--area halabja_boundary.geojson`, then `make_halabja_tool.py panos.jsonl halabja.py` makes the same kind of file (main streets and the bazaar first, `python halabja.py all` for the other streets). The list of pictures and the pictures themselves are not kept in this repository.
+Halabja: scan with `--area halabja_boundary.geojson` (the town, the villages around it, the roads to Sirwan and Khurmal), then `make_halabja_tool.py panos.jsonl halabja.py` makes the same kind of file: every street, nearest to the bazaar first (`python halabja.py halabja` for the town only). The list of pictures and the pictures themselves are not kept in this repository.
