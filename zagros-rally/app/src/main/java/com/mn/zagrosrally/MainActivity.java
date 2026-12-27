@@ -324,6 +324,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** This app is too old for the updates: the whole app has to be fetched anew. Only the public game has a place for that. */
+    private void newer(String apk) {
+        if (isDestroyed() || isFinishing()) return;
+        if (apk.isEmpty() || !getPackageName().endsWith(".mytown")) {
+            say("ئەپێکی نوێتر هەیە. APKـی نوێ لە خاوەنی یارییەکە وەربگرە");
+            return;
+        }
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("ئەپی نوێ هات")
+                .setMessage("ئەپی نوێ دابەزێنە و بەسەر ئەمەدا دایبمەزرێنە. ئەم ئەپە مەسڕەوە، تا کۆین و ماڵەکەت بمێننەوە.")
+                .setPositiveButton("دابەزاندن", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apk)));
+                    } catch (android.content.ActivityNotFoundException e) {
+                        say("هیچ وێبگەڕێک لەم مۆبایلەدا نییە");
+                    }
+                })
+                .setNegativeButton("دواتر", null)
+                .show();
+    }
+
     /** Asks at the start, and when the game comes back to the screen after half an hour, whether there is a newer update, and fetches it. */
     private void online() {
         long t = android.os.SystemClock.elapsedRealtime();
@@ -338,7 +359,7 @@ public class MainActivity extends Activity {
                 int app = appCode();
                 if (n.base > app && !n.version.equals(told)) {
                     told = n.version;
-                    runOnUiThread(() -> say("ئەپێکی نوێتر هەیە. APKـی نوێ لە خاوەنی یارییەکە وەربگرە"));
+                    runOnUiThread(() -> newer(n.apk));
                 }
                 if (n.base != app || n.file.isEmpty() || !Update.later(n.version, now())
                         || n.version.equals(getSharedPreferences("update", MODE_PRIVATE).getString("bad", ""))) return;

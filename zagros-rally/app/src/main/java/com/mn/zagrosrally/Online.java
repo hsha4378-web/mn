@@ -12,18 +12,22 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Fetches update files from the internet, so that nobody has to hand them on. The place (one line, update-from.txt in the game's files, so that
- * an update can move it) holds latest.txt: "version", "base" (versionCode of the APK it is for), "size" and "file", the name of the zip beside it.
+ * an update can move it) holds latest.txt: "version", "base" (versionCode of the APK it is for), "size" and "file", the name of the zip beside it;
+ * "apk" is the page address of the whole app, for phones whose app is too old for the update.
  * Nothing here is trusted: Update.install() checks the signature of the zip before anything of it is used. Plain Java, so that it can be tested without a phone.
  */
 final class Online {
     /** The only place an address may point to. */
     static final String HOME = "https://raw.githubusercontent.com/hsha4378-web/";
+    /** The only place a whole app may come from. */
+    static final String APPS = "https://github.com/hsha4378-web/";
     private static final long SIZE_MAX = 80_000_000L;
 
     /** What latest.txt says. */
     static final class News {
         String version = "";
         String file = "";
+        String apk = "";
         int base;
         long size;
     }
@@ -37,6 +41,11 @@ final class Online {
         return s.startsWith(HOME) && s.endsWith("/") && s.matches("[A-Za-z0-9:/._-]+") && !s.contains("..") ? s : null;
     }
 
+    /** An address of a whole app that may be opened, else "". */
+    static String app(String s) {
+        return s.startsWith(APPS) && s.endsWith(".apk") && s.matches("[A-Za-z0-9:/._-]+") && !s.contains("..") ? s : "";
+    }
+
     static News read(String text) throws IOException {
         News n = new News();
         try {
@@ -48,6 +57,7 @@ final class Online {
                     case "base": n.base = Integer.parseInt(p[1]); break;
                     case "size": n.size = Long.parseLong(p[1]); break;
                     case "file": n.file = p[1]; break;
+                    case "apk": n.apk = app(p[1]); break;
                     default:
                 }
             }
