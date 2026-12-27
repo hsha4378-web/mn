@@ -190,7 +190,7 @@ const METAL=std({roughness:.42,metalness:.75,color:0xaeb4ba},{key:'metal',vhead:
  color:'{float n=texture2D(tN,vWp.xz*.4+vWp.y).g;diffuseColor.rgb=abs(vC)*(.75+.4*n);if(uSnow>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),smoothstep(.7,.95,normalize(vOn).y)*.9);}',
  rough:'metalnessFactor=vC.x<0.?0.:.75;roughnessFactor=vC.x<0.?.85:.42;'});
 /* poles and lamps change their shape with the distance of their tile: from Blender near by, the plain ones far away */
-const POLES=(m,k,g,mt,d)=>{if(!m)return;const K=KIT[k],l=d>60?3:!K?2:d>14?1:0;if(m.userData.l===l)return;m.userData.l=l;m.geometry=l>2&&g===poleC?poleF:l>1?g:K[l];m.material=l>1?mt:BUILT};
+const POLES=(m,k,g,mt,d,sl)=>{if(!m)return;const K=KIT[k],l=d>(sl?18:60)?3:!K?2:d>14||sl?1:0;if(m.userData.l===l)return;m.userData.l=l;m.geometry=l>2&&g===poleC?poleF:l>1?g:K[l];m.material=l>1?mt:BUILT};
 const LAMPM=std({color:0x3c4249,roughness:.5,metalness:.6},{key:'lamp',emis:'if(vOp.y>7.62&&vOp.y<7.83&&vOp.x>1.35&&normalize(vOn).y<-.4)totalEmissiveRadiance+=vec3(1.,.74,.42)*14.*step(.8,uNight);'});
 const lampG=(()=>{const b=new Build();b.geo(new T.CylinderGeometry(.07,.12,7.8,8).translate(0,3.9,0),0);b.box(2.2,.07,.07,1,7.78,0,0,0,0,.04);b.box(.75,.1,.28,1.85,7.78,0,0);b.box(.4,.5,.4,0,.25,0,0);return b.done()})();
 METAL.side=T.DoubleSide;
@@ -322,7 +322,7 @@ export class World{
       for(const q of this.nodes.values())q.m.visible=false;for(const q of this.show)q.m.visible=true;for(const[k,q]of this.nodes)if(this.f-q.f>500&&q.s<4096){this.root.remove(q.m);q.m.geometry.dispose();this.nodes.delete(k)}
       this.want.sort((a,b)=>a[0]-b[0]);for(const[,o]of this.want.slice(0,all?99:8))this.ask(o)}
     if(all||this.f%8===2){const R=this.R,c=Math.ceil(R/TS),tx=Math.floor(x/TS),tz=Math.floor(z/TS),L=[];for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const X=(tx+i+.5)*TS,Z=(tz+j+.5)*TS,d=Math.hypot(X-x,Z-z);if(d<R+90)L.push([Math.min(d,Math.hypot(X-this.ax,Z-this.az)),tx+i,tz+j,d])}L.sort((a,b)=>a[0]-b[0]);this.left=this.near=0;for(const[,a,b,d]of L){const key='t'+a+'_'+b;if(!this.tiles.has(key)){this.left++;if(d<430)this.near++;if(this.tw&&this.tw.s<3&&a>=0&&b>=16)continue;this.ask({t:1,key,x:a,z:b})}}
-      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+(this.rm||420)){this.drop(k,o);continue}if(o.wire)o.wire.visible=d<430;{const e=Math.hypot(Math.max(o.r.X-x,0,x-o.r.X-TS),Math.max(o.r.Z-z,0,z-o.r.Z-TS));POLES(o.lm,'lamp',lampG,LAMPM,e);if(this.city)POLES(o.pm,'pole',poleC,POLEC,e)}if(o.nm)o.nm.visible=d<this.dr+240;for(const e of o.det)e.m.visible=Math.min(Math.hypot(e.x-x,e.z-z),Math.hypot(e.x-this.ex,e.z-this.ez))<this.dr;if(this.city)this.homes(o,x,z)}if(this.city&&this.props)this.props.update(x,z,this.tiles)}
+      for(const[k,o]of this.tiles){const d=Math.hypot(o.r.X+TS/2-x,o.r.Z+TS/2-z);if(d>R+(this.rm||420)){this.drop(k,o);continue}if(o.wire)o.wire.visible=d<430;{const e=Math.hypot(Math.max(o.r.X-x,0,x-o.r.X-TS),Math.max(o.r.Z-z,0,z-o.r.Z-TS));POLES(o.lm,'lamp',lampG,LAMPM,e,this.slow);if(this.city)POLES(o.pm,'pole',poleC,POLEC,e,this.slow)}if(o.nm)o.nm.visible=d<this.dr+240;for(const e of o.det)e.m.visible=Math.min(Math.hypot(e.x-x,e.z-z),Math.hypot(e.x-this.ex,e.z-this.ez))<this.dr;if(this.city)this.homes(o,x,z)}if(this.city&&this.props)this.props.update(x,z,this.tiles)}
     {const L=this.lp;if(L&&L.dirty&&U.uNight.value>.35&&(all||this.f-L.at>24)){L.dirty=false;L.at=this.f;L.t.needsUpdate=true}}
     this.plants.update(this.tiles,TS);if(this.f%2===0||all)for(let i=0;i<(all?40:1);i++)this.grassUp();
   }
