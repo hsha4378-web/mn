@@ -15,7 +15,8 @@ function pic(k){if(PIC[k])return PIC[k];const c=document.createElement('canvas')
   else if(k==='sheet'){x.fillStyle='#1f55a8';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=8){x.fillStyle=i%16?'rgba(255,255,255,.06)':'rgba(0,0,0,.08)';x.fillRect(i,0,4,256);x.fillRect(0,i,256,4)}spot(120,[190,190,185],.16,18)}
   else{/* wire */x.strokeStyle='#c4c9cc';x.lineWidth=2.4;for(let i=-256;i<512;i+=21.33){x.beginPath();x.moveTo(i,0);x.lineTo(i+256,256);x.moveTo(i+256,0);x.lineTo(i,256);x.stroke()}}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return PIC[k]=t}
-const mat=k=>{const t=pic(k),w=k==='wire';return new T.MeshStandardMaterial({map:t,...(w?{alphaTest:.35,side:T.DoubleSide}:{bumpMap:t,bumpScale:k==='iron'?2.2:1.4}),roughness:k==='iron'?.5:k==='sheet'?.55:.92,metalness:k==='iron'?.45:w?.5:0})};
+const MAT={};export const mat=k=>MAT[k]||(MAT[k]=mat_(k));
+const mat_=k=>{const t=pic(k),w=k==='wire';return new T.MeshStandardMaterial({map:t,...(w?{alphaTest:.35,side:T.DoubleSide}:{bumpMap:t,bumpScale:k==='iron'?2.2:1.4}),roughness:k==='iron'?.5:k==='sheet'?.55:.92,metalness:k==='iron'?.45:w?.5:0})};
 /* returns {g: what is seen, S: solid boxes [x, z, half x, half z, bottom, top], still local}; low: how far the walls go down on a slope */
 export function build(k,kind,low){const pen=kind===1,sm=kind===2?SMALL[k]:[1,1,1];low/=sm[1];const[W,D,P]=SIZE[k],w=W/2,d=D/2,L={},S=[],e=new T.Euler,q=new T.Quaternion,one=new T.Vector3(1,1,1);
   const b=(m,X,Y,Z,x,y,z,rx=0,ry=0,rz=0)=>{const g=new T.BoxGeometry(X,Y,Z),u=g.attributes.uv,F=[[Z,Y],[Z,Y],[X,Z],[X,Z],[X,Y],[X,Y]];for(let i=0;i<24;i++){const f=F[i>>2],o=((x*7.3+z*3.1)%1+1)%1;u.setXY(i,u.getX(i)*f[0]+o,u.getY(i)*f[1]+o*.4)}g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),one));(L[m]||(L[m]=[])).push(g)};

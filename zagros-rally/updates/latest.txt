@@ -1,4 +1,4 @@
-version 8.27.0
+version 8.28.0
 base 39
-size 312998
-file drive-kurdistan-update-8.27.0.zip
+size 644007
+file drive-kurdistan-update-8.28.0.zip

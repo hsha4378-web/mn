@@ -4,7 +4,7 @@ import {T} from './gfx.js';
 import {Kit} from './house.js';
 const hyp=Math.hypot;
 /* where: [x, z]; the front looks at the nearest road */
-export const YARD={shop2:{at:[-19,-487]},work:{at:[-389,-582]},fair:{at:[-577,-242]}};
+export const YARD={shop2:{at:[-19,-487]},work:{at:[-366,-614]},fair:{at:[-577,-242]}};
 const roof=(F,w,d,y,c)=>{/* corrugated sheets that fall to the back */for(let i=0,n=Math.round(w/.22);i<n;i++)F.g(i%2?c:'#8d9498',new T.BoxGeometry(w/n+.004,i%2?.05:.03,d).rotateX(-.06).translate(-w/2+(i+.5)*w/n,y,0))};
 const MAKE={
   shop2(F){const w=5.2,d=4.2,h=3.1;F.b('#8f8a80',0,-.6,0,w+1,.68,d+2.2);F.b('#d8c9a8',0,.08,-.05,w,h,d-.1,1);F.b('#efe7d5',0,.08,.0,w+.02,.45,d+.02);F.b('#7a6a50',0,h+.05,0,w+.3,.22,d+.5);F.b('#cfc3a4',0,h+.27,0,w+.1,.3,d+.1);
