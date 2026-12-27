@@ -226,6 +226,7 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onAndroidPause&&window.onAndroidPause()", null);
         web.onPause();
         place.quiet();
+        shown = false;
         super.onPause();
     }
 
@@ -250,6 +251,8 @@ public class MainActivity extends Activity {
         place.go();
         web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         hideBars();
+        shown = true;
+        if (toInstall) hand();
         online();
     }
 
@@ -296,6 +299,9 @@ public class MainActivity extends Activity {
     private String told = "";
     /** An update from the internet that waits for a quiet moment. */
     private volatile File ready;
+    /** The whole app has been fetched while the game was out of sight: installed when it is back. */
+    private boolean toInstall;
+    private boolean shown;
     private volatile String readyFor;
 
     /** This update did not work here: it is not fetched again. */
@@ -331,18 +337,90 @@ public class MainActivity extends Activity {
             say("ئەپێکی نوێتر هەیە. APKـی نوێ لە خاوەنی یارییەکە وەربگرە");
             return;
         }
+        ask("ئەپی نوێ هات", "یارییەکە خۆی دایدەبەزێنێت (نزیکەی ٨٠ مێگابایت)، پاشان تۆ تەنها دەست لە «دامەزراندن» بدە. کۆین و ماڵەکەت دەمێننەوە.", "نوێی بکەوە", () -> bring(apk));
+    }
+
+    private void ask(String title, String text, String yes, Runnable go) {
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("ئەپی نوێ هات")
-                .setMessage("ئەپی نوێ دابەزێنە و بەسەر ئەمەدا دایبمەزرێنە. ئەم ئەپە مەسڕەوە، تا کۆین و ماڵەکەت بمێننەوە.")
-                .setPositiveButton("دابەزاندن", (d, w) -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apk)));
-                    } catch (android.content.ActivityNotFoundException e) {
-                        say("هیچ وێبگەڕێک لەم مۆبایلەدا نییە");
-                    }
-                })
+                .setTitle(title).setMessage(text)
+                .setPositiveButton(yes, (d, w) -> go.run())
                 .setNegativeButton("دواتر", null)
                 .show();
+    }
+
+    /** The whole app, fetched by the game itself; the folder is open to the phone's installer only (res/xml/apk.xml). */
+    private File whole() {
+        return new File(new File(getCacheDir(), "apk"), "my-town.apk");
+    }
+
+    /** Is the file a later version of this very app, all of it? */
+    private boolean later(File f) {
+        PackageInfo p = f.isFile() ? getPackageManager().getPackageArchiveInfo(f.getPath(), 0) : null;
+        return p != null && getPackageName().equals(p.packageName) && p.versionCode > appCode();
+    }
+
+    private void bring(String apk) {
+        if (isDestroyed() || isFinishing()) return;
+        android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(1000);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        bar.setPadding(pad, pad / 2, pad, pad / 2);
+        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("ئەپی نوێ دادەبەزێت…").setMessage(" ").setView(bar).setCancelable(false)
+                .setNegativeButton("هەڵوەشاندنەوە", (x, w) -> stop.set(true)).show();
+        new Thread(() -> {
+            File f = whole();
+            String bad = null;
+            try {
+                if (!later(f)) {
+                    File up = f.getParentFile();
+                    if (up == null || !up.isDirectory() && !up.mkdirs()) throw new IOException("no folder");
+                    long[] shown = {0};
+                    Online.app(apk, f, (now, all) -> {
+                        long t = android.os.SystemClock.elapsedRealtime();
+                        if (t - shown[0] > 200 || now == all) {
+                            shown[0] = t;
+                            runOnUiThread(() -> {
+                                bar.setProgress((int) (now * 1000 / all));
+                                d.setMessage(now / 1_000_000 + " / " + all / 1_000_000 + " MB");
+                            });
+                        }
+                        return !stop.get() && !isDestroyed();
+                    });
+                    if (!later(f)) {
+                        f.delete();
+                        throw new IOException("not a later app");
+                    }
+                }
+            } catch (Exception e) {
+                bad = String.valueOf(e);
+                log.add("I 0 app not fetched: " + e + "\n");
+            }
+            String no = bad;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                d.dismiss();
+                if (stop.get()) return;
+                if (no == null) {
+                    toInstall = true;
+                    if (shown) hand();
+                } else ask("نەدابەزی", "ئینتەرنێت و شوێنی بەتاڵی مۆبایلەکەت بپشکنە و دووبارە هەوڵ بدە.", "دووبارە", () -> bring(apk));
+            });
+        }).start();
+    }
+
+    /** Opens the phone's own page "install?"; the phone asks there once whether this app may do so. */
+    private void hand() {
+        toInstall = false;
+        try {
+            Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".apk", whole());
+            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            log.add("E 0 app not installed: " + e + "\n");
+            say("دامەزراندنەکە نەکرایەوە");
+        }
     }
 
     /** Asks at the start, and when the game comes back to the screen after half an hour, whether there is a newer update, and fetches it. */
@@ -361,6 +439,7 @@ public class MainActivity extends Activity {
                     told = n.version;
                     runOnUiThread(() -> newer(n.apk));
                 }
+                if (n.base <= app) whole().delete(); // it has been installed
                 if (n.base != app || n.file.isEmpty() || !Update.later(n.version, now())
                         || n.version.equals(getSharedPreferences("update", MODE_PRIVATE).getString("bad", ""))) return;
                 // a big one waits for wifi

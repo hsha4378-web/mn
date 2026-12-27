@@ -13,7 +13,7 @@ android {
         targetSdk = 36
         // games: a later full APK keeps code 39, so that one and the same update serves it and the 8.20.0 ones (tools/publish.py --also)
         versionCode = if (project.hasProperty("coins")) 41 else 39
-        versionName = if (project.hasProperty("coins")) "8.34.0" else "8.35.0"
+        versionName = if (project.hasProperty("coins")) "8.34.0" else "8.36.0"
     }
     buildTypes {
         release {

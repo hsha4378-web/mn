@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- a whole new app, when updates of the files are not enough: fetched by the game, installed by the phone after its own question, see MainActivity.bring -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- the button "my location": asked for only when the player touches it, see MainActivity.Place -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -26,6 +28,9 @@
         android:supportsRtl="true"
         android:hardwareAccelerated="true"
         android:theme="@style/Game">
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.apk" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/apk" />
+        </provider>
         <service android:name=".Recorder" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <activity
             android:name=".MainActivity"

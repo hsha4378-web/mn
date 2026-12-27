@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Fetches update files from the internet, so that nobody has to hand them on. The place (one line, update-from.txt in the game's files, so that
  * an update can move it) holds latest.txt: "version", "base" (versionCode of the APK it is for), "size" and "file", the name of the zip beside it;
- * "apk" is the page address of the whole app, for phones whose app is too old for the update.
+ * "apk" is the address of the whole app, for phones whose app is too old for the update.
  * Nothing here is trusted: Update.install() checks the signature of the zip before anything of it is used. Plain Java, so that it can be tested without a phone.
  */
 final class Online {
@@ -84,6 +84,48 @@ final class Online {
             }
             if (part.length() != n.size || !part.renameTo(to)) throw new IOException("not whole");
         } finally {
+            part.delete();
+        }
+    }
+
+    /** How far a long download is; false stops it. */
+    interface Going {
+        boolean on(long now, long all);
+    }
+
+    /** Brings the whole app; "to" is there only when all of it has arrived. Who made it is checked by the phone when it is installed. */
+    static void app(String url, File to, Going going) throws IOException {
+        if (app(url).isEmpty()) throw new IOException("address");
+        File part = new File(to.getPath() + ".part");
+        HttpURLConnection c = null;
+        try {
+            for (int hop = 0; ; hop++) {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setInstanceFollowRedirects(false);
+                c.setUseCaches(false);
+                int code = c.getResponseCode();
+                if (code == 200) break;
+                String next = c.getHeaderField("Location");
+                c.disconnect();
+                // GitHub hands the file out from its other host
+                if (code / 100 != 3 || hop > 3 || next == null || !next.startsWith(HOME) && !next.startsWith(APPS)) throw new IOException("http " + code);
+                url = next;
+            }
+            long all = c.getContentLengthLong(), sum = 0;
+            if (all <= 0 || all > 300_000_000L) throw new IOException("size " + all);
+            try (InputStream i = c.getInputStream(); OutputStream o = new FileOutputStream(part)) {
+                byte[] b = new byte[65536];
+                for (int n; (n = i.read(b)) > 0; ) {
+                    o.write(b, 0, n);
+                    sum += n;
+                    if (!going.on(sum, all)) throw new IOException("stopped");
+                }
+            }
+            if (sum != all || !part.renameTo(to)) throw new IOException("not whole");
+        } finally {
+            if (c != null) c.disconnect();
             part.delete();
         }
     }
