@@ -1,0 +1,56 @@
+# My Town for iPhone: builds the unsigned IPA, plays it once in a simulator, and keeps everything in a draft release (only the owner sees it)
+name: My Town iOS
+
+on:
+  push:
+    branches: ["claude/modest-heisenberg-7rotvf"]
+    paths: ["zagros-rally/ios/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            zagros-rally/ios
+            zagros-rally/app/src/main/assets/www
+            zagros-rally/app/src/main/res/mipmap-xxxhdpi
+      - name: Tools
+        run: command -v ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
+      - name: IPA
+        run: |
+          mkdir -p out ios sim ipa/Payload
+          zagros-rally/ios/build.sh iphoneos ios 2>&1 | tee out/build.txt
+          cp -R ios/MyTown.app ipa/Payload/
+          (cd ipa && zip -qry ../out/my-town.ipa Payload)
+          ls -la out
+      - name: Play it in the simulator
+        continue-on-error: true
+        run: |
+          zagros-rally/ios/build.sh iphonesimulator sim
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if 'iPhone' in d['name'] and 'Pro' in d['name']][-1])")
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" sim/MyTown.app
+          xcrun simctl launch "$ID" com.mn.mytown
+          DIR=$(xcrun simctl get_app_container "$ID" com.mn.mytown data)
+          for i in $(seq 1 16); do
+            sleep 15
+            xcrun simctl io "$ID" screenshot --type=jpeg "out/shot$(printf %02d $i).jpg" >/dev/null 2>&1 || true
+            if grep -q "^T end\|^T failed" "$DIR/Documents/my-town-log.txt"; then sleep 5; xcrun simctl io "$ID" screenshot --type=jpeg out/shot99.jpg; break; fi
+          done
+          cp "$DIR/Documents/my-town-log.txt" out/log.txt
+          tail -60 out/log.txt
+      - name: Keep
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-run-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --draft --title "My Town iOS ${{ github.run_number }}" --notes "trial" out/*
