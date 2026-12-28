@@ -8,9 +8,11 @@ export const rotate=rot,unrot=(q,x,y,z,o)=>rot({x:-q.x,y:-q.y,z:-q.z,w:q.w},x,y,
 export const G_CAR=0x0001,G_GND=0x0002,G_FIX=0x0004,G_DEB=0x0008,grp=(m,f)=>(m<<16)|f;
 const DT=1/120,GR=9.81;
 /* the player's tyres hold better than real ones: the roads are twelve times shorter, so their bends are tight */
-const HOLD=1.75,LAT=21;
+const HOLD=1.75,LAT=18;
+/* how hard a machine brakes with the pedal right down, m/s2: a car about 1.2 g, a motorcycle a little less, a lorry clearly less */
+export const brakeOf=c=>c.bike?10:c.m>5000?8:12;
 /* most the front wheels may turn at a speed: a little more than the tyres can use, so that the nose runs wide instead of snapping round */
-export const lock=(c,wb,v)=>Math.min(.66,.04+(c.h||1)*wb*LAT/Math.max(v*v,14));
+export const lock=(c,wb,v)=>Math.min(.66,.04+(c.h||1)*wb*LAT*(c.m>5000?.78:1)*lerp(.72,1,smooth(8,16,v))/Math.max(v*v,14));
 /* what the ground does to a tyre: asphalt, gravel shoulder, open ground */
 const MU=[1.16,.95,.88],ROLL=[.012,.05,.09];
 
@@ -66,7 +68,7 @@ export class Vehicle{
     const vf=v.x*fw.x+v.y*fw.y+v.z*fw.z,vs=v.x*rt.x+v.y*rt.y+v.z*rt.z,sp=Math.hypot(v.x,v.y,v.z);this.v=sp;this.vz=vf;this.up=up.y;let Fx=0,Fy=0,Fz=0,Tx=0,Ty=0,Tz=0;
     const add=(fx,fy,fz,rx,ry,rz)=>{Fx+=fx;Fy+=fy;Fz+=fz;Tx+=ry*fz-rz*fy;Ty+=rz*fx-rx*fz;Tz+=rx*fy-ry*fx};
     /* steering: less lock at speed, and a hand that helps to catch a slide */
-    if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.7,.7);const rate=dt*7;this.st+=clamp(tg-this.st,-rate,rate)}
+    if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1)*(1-.5*I.br*smooth(3,10,vf)),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.7,.7);const rate=dt*7;this.st+=clamp(tg-this.st,-rate,rate)}
     /* gearbox */
     let Td=0,brk=I.br,thr=I.th,dir=1;const wd=c.dr==='a'?[1,1,1,1]:c.dr==='f'?[1,1,0,0]:[0,0,1,1],nd=c.dr==='a'?4:2;
     if(this.drv){if(I.dir===undefined){/* automatic: braking at a standstill goes backwards *//* braking ends in a stop: backwards only when the pedal is pressed anew */if(I.br<.05)this.bk=false;else if(vf>1.2)this.bk=true;if(I.br>.05&&I.th<.05&&vf<1.2&&!this.bk)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6*(1-smooth(7,10.5,-vf));brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}}
@@ -85,9 +87,9 @@ export class Vehicle{
       const rx=A.x-com.x,rz=A.z-com.z,ry=h-t.y-com.y,sa=k.f&&this.drv?this.st:0,cs=Math.cos(sa+k.toe),sn=Math.sin(sa+k.toe);let dx=fw.x*cs-rt.x*sn,dy=fw.y*cs-rt.y*sn,dz=fw.z*cs-rt.z*sn,dn=dx*nx+dy*ny+dz*nz;dx-=nx*dn;dy-=ny*dn;dz-=nz*dn;const dl=Math.hypot(dx,dy,dz)||1;dx/=dl;dy/=dl;dz/=dl;const lx=ny*dz-nz*dy,ly=nz*dx-nx*dz,lz=nx*dy-ny*dx; // left of the wheel
       const cx=v.x+w.y*rz-w.z*ry,cy=v.y+w.z*rx-w.x*rz,cz=v.z+w.x*ry-w.y*rx,vx=cx*dx+cy*dy+cz*dz,vy=cx*lx+cy*ly+cz*lz;
       const sk=S.k;k.k=sk;let mu=MU[sk]*(c.gr||1)*(sk?(c.off||1):1)*(this.drv?HOLD:1)*(stick?1+.32*fast:1);mu*=1-ph.wet*(sk?.22:.2)-ph.snow*.38;const load=clamp(1.12-.12*fz/(m*GR/4),.7,1.1);const Fm=mu*fz*load,den=Math.max(Math.abs(vx),1.6),I_=this.wI;
-      let td=Td*wd[i];/* the engine never gives a tyre more than it can hold (the handbrake is for sliding) */if(this.drv&&td&&!I.hb){const hold=(c.tc?.85:.78)*Fm*k.R,q=clamp(td,-hold,hold);more+=(td-q)/k.R;td=q}const ks=(k.o*k.R-vx)/den;if(td*Math.sign(vx||1)>0&&ks*Math.sign(td)>(c.tc||.12))td*=.35;let tb=(brk*(k.f?.62:.38)*m*GR*(this.drv?1.8:1.25)*k.R*.5+ROLL[sk]*fz*k.R*(1+this.dmg));if(ks*Math.sign(vx)<-.16&&Math.abs(vx)>4)tb*=.25;if(I.hb&&!k.f)tb+=m*GR*.5*k.R;
+      let td=Td*wd[i];/* the engine never gives a tyre more than it can hold (the handbrake is for sliding) */if(this.drv&&td&&!I.hb){const hold=(c.tc?.85:.78)*Fm*k.R,q=clamp(td,-hold,hold);more+=(td-q)/k.R;td=q}const ks=(k.o*k.R-vx)/den;if(td*Math.sign(vx||1)>0&&ks*Math.sign(td)>(c.tc||.12))td*=.35;let tb=(brk*(k.f?.62:.38)*m*GR*(this.drv?brakeOf(c)/GR*.9:1.25)*k.R*.5+ROLL[sk]*fz*k.R*(1+this.dmg));if(ks*Math.sign(vx)<-.16&&Math.abs(vx)>4)tb*=.25;if(I.hb&&!k.f)tb+=m*GR*.5*k.R;
       let o=k.o+dt/I_*td;o=Math.sign(o)*Math.max(0,Math.abs(o)-tb*dt/I_);const K=17*Fm/den;let os=(I_*o/dt+K*k.R*vx)/(I_/dt+K*k.R*k.R),fl=K*(os*k.R-vx),fs=-13.5*Fm*vy/den;const rh=Math.hypot(fl,fs)/(Fm+1e-3),sat=rh<1.5?rh-rh*rh*rh*4/27:lerp(1,.8,smooth(2,7,rh));if(rh>1e-4){fl*=sat/rh;fs*=sat/rh}k.o=clamp(o-dt/I_*fl*k.R,-400,400);k.a+=k.o*dt;k.sl=smooth(1.7,5,rh)*smooth(1.5,6,Math.hypot(k.o*k.R-vx,vy));k.sg=rh;sm=Math.max(sm,k.sl);
-      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?arm:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:.1),rz)}
+      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?arm:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:this.drv&&brk>.05?.3:.1),rz)}
     this.belly(on<3||up.y<.8||steep>0);this.slip=sm;this.air=on?0:this.air+dt;this.onW=on;
     /* air, water, and a little help to stay straight */
     const da=.5*1.2*(c.cd||.7)*sp;Fx-=v.x*da;Fy-=v.y*da;Fz-=v.z*da;if(on&&c.df){const d=c.df*sp*sp;Fx-=up.x*d;Fy-=up.y*d;Fz-=up.z*d}
@@ -103,7 +105,7 @@ export class Vehicle{
     /* what the driven tyres could not take: the other wheels help to pull away, so the car goes instead of spinning */
     if(more&&on>2&&!c.bike){const x=clamp(more*.6,-m*GR*.32,m*GR*.32);Fx+=fw.x*x;Fy+=fw.y*x;Fz+=fw.z*x}
     /* the foot brake: what the tyres leave open up to a short, firm stop is added at the centre of the car, so that nothing tips or slides */
-    if(this.drv&&on>1&&brk>.05&&!this.plane&&!this.down&&Math.abs(vf)>.05){const sg=Math.sign(vf),k=this.w[0].k,want=Math.min(brk*(c.bike?14:18)*(k===0?1:.86)*(1-ph.wet*.1-ph.snow*.3),Math.abs(vf)/dt),has=-sg*((Fx*fw.x+Fy*fw.y+Fz*fw.z)/m-GR*fw.y),x=clamp(want-has,0,18)*m*sg;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
+    if(this.drv&&on>1&&brk>.05&&!this.plane&&!this.down&&Math.abs(vf)>.05){const sg=Math.sign(vf),k=this.w[0].k,want=Math.min(brk*brakeOf(c)*(k===0?1:.86)*/* the last metre is let go gently, without a jerk */lerp(.4,1,smooth(0,2.6,Math.abs(vf)))*(1-ph.wet*.1-ph.snow*.3),Math.abs(vf)/dt),has=-sg*((Fx*fw.x+Fy*fw.y+Fz*fw.z)/m-GR*fw.y),x=clamp(want-has,0,18)*m*sg;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
     b.applyImpulse({x:Fx*dt,y:Fy*dt,z:Fz*dt},true);b.applyTorqueImpulse({x:Tx*dt,y:Ty*dt,z:Tz*dt},true);
     if(on>2&&sp<.35&&!thr&&(brk||I.hb||!this.drv||I.br<.05)){const a=b.linvel(),e=b.angvel();b.setLinvel({x:a.x*.8,y:a.y,z:a.z*.8},true);b.setAngvel({x:e.x,y:e.y*.8,z:e.z},true)}
   }
