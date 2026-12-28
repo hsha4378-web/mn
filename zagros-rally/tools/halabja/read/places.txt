@@ -4497,3 +4497,909 @@
 4750 t 60 435 pines pine wood on the slope of a green hill
 4750 t 805 1260 pines pine wood on the hill above a green meadow
 4750 b 900 1500 pines pine wood on the slope
+4751 t 155 210 watertower square water tank on tall concrete legs
+4752 b 185 230 watertower square water tank on tall concrete legs
+4754 b 215 420 hut shed of sacking with blue sheet and green net
+4755 t 825 880 watertower square water tank on tall concrete legs
+4761 t 0 75 unfinished long three-storey red brick building at the end of the street
+4762 t 1170 1395 unfinished long three-storey building of red and grey bricks
+4765 b 1060 1375 unfinished long three-storey building of red and grey bricks
+4766 b 35 120 unfinished long three-storey brick building
+4767 t 0 180 unfinished long three-storey red brick building
+4768 t 0 320 unfinished long three-storey red brick building, yellow loader before it
+4769 t 1350 1457 unfinished long three-storey building of red and grey bricks
+4770 t 1315 1443 unfinished long three-storey building of red and grey bricks
+4771 t 1278 1432 unfinished long three-storey building of red and grey bricks
+4771 b 1085 1145 building long low white building with green glass on the hill
+4772 t 30 410 store white cabin and wire pens beside the street
+4772 t 1105 1400 garden small fenced vegetable plot with young trees
+4773 t 165 470 garden small fenced vegetable plots with young trees
+4773 t 900 1280 garden small fenced plot with soil beds
+4774 b 885 975 building long low white building with green glass on the hill
+4775 b 1025 1315 hut small white pump house with pale blue gate and low yard wall
+4775 b 1290 1400 building long low white building with green glass on the hill
+4780 b 235 595 hut pen of green net and blue sheet beside the street
+4782 t 10 75 watertower square water tank on tall concrete legs
+4783 t 30 85 watertower square water tank on tall concrete legs
+4784 t 700 1110 hut plot behind green and black nets with blue sheet and trees
+4785 t 25 105 watertower square water tank on tall concrete legs
+4786 t 1355 1425 watertower square water tank on tall concrete legs
+4787 b 100 280 unfinished rows of unfinished two-storey villas of red brick on the slope
+4788 b 250 375 building long low white building with green glass on the hill
+4788 b 790 850 hall tall white plain hall at the end of the road
+4788 b 1060 1410 wall long grey concrete retaining wall with fence rods
+4790 t 845 950 building long low white building with green glass on the hill
+4790 t 1225 1500 wall long grey concrete retaining wall
+4791 t 370 500 building long low white building with green glass on the hill
+4791 t 1070 1290 unfinished row of unfinished two-storey villas of red brick
+4791 b 1440 1475 watertower square water tank on tall concrete legs
+4792 t 985 1080 building long low white building with green glass on the hill
+4792 t 635 865 hut blue-sheeted stalls and shed on the bare ground
+4793 t 415 550 building long low white building with green glass on the hill
+4793 t 1120 1340 unfinished row of unfinished two-storey villas of red brick
+4794 t 1355 1445 building long low white building with green glass on the hill
+4794 t 220 310 unfinished long three-storey building of red and grey bricks
+4795 t 205 385 hut small white pump house with pale blue door and low yard wall
+4795 t 690 728 watertower square water tank on tall concrete legs
+4795 t 1215 1330 building long low white building with green glass on the hill
+4796 b 510 605 building long low white building with green glass on the hill
+4796 b 1065 1105 hut blue-sheeted stall on the bare ground
+4797 t 690 1440 garden laid out beds with a bench, paths and young round trees beside the street
+4799 t 180 440 garden laid out soil beds with low edging beside the street
+4799 t 1190 1470 garden small fenced plots with green net and shed
+4800 t 240 900 garden small fenced garden with flowers, green net and a shed of planks and sheets
+4801 t 175 348 building long two-storey white building with rounded end and green glass bands on the hill
+4801 t 1180 1390 unfinished rows of unfinished two-storey villas of red brick
+4801 b 1270 1302 watertower square water tank on tall concrete legs
+4802 t 330 1370 wall long high grey concrete wall with soil heaps before it
+4802 t 265 365 building long low white building with green glass on the hill
+4803 t 0 155 wall grey concrete retaining wall with iron rods
+4803 t 1310 1340 watertower square water tank on tall concrete legs
+4803 b 780 875 hall tall white plain hall at the end of the road
+4803 b 190 320 building long low white building with green glass on the hill
+4804 t 170 510 garden laid out soil beds with low edging beside the street
+4804 t 860 1430 garden fenced lawn with sitting place, shed and white water tank beside the street
+4805 t 0 235 unfinished row of unfinished red-brick shops, one storey
+4805 t 915 1280 hut three white cabins and a rusty tank
+4805 b 820 1500 unfinished row of unfinished red-brick shops along the road with two-storey villas behind
+4805 b 670 750 building long low white building with green glass on the hill
+4806 t 0 570 wall long high grey concrete wall
+4807 t 270 1300 wall long high grey concrete wall with soil heaps before it
+4807 t 270 360 building long low white building with green glass on the hill
+4808 t 35 140 building long low white building with green glass on the hill
+4809 t 25 145 building long low white building with green glass on the hill
+4810 t 520 1450 unfinished long row of unfinished red-brick shops along the road
+4810 t 125 218 building long low white building with green glass on the hill
+4811 t 340 530 unfinished foundations and columns of a big new building with brick piles
+4811 t 1375 1397 watertower square water tank on tall concrete legs
+4811 b 155 258 building long two-storey white building with rounded end and green glass bands on the hill
+4811 b 640 1140 unfinished rows of unfinished two-storey villas of red brick above a long concrete retaining wall
+4811 b 1140 1430 unfinished long row of unfinished red-brick shops along the road
+4812 t 1362 1390 watertower square water tank on tall concrete legs
+4812 b 165 282 building long two-storey white building with rounded end and green glass bands on the hill
+4812 b 455 1300 wall long concrete retaining wall with unfinished villas above
+4812 b 1290 1460 unfinished long row of unfinished red-brick shops along the road
+4813 t 1365 1500 building long two-storey white building with rounded end and green glass bands
+4813 b 600 800 hall tall white plain house with a roof terrace at the corner
+4813 b 950 1240 unfinished row of unfinished red-brick shops along the road
+4814 t 1355 1380 watertower square water tank on tall concrete legs
+4814 b 185 317 building long two-storey white building with rounded end and green glass bands on the hill
+4814 b 670 1330 wall long concrete retaining wall with unfinished villas above
+4816 t 0 135 building long two-storey white building with rounded end and green glass bands on the hill
+4817 b 10 168 building long two-storey white building with rounded end and green glass bands on the hill
+4821 t 320 700 garden fenced garden with green net shade and flower pots beside the street
+4821 t 920 1500 garden fenced soil beds with low edging beside the street
+4822 b 380 910 garden fenced plot behind green nets with young trees
+4828 b 890 1240 unfinished low concrete slab of an unfinished basement
+4830 b 500 905 unfinished low concrete slab of an unfinished basement
+4832 t 0 350 frame two-storey bare concrete frame with rods sunk below the road
+4832 b 1150 1500 frame bare concrete columns and frame with rods beside the road
+4833 t 170 550 garden soil beds with low edging and young trees beside the street
+4833 t 900 1390 garden fenced soil bed with low edging beside the street
+4833 t 940 1180 frame long low bare concrete frame
+4834 b 1050 1500 frame long low bare concrete frame of columns with rods
+4835 t 845 1040 garden soil beds with low edging beside the street
+4835 t 1360 1500 frame long low bare concrete frame
+4835 b 0 290 frame long low bare concrete frame of columns with rods
+4835 b 1000 1320 unfinished low concrete slab of an unfinished basement
+4836 t 165 365 frame long low bare concrete frame of columns with rods
+4836 b 1400 1490 frame long low bare concrete frame
+4837 t 0 240 frame two-storey bare concrete frame with rods
+4837 b 975 1165 frame long low bare concrete frame beside the main road
+4837 b 1375 1500 frame two-storey bare concrete frame with rods
+4837 b 895 945 building tall grey building far off
+4838 t 128 545 frame two-storey bare concrete frame with rods
+4838 b 1210 1395 frame long low bare concrete frame beside the main road
+4839 t 120 260 frame long low bare concrete frame of columns with rods
+4840 t 1100 1420 garden soil bed planted with young trees at the corner
+4841 b 550 1390 unfinished flat concrete basement roof with a low block edge
+4842 t 130 300 frame long low bare concrete frame of columns with rods
+4843 t 180 1500 garden fenced green strip with young trees and a reed hut beside the street
+4843 t 870 990 hut small round reed hut in the garden
+4845 t 1085 1440 garden fenced garden behind green nets with trees
+4847 t 490 710 garden plot behind green nets beside the street
+4851 t 270 395 frame long low bare concrete frame of columns
+4851 b 1330 1380 mound tall round heap of earth
+4852 t 1345 1500 mound tall round heap of earth
+4852 b 325 505 frame long low bare concrete frame of columns
+4853 t 1325 1475 mound tall round heap of earth
+4853 b 1290 1500 frame long low bare concrete frame of columns
+4854 t 0 160 frame long low bare concrete frame of columns
+4854 t 1003 1050 mound tall round heap of earth
+4854 b 1435 1500 frame long low bare concrete frame of columns
+4855 t 245 510 frame long low bare concrete frame of columns
+4855 b 740 772 mound tall round heap of earth
+4856 t 1048 1500 frame long low bare concrete frame of columns
+4856 b 0 145 frame long low bare concrete frame of columns
+4858 b 670 795 frame long low bare concrete frame of columns
+4859 b 1010 1160 frame long low bare concrete frame of columns
+4860 t 70 265 frame long low bare concrete frame of columns
+4860 t 948 972 mound tall round heap of earth
+4861 t 0 200 frame long low bare concrete frame of columns
+4862 t 205 400 frame long low bare concrete frame of columns
+4868 b 975 1130 hut small hut of sheets and rags among trees
+4872 b 0 258 building long three-storey unfinished building of red and grey bricks
+4872 b 590 1130 hut big white container box with old lettering beside a cage of bars at the corner
+4873 t 55 95 canopy low flat canopy far down the road
+4873 b 802 1040 building long three-storey unfinished building of red and grey bricks
+4874 b 755 840 building long three-storey unfinished building of red and grey bricks
+4876 b 1045 1112 building long three-storey unfinished building of red and grey bricks
+4876 b 1210 1310 hut big white container box with old lettering at the corner
+4878 b 790 990 building long three-storey unfinished building of red and grey bricks
+4878 b 832 880 hut big white container box with old lettering at the corner
+4880 b 712 850 building long three-storey unfinished building of red and grey bricks
+4882 b 1088 1130 watertower square water tank on tall concrete legs
+4883 b 262 292 watertower square water tank on tall concrete legs
+4884 b 1020 1046 watertower square water tank on tall concrete legs
+4886 t 505 595 hut white container box beside the transformer
+4887 t 640 735 hut heap of wood under a blue sheet and pallets
+4887 b 1230 1340 hut white container box beside the transformer
+4888 t 592 624 watertower square water tank on tall concrete legs
+4890 t 1170 1300 hut small stall wrapped in blue-green cloth
+4890 b 145 510 garden fenced garden with vegetables and young trees
+4891 b 343 385 hut small stall wrapped in blue-green cloth
+4892 b 1115 1290 frame long low bare concrete frame of columns
+4893 t 40 95 mound tall round heap of earth
+4893 b 533 645 hut small low plastered pump house
+4893 b 1325 1450 frame long low bare concrete frame of columns
+4894 t 468 514 watertower square water tank on tall concrete legs
+4895 t 500 540 watertower square water tank on tall concrete legs
+4896 b 1140 1187 watertower square water tank on tall concrete legs
+4897 b 20 135 building long three-storey unfinished building of red and grey bricks
+4898 b 10 145 building long three-storey unfinished building of red and grey bricks
+4899 b 1120 1200 building long three-storey unfinished building of red and grey bricks
+4900 b 0 107 building long three-storey unfinished building of red and grey bricks
+4901 b 1165 1295 hut low flat garden house with cloth sides
+4903 b 90 910 wall low wall of grey blocks with a white gate round a garden
+4935 t 350 735 building modern low grey-clad building with long glass front, tower-like end block and red brick fence
+4936 t 980 1262 building modern low grey-clad building with long glass front, tower-like end block and red brick fence
+4936 t 1262 1330 hut small red brick gate house
+4937 t 1175 1340 building modern low grey-clad building with long glass front, tower-like end block and red brick fence
+4938 t 1320 1385 building modern low grey-clad building with long glass front and tower-like end block
+4942 b 340 1335 wall long fence hung with green cloth round a garden
+4943 t 80 380 building modern low grey-clad building with long glass front, tower-like end block and red brick fence
+4943 b 870 1080 wall low white wall with a red iron gate and a yellow gate before an orchard
+4944 b 340 1075 office big walled compound with brown panelled wall, watchtower, long low building with sloping roof, lamps and fir trees
+4945 b 40 1010 office big walled compound with brown panelled wall, watchtower, long low building with sloping roof, lamps and fir trees
+4946 b 0 795 office big walled compound with brown panelled wall, watchtower, long low building with sloping roof, lamps and fir trees
+4947 t 0 440 office wall of the big compound, brown panels, with a white iron gate and fir trees
+4947 t 870 940 board tall advertising board beside the junction
+4947 b 1320 1500 office wall of the big compound, brown panels, with fir trees
+4948 t 1180 1400 office wall of the big compound, brown panels, with fir trees
+4949 t 637 830 hut long low white greenhouse in a ploughed field
+4949 t 1243 1322 board big advertising board beside the junction
+4949 b 165 710 office big walled compound, brown panels, black gate and fir trees at the corner of the main road
+4950 t 0 1095 office wall of the big compound, brown panels, with fir trees and red fuel tanks
+4950 b 1300 1500 office wall of the big compound with a white iron gate and fir trees
+4951 t 197 217 mast tall red and white lattice mast
+4951 t 200 330 office two-storey dark office with blue glass front and white sign box
+4951 t 1085 1220 hut low plastered building with a flat roof beside round red tanks
+4951 b 470 725 hall big sports hall with round blue and white arched roof
+4952 t 928 970 mosque mosque with two dark blue-green minarets far along the road
+4952 b 1230 1345 hall big sports hall with round blue and white arched roof
+4952 b 742 748 mast tall red and white lattice mast
+4953 t 790 826 mosque mosque with two dark blue-green minarets far along the road
+4953 b 1270 1410 hall big sports hall with round blue and white arched roof
+4954 t 0 175 hall big sports hall with round blue and white arched roof
+4954 t 915 945 mosque mosque with two dark blue-green minarets far along the road
+4954 b 328 372 mosque mosque with a cream dome and two cream minarets behind the houses
+4954 b 718 726 mast tall red and white lattice mast
+4954 b 1415 1500 hall big sports hall with round blue and white arched roof
+4955 t 0 130 hall big sports hall with round blue and white arched roof
+4955 t 785 812 mosque mosque with two dark blue-green minarets far along the road
+4956 t 105 300 hall big sports hall with round blue and white arched roof
+4956 b 668 678 mast tall red and white lattice mast
+4957 t 627 636 mast tall red and white lattice mast
+4957 b 150 505 hall big sports hall with round blue and white arched roof
+4957 b 630 712 yard gravel yard with an old basketball hoop beside the sports hall
+4958 t 375 560 hall big sports hall with round blue and white arched roof
+4958 t 900 925 mosque mosque with two dark blue-green minarets far along the road
+4958 b 588 604 mast tall red and white lattice mast
+4958 b 565 660 office two-storey dark office with blue glass front and white sign box
+4959 t 395 665 hall big sports hall with round blue and white arched roof
+4959 b 455 478 mast tall red and white lattice mast
+4959 b 430 583 office two-storey dark office with blue glass front and white sign box
+4960 t 70 265 mosque white two-storey mosque with patterned dome and two dark green minarets
+4961 t 1305 1500 wall long white wall
+4961 b 0 340 mosque white two-storey mosque with patterned dome, battlements and two dark green minarets مزگەوتی شێخ عبدالعزیز
+4962 t 1020 1500 mosque green garden wall with a turquoise gate of the mosque
+4962 b 0 700 mosque white two-storey mosque with patterned dome behind a green wall
+4964 t 1095 1290 mosque white two-storey mosque with patterned dome, battlements and two dark green minarets مزگەوتی شێخ عبدالعزیز
+4965 t 285 415 hall big sports hall with round blue and white arched roof
+4966 b 1265 1330 mosque white mosque with patterned dome and dark green minaret
+4967 b 265 430 hall big sports hall with round blue and white arched roof
+4968 t 985 1100 mosque white mosque with patterned dome and two dark green minarets
+4968 b 1040 1120 hall big sports hall with round blue and white arched roof
+4970 t 945 1000 mosque white mosque with patterned dome and two dark green minarets
+4970 b 760 767 mast tall red and white lattice mast
+4970 b 1120 1370 hall big sports hall with round blue and white arched roof
+4971 b 1160 1350 hall big sports hall with round blue and white arched roof
+4973 t 680 715 mosque white mosque with patterned dome and two dark green minarets
+4973 t 895 965 hall big sports hall with round blue and white arched roof
+4974 t 1225 1280 mosque white mosque with patterned dome and two dark green minarets
+4975 b 560 700 mosque mosque with patterned dome and two dark green minarets
+4976 t 895 970 hall big sports hall with round blue and white arched roof
+4977 b 605 725 mosque white mosque with patterned dome and two dark green minarets
+4978 t 360 540 mosque white mosque with patterned dome and two dark green minarets
+4978 t 920 1020 hall big sports hall with round blue and white arched roof
+4907 b 130 1420 wall low wall of grey blocks round a garden
+4908 t 335 487 sign big board of the restaurant Kurdistan beside the road
+4908 b 445 1240 wall low yellow wall with little posts round an empty yard with trees
+4910 b 518 620 hut small unfinished yellow hut on the grass
+4912 t 300 780 garden garden of the restaurant with lawn, small trees, white low wall and strings of lamps
+4918 t 697 1025 fuel petrol station Bala Oil, white canopy with green stripe on dark posts, separate small pumps, grey-white office behind
+4918 t 1185 1240 sign tall price board of the petrol station
+4919 t 1005 1310 fuel petrol station Bala Oil with two-storey grey-white office with roof room
+4920 t 1185 1400 fuel petrol station Bala Oil with two-storey grey-white office
+4921 t 1280 1410 fuel petrol station Bala Oil
+4922 t 1312 1420 fuel petrol station Bala Oil
+4923 t 230 1360 wall low wall of grey blocks round a green field
+4923 t 60 155 fuel petrol station Bala Oil
+4924 t 95 645 wall low wall of grey blocks round a green field
+4924 t 80 200 fuel petrol station Bala Oil
+4925 t 185 435 fuel petrol station Bala Oil, white canopy with green stripe, grey-white two-storey office
+4926 t 405 1235 hall long one-storey showroom of building stone, dark grey roof band and posts, five wide white folding doors
+4927 t 1095 1395 hall long one-storey showroom of building stone, white sheet side wall
+4928 t 1300 1420 hall long one-storey showroom of building stone, white sheet side wall
+4980 b 1170 1275 mosque two-storey grey mosque with little towers on the corners behind the houses
+4987 t 845 1015 mosque white mosque with patterned dome and two dark green minarets
+4988 b 1165 1330 mosque white mosque with patterned dome and two dark green minarets
+4989 b 590 660 mosque white mosque with patterned dome and two dark green minarets
+4990 b 1376 1390 mast tall red and white lattice mast
+4991 b 480 570 mosque white mosque with patterned dome and two dark green minarets
+4991 b 845 935 hall big sports hall with round blue and white arched roof
+4993 t 830 1500 mosque white mosque behind a green garden wall
+4993 b 0 110 mosque white mosque behind a green garden wall
+4997 t 920 1080 mosque two-storey grey-yellow mosque with little towers on the corners behind the trees
+4997 b 375 388 mast tall red and white lattice mast
+5050 b 90 415 frame long low unfinished concrete frame on posts on the hill
+5061 b 0 390 hall long blocks of flats, five storeys, cream with white ends
+5062 t 330 390 university pink building of the university behind the light green railing
+5062 t 80 505 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5062 b 275 1460 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5062 b 960 1220 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5062 b 1280 1360 university second pink and cream university building زانکۆی هەڵەبجە
+5063 t 100 1430 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5063 t 635 1000 university long four-storey pink and cream university building with curved middle and dark red roof edge زانکۆی هەڵەبجە
+5063 t 1080 1335 university second pink and cream university building زانکۆی هەڵەبجە
+5063 b 640 745 university new pink and cream university building across the road
+5063 b 270 1350 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5064 t 530 840 university long four-storey pink and cream university building with curved middle and dark red roof edge زانکۆی هەڵەبجە
+5064 t 930 1185 gate dark grey gate building of the university with blue-grey name band زانکۆی هەڵەبجە
+5064 t 1180 1255 university second pink and cream university building زانکۆی هەڵەبجە
+5064 t 90 1245 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5064 b 660 925 university new three-storey pink and cream university building with tall posts across the road
+5064 b 330 1400 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5065 t 390 475 university new pink and cream university building across the road
+5065 t 80 945 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5065 b 865 1150 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5065 b 1175 1330 university second pink and cream university building زانکۆی هەڵەبجە
+5065 b 160 1460 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5066 t 445 580 university new pink and cream university building across the road
+5066 t 90 1290 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5066 b 745 1060 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5066 b 1100 1330 university second pink and cream university building زانکۆی هەڵەبجە
+5066 b 130 1440 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5067 t 445 710 gate dark grey gate building of the university with blue-grey name band زانکۆی هەڵەبجە
+5067 t 400 640 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5067 t 865 1175 university second pink and cream university building زانکۆی هەڵەبجە
+5067 t 600 1480 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5067 b 845 1020 gate white and red-brown gate building of the second university yard
+5067 b 470 560 hall unfinished four-storey block with projecting balconies
+5068 t 200 215 mosque square white-grey minaret with a small white dome
+5068 t 300 535 university two-storey cream and red-brown building with two gold posts at the door
+5068 t 620 720 hall unfinished four-storey block with projecting balconies
+5068 t 950 1200 university new three-storey pink and cream university building with tall posts across the road
+5068 t 1318 1392 gate white and red-brown gate building of the second university yard
+5068 t 170 1460 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5068 b 430 530 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5068 b 850 955 university second pink and cream university building زانکۆی هەڵەبجە
+5069 t 210 455 mosque modern white square mosque with a square minaret and a small white dome
+5069 t 335 380 mosque square white minaret with a small white dome
+5069 t 610 740 hall unfinished four-storey block with projecting balconies
+5069 t 855 1105 university two-storey cream and red-brown building with two gold posts at the door
+5069 t 1100 1280 university new three-storey pink and cream university building with tall posts across the road
+5069 t 1410 1448 gate white and red-brown gate building of the second university yard
+5069 b 150 1420 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5070 t 250 585 university second pink and cream university building زانکۆی هەڵەبجە
+5070 t 80 1450 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5070 b 125 158 tank square concrete water tank on tall legs
+5070 b 338 625 hall long five-storey block of student flats, cream and brown
+5070 b 750 1050 mosque modern white square mosque with a square minaret and a small white dome
+5071 t 240 505 university second pink and cream university building زانکۆی هەڵەبجە
+5071 t 90 1345 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5071 b 160 205 tank square concrete water tank on tall legs
+5071 b 478 780 hall long five-storey block of student flats, cream and brown
+5071 b 975 1045 hall unfinished four-storey block with projecting balconies
+5071 b 1095 1295 mosque modern white square mosque with a square minaret and a small white dome
+5072 t 240 405 hall long five-storey block of student flats, cream and brown
+5072 t 405 695 mosque modern white square mosque with a square minaret and a small white dome
+5072 t 680 750 hall unfinished four-storey block with projecting balconies
+5072 t 810 925 hall unfinished four-storey block with projecting balconies
+5072 t 1005 1075 hall unfinished four-storey block with projecting balconies
+5072 t 1125 1310 university two-storey cream and red-brown building with two gold posts at the door
+5072 b 250 670 university second pink and cream university building زانکۆی هەڵەبجە
+5072 b 240 1230 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5073 t 215 430 university second pink and cream university building زانکۆی هەڵەبجە
+5073 t 100 745 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5073 b 205 272 tank square concrete water tank on tall legs
+5073 b 697 975 hall long five-storey block of student flats, cream and brown
+5073 b 1370 1384 mosque square white minaret with a small white dome
+5073 b 300 1250 wall long white wall with railing of the student flats
+5074 t 195 382 university second pink and cream university building زانکۆی هەڵەبجە
+5074 t 100 395 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5074 b 258 355 tank square concrete water tank on tall legs
+5074 b 893 1120 hall long five-storey block of student flats, cream and brown
+5074 b 1305 1420 mosque modern white square mosque with a square minaret and a small white dome
+5074 b 520 1420 wall long white wall with railing of the student flats
+5075 t 95 225 university second pink and cream university building زانکۆی هەڵەبجە
+5075 b 993 1165 tank square concrete water tank on tall legs
+5075 b 1172 1272 hall long five-storey block of student flats, cream and brown
+5076 t 445 705 tank square concrete water tank on tall legs
+5076 t 320 710 wall cream painted wall with painted faces around the water tank
+5076 t 1007 1115 hall long five-storey block of student flats, cream and brown
+5076 t 1118 1265 hall long five-storey block of student flats, cream and brown
+5076 t 1360 1435 mosque modern white square mosque with a square minaret and a small white dome
+5076 b 145 298 university second pink and cream university building زانکۆی هەڵەبجە
+5077 t 1243 1352 tank square concrete water tank on tall legs
+5078 t 1200 1500 hall long five-storey block of student flats, cream and brown
+5078 b 462 810 tank square concrete water tank on tall legs
+5079 b 225 385 tank square concrete water tank on tall legs
+5081 t 18 108 tank square concrete water tank on tall legs
+5081 b 143 268 hall long five-storey block of student flats, cream and brown
+5081 b 443 935 hall large five-storey student flats in the shape of a U, cream with white ends
+5081 b 940 1095 university second pink and cream university building زانکۆی هەڵەبجە
+5082 t 1330 1400 tank square concrete water tank on tall legs
+5083 t 1382 1434 tank square concrete water tank on tall legs
+5084 b 60 1480 wall long white concrete wall along the middle of the big road
+5085 b 145 208 tank square concrete water tank on tall legs
+5087 b 108 145 tank square concrete water tank on tall legs
+5088 b 80 1500 wall long white concrete wall along the middle of the big road
+5090 b 90 1500 wall long white concrete wall along the middle of the big road
+5092 t 472 615 hall long five-storey block of student flats, cream and brown
+5092 t 343 367 tank square concrete water tank on tall legs
+5092 t 675 780 hall unfinished four-storey block with projecting balconies
+5092 t 780 890 university two-storey cream and red-brown building with two gold posts at the door
+5092 t 1010 1185 university new three-storey pink and cream university building with tall posts across the road
+5092 b 205 1370 university curved four-storey pink front with round canopy on two round silver posts زانکۆی هەڵەبجە
+5093 t 1065 1300 university long four-storey pink and cream university building with dark red roof edge زانکۆی هەڵەبجە
+5093 t 970 1020 university second pink and cream university building زانکۆی هەڵەبجە
+5093 t 385 1460 wall long white wall with light green iron railing of the university زانکۆی هەڵەبجە
+5093 b 322 380 university new pink and cream university building across the road
+5094 b 172 367 flats salmon-pink three-storey block of flats with balconies
+5094 b 370 430 flats salmon-pink three-storey block of flats with balconies
+5094 b 418 680 flats salmon-pink three-storey block of flats with balconies
+5094 b 745 805 flats salmon-pink three-storey block of flats with balconies
+5094 b 800 1052 flats salmon-pink three-storey block of flats with balconies
+5095 t 810 1200 frame unfinished grey concrete frame beside the grey mosque
+5095 t 1190 1328 mosque low grey plaster mosque with pointed windows and gable
+5095 b 483 758 flats salmon-pink three-storey block of flats with balconies
+5095 b 765 830 flats salmon-pink three-storey block of flats with balconies
+5095 b 828 930 flats salmon-pink three-storey block of flats with balconies
+5095 b 920 1175 flats salmon-pink three-storey block of flats with balconies
+5095 b 1172 1280 flats salmon-pink three-storey block of flats with balconies
+5096 t 180 445 frame unfinished grey concrete frame beside the grey mosque
+5096 t 370 752 mosque low grey plaster mosque with pointed windows and gable
+5096 b 890 1170 flats salmon-pink three-storey block of flats with balconies
+5096 b 812 905 flats salmon-pink three-storey block of flats with balconies
+5096 b 765 815 flats salmon-pink three-storey block of flats with balconies
+5096 b 1163 1302 flats salmon-pink three-storey block of flats with balconies
+5096 b 1300 1345 flats salmon-pink three-storey block of flats with balconies
+5097 b 1185 1370 flats salmon-pink three-storey block of flats with balconies
+5097 b 1045 1168 flats salmon-pink three-storey block of flats with balconies
+5097 b 980 1045 flats salmon-pink three-storey block of flats with balconies
+5097 b 937 975 flats salmon-pink three-storey block of flats with balconies
+5097 b 1365 1425 flats salmon-pink three-storey block of flats with balconies
+5097 b 1422 1452 flats salmon-pink three-storey block of flats with balconies
+5098 b 1135 1205 flats salmon-pink three-storey block of flats with balconies
+5098 b 1280 1360 flats salmon-pink three-storey block of flats with balconies
+5098 b 1360 1415 flats salmon-pink three-storey block of flats with balconies
+5098 b 1030 1093 flats salmon-pink three-storey block of flats with balconies
+5098 b 967 1015 flats salmon-pink three-storey block of flats with balconies
+5099 b 1140 1205 flats salmon-pink three-storey block of flats with balconies
+5099 b 1270 1345 flats salmon-pink three-storey block of flats with balconies
+5100 b 1155 1215 flats salmon-pink three-storey block of flats with balconies
+5100 b 1280 1355 flats salmon-pink three-storey block of flats with balconies
+5101 t 565 850 old long low abandoned building of pale blocks with grass on its flat roof
+5102 t 880 930 old long low abandoned building of pale blocks with grass on its flat roof
+5118 b 940 1190 old long low abandoned building of pale blocks with grass on its flat roof
+5119 t 0 100 old long low abandoned building of pale blocks with grass on its flat roof
+5119 b 970 1500 old long low abandoned building of pale blocks with grass on its flat roof
+5170 t 247 315 tank square blue water tank on tall concrete legs
+5170 t 1160 1370 office long two-storey white and green building with a round glass front and a long balcony
+5171 b 615 772 office long two-storey white and green building with a round glass front and a long balcony
+5172 b 688 844 office long two-storey white and green building with a round glass front and a long balcony
+5173 t 203 355 frame large unfinished concrete frame of posts with one floor
+5173 t 420 480 frame large unfinished concrete frame of posts with one floor
+5173 b 250 352 office long two-storey white and green building with a round glass front and a long balcony
+5173 b 1165 1270 school long red-brown and grey three-storey building beyond the field
+5174 t 480 760 office long two-storey white and green building with a round glass front and a long balcony
+5174 t 120 1235 wall light green wall with white railing around the green building
+5174 t 1355 1457 school long red-brown and grey three-storey building beyond the field
+5175 b 175 1050 frame large unfinished concrete frame of posts with one floor
+5176 b 375 1390 frame large unfinished concrete frame of posts with one floor
+5177 b 380 505 office long two-storey white and green building with a round glass front and a long balcony
+5178 t 105 445 frame large unfinished concrete frame of posts with one floor
+5178 b 313 440 office long two-storey white and green building with a round glass front and a long balcony
+5178 b 1155 1250 school long red-brown and grey three-storey building beyond the field
+5183 b 1110 1500 frame large unfinished concrete frame of posts with one floor
+5029 b 270 785 wall long row of the backs of grey estate houses on a bank of soil
+5034 b 300 975 wall long row of the backs of grey estate houses on a bank of soil
+5036 t 460 600 frame long low unfinished concrete frame on the slope
+5041 t 500 680 frame long low unfinished concrete frame on the slope
+5042 b 330 735 frame long low unfinished concrete frame of posts and a flat roof above the road
+5043 t 410 565 frame long low unfinished concrete frame on the slope
+5044 t 1245 1500 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5044 b 0 82 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5045 b 530 745 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5046 b 690 820 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5047 b 1240 1500 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5048 t 1330 1500 frame long low unfinished concrete frame of posts and a flat roof on a stone base beside the road
+5048 b 0 485 frame long low unfinished concrete frame of posts and a flat roof on a stone base beside the road
+5049 b 595 965 frame long low unfinished concrete frame of posts and a flat roof on the slope
+5151 b 1458 1500 tank square blue-white concrete water tank on tall legs
+5152 b 1403 1468 tank square blue-white concrete water tank on tall legs
+5153 t 405 472 tank square blue-white concrete water tank on tall legs
+5154 t 565 690 office long two-storey white and green building with a rounded end, far
+5154 t 1140 1340 frame rows of unfinished red-brick villas on the hill
+5154 b 1435 1490 tank square blue-white concrete water tank on tall legs
+5155 t 365 458 tank square blue-white concrete water tank on tall legs
+5155 t 1300 1440 office long two-storey white and green building with a rounded end
+5156 t 157 226 tank square blue-white concrete water tank on tall legs
+5156 t 900 987 office long two-storey white and green building with a rounded end
+5157 t 1223 1288 tank square blue-white concrete water tank on tall legs
+5157 b 320 402 office long two-storey white and green building with a rounded end
+5158 t 693 805 tank square blue-white concrete water tank on tall legs
+5158 t 1412 1462 office long two-storey white and green building with a rounded end
+5159 t 960 1077 tank square blue-white concrete water tank on tall legs
+5160 t 420 1212 office long two-storey white and green building with a rounded end, balcony with rails, tall mast
+5160 t 170 1480 wall light green yard wall with white rails and a white gate between black posts
+5161 t 630 1357 office long two-storey white and green building with a rounded end
+5161 t 213 245 tank square blue-white concrete water tank on tall legs
+5161 t 470 1450 wall light green yard wall with white rails, small white gate and steps
+5162 t 695 1205 office long two-storey white and green building with a rounded end
+5162 t 350 690 turf playing field with a high net behind the cream wall
+5162 t 240 1370 wall cream yard wall with rails on a cut bank of red soil
+5162 b 1402 1440 tank square blue-white concrete water tank on tall legs
+5163 t 1145 1455 office long two-storey white and green building with a rounded end
+5163 t 930 1200 turf playing field with a high net behind the cream wall
+5163 t 130 175 tank square blue-white concrete water tank on tall legs
+5164 t 207 415 office long two-storey white and green building with a rounded end
+5164 b 1250 1278 tank square blue-white concrete water tank on tall legs
+5165 t 272 517 office long two-storey white and green building with a rounded end
+5165 b 1237 1270 tank square blue-white concrete water tank on tall legs
+5166 t 0 255 office long two-storey white and green building with a rounded end
+5166 b 755 796 tank square blue-white concrete water tank on tall legs
+5166 b 1377 1500 office long two-storey white and green building with a rounded end
+5167 b 973 1212 office long two-storey white and green building with a rounded end
+5167 b 277 320 tank square blue-white concrete water tank on tall legs
+5168 t 1305 1355 tank square blue-white concrete water tank on tall legs
+5168 b 598 846 office long two-storey white and green building with a rounded end
+5169 t 808 865 tank square blue-white concrete water tank on tall legs
+5169 b 272 528 office long two-storey white and green building with a rounded end
+5199 b 1060 1480 frame large unfinished concrete frame of posts with one floor
+5200 b 455 870 frame large unfinished concrete frame of posts with one floor
+5206 t 0 890 yard big walled garden with a tall round-arched red gate and firs behind a cream wall
+5210 t 0 118 school two-storey school with orange bands behind a pink and orange wall
+5210 b 955 1500 school two-storey school with orange bands behind a pink and orange wall
+5210 b 270 305 mosque cream dome and two minarets
+5211 t 0 770 school two-storey school with orange bands behind a pink and orange wall
+5211 b 955 1500 school two-storey school with orange bands behind a pink and orange wall
+5212 t 150 860 school two-storey school with orange bands behind a pink and orange wall
+5213 t 620 1470 school two-storey school with orange bands behind a pink and orange wall
+5213 b 965 1005 mosque cream dome and two minarets
+5214 t 785 1210 school two-storey school with orange bands behind a pink and orange wall
+5214 b 940 985 mosque cream dome and two minarets
+5215 t 0 830 school two-storey school with orange bands behind a pink and orange wall
+5215 b 970 1500 school two-storey school with orange bands behind a pink and orange wall
+5218 t 830 990 school two-storey school with orange bands behind a pink and orange wall
+5218 b 960 1010 mosque cream dome and two minarets
+5219 t 0 895 yard long grey block wall with a round turquoise watchtower, flag and one-storey building inside
+5220 b 905 1050 yard long grey block wall with a round turquoise watchtower, flag and one-storey building inside
+5221 b 610 915 yard long grey block wall with a round turquoise watchtower, flag and one-storey building inside
+5222 b 915 960 yard long grey block wall with a round turquoise watchtower, flag and one-storey building inside
+5224 t 1265 1360 mosque cream dome and two minarets
+5227 t 1310 1415 mosque cream dome and two minarets
+5229 b 1305 1440 mosque cream dome and two minarets
+5230 t 100 755 office high white clad building with two rows of narrow windows behind a cream wall with black rails
+5230 b 900 1500 mosque two minarets behind big trees and a cream wall
+5231 t 0 195 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5231 b 1175 1500 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5232 t 915 990 mosque cream dome and two minarets
+5232 b 0 170 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5233 t 385 610 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5233 t 708 760 mosque cream dome and two minarets
+5234 t 200 620 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5234 b 940 1050 mosque cream dome and two minarets
+5235 b 25 770 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5235 b 940 990 mosque cream dome and two minarets
+5236 t 770 965 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5237 b 890 970 mosque cream dome and two minarets
+5238 t 240 450 office high white clad building with two rows of narrow windows and a round cream guard house at the corner
+5240 t 0 205 office high white clad building behind a grey block wall with a flag
+5241 t 695 730 mosque cream dome and two minarets
+5242 t 0 790 office high white clad building with narrow windows, cream wall with black rails, white shed roof
+5242 b 1050 1500 office high white clad building with narrow windows, cream wall with black rails
+5243 t 385 710 office grey clad building with dark blue glass front and a higher block
+5243 t 790 920 mosque cream dome and two minarets
+5244 t 1100 1500 office grey clad building with dark blue glass front behind a cream wall with black rails
+5244 b 0 870 office grey clad building with dark blue glass front behind a cream wall with black rails
+5245 b 715 835 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5245 b 735 785 mosque cream dome and two minarets
+5246 t 510 690 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5246 b 800 865 yard long grey block wall with a round turquoise watchtower, flag and one-storey building inside
+5248 t 65 160 mosque cream dome and two minarets
+5248 t 385 660 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5249 t 0 80 mosque cream dome and two minarets
+5249 t 140 610 office low brown one-storey building with a pierced brick front, low wavy wall and flag
+5250 b 790 1210 yard grey walled yard with a round watchtower, turquoise gate and two flags
+5262 t 120 260 office long two-storey white and green building with a rounded end and a long balcony
+5262 t 1273 1410 school long red-brown and grey three-storey building beyond the field
+5262 b 533 790 frame large unfinished concrete frame of posts with one floor
+5263 t 360 600 frame large unfinished concrete frame of posts with one floor
+5263 b 110 330 office long two-storey white and green building with a rounded end and a long balcony
+5263 b 1228 1350 school long red-brown and grey three-storey building beyond the field
+5264 t 100 380 office long two-storey white and green building with a rounded end and a long balcony
+5264 t 1323 1440 school long red-brown and grey three-storey building beyond the field
+5264 b 380 550 frame large unfinished concrete frame of posts with one floor
+5265 t 100 620 office long two-storey white and green building with a rounded end and a long balcony
+5265 t 1340 1450 school long red-brown and grey three-storey building beyond the field
+5265 b 330 500 frame large unfinished concrete frame of posts with one floor
+5290 t 925 948 mast tall steel telephone mast inside a pink wall
+5290 t 1095 1300 school long red-brown and grey three-storey building beyond the field
+5290 b 215 550 office large five-storey cream student flats
+5291 t 1085 1105 mast tall steel telephone mast inside a pink wall
+5291 b 175 220 office large five-storey cream student flats
+5293 t 0 75 office large five-storey cream student flats
+5293 b 143 297 mast tall steel telephone mast inside a pink wall with a blue gate
+5293 b 527 808 school long red-brown and grey three-storey building beyond the field
+5293 b 1275 1500 office large five-storey cream student flats
+5294 t 310 380 office large five-storey cream student flats
+5294 b 85 268 mosque low white mosque with rounded corner, water tank on the roof and one white minaret with a green point
+5294 b 1078 1290 mast tall steel telephone mast inside a pink wall with a blue gate
+5294 b 1187 1434 school long red-brown and grey three-storey building beyond the field
+5295 b 95 555 mosque low white mosque with rounded corner, water tank on the roof and one white minaret with a green point
+5295 b 1255 1440 school long red-brown and grey three-storey building beyond the field
+5295 b 1365 1390 mast tall steel telephone mast inside a pink wall with a blue gate
+5296 b 120 320 frame large unfinished concrete frame of posts with one floor
+5296 b 210 1440 mosque low white mosque with rounded corner, water tank on the roof and one white minaret with a green point
+5297 t 60 610 yard wide empty field behind a cream wall with posts and white rails
+5297 t 860 1500 graves graveyard on the slope behind a white stone wall with light green rails
+5297 b 820 1210 graves graveyard on the slope behind a white stone wall with light green rails
+5298 t 0 570 yard wide empty field behind a cream wall with posts and white rails
+5298 t 740 1500 graves graveyard on the slope behind a white stone wall with light green rails
+5298 b 0 550 graves graveyard on the slope behind a white stone wall with light green rails
+5298 b 1250 1500 yard wide empty field behind a cream wall with posts and white rails
+5299 t 0 610 yard wide empty field behind a cream wall with posts and white rails
+5299 t 720 1500 graves graveyard on the slope behind a white stone wall with light green rails
+5299 b 0 660 graves graveyard on the slope behind a white stone wall with light green rails
+5299 b 1160 1500 yard wide empty field behind a cream wall with posts and white rails
+5300 t 0 540 graves graveyard on the slope behind a white stone wall with light green rails
+5300 b 600 1500 graves graveyard on the slope behind a white stone wall with light green rails
+5301 t 620 1500 wall long white stone retaining wall with climbing plants and an orchard above
+5301 b 0 665 wall long white stone retaining wall with climbing plants and an orchard above
+5304 t 485 655 mosque low grey village mosque with pointed arch windows, small dome and loudspeakers
+5305 t 0 590 mosque low grey village mosque with pointed arch windows, small dome and loudspeakers
+5305 b 1195 1500 mosque low grey village mosque with pointed arch windows, small dome and loudspeakers
+5306 b 793 1160 mosque low grey village mosque with pointed arch windows, small dome and loudspeakers
+5307 b 690 725 mosque low grey village mosque with pointed arch windows, small dome and loudspeakers
+5310 b 245 812 frame long unfinished frame of concrete posts with iron bars and one floor
+5311 b 1230 1480 frame long unfinished frame of concrete posts with iron bars and one floor
+5266 t 520 645 villa light green two-storey building with arched windows, glass balcony and four small ornamental towers on the roof
+5266 t 0 540 yard big empty walled field with cream posts and white rails
+5266 b 830 1500 yard big empty walled field with cream posts and white rails
+5267 t 330 590 villa light green two-storey building with arched windows, glass balcony and four small ornamental towers on the roof
+5267 b 780 1265 yard big empty walled field with cream posts and white rails
+5268 t 0 390 villa light green two-storey building with arched windows, glass balcony and four small ornamental towers on the roof
+5268 b 775 1135 yard big empty walled field with cream posts and white rails
+5269 b 960 1170 villa light green two-storey building with arched windows, glass balcony and four small ornamental towers on the roof
+5270 t 0 640 yard big empty walled field with cream posts and white rails
+5270 t 740 1500 graves cemetery below the pine hill behind a stepped white stone wall with green railing
+5270 b 0 640 graves cemetery below the pine hill behind a stepped white stone wall with green railing
+5270 b 1000 1500 yard big empty walled field with cream posts and white rails
+5271 t 0 650 yard big empty walled field with cream posts and white rails
+5271 t 808 1500 graves cemetery below the pine hill behind a stepped white stone wall with green railing
+5271 b 0 680 graves cemetery below the pine hill behind a stepped white stone wall with green railing
+5271 b 940 1500 yard big empty walled field with cream posts and white rails
+5272 t 0 625 yard big empty walled field with cream posts and white rails
+5272 b 225 680 graves cemetery below the pine hill behind a stepped white stone wall with green railing
+5272 b 870 1500 yard big empty walled field with cream posts and white rails
+5273 t 0 595 yard big empty walled field with cream posts and white rails
+5273 t 548 620 villa light green two-storey building with arched windows, glass balcony and four small ornamental towers on the roof
+5273 b 840 1500 yard big empty walled field with cream posts and white rails
+5274 t 0 140 flats big four-storey pale student flats
+5274 t 890 1145 mosque low white mosque with a round white minaret with a dark green pointed top
+5274 t 1145 1295 frame large unfinished concrete frame of posts with one floor
+5274 b 100 180 office long two-storey white and green building with a rounded end and a long balcony
+5274 b 892 1162 school long red-brown and grey three-storey building beyond the field
+5275 t 0 100 flats big four-storey pale student flats
+5275 t 635 920 mosque low white mosque with a round white minaret with a dark green pointed top
+5275 t 1010 1235 frame large unfinished concrete frame of posts with one floor
+5275 b 90 178 office long two-storey white and green building with a rounded end and a long balcony
+5275 b 983 1222 school long red-brown and grey three-storey building beyond the field
+5276 t 0 65 flats big four-storey pale student flats
+5276 t 370 505 mosque low white mosque with a round white minaret with a dark green pointed top
+5276 t 870 1083 frame large unfinished concrete frame of posts with one floor
+5276 b 78 168 office long two-storey white and green building with a rounded end and a long balcony
+5276 b 1085 1287 school long red-brown and grey three-storey building beyond the field
+5277 t 30 138 office long two-storey white and green building with a rounded end and a long balcony
+5277 t 1112 1290 school long red-brown and grey three-storey building beyond the field
+5277 b 238 365 mosque low white mosque with a round white minaret with a dark green pointed top
+5277 b 718 945 frame large unfinished concrete frame of posts with one floor
+5278 t 260 370 school long red-brown and grey three-storey building beyond the field
+5278 t 373 545 mosque low white mosque with a round white minaret with a dark green pointed top
+5278 b 340 1250 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5279 t 285 428 school long red-brown and grey three-storey building beyond the field
+5279 t 520 730 mosque low white mosque with a round white minaret with a dark green pointed top
+5279 b 155 767 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5279 b 1015 1095 office long two-storey white and green building with a rounded end and a long balcony
+5280 t 308 465 school long red-brown and grey three-storey building beyond the field
+5280 t 725 935 mosque low white mosque with a round white minaret with a dark green pointed top
+5280 b 130 543 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5280 b 965 1050 office long two-storey white and green building with a rounded end and a long balcony
+5281 t 307 480 school long red-brown and grey three-storey building beyond the field
+5281 t 625 720 flats big four-storey pale student flats
+5281 t 870 1080 mosque low white mosque with a round white minaret with a dark green pointed top
+5281 b 85 363 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5281 b 875 968 office long two-storey white and green building with a rounded end and a long balcony
+5282 t 85 218 office long two-storey white and green building with a rounded end and a long balcony
+5282 t 1225 1378 school long red-brown and grey three-storey building beyond the field
+5282 b 265 360 mosque low white mosque with a round white minaret with a dark green pointed top
+5282 b 688 865 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5287 b 195 467 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5287 b 640 725 office long two-storey white and green building with a rounded end and a long balcony
+5287 b 1148 1480 mosque low white mosque with a round white minaret with a dark green pointed top
+5288 b 270 630 frame large unfinished concrete frame of posts with one floor, second part with a flat roof on posts
+5288 b 685 755 office long two-storey white and green building with a rounded end and a long balcony
+5288 b 1318 1500 mosque low white mosque with a round white minaret with a dark green pointed top
+5289 b 20 180 flats big four-storey pale student flats
+5323 t 1262 1345 graves small white walled family grave plot with four posts on the hill
+5324 b 0 110 graves small white walled family grave plot with four posts on the hill
+5325 b 295 367 graves small white walled family grave plot with four posts on the hill
+5326 b 383 432 graves small white walled family grave plot with four posts on the hill
+5351 t 1105 1175 mosque cream-dome mosque behind houses with two minarets
+5351 b 495 815 office two-storey white building with two tall posts, blue name board and flags on the roof
+5352 b 1215 1290 mosque cream-dome mosque behind houses with two minarets
+5353 t 0 738 turf small football field in a high dark net cage with lamp posts on a raised bank
+5353 t 195 225 mosque cream-dome mosque behind houses with two minarets
+5353 b 1325 1500 turf small football field in a high dark net cage with lamp posts on a raised bank
+5354 t 170 225 mosque cream-dome mosque behind houses with two minarets
+5354 t 318 815 turf small football field in a high dark net cage with lamp posts on a raised bank
+5355 b 540 590 mosque cream-dome mosque behind houses with two minarets
+5356 t 1210 1235 mosque cream-dome mosque with two carved minarets
+5356 t 1220 1500 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5356 b 0 760 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5357 t 0 830 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5357 t 745 835 mosque cream-dome mosque with two carved minarets
+5357 b 1235 1500 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5358 t 1000 1015 mosque cream-dome mosque with two carved minarets
+5358 t 1040 1500 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5358 b 0 740 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5359 t 515 800 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5359 t 798 822 mosque cream-dome mosque with two carved minarets
+5359 b 925 1170 turf small football field in a high dark net cage with lamp posts on a raised bank
+5360 t 1010 1370 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5360 b 660 920 turf small football field in a high dark net cage with lamp posts on a raised bank
+5361 t 630 760 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5361 t 795 850 mosque cream-dome mosque with two carved minarets
+5361 b 950 1400 turf small football field in a high dark net cage with lamp posts on a raised bank
+5362 t 1090 1240 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5362 t 1140 1152 mosque cream-dome mosque with two carved minarets
+5362 b 580 955 turf small football field in a high dark net cage with lamp posts on a raised bank
+5364 t 0 725 turf small football field in a high dark net cage with lamp posts on a raised bank
+5364 t 770 850 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5364 t 845 905 mosque cream-dome mosque with two carved minarets
+5364 b 1040 1500 turf small football field in a high dark net cage with lamp posts on a raised bank
+5366 t 0 665 turf small football field in a high dark net cage with lamp posts on a raised bank
+5366 b 1035 1100 mosque cream-dome mosque with two carved minarets
+5366 b 1365 1500 turf small football field in a high dark net cage with lamp posts on a raised bank
+5367 t 400 520 hall round-roofed white hall across the main road
+5367 b 385 630 office two-storey dark grey office with blue glass front and tall red and white mast
+5368 b 1275 1370 mosque cream-dome mosque with two carved minarets
+5369 t 280 565 office two-storey dark grey office with blue glass front and tall red and white mast
+5369 t 1380 1460 mosque cream-dome mosque with two carved minarets
+5370 t 1260 1500 office two-storey dark grey office with blue glass front and tall red and white mast
+5370 b 0 522 office two-storey dark grey office with blue glass front and tall red and white mast
+5370 b 670 780 mosque cream-dome mosque with two carved minarets
+5372 t 495 645 hall round-roofed white hall across the main road
+5372 t 1305 1500 office two-storey dark grey office with blue glass front and tall red and white mast
+5372 b 0 20 office two-storey dark grey office with blue glass front and tall red and white mast
+5373 t 640 770 office two-storey dark grey office with blue glass front and tall red and white mast
+5375 t 500 610 hall round-roofed white hall across the main road
+5375 t 825 960 office two-storey dark grey office with blue glass front and tall red and white mast
+5377 b 570 705 hall round-roofed white hall across the main road
+5377 b 1140 1240 office two-storey dark grey office with blue glass front and tall red and white mast
+5377 b 1320 1380 mosque cream-dome mosque with two carved minarets
+5378 t 530 620 hall round-roofed white hall across the main road
+5379 t 1150 1230 mosque cream-dome mosque with two carved minarets
+5380 b 690 770 hall round-roofed white hall across the main road
+5381 t 500 625 hall round-roofed white hall across the main road
+5381 t 1085 1155 mosque cream-dome mosque with two carved minarets
+5382 t 440 550 mosque cream-dome mosque with two carved minarets
+5385 t 600 1150 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5387 b 145 280 mosque cream-dome mosque with two carved minarets
+5387 b 295 770 office two-storey carved cream stone house used as a government office with dark red frames, balcony with stone rail, large white name board and white and red wall with arches
+5387 b 1140 1170 mast tall red and white lattice mast behind the dark glass office
+5388 t 1150 1500 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5388 b 0 130 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5388 b 800 940 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5390 t 945 995 mosque cream-dome mosque with two carved minarets
+5390 t 1003 1175 office two-storey carved cream stone house used as a government office with dark red frames, balcony with stone rail, large white name board and white and red wall with arches
+5390 b 75 210 office two-storey dark grey office with blue glass front and tall red and white mast
+5390 b 1215 1385 hall round-roofed white hall across the main road
+5391 t 1010 1340 office two-storey carved cream stone house used as a government office with dark red frames, balcony with stone rail, large white name board and white and red wall with arches
+5392 b 420 640 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5392 b 1070 1460 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5395 t 0 700 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5395 b 1055 1500 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5396 t 245 860 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5396 b 960 1070 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5397 t 650 950 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5397 t 1285 1345 mosque cream-dome mosque with two carved minarets
+5398 t 0 915 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5398 b 1180 1500 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5399 t 0 575 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5399 t 640 830 mosque grey two-storey mosque with cream carved dome, blue framed arched windows, two carved minarets and a cream yard wall
+5399 b 955 1500 hall large cream storehouse with salmon stripes, low gable roof and barred windows behind a cream wall with salmon posts
+5405 t 985 1112 hall blue and white sports hall with a big slanting white roof
+5405 t 1220 1360 wall long white wall with pillars far across the field
+5406 t 0 895 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5406 b 1040 1160 hall blue and white sports hall with a big slanting white roof
+5407 t 0 820 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5407 t 988 1072 hall blue and white sports hall with a big slanting white roof
+5407 t 1250 1400 wall long white wall with pillars far across the field
+5407 b 1025 1500 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5408 t 228 338 hall blue and white sports hall with a big slanting white roof
+5408 t 497 615 wall long white wall with pillars far across the field
+5408 t 1140 1500 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5408 b 0 750 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5409 t 160 240 hall blue and white sports hall with a big slanting white roof
+5409 t 445 575 wall long white wall with pillars far across the field
+5409 b 410 855 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5410 t 140 212 hall blue and white sports hall with a big slanting white roof
+5410 b 650 905 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5412 t 55 135 hall blue and white sports hall with a big slanting white roof
+5412 b 710 890 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5423 b 605 640 mosque cream-dome mosque with two carved minarets
+5427 t 90 110 mosque cream-dome mosque with two carved minarets
+5427 b 1045 1120 turf small football field in a high dark net cage with lamp posts on a raised bank
+5428 b 965 1450 turf small football field in a high dark net cage with lamp posts on a raised bank
+5432 b 262 332 mosque cream-dome mosque with two carved minarets
+5437 b 385 405 mosque cream-dome mosque with two carved minarets
+5440 b 280 345 mosque cream-dome mosque with two carved minarets
+5440 b 930 1490 school two-storey school with orange bands behind a long pink and orange wall
+5441 b 360 380 mosque cream-dome mosque with two carved minarets
+5441 b 940 1380 school two-storey school with orange bands behind a long pink and orange wall
+5442 t 970 1025 hall blue and white sports hall with a big slanting white roof
+5443 t 355 385 mosque cream-dome mosque with two carved minarets
+5443 t 668 1252 school two-storey school with orange bands behind a long pink and orange wall
+5444 t 0 275 school two-storey school with orange bands behind a long pink and orange wall
+5445 t 895 1060 school two-storey school with orange bands behind a long pink and orange wall
+5446 b 830 950 school two-storey school with orange bands behind a long pink and orange wall
+5447 t 880 985 school two-storey school with orange bands behind a long pink and orange wall
+5447 b 960 1225 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5449 t 430 900 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5449 t 975 1045 hall blue and white sports hall with a big slanting white roof
+5450 t 0 740 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5450 b 1010 1500 park small neighbourhood park with clipped round trees, hedges, lamps and a green wire fence on a salmon wall with white top
+5451 t 1355 1370 mast tall red and white lattice mast
+5451 b 310 440 flats long pale five-storey student flats far away
+5451 b 915 930 mast tall red and white lattice mast
+5452 t 600 612 mast tall red and white lattice mast
+5452 t 845 930 shop orange fronted shop under a big blue board with water bottles between trees
+5452 t 1025 1450 flats long pale five-storey student flats behind trees and a white rail fence
+5452 b 185 285 bridge steel footbridge over the main road
+5452 b 588 722 office four-storey grey office building with cream bands and tall red and white mast behind
+5452 b 640 740 fuel petrol station with yellow canopy, garden and red roofed shop
+5453 t 1246 1254 mast tall red and white lattice mast
+5453 b 30 385 flats long pale five-storey student flats behind trees and a white rail fence
+5453 b 560 680 bridge steel footbridge over the main road
+5453 b 850 1010 fuel petrol station with yellow canopy, garden and red roofed shop
+5453 b 975 1140 office four-storey grey office building with cream bands and tall red and white mast behind
+5454 t 0 475 flats long pale five-storey student flats behind trees and a white rail fence
+5454 t 755 890 bridge steel footbridge over the main road
+5454 t 1075 1175 office second four-storey grey office building
+5454 t 1265 1410 office four-storey grey office building with cream bands and tall red and white mast behind
+5454 b 0 185 fuel petrol station with yellow canopy, garden and red roofed shop
+5454 b 1070 1078 mast tall red and white lattice mast
+5454 b 1188 1240 shop orange fronted shop under a big blue board with water bottles between trees
+5455 t 30 225 fuel petrol station with yellow canopy, garden and red roofed shop
+5455 t 1176 1182 mast tall red and white lattice mast
+5455 b 25 335 flats long pale five-storey student flats behind trees and a white rail fence
+5455 b 525 650 bridge steel footbridge over the main road
+5455 b 895 1175 fuel petrol station with yellow canopy, garden and red roofed shop
+5455 b 1040 1235 office four-storey grey office building with cream bands and tall red and white mast behind
+5456 t 222 340 gate small white guard house at the gate of the student flats
+5456 t 0 450 flats long pale five-storey student flats behind trees and a white rail fence
+5456 t 765 940 bridge steel footbridge over the main road
+5456 t 1142 1252 office second four-storey grey office building
+5456 t 1388 1500 office four-storey grey office building with cream bands and tall red and white mast behind
+5456 b 180 285 fuel petrol station with yellow canopy, garden and red roofed shop
+5457 b 640 1340 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5458 t 0 695 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5458 b 850 1500 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5459 b 328 345 mast tall dark lattice mast on a flat roof
+5459 b 1195 1218 mast tall red and white lattice mast
+5460 b 210 220 mast tall dark lattice mast on a flat roof
+5460 b 527 545 mast tall red and white lattice mast
+5461 t 420 485 office second four-storey grey office building
+5461 t 508 590 office four-storey grey office building with cream bands and tall red and white mast behind
+5461 b 896 908 mast tall dark lattice mast on a flat roof
+5462 t 252 275 mast tall red and white lattice mast
+5462 t 315 550 park thick green grove beside the building shop
+5462 t 540 730 flats long pale five-storey student flats behind trees and a white rail fence
+5462 t 1060 1150 office four-storey grey office building with cream bands and tall red and white mast behind
+5463 t 1260 1325 mast tall red and white lattice mast
+5463 b 0 720 park thick green grove beside the building shop
+5463 b 800 880 bridge steel footbridge over the main road
+5463 b 985 1048 office second four-storey grey office building
+5463 b 1085 1178 office four-storey grey office building with cream bands and tall red and white mast behind
+5464 t 885 910 mast tall red and white lattice mast
+5464 t 850 1500 park thick green grove beside the building shop
+5464 b 595 655 gate small cream guard house at a white rail fence
+5464 b 805 900 bridge steel footbridge over the main road
+5464 b 1010 1080 office second four-storey grey office building
+5464 b 1140 1235 office four-storey grey office building with cream bands and tall red and white mast behind
+5465 t 0 260 park thick green grove beside the building shop
+5465 t 410 580 flats long pale five-storey student flats behind trees and a white rail fence
+5465 t 790 875 bridge steel footbridge over the main road
+5465 t 1035 1090 office second four-storey grey office building
+5465 t 1115 1225 office four-storey grey office building with cream bands and tall red and white mast behind
+5465 b 1350 1365 mast tall red and white lattice mast
+5466 t 0 750 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5466 b 260 460 flats long pale five-storey student flats behind trees and a white rail fence
+5466 b 625 700 bridge steel footbridge over the main road
+5466 b 925 1035 office four-storey grey office building with cream bands and tall red and white mast behind
+5469 t 1095 1500 mosque low building behind a long grey block wall with firs and a slim minaret
+5475 t 1110 1200 hall blue and white sports hall with a big slanting white roof
+5475 b 153 162 mast tall dark lattice mast on a flat roof
+5477 t 973 987 mast tall dark lattice mast on a flat roof
+5479 b 603 620 mast tall dark lattice mast on a flat roof
+5479 b 1100 1116 mast tall red and white lattice mast
+5480 b 278 288 mast tall dark lattice mast on a flat roof
+5480 b 655 668 mast tall red and white lattice mast
+5480 b 925 990 office second four-storey grey office building
+5480 b 990 1062 office four-storey grey office building with cream bands and tall red and white mast behind
+5481 b 328 336 mast tall dark lattice mast on a flat roof
+5481 b 617 632 mast tall red and white lattice mast
+5481 b 1062 1115 office second four-storey grey office building
+5481 b 1310 1470 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5482 b 757 763 mast tall red and white lattice mast
+5482 b 1140 1205 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5483 t 680 686 mast tall red and white lattice mast
+5484 t 435 440 mast tall dark lattice mast on a flat roof
+5484 t 1110 1282 office low white government agriculture office with dark ochre roof edge, white wall with sloped ochre posts and white rails, car shed
+5486 t 665 830 office three-storey cream office with name boards, posts and two flags on the roof
+5492 t 650 880 turf small football field in a high dark net cage with lamp posts on a raised bank
+5493 t 940 980 mosque cream-dome mosque with two carved minarets
+5493 t 998 1290 turf small football field in a high dark net cage with lamp posts on a raised bank
+5493 b 680 860 mosque low building behind a long grey block wall with firs and a slim minaret
+5493 b 942 1000 flats long pale five-storey student flats far away
+5494 t 245 735 office three-storey cream office with name boards, posts and two flags on the roof
+5495 t 910 950 mosque cream-dome mosque with two carved minarets
+5495 t 965 1140 turf small football field in a high dark net cage with lamp posts on a raised bank
+5495 b 920 980 flats long pale five-storey student flats far away
+5497 t 968 1030 office three-storey cream office with name boards, posts and two flags on the roof
+5498 b 980 1420 mosque low building behind a long grey block wall with firs and a slim minaret
+5499 b 975 1250 mosque low building behind a long grey block wall with firs and a slim minaret
+5500 b 182 290 mosque low building behind a long grey block wall with firs and a slim minaret

@@ -327,8 +327,7 @@ if __name__=='__main__':
                 if min(float((np.hypot(net.R[:,0]-v[0],net.R[:,1]-v[1])-net.hw).min()) for v in(p,e,[(p[0]+e[0])/2,(p[1]+e[1])/2]))<.3:print('  low wall on a street',p,e);continue
                 WL.append([p,e,h_,'block',None,[[0,.35,c2],[.35,round(m,1),c1]]])
     # corners traced a little into a street go back to its edge
-    from big import BIG
-    for q in BIG:
+    for q in PLACES:
         for L in [a['p'] for a in q['parts']]+[q.get('wall') or []]:
             for j,(x,z) in enumerate(L):
                 for _ in range(4):
@@ -384,7 +383,9 @@ if __name__=='__main__':
             if n:v=h[6]/2;NM.append([n['n'],round(h[0]+c*m-s*v,1),round(h[1]+s*m+c*v,1),n['k']])
     NM+=[[n,x,z,k] for k,n,x,z in NAMES]
     # houses keep their numbers: a row takes the number of something that is gone
-    out=keep(H,drop,new+MORE,json.load(open(W+'houses.json')));slot=[q for q in out if not q]
+    was=json.load(open(W+'houses.json'));out=keep(H,drop,new+MORE,was)
+    from clear import clear
+    print('moved off a street, gone because they stood in another',clear(out,net,len(was)));slot=[q for q in out if not q]
     json.dump(out,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(places=pl,pr=PR,sp=SP,cars=CAR,tr=TREE,wl=WL,names=NM,men=[[4330,8330,260],[4200,8500,260],[4480,8160,120]]),open(W+'centre.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(new=new,drop=sorted(drop)),open(sys.argv[3],'w'),ensure_ascii=False);print('names',len(NM),'cars',len(CAR),'trees',len(TREE),'empty numbers',len(slot),'houses',len(out),os.path.getsize(W+'houses.json')//1024,'KB',os.path.getsize(W+'centre.json')//1024,'KB')

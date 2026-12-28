@@ -3427,3 +3427,184 @@
 4672 t 1110 1500 market shut -
 4672 b 200 585 empty shut -
 4690 t 600 775 empty shut -
+4823 b 175 255 mini open -
+4828 t 268 310 market open مارکێتی گۆڵدن سیتی
+4901 b 640 1070 food open -
+4901 b 80 250 food open -
+4902 t 160 225 food open -
+4902 b 60 205 food open -
+4934 t 150 380 build shut -
+4939 t 900 1060 mech open -
+4939 t 1100 1380 mech open -
+4939 b 710 910 mech open -
+4939 b 960 1120 tool open -
+4940 b 155 265 mech open -
+4941 b 720 1340 food open باخچەی عەنەب
+4942 b 150 340 food open باخچەی عەنەب
+4946 b 1435 1500 mech open -
+4947 b 380 510 mech open -
+4948 t 365 540 mech open -
+4948 t 530 1085 mech open کارگەی شەربەتی هەناری
+4956 b 410 600 empty2 shut -
+4957 t 250 360 empty2 shut -
+4957 t 1365 1500 food2 shut -
+4958 t 1230 1445 empty2 shut -
+4959 t 1065 1200 empty2 shut -
+4961 t 1175 1345 clean open -
+4963 t 185 365 mini2 open -
+4963 b 1200 1425 empty shut -
+4964 b 605 660 empty shut -
+4965 b 1148 1315 mini2 open -
+4966 t 890 1010 empty shut -
+4966 b 0 380 mini2 open مینی مارکێتی ئایدین
+4967 t 818 960 mini2 open -
+4967 t 1245 1500 empty shut -
+4967 b 0 88 empty shut -
+4968 b 205 330 mini2 open -
+4968 b 328 425 empty shut -
+4968 b 1310 1455 empty shut -
+4970 t 275 425 empty shut -
+4970 t 1210 1300 empty shut -
+4970 b 670 755 empty2 shut -
+4971 t 200 305 empty shut -
+4971 b 655 735 empty2 shut -
+4973 t 50 218 rug open فەرشی باران
+4973 t 260 440 empty2 shut -
+4973 t 440 522 caracc2 open -
+4973 t 1200 1400 empty2 shut -
+4973 b 1215 1365 food open -
+4974 t 0 465 rug open فەرشی باران
+4974 t 640 1165 empty2 shut -
+4974 t 1140 1220 caracc2 open -
+4974 b 365 460 empty2 shut -
+4974 b 1330 1500 empty shut -
+4975 t 0 55 empty2 shut -
+4975 t 830 925 rug open فەرشی باران
+4975 t 925 1160 empty2 shut -
+4975 t 1155 1500 tyre2 open سێرڤیسی ئۆتۆمبێل
+4975 b 0 430 tyre2 open سێرڤیسی ئۆتۆمبێل
+4976 t 0 140 empty2 shut -
+4976 t 140 295 tyre2 open سێرڤیسی ئۆتۆمبێل
+4976 t 1145 1330 food open -
+4976 t 1425 1500 empty2 shut -
+4976 b 0 98 empty2 shut -
+4976 b 1265 1395 rug open فەرشی باران
+4977 t 1145 1220 empty2 shut -
+4977 t 1215 1440 tyre2 open سێرڤیسی ئۆتۆمبێل
+4978 t 355 435 clean open -
+4978 b 280 440 food open -
+4978 b 450 590 empty2 shut -
+4978 b 1065 1215 tyre2 open سێرڤیسی ئۆتۆمبێل
+4910 t 0 175 food open -
+4912 t 30 345 kebab open چێشتخانە و کەبابی کوردستان
+4912 b 1258 1400 food open -
+4913 t 265 440 empty open -
+4913 t 440 610 empty shut -
+4913 t 740 1225 kebab open چێشتخانە و کەبابی کوردستان
+4913 b 365 740 food shut -
+4925 b 495 700 meat shut قەسابخانە
+4979 t 0 375 empty shut -
+4979 b 960 1170 barber open -
+4979 b 1180 1300 empty shut -
+4979 b 1300 1500 empty open -
+4980 b 0 295 empty shut -
+4981 b 625 690 empty2 shut -
+4982 t 605 720 empty shut -
+4989 t 180 265 empty2 shut -
+4989 t 820 1035 tyre2 open سێرڤیسی ئۆتۆمبێل
+4989 b 618 690 clean open -
+4991 t 240 360 empty2 shut -
+4991 t 780 900 tyre2 open سێرڤیسی ئۆتۆمبێل
+4991 b 185 590 clean open -
+4998 b 865 1045 empty shut -
+4999 t 385 465 empty2 shut -
+4999 b 0 560 empty shut -
+4999 b 1435 1500 rug open فەرشی باران
+5000 t 85 145 food shut -
+5000 t 165 300 weld open -
+5000 t 1250 1390 carwash open -
+5000 t 1390 1500 furn open دەلال
+5000 b 0 100 furn open -
+5000 b 415 545 rug open فەرشی باران
+5000 b 510 690 empty2 shut -
+5000 b 1165 1290 empty2 shut -
+5097 t 445 940 depot shut -
+5233 t 968 1130 depot shut -
+5236 t 1390 1500 depot shut -
+5236 b 0 330 depot shut -
+5236 b 330 540 depot shut -
+5239 b 1035 1245 depot shut -
+5303 t 0 610 market shut فرۆشگای جەلیلە
+5303 b 1000 1500 market shut -
+5304 b 740 950 market shut فرۆشگای جەلیلە
+5305 b 735 855 market shut فرۆشگای جەلیلە
+5372 b 485 575 bike+2 shut Halabja Cross
+5375 b 40 425 bike+2 shut Halabja Cross
+5377 t 100 140 bike+2 shut Halabja Cross
+5378 t 870 1015 bike+2 shut Halabja Cross
+5380 b 1290 1320 bike+2 shut Halabja Cross
+5388 b 350 845 empty+2 shut -
+5392 t 110 860 market+2 open -
+5392 b 630 915 empty+2 shut -
+5396 t 0 65 empty shut -
+5396 b 1220 1500 empty shut -
+5398 t 800 1025 market+2 open -
+5398 t 1205 1500 empty+2 shut -
+5398 b 0 545 empty+2 shut -
+5398 b 520 750 empty shut -
+5398 b 750 935 food open -
+5399 t 330 555 empty+2 shut -
+5399 t 455 760 food open -
+5459 b 1110 1335 build shut فرۆشگای هەڵەبجە
+5460 b 395 575 build open فرۆشگای هەڵەبجە
+5461 t 0 225 build open فرۆشگای هەڵەبجە
+5461 b 1120 1500 build open فرۆشگای هەڵەبجە
+5462 t 155 315 build open فرۆشگای هەڵەبجە
+5463 t 950 1390 build open فرۆشگای هەڵەبجە
+5464 b 180 495 market open مارکێتی غەیدان
+5465 t 262 340 market open مارکێتی غەیدان
+5465 b 1262 1375 build open فرۆشگای هەڵەبجە
+5468 b 65 410 empty shut -
+5472 t 845 1030 empty shut -
+5472 t 1355 1500 build+3 shut سیرامیک
+5472 b 0 455 build+3 shut سیرامیک
+5473 t 865 1180 build+3 shut سیرامیک
+5479 b 1025 1170 build open فرۆشگای هەڵەبجە
+5480 b 550 700 build open فرۆشگای هەڵەبجە
+5481 t 995 1080 build+3 shut سیرامیک
+5481 b 515 655 build open فرۆشگای هەڵەبجە
+5482 t 1170 1330 build open -
+5482 b 168 362 build+3 shut سیرامیک
+5483 b 1105 1210 build open -
+5483 b 1330 1480 build+3 shut سیرامیک
+5484 b 1040 1090 build open -
+5484 b 1178 1305 build+3 shut سیرامیک
+5485 t 1110 1500 empty+3 shut -
+5485 b 0 230 empty+3 shut -
+5486 t 70 265 empty+3 shut -
+5486 b 0 240 mech+2 open -
+5487 t 430 475 mech+2 open -
+5487 b 1300 1442 empty+3 shut -
+5488 t 780 935 empty+3 shut -
+5488 t 1165 1500 mech+2 open -
+5488 b 0 345 mech+2 open -
+5488 b 468 655 build open -
+5488 b 655 705 build+3 shut سیرامیک
+5489 t 115 255 mech+2 open -
+5489 t 385 515 build open -
+5489 t 570 660 build+3 shut سیرامیک
+5489 b 1150 1265 empty+3 shut -
+5490 t 790 840 empty+3 shut -
+5490 t 890 1138 mech+2 open -
+5490 b 115 540 build open -
+5490 b 568 695 build+3 shut سیرامیک
+5491 t 985 1050 empty+3 shut -
+5491 t 1145 1290 mech+2 open -
+5491 b 32 220 build open -
+5491 b 450 588 build+3 shut سیرامیک
+5494 b 375 630 mech+2 open -
+5494 b 1350 1420 empty+3 shut -
+5497 t 290 580 mech+2 open -
+5500 t 375 632 build open -
+5500 t 657 780 mech+2 open -
+5500 t 790 850 empty+3 shut -

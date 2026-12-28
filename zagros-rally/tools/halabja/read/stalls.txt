@@ -208,3 +208,73 @@
 4245 t 220 cart small stand by the shops
 4613 t 85 umbrella green umbrella with a white pickup selling fruit at the big road
 4618 b 1130 umbrella red umbrella stand at the edge of the big road
+4939 t 650 digger red digger parked in the field
+5177 t 860 generator white generator box beside the road
+5184 b 540 generator white generator box beside the road
+5187 b 1380 cabin white cabin with a blue roof
+5045 b 480 digger small yellow digger working at the roadside
+5211 t 1125 tuktuk three-wheeled tuktuk with a blue cover at the school gate
+5250 t 145 cabin white service hut with a roller front and round water tank inside the park fence
+5293 b 940 cabin long white cabin wrapped in blue sheets
+5298 b 1200 tents red and blue sun tents of picnic sellers on the grass
+5270 b 700 cars many parked cars along the road at the cemetery
+5271 b 720 cars many parked cars along the road at the cemetery
+5272 b 740 cars many parked cars along the road at the cemetery
+5274 b 1250 mast tall lattice telephone mast behind a pink wall
+5275 b 1380 mast tall lattice telephone mast behind a pink wall
+5276 b 1435 mast tall lattice telephone mast behind a pink wall
+5277 t 1427 mast tall lattice telephone mast behind a pink wall
+5279 t 460 mast tall lattice telephone mast behind a pink wall
+5280 t 527 mast tall lattice telephone mast behind a pink wall
+5281 t 577 mast tall lattice telephone mast behind a pink wall
+5317 b 1340 roller yellow road roller at the new street
+5318 b 390 roller yellow road roller at the new street
+5318 b 850 truck white recovery truck with a flat bed
+5344 b 757 cabin small white and blue guard cabin on a concrete base
+5345 b 535 cabin small white and blue guard cabin on a concrete base
+5351 t 640 cabin white site cabin
+5351 t 1200 tank two red fuel tanks lying in the grass
+5358 b 830 scrap heap of old school benches in the field
+5360 b 450 scrap big heap of old blue and wooden school benches in the field
+5361 t 540 scrap big heap of old blue and wooden school benches in the field
+5362 t 1270 scrap big heap of old blue and wooden school benches in the field
+5367 t 1108 board standing advertising board of a shop at the kerb
+5369 t 1250 cabin white site cabin and sheds in a fenced yard
+5370 t 975 busstop glass bus shelter at the main road
+5370 b 780 cabin white site cabin and sheds in a fenced yard
+5372 t 1340 busstop glass bus shelter at the main road
+5372 b 1390 tank red fuel tank on concrete legs beside a small shed
+5375 t 130 tank red fuel tank on concrete legs beside a small shed
+5377 b 318 tank red fuel tank on concrete legs beside a small shed
+5378 b 370 tunnel round cream shelter roof in the grass
+5379 t 462 tunnel round cream shelter roof in the grass
+5379 b 830 truck red and white tank lorry parked in the street
+5380 t 168 tunnel round cream shelter roof in the grass
+5381 t 955 tunnel round cream shelter roof in the grass
+5405 t 1198 tank square concrete water tank on tall legs
+5406 b 1213 tank square concrete water tank on tall legs
+5407 t 1088 tank square concrete water tank on tall legs
+5408 t 373 tank square concrete water tank on tall legs
+5409 t 226 tank square concrete water tank on tall legs
+5410 t 122 tank square concrete water tank on tall legs
+5412 t 5 tank square concrete water tank on tall legs
+5449 t 1050 tank square concrete water tank on tall legs
+5452 b 445 board big advertising board on a white post
+5453 b 552 board big advertising board on a white post
+5454 t 1287 board big advertising board on a white post
+5454 t 1003 tunnel glass bus shelter at the main road
+5455 b 373 board big advertising board on a white post
+5456 t 108 statue white statue of a peshmerga on a low base
+5456 b 275 board big advertising board on a white post
+5456 b 415 tunnel glass bus shelter at the main road
+5468 t 200 blocks stacks of tiles wrapped in plastic behind wire
+5472 t 1150 blocks stacks of tiles wrapped in plastic behind wire
+5482 t 1093 board big dark advertising board on two posts
+5482 b 110 blocks stacks of tiles wrapped in plastic behind wire
+5485 b 903 umbrella umbrella of a roadside seller in the park strip
+5486 b 605 umbrella umbrella of a roadside seller in the park strip
+5490 b 970 board big dark advertising board on two posts
+5490 b 1185 tunnel glass bus shelter at the main road
+5491 b 265 tunnel glass bus shelter at the main road
+5491 b 555 board big dark advertising board on two posts
+5500 t 40 blocks stacks of tiles wrapped in plastic behind wire
