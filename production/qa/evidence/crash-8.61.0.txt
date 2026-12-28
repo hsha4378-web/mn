@@ -1,0 +1,19 @@
+8.61.0 crash measurements (it = struck car, me = player's car; km/h)
+rear sedan me 20 it 0 gas 0: max 10km/h at 0.10s, went 1.0m, up 1.00, [it|me] .1 .5 1 2s 0|17  3|3  0|0  0|0 dmg 0.05
+rear sedan me 20 it 15 gas 0: max 15km/h at -0.02s, went 2.6m, up 1.00, [it|me] .1 .5 1 2s 12|17  9|9  2|2  0|0 dmg 0.02
+rear sedan me 40 it 0 gas 0: max 22km/h at 0.05s, went 3.0m, up 1.00, [it|me] .1 .5 1 2s 20|17  9|9  3|4  0|0 dmg 0.12
+side sedan me 20 it 0 gas 0: max 10km/h at 0.10s, went 0.7m, up 1.00, [it|me] .1 .5 1 2s 0|17  2|2  0|0  0|0 dmg 0.05
+side sedan me 40 it 0 gas 0: max 21km/h at 0.05s, went 2.3m, up 0.99, [it|me] .1 .5 1 2s 20|17  7|9  1|2  0|0 dmg 0.11
+rear sedan me 20 it 0 gas 1: max 18km/h at 0.07s, went 6.3m, up 1.00, [it|me] .1 .5 1 2s 17|15  7|10  4|4  4|4 dmg 0.10
+rear sedan me 20 it 15 gas 1: max 21km/h at 0.10s, went 7.3m, up 1.00, [it|me] .1 .5 1 2s 12|26  10|10  5|5  4|4 dmg 0.16
+rear sedan me 40 it 0 gas 1: max 31km/h at 0.05s, went 9.0m, up 1.00, [it|me] .1 .5 1 2s 29|24  18|10  5|10  4|4 dmg 0.94
+side sedan me 20 it 0 gas 1: max 19km/h at 0.07s, went 2.4m, up 1.00, [it|me] .1 .5 1 2s 18|14  8|8  2|4  0|0 dmg 0.11
+side sedan me 40 it 0 gas 1: max 29km/h at 0.07s, went 7.6m, up 0.97, [it|me] .1 .5 1 2s 28|26  18|10  5|10  3|4 dmg 0.17
+rear hatch me 60 it 0 gas 0: max 36km/h at 0.05s, went 7.0m, up 1.00, [it|me] .1 .5 1 2s 35|29  23|10  10|8  0|3 dmg 0.18
+rear sedan me 100 it 40 gas 0: max 55km/h at 0.05s, went 16.4m, up 1.00, [it|me] .1 .5 1 2s 54|49  42|18  29|10  3|5 dmg 0.08
+head sedan me 20 it 15 gas 0: max 15km/h at -0.02s, went 0.1m, up 1.00, [it|me] .1 .5 1 2s 5|1  0|0  0|0  0|0 dmg 0.09
+head sedan me 60 it 40 gas 0: max 40km/h at -0.02s, went 2.2m, up 0.99, [it|me] .1 .5 1 2s 16|7  10|6  1|4  0|0 dmg 0.27
+side sedan me 80 it 0 gas 0: max 41km/h at 0.05s, went 8.9m, up 1.00, [it|me] .1 .5 1 2s 40|30  27|11  16|8  0|3 dmg 0.20
+rear truck me 40 it 0 gas 0: max 7km/h at 0.05s, went 1.6m, up 1.00, [it|me] .1 .5 1 2s 6|6  4|4  2|2  0|0 dmg 0.03
+cross sedan me 30 it 30 gas 0: max 30km/h at -0.02s, went 4.9m, up 1.00, [it|me] .1 .5 1 2s 27|27  17|9  5|6  0|3 dmg 0.07
+rear trike me 20 it 0 gas 0: max 15km/h at 0.10s, went 2.9m, up 1.00, [it|me] .1 .5 1 2s 0|17  9|9  5|5  0|0 dmg 0.07
