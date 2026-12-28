@@ -385,7 +385,21 @@ if __name__=='__main__':
     # houses keep their numbers: a row takes the number of something that is gone
     was=json.load(open(W+'houses.json'));out=keep(H,drop,new+MORE,was)
     from clear import clear
-    print('moved off a street, gone because they stood in another',clear(out,net,len(was)));slot=[q for q in out if not q]
+    from big import FREE
+    from shapely.strtree import STRtree as ST_
+    from align import align,plot
+    free_=[Polygon(p) for p in FREE];ft=ST_(free_)
+    for i,h in enumerate(out):
+        if h and any(free_[j].contains(Point(h[0],h[1])) for j in ft.query(Point(h[0],h[1]))):out[i]=None
+    print('moved off a street, gone because they stood in another',clear(out,net,len(was)))
+    solid=free_+[Polygon(a['p']).buffer(0) for q in PLACES for a in q['parts']]+[Polygon(q['wall']).buffer(0) for q in PLACES if len(q.get('wall') or [])>2]+[Polygon(q['p']).buffer(0) for q in CARPARKS+PARKS]
+    print('towards their street',align(out,net,solid));print('again',clear(out,net,len(was)));slot=[q for q in out if not q]
+    # what stood on open ground before the houses came up to the pavement
+    hp=[plot(h,-.1) for h in out if h];ht=ST_(hp);inside=lambda x,z:any(hp[j].contains(Point(x,z)) for j in ht.query(Point(x,z)))
+    k_=len(PR)+len(SP)+len(CAR)+len(TREE);PR[:]=[q for q in PR if not inside(q[1],q[2])];SP[:]=[q for q in SP if not inside(q[0],q[1])];CAR[:]=[q for q in CAR if not inside(q[0],q[1])]
+    # no tree in a building, on paving or in a ride
+    hard=[Polygon(a['p']).buffer(1.5) for q in PLACES for k in('parts','pave','court') for a in q.get(k,[])]+[Point(r[1],r[2]).buffer(3) for q in PLACES for r in q.get('rides',[])];kt=ST_(hard)
+    TREE[:]=[q for q in TREE if not inside(q[1],q[2]) and not any(hard[j].contains(Point(q[1],q[2])) for j in kt.query(Point(q[1],q[2])))];print('things in the way',k_-len(PR)-len(SP)-len(CAR)-len(TREE))
     json.dump(out,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(places=pl,pr=PR,sp=SP,cars=CAR,tr=TREE,wl=WL,names=NM,men=[[4330,8330,260],[4200,8500,260],[4480,8160,120]]),open(W+'centre.json','w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(new=new,drop=sorted(drop)),open(sys.argv[3],'w'),ensure_ascii=False);print('names',len(NM),'cars',len(CAR),'trees',len(TREE),'empty numbers',len(slot),'houses',len(out),os.path.getsize(W+'houses.json')//1024,'KB',os.path.getsize(W+'centre.json')//1024,'KB')
