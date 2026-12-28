@@ -10,8 +10,8 @@ export class Friends{
   get asks(){return this.L.filter(f=>!f.ok&&!f.mine)}
   get live(){return this.L.filter(f=>f.ok&&f.on)}
   /* I am here, and in this room */
-  async beat(room=this.h.room()){if(!this.h.cloud.mail)return;this.bt=Date.now();this.room=room;try{const id=await this.h.cloud.id();await this.h.cloud.set('people/'+id,{name:this.h.name(),room});this.off=false}catch(e){if(e.cloud==='deny')this.off=true;throw e}}
-  async load(){const C=this.h.cloud;if(!C.mail||this.off)return;this.lt=Date.now();const id=await C.id();let R;try{R=(await Promise.all([C.where('friends','a',id),C.where('friends','b',id)])).flat()}catch(e){if(e.cloud==='deny')this.off=true;throw e}
+  async beat(room=this.h.room()){if(!this.h.cloud.on)return;this.bt=Date.now();this.room=room;try{const id=await this.h.cloud.id();await this.h.cloud.set('people/'+id,{name:this.h.name(),room});this.off=false}catch(e){if(e.cloud==='deny')this.off=true;throw e}}
+  async load(){const C=this.h.cloud;if(!C.on||this.off)return;this.lt=Date.now();const id=await C.id();let R;try{R=(await Promise.all([C.where('friends','a',id),C.where('friends','b',id)])).flat()}catch(e){if(e.cloud==='deny')this.off=true;throw e}
     const now=C.now(),was=this.L;this.L=R.map(q=>{const a=q.a===id,[room,t]=String((a?q.cb:q.ca)||'').split(' ');return{id:String(a?q.b:q.a),name:txt(a?q.bn:q.an)||'یاریزان',ok:q.ok===1,mine:q.by===id,call:/^\d{5}$/.test(room)&&Math.abs(now-t)<CALL?room:'',ct:t}});
     await Promise.all(this.L.filter(f=>f.ok).slice(0,MOST).map(async f=>{try{const p=await C.read('people/'+f.id);if(p&&now-p.at<LIVE){f.on=true;f.room=/^\d{5}$/.test(p.room)?p.room:'';}if(p)f.name=txt(p.name)||f.name}catch(e){}}));
     for(const f of this.L){if(!f.ok&&!f.mine&&!this.told.has(f.id)){this.told.add(f.id);this.h.asked(f)}if(f.ok&&f.mine){const o=was.find(q=>q.id===f.id);if(o&&!o.ok)this.h.taken(f)}
@@ -26,6 +26,6 @@ export class Friends{
   async call(f,room){const[k,s]=this.pair(f.id);await this.h.cloud.set('friends/'+k,{['c'+s]:room+' '+this.h.cloud.now()},true)}
   /* by the code which every player has for inviting (js/city.js) */
   async code(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return'کۆدەکە ٦ پیتە';const q=await this.h.cloud.read('codes/'+c);if(!q)return'ئەم کۆدە نییە';return this.ask(String(q.uid),q.name)}
-  update(){if(document.hidden||!this.h.cloud.mail||this.busy)return;const t=Date.now(),r=this.h.room();if(this.off&&t-this.bt<9e5)return;
+  update(){if(document.hidden||!this.h.cloud.on||this.busy)return;const t=Date.now(),r=this.h.room();if(this.off&&t-this.bt<9e5)return;
     if(t-this.bt>BEAT||r!==this.room){this.busy=1;this.beat(r).catch(()=>{}).finally(()=>this.busy=0)}else if(t-this.lt>LOOK){this.busy=1;this.load().catch(()=>{}).finally(()=>this.busy=0)}}
 }

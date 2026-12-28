@@ -11,6 +11,8 @@ const MEN_=['m1','m2','m3','m4','m5'],WOM=['f1','f2'],OWN=new WeakMap();
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot;
 const T={near:['هێواش! ئاگات لە خەڵک بێت!','کوێر نیت؟ ئێمە لێرەین!','وەرە خوارەوە فێری لێخوڕینت بکەم!','ئەمە شەقامە، پێشبڕکێ نییە!'],come:['دابەزە با قسە بکەین!','ئەوە چی دەکەیت؟','خەریک بوو بمکوژیت!'],hit:['ئای! لێت دام!','بە سەیارە لە خەڵک دەدەیت؟'],crowd:['چی بووە؟','ئەمە کێیە وا لێدەخوڕێت؟','بەسە، شەڕ مەکەن!','هەموو ڕۆژێک وایە','وەرن بزانن چی بووە'],ok:['باشە، ئەم جارە لێت خۆش بووم','قەیناکە، بەڵام ئاگات لە خۆت بێت'],no:['لێبوردن بەس نییە!','نا، وا بە ئاسانی نابێت!'],paid:['باشە، تەواو. خوا لەگەڵت بێت'],mid:['بەسە! نەفرەت لە شەیتان بکەن!','ئێوە هەموو خەڵکی یەک شارن، بەسە!'],away:['ڕای کرد! بزانە!','جارێکی تر بتبینمەوە!'],lost:['بەسە، بەسە!'],hello:['سڵاو!','سڵاو، چۆنیت؟','ماندوو نەبیت!'],bad:['ئەوە هەمان شۆفێرەکەیە…','ئاگات لەوە بێت'],hail:['تەکسی!','تەکسی! ڕاوەستە!'],soft:['هێواشتر تکایە!','ئۆقرەت هەبێت، پەلەمان نییە','دڵم تێک چوو!'],in:['سڵاو، بمبە بۆ '],bye:['دەستت خۆش بێت!','زۆر سوپاس، خوا لەگەڵت بێت'],nopay:['پارەت نادەمێ، خەریک بوو بمانکوژیت!']};
 more(T,{near:'near',come:'come',hit:'hit',crowd:'crowd',ok:'ok',no:'no',paid:'paid',mid:'mid',away:'away',lost:'lost'});for(const k in EXTRA)if(T[k]||k==='chat'||k==='bazaar')T[k]=[...(T[k]||[]),...EXTRA[k]];for(const k in WOMEN)if(T[k])ALT.set(T[k],WOMEN[k]);ALT.set(JOKES.car,WOMEN.car);
+const KO={jab:{m:[.07,1.48,.55],e:[.02,1.5,.82],b:[.02,-.02,-.06],c:.62,h:.6,el:[.4,-.9],sp:.05},cross:{m:[.08,1.48,.5],e:[.0,1.5,.86],b:[.04,-.02,-.08],c:.72,h:.25,el:[.45,-.85],sp:.1},hook:{m:[.62,1.47,.42],e:[-.1,1.51,.56],b:[.14,-.06,-.1],c:.9,h:.45,el:[1,.1],sp:.04},
+ upper:{m:[.2,.98,.46],e:[.03,1.6,.5],b:[.08,-.34,-.04],c:.6,h:.3,el:[.3,-1],sp:-.04},body:{m:[.4,1.12,.36],e:[.0,1.13,.68],b:[.1,-.16,-.08],c:.75,h:.5,el:[.8,-.5],sp:.32},over:{m:[.32,1.7,.44],e:[.0,1.46,.74],b:[.1,.04,-.1],c:.8,h:.3,el:[1,.25],sp:.2}};
 export class Social{
   constructor(town,h){this.t=town;this.h=h;this.time=0;this.f=null;this.ride=null;this.hail=null;this.ht=4;this.B=[];this.say_=[];this.cool=0;this.hi=5;this.box=document.getElementById('soc');/* what people say stands in a short list beside the map, each with a colour; the same colour marks the head of the one who speaks */const H=document.getElementById('hud'),F=this.feed=document.createElement('div');F.id='feed';H.appendChild(F);this.R=[];for(let i=0;i<3;i++){const e=document.createElement('span'),l=document.createElement('p');e.className='say';l.innerHTML='<b></b><span></span>';e.hidden=l.hidden=true;H.appendChild(e);F.appendChild(l);this.B.push(e);this.R.push(l)}
     this.box.onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();this.do(b.dataset.k)}}}
@@ -30,13 +32,17 @@ export class Social{
   arm(p,ik,x,y,z,w){const s=Math.sin(p.yaw),c=Math.cos(p.yaw),k=x>=0?ik[1]:ik[0];k.p[0]=p.x-c*x+s*z;k.p[1]=p.y+y;k.p[2]=p.z+s*x+c*z;k.d[0]=-c*(x>=0?.6:-.6);k.d[1]=-1;k.d[2]=s*(x>=0?.6:-.6);k.w=w;k.q=null;k.n=0}
   arms(a,on){const p=a.p;if(on&&!p.ik)a.rk=new Rider(this.t.P,p);else if(!on&&a.rk){p.ik=p.mod=p.after=null;a.rk=null}}
   /* a blow or a push: q runs from 0 to 1 */
-  blow(p,ik,b){const e=b.t/.42,r=Math.sin(clamp(e,0,1)*Math.PI);if(b.k==='push'){this.arm(p,ik,.17,1.28,.2+.42*r,Math.min(1,r*2));this.arm(p,ik,-.17,1.28,.2+.42*r,Math.min(1,r*2));p.sp=r*.22}else this.punch(p,ik,{k:b.kd||(b.kd=pick(['jab','cross','hook'])),t:b.t,T:.45,hit:.2,l:b.l},0)}
-  /* one punch: fast out, slower back; the chest turns with it, the other hand stays before the chin */
-  punch(p,ik,b,g){p.fi=1;const q=b.l?-1:1,u=b.t<b.hit?b.t/b.hit:clamp(1-(b.t-b.hit)/(b.T-b.hit),0,1),r=b.t<b.hit?u*u*(3-2*u):u*u*(3-2*u),w=Math.min(1,b.t/.05,(b.T-b.t)/.08+(g||0));
-    if(b.k==='hook')this.arm(p,ik,(.42-.4*r)*q,1.36+.08*r,.2+.38*r,w);else if(b.k==='upper')this.arm(p,ik,(.2-.12*r)*q,1.02+.5*r,.22+.3*r,w);else this.arm(p,ik,(.15-.11*r)*q,1.42+.04*r,.22+.52*r,w);
-    this.arm(p,ik,-.12*q,1.42,.24,w);p.ct=q*(b.k==='jab'?.32:b.k==='cross'?.55:.62)*r*w}
-  /* both fists before the face */
-  guard(p,ik,w,t){p.fi=1;const y=.012*Math.sin(t*7);this.arm(p,ik,.1,1.46+y,.25,w);this.arm(p,ik,-.1,1.48-y,.27,w)}
+  blow(p,ik,b){const e=b.t/.42,r=Math.sin(clamp(e,0,1)*Math.PI);if(b.k==='push'){this.arm(p,ik,.17,1.28,.2+.42*r,Math.min(1,r*2));this.arm(p,ik,-.17,1.28,.2+.42*r,Math.min(1,r*2));p.sp=r*.22}else this.punch(p,ik,{k:b.kd||(b.kd=b.l?pick(['jab','hook','body']):pick(['cross','over','upper'])),t:b.t,T:.45,hit:.2,l:b.l},0)}
+  /* one punch: the shoulder goes back a little, then hip, chest and fist go out together, and the fist comes back to the chin on the same way; the other hand stays there.
+     Each kind has its own way (KO): m = the point it swings round, e = where it lands, c = turn of the chest, h = of the hips, el = the elbow (to the side, up), sp = bending */
+  punch(p,ik,b,g){p.fi=1;p.fs=Math.max(p.fs||0,Math.min(1,b.t/.09));const K=KO[b.k]||KO.jab,q=b.l?-1:1,H=b.hit,t=b.t,E=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+    const r=t<H*.34?-E(t/(H*.34)):t<H?-1+(1-(1-(t-H*.34)/(H*.66))**1.7)*2:t<H+.035?1:1-E((t-H-.035)/(b.T-H-.035)),o=Math.max(0,r),wd=Math.max(0,-r),w=Math.min(1,t/.07,(b.T-t)/.1+(g||0));
+    const G=[.1,1.45,b.l?.33:.23],u=1-o,P=i=>u*u*G[i]+2*u*o*K.m[i]+o*o*K.e[i];this.hand(p,ik,q*(P(0)+wd*K.b[0]),P(1)+wd*K.b[1],P(2)+wd*K.b[2],w,.45+(K.el[0]-.45)*Math.max(o,wd*.6),-1+(K.el[1]+1)*Math.max(o,wd*.6));
+    this.hand(p,ik,-q*.09,1.46,b.l?.23:.31,w,.45,-1);
+    p.ct=(-.3+(q*K.c+.3)*o-q*.22*wd)*w;p.hw=-.5+(q*K.h+.5)*o-q*.12*wd;p.sp=(.06+K.sp*o+(b.k==='upper'?.24*wd:0))*w;p.st=b.l?o:o*.6;p.hl=b.l?0:o}
+  hand(p,ik,x,y,z,w,ex,ey){const right=ik[1],k=x>=0?ik[1]:ik[0];this.arm(p,ik,x,y,z,w);const s=Math.sin(p.yaw),c=Math.cos(p.yaw),q=k===right?1:-1;k.d[0]=-c*ex*q;k.d[1]=ey;k.d[2]=s*ex*q}
+  /* both fists before the face, light on his feet */
+  guard(p,ik,w,t){p.fi=1;p.fs=Math.max(p.fs||0,w);p.hw=-.5;p.st=p.hl=0;p.ct=-.3*w;p.sp=lerp(p.sp||0,.08,w);const y=.014*Math.sin(t*6);this.hand(p,ik,.09,1.46+y,.23,w,.45,-1);this.hand(p,ik,-.1,1.45-y,.33,w,.45,-1)}
   /* ── who takes part ── */
   take(a,act){if(a.mate){a.mate.mate=null;a.mate.st='walk';a.mate=null}if(a.spot){this.t.used.delete(a.spot);a.spot=null;a.sit=0;a.home=null}a.st='walk';a.dt=0;a.act=act}
   free(a,flee){a.act=null;this.arms(a,false);a.p.hy=0;a.gd=0;a.cl_='';if(a.w.st!=='down'){a.st=flee?'flee':'walk';a.t=2.5}a.e=null;a.ang=0}

@@ -7,6 +7,12 @@ const fail=e=>{throw{cloud:e}};
 export class Cloud{
   constructor(){this.s=get();this.cfg=null;this.tok=null;this.until=0;this.ready=fetch('cloud.json').then(r=>r.ok?r.json():null).then(c=>this.cfg=c).catch(()=>null)}
   get mail(){return this.s&&this.s.mail||''}
+  /* may he play with others: signed in with Google, or an iPhone that knows the code of the control app */get on(){return!!(this.s&&(this.s.mail||this.s.guest===2))}
+  /* an iPhone without Google (js/ios.js): a nameless account, let in by the code (firestore.rules, guests); link = [project, secret, key] */
+  async guest(link){await this.ready;const[project,code,key]=link||[];if(!key||this.mail)return this.on;if(!this.cfg)this.cfg={project,key};if(this.on)return true;
+    if(!this.s){const[st,j]=await this.call('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+key,{method:'POST',headers:{'content-type':'application/json'},body:'{"returnSecureToken":true}'});if(st!==200||!j||!j.idToken)fail(/ADMIN_ONLY|NOT_ALLOWED|CONFIGURATION/.test(j&&j.error&&j.error.message||'')?'anon':'net');
+      this.tok=j.idToken;this.until=Date.now()+(+j.expiresIn-60)*1000;this.s={mail:'',guest:1,rt:j.refreshToken,uid:j.localId};put(this.s)}
+    await this.set('guests/'+this.s.uid,{k:code});this.s.guest=2;put(this.s);return true}
   async call(url,o={}){let r;try{r=await fetch(url,o)}catch(e){fail('net')}let j=null;try{j=await r.json()}catch(e){}return[r.status,j]}
   async signIn(){await this.ready;if(!this.cfg)fail('cfg');if(!window.AndroidGoogle)fail('app');
     const g=await new Promise((res,rej)=>{window.onGoogle=(t,c)=>t?res(t):rej({cloud:c===10?'setup':c===12501||c===16?'cancel':c===7?'net':'sign'});window.AndroidGoogle.signIn(this.cfg.cid)});

@@ -33,7 +33,7 @@ export function carBoxes(x,y,z,yaw,hw,hl,s){const c=Math.cos(yaw),n=Math.sin(yaw
 
 const RUN=['walk','jog','run'];
 export class Walker{
-  constructor(P,p,rd,F){this.P=P;this.p=p;this.rd=rd;this.F=F;this.x=this.y=this.z=this.yaw=0;this.v=0;this.vx=this.vz=this.vy=0;this.air=0;this.st='foot';this.t=0;this.sy=0;this.snd=()=>{};this.turn=0;this.dead=this.weak=false;this.hurt=()=>{};this.ph0=0;this.o={x:0,z:0}}
+  constructor(P,p,rd,F){this.P=P;this.p=p;this.rd=rd;this.F=F;this.x=this.y=this.z=this.yaw=0;this.v=0;this.vx=this.vz=this.vy=0;this.air=0;this.st='foot';this.t=0;this.sy=0;this.snd=()=>{};this.turn=0;this.dead=this.weak=false;this.hurt=()=>{};this.ph0=0;this.rv=1;this.look=null;this.o={x:0,z:0}}
   put(x,y,z,yaw){this.x=x;this.z=z;this.yaw=yaw;this.v=this.vy=this.vx=this.vz=this.sy=this.air=0;this.st='foot';this.F.at(x,z);this.y=Math.max(y,this.F.floor(x,z,y,.6));this.P.play(this.p,'idle',0);this.show(0)}
   /* take over from where the body stands now */
   here(){const p=this.p;this.x=p.x;this.y=p.y;this.z=p.z;this.yaw=ang(p.yaw);this.v=this.vx=this.vz=this.vy=this.air=this.sy=0;this.st='foot';this.F.at(p.x,p.z)}
@@ -45,13 +45,16 @@ export class Walker{
     if(this.st==='climb')return this.climb(dt);if(this.st==='down')return this.fallen(dt);
     const P=this.P,p=this.p,F=this.F;if(this.weak)run=false;let want=mag<.08?0:run?lerp(3.6,6.4,smooth(.3,.9,mag)):mag<.62?lerp(.7,1.65,(mag-.08)/.54):lerp(1.65,this.fast?2.05:3.5,(mag-.62)/.33);want=Math.min(want,run?6.4:this.weak?2.1:this.fast?2.05:3.5)*(this.fast||1);const v0=this.v,me=!!this.fast;
     if(this.air){const k=2.2*dt;if(mag>.1){this.vx+=dx*k;this.vz+=dz*k}}
-    else{const old=this.yaw;if(want>0){const e=ang(Math.atan2(dx,dz)-this.yaw),r=(me?this.v>4.5?6:this.v>.4?8.5:11:this.v>2.2?6:4)*dt;this.yaw=ang(this.yaw+clamp(e,-r,r));want*=Math.max(.0,Math.cos(clamp(e*.85,-1.57,1.57)))}const a=(want>this.v?(me?this.v<1.6?6.5:6:run?6:2.4):me?10:4.5)*dt;this.v+=clamp(want-this.v,-a,a);this.turn=lerp(this.turn,ang(this.yaw-old)/Math.max(dt,1e-3),Math.min(1,dt*8));this.vx=Math.sin(this.yaw)*this.v;this.vz=Math.cos(this.yaw)*this.v}
+    else{const old=this.yaw,lk=me&&!run?this.look:null;if(want>0){let to=Math.atan2(dx,dz),e;
+      /* the player keeps looking ahead: sideways only the legs turn (the chest follows the view, see footCam), backwards he walks backwards */if(lk!=null){const s=ang(to-lk),b=Math.abs(s)>(this.rv<0?1.75:2.05);if(b!==this.rv<0){if(this.v>.7){want=0}else this.rv=b?-1:1}if(this.rv<0){to+=Math.PI;want*=.8}const f=ang(to-lk),h=ang(this.yaw-lk);e=Math.abs(h)<2.1&&Math.abs(f)<2.1?f-h:ang(to-this.yaw)}
+      else{if(this.rv<0){this.rv=1;this.v*=.3}e=ang(to-this.yaw)}
+      const r=(me?this.v>4.5?6:this.v>.4?8.5:11:this.v>2.2?6:4)*dt;this.yaw=ang(this.yaw+clamp(e,-r,r));want*=Math.max(.0,Math.cos(clamp(e*.85,-1.57,1.57)))}const a=(want>this.v?(me?this.v<1.6?6.5:6:run?6:2.4):me?10:4.5)*dt;this.v+=clamp(want-this.v,-a,a);this.turn=lerp(this.turn,ang(this.yaw-old)/Math.max(dt,1e-3),Math.min(1,dt*8));const w=this.v*this.rv;this.vx=Math.sin(this.yaw)*w;this.vz=Math.cos(this.yaw)*w}p.rv=this.rv;
     const x0=this.x,z0=this.z,hit=this.move(this.vx*dt,this.vz*dt,this.air?.12:STEP);if(dt>0&&hit&&!this.air)this.v=Math.min(this.v,Math.max(.0,Math.hypot(this.x-x0,this.z-z0)/dt+.35));
     F.at(this.x,this.z);const f=F.floor(this.x,this.z,this.y,this.air?.12:STEP);
     if(this.air){this.air+=dt;this.vy-=GRAV*dt;if(this.vy>0&&this.y+TALL+this.vy*dt>F.roof(this.x,this.z,this.y))this.vy=0;this.y+=this.vy*dt;if(this.y<=f&&this.vy<=0){const v=-this.vy;this.y=f;this.air=0;this.v=Math.min(Math.hypot(this.vx,this.vz),6.4*(this.fast||1));this.snd('land',clamp(v/9,.2,1));if(v>8.2)this.hurt(v);if(v>9.4){this.knock(this.vx*.5,this.vz*.5,0,true);return}this.v*=.75;this.ld=.16}}
     else if(f>=this.y-STEP){this.sy+=this.y-f;this.sy=clamp(this.sy,-.5,.5);this.y=f}else{this.air=dt;this.vy=0;P.play(p,'leap',.25,{t:.32,sp:.45,again:!p.cur||p.cur==='go'||p.cur==='idle'})}
-    if(!this.air){this.ld=Math.max(0,(this.ld||0)-dt);p.fd=.18;P.go(p,this.v,run||this.v>4?RUN:undefined);p.lean=clamp(-this.turn*this.v*.011,-.2,.2);
-      /* leans into the start, back when he stops, forwards when he runs */const ac=dt>0?clamp((this.v-v0)/dt,-12,12):0;this.ac=lerp(this.ac||0,ac,Math.min(1,dt*6));p.sp=lerp(p.sp||0,this.ac*.016+smooth(3,7.5,this.v)*.08+(this.ld>0?.3:0),Math.min(1,dt*8));const h=p.ph||0;if(this.v>.5&&(Math.floor(h*2)!==Math.floor(this.ph0*2)))this.snd('step',clamp(this.v/6,.15,1));this.ph0=h}
+    if(!this.air){this.ld=Math.max(0,(this.ld||0)-dt);p.fd=.18;P.go(p,this.v,run||this.v>4?RUN:undefined);{/* into the curve, and only as fast as a body can */const l=clamp(-this.turn*this.v*(me?.0135:.011)*this.rv,-.22,.22);p.lean=me?lerp(p.lean||0,l,Math.min(1,dt*7)):l}
+      /* leans into the start, back when he stops, forwards when he runs */const ac=dt>0?clamp((this.v-v0)/dt,-12,12):0;this.ac=lerp(this.ac||0,ac,Math.min(1,dt*6));p.sp=lerp(p.sp||0,this.ac*.016*this.rv+smooth(3,7.5,this.v)*.08+(this.ld>0?.3:0),Math.min(1,dt*8));const h=p.ph||0;if(this.v>.5&&(Math.floor(h*2)!==Math.floor(this.ph0*2)))this.snd('step',clamp(this.v/6,.15,1));this.ph0=h}
     this.show(dt)}
   /* a wall in front: how high, and is there room to stand on it? */
   ledge(max=2.85){const F=this.F,s=Math.sin(this.yaw),c=Math.cos(this.yaw),y=this.y;F.at(this.x+s*.6,this.z+c*.6);let D=0,top=0;for(let d=.3;d<=.95;d+=.09){const t=F.top(this.x+s*d,this.z+c*d,y);if(t>y+STEP+.02){D=d;top=t;break}}if(!D||top-y>max)return null;

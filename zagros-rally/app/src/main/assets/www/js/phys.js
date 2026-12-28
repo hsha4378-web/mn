@@ -8,7 +8,7 @@ export const rotate=rot,unrot=(q,x,y,z,o)=>rot({x:-q.x,y:-q.y,z:-q.z,w:q.w},x,y,
 export const G_CAR=0x0001,G_GND=0x0002,G_FIX=0x0004,G_DEB=0x0008,grp=(m,f)=>(m<<16)|f;
 const DT=1/120,GR=9.81;
 /* the player's tyres hold better than real ones: the roads are twelve times shorter, so their bends are tight */
-const HOLD=1.75,LAT=18;
+const HOLD=1.75,LAT=15.5;
 /* how hard a machine brakes with the pedal right down, m/s2: a car about 1.2 g, a motorcycle a little less, a lorry clearly less */
 export const brakeOf=c=>c.bike?10:c.m>5000?8:12;
 /* most the front wheels may turn at a speed: a little more than the tyres can use, so that the nose runs wide instead of snapping round */
@@ -80,7 +80,7 @@ export class Vehicle{
       if(this.rev)this.g=1;const fr=dir?clamp(n,1150+thr*1600*(sp<6?1:0),7300):950+I.th*5400;this.rpm+=(fr-this.rpm)*Math.min(1,dt*18);const hurt=this.dmg>.985?0:1-clamp(this.dmg-.45,0,.55)*.75;
       this.nosOn=!!(I.n&&this.nos>0&&thr>.2&&dir>0);if(this.nosOn)this.nos=Math.max(0,this.nos-dt*.17/(c.nos||1));else this.nos=Math.min(1,this.nos+dt*.022);
       if(this.sh<=0&&n<7700&&this.on)Td=this.Tm*this.tc(fr)*thr*rt_*dir*hurt*(this.nosOn?1.55:1)*.92/nd*(I.hb||this.rev?1:1-.8*smooth(.07,.3,Math.abs(vf>5?Math.atan2(vs,vf):0)));if(this.daze>0){this.daze-=dt;if(!this.rev){Td=0;this.nosOn=false}}if(this.push>0&&Td*this.pd>0){Td*=(1-smooth(this.pm*.5,this.pm,vf*this.pd))*.6;this.nosOn=false}if(dir&&thr<.03&&!brk&&Math.abs(vf)>1)Td=-Math.sign(vf)*this.Tm*.09*rt_/nd;this.thr=thr;this.brk=brk}
-    /* wheels */const stick=this.drv&&!c.bike,fast=smooth(12,34,sp),arm=c.bike?.72:(c.roll??.36)*(stick?1-.65*fast:1);
+    /* wheels */const stick=this.drv&&!c.bike,fast=smooth(12,34,sp),arm=c.bike?.72:(c.roll??.12)*(stick?1-.65*fast:1);
     /* the slope of the ground without its kerbs: those are felt by each wheel */const nh=map.surface(t.x,t.z,t.y+1.2,1).h,e=.9,ha=map.surface(t.x+e,t.z,t.y+1.2,1).h,hb=map.surface(t.x,t.z+e,t.y+1.2,1).h;let nx=nh-ha,ny=e,nz=nh-hb,nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;let on=0,sm=0,steep=0,more=0;const wt=map.water(t.x,t.z);this.deep=wt>t.y+.35;
     for(let i=0;i<4;i++){const k=this.w[i];rot(q,k.x,k.y,k.z,A);const ax=t.x+A.x,ay=t.y+A.y,az=t.z+A.z,S=map.surface(ax,az,ay+.6),h=S.h;let len=up.y>.25?(ay-h)/up.y*ny-k.R:9;const L0=this.L0;k.on=len<L0;k.px=ax;k.pz=az;k.py=h;
       if(!k.on||up.y<.25){k.len+=(L0-k.len)*Math.min(1,dt*20);k.c=0;k.fz=0;k.sl=0;k.o+=dt*(Td*wd[i]/this.wI);k.o*=1-dt*(brk||I.hb&&!k.f?20:.4);k.a+=k.o*dt;continue}
@@ -91,7 +91,7 @@ export class Vehicle{
       const sk=S.k;k.k=sk;let mu=MU[sk]*(c.gr||1)*(sk?(c.off||1):1)*(this.drv?HOLD:1)*(stick?1+.32*fast:1);mu*=1-ph.wet*(sk?.22:.2)-ph.snow*.38;const load=clamp(1.12-.12*fz/(m*GR/4),.7,1.1);const Fm=mu*fz*load,den=Math.max(Math.abs(vx),1.6),I_=this.wI;
       let td=Td*wd[i];/* the engine never gives a tyre more than it can hold (the handbrake is for sliding) */if(this.drv&&td&&!I.hb){const hold=(c.tc?.85:.78)*Fm*k.R,q=clamp(td,-hold,hold);more+=(td-q)/k.R;td=q}const ks=(k.o*k.R-vx)/den;if(td*Math.sign(vx||1)>0&&ks*Math.sign(td)>(c.tc||.12))td*=.35;let tb=(brk*(k.f?.62:.38)*m*GR*(this.drv?brakeOf(c)/GR*.9:1.25)*k.R*.5+ROLL[sk]*fz*k.R*(1+this.dmg));if(ks*Math.sign(vx)<-.16&&Math.abs(vx)>4)tb*=.25;if(I.hb&&!k.f)tb+=m*GR*.5*k.R;
       let o=k.o+dt/I_*td;o=Math.sign(o)*Math.max(0,Math.abs(o)-tb*dt/I_);const K=17*Fm/den;let os=(I_*o/dt+K*k.R*vx)/(I_/dt+K*k.R*k.R),fl=K*(os*k.R-vx),fs=-13.5*Fm*vy/den;const rh=Math.hypot(fl,fs)/(Fm+1e-3),sat=rh<1.5?rh-rh*rh*rh*4/27:lerp(1,.8,smooth(2,7,rh));if(rh>1e-4){fl*=sat/rh;fs*=sat/rh}k.o=clamp(o-dt/I_*fl*k.R,-400,400);k.a+=k.o*dt;k.sl=smooth(1.7,5,rh)*smooth(1.5,6,Math.hypot(k.o*k.R-vx,vy));k.sg=rh;sm=Math.max(sm,k.sl);
-      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?arm:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:this.drv&&brk>.05?.3:.1),rz)}
+      add(nx*fz+lx*fs,ny*fz+ly*fs,nz*fz+lz*fs,rx,ry+this.cy*(this.drv?arm:.25),rz);add(dx*fl,dy*fl,dz*fl,rx,ry+this.cy*(c.bike?.75:this.drv?0:.1),rz)}
     this.belly(on<3||up.y<.8||steep>0);this.slip=sm;this.air=on?0:this.air+dt;this.onW=on;
     /* air, water, and a little help to stay straight */
     const da=.5*1.2*(c.cd||.7)*sp;Fx-=v.x*da;Fy-=v.y*da;Fz-=v.z*da;if(on&&c.df){const d=c.df*sp*sp;Fx-=up.x*d;Fy-=up.y*d;Fz-=up.z*d}

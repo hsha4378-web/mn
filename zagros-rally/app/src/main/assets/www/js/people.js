@@ -54,7 +54,7 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     const n=[p.rest||'idle',...set];p.ph=p.ph||0;p.fd=.18;p.cur='go';for(const l of p.L)l.to=0;let S=0,Wt=0;for(let i=0;i<4;i++){if(w[i]<=0&&!p.L.some(l=>l.c===c[n[i]]))continue;let l=p.L.find(l=>l.c===c[n[i]]);if(!l)p.L.push(l={c:c[n[i]],t:i?0:Math.random()*c[n[i]].d,w:0});l.to=w[i];l.sync=i>0;if(i){S+=c[n[i]].s*k*w[i];Wt+=w[i]}}let str=Wt?S/Wt:c[set[0]].s*k,nat=0;for(let i=1;i<4;i++)nat+=w[i]*[0,a,b,r][i];/* faster means longer steps as well as quicker ones, slower shorter ones */p.wp=nat?clamp(Math.sqrt(v/nat),.62,1.42)*(p.wv||(p.wv=.96+Math.random()*.08)):1;p.str=str*p.wp;p.v=v}
   /* pose of one person → world positions and turns of the bones */
   pose(p,dt){
-    const A=this.acc,R=this.accR,L=p.L;A.fill(0);R[0]=R[1]=R[2]=0;let tw=0;if(p.v&&p.str)p.ph=(p.ph+p.v*dt/p.str)%1;
+    const A=this.acc,R=this.accR,L=p.L;A.fill(0);R[0]=R[1]=R[2]=0;let tw=0;if(p.v&&p.str)p.ph=((p.ph+(p.rv<0?-1:1)*p.v*dt/p.str)%1+1)%1;
     for(let i=L.length-1;i>=0;i--){const l=L[i],f=p.fd>0?dt/p.fd:1;l.w=l.w<l.to?Math.min(l.to,l.w+f):Math.max(l.to,l.w-f);if(l.w<=0&&l.to<=0){L.splice(i,1);continue}if(l.sync)l.t=p.ph*l.c.d;else l.t+=dt*(l.sp??1);tw+=l.w}
     if(!L.length){L.push({c:this.clip.idle,t:0,w:1,to:1});tw=1}
     for(const l of L){const c=l.c,w=l.w/tw;if(c.l)l.t=(l.t%c.d+c.d)%c.d;else l.t=Math.min(l.t,c.d);const x=c.l?l.t/c.d*c.f:l.t/c.d*(c.f-1),i=Math.min(Math.floor(x),c.f-1),j=c.l?(i+1)%c.f:Math.min(i+1,c.f-1),u=x-i,a=w*(1-u),b=w*u,I=i*NB*4,K=j*NB*4,q=c.Q;
@@ -65,9 +65,10 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     for(const[b,g]of[[6,-SHD],[10,SHD]])for(const[k,h]of[[b*4,g],[b*4+4,-g]]){const s=Math.sin(h/2),c=Math.cos(h/2),x=A[k],y=A[k+1],z=A[k+2],w=A[k+3];A[k]=c*x-s*y;A[k+1]=c*y+s*x;A[k+2]=c*z+s*w;A[k+3]=c*w-s*z}
     if(p.mod)p.mod(p,A,R,dt);
     /* tw: the legs go another way than the chest looks; sp: the back bends forwards (+) or backwards */
-    if(p.tw){const h=p.tw/2,s=Math.sin(h),c=Math.cos(h);for(const[i,k]of[[0,s],[4,-s]]){const x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+k*z;A[i+1]=c*y+k*w;A[i+2]=c*z-k*x;A[i+3]=c*w-k*y}}
-    /* ct: the chest turns with a blow, the head stays; it goes back by itself */if(p.ct){const e=p.ct;for(const[i,q]of[[4,e/3],[8,e/3],[12,e/3],[16,-e*.8]]){const s=Math.sin(q/2),c=Math.cos(q/2),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*z;A[i+1]=c*y+s*w;A[i+2]=c*z-s*x;A[i+3]=c*w-s*y}if(dt>0){p.ct*=Math.exp(-dt*9);if(Math.abs(p.ct)<.01)p.ct=0}}
-    /* everybody breathes, and holds himself in his own way */if(dt>0)p.br=(p.br+dt*(p.v>3?3.4:1.5))%6.2832;const sp_=(p.sp||0)+(p.q?0:(p.po||0)+Math.sin(p.br)*.014);if(sp_)for(const i of[4,8,12]){const h=sp_/6,s=Math.sin(h),c=Math.cos(h),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*w;A[i+1]=c*y-s*z;A[i+2]=c*z+s*y;A[i+3]=c*w-s*x}
+    /* fs: a boxer's stance, 0…1: hips turned (hw), knees bent, one foot ahead; fades by itself */const fs=p.fs>.02&&!p.q&&!(p.cur==='go'&&p.v>.35)?p.fs:0,tw_=(p.tw||0)+fs*(p.hw||0);
+    if(tw_){const h=tw_/2,s=Math.sin(h),c=Math.cos(h);for(const[i,k]of[[0,s],[4,-s]]){const x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+k*z;A[i+1]=c*y+k*w;A[i+2]=c*z-k*x;A[i+3]=c*w-k*y}}
+    /* ct: the chest turns with a blow, the head stays; it goes back by itself *//* tt: the chest is turned to where he looks while the legs go elsewhere */if(p.ct||p.tt){const e=(p.ct||0)+(p.tt||0);for(const[i,q]of[[4,e/3],[8,e/3],[12,e/3],[16,-(p.ct||0)*.8]]){const s=Math.sin(q/2),c=Math.cos(q/2),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*z;A[i+1]=c*y+s*w;A[i+2]=c*z-s*x;A[i+3]=c*w-s*y}if(dt>0&&p.ct){p.ct*=Math.exp(-dt*9);if(Math.abs(p.ct)<.01)p.ct=0}}
+    /* everybody breathes, and holds himself in his own way */if(dt>0)p.br=(p.br+dt*(p.v>3?3.4:1.5))%6.2832;/* jo: a blow that he takes throws him back or bends him */if(p.jo&&dt>0){p.jo*=Math.exp(-dt*7);if(Math.abs(p.jo)<.01)p.jo=0}const sp_=(p.sp||0)+(p.jo||0)+(p.q?0:(p.po||0)+Math.sin(p.br)*.014);if(sp_)for(const i of[4,8,12]){const h=sp_/6,s=Math.sin(h),c=Math.cos(h),x=A[i],y=A[i+1],z=A[i+2],w=A[i+3];A[i]=c*x+s*w;A[i+1]=c*y-s*z;A[i+2]=c*z+s*y;A[i+3]=c*w-s*x}
     /* fi: the hands close to fists; opens again by itself */if(p.fi>.02){for(const i of[88,92]){const n=Math.hypot(A[i],A[i+1],A[i+2])||1,h=lerp(.3,.98,p.fi),s=Math.sin(h)/n;A[i]*=s;A[i+1]*=s;A[i+2]*=s;A[i+3]=Math.cos(h)}if(dt>0)p.fi*=Math.exp(-dt*5)}
     /* head and neck look around a little on their own */
     if(p.hy||p.hp){for(const[b,s]of[[BN.neck,.4],[BN.head,.6]]){const y=p.hy*s/2,x=p.hp*s/2;tq[0]=Math.sin(x)*Math.cos(y);tq[1]=Math.cos(x)*Math.sin(y);tq[2]=-Math.sin(x)*Math.sin(y);tq[3]=Math.cos(x)*Math.cos(y);t2.set(A.subarray(b*4,b*4+4));qm(A,b*4,tq,0,t2,0)}}
@@ -77,7 +78,12 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
     qm(G,0,tq,0,A,0);rot(tq,0,J[0]+R[0]*lg,J[1]+R[1]*lg,J[2]+R[2]*lg,v3);X[0]=p.x+v3[0];X[1]=p.y+v3[1];X[2]=p.z+v3[2];
     for(let b=1;b<NB;b++){const a=par[b];qm(G,b*4,G,a*4,A,b*4);rot(G,a*4,J[b*3]-J[a*3],J[b*3+1]-J[a*3+1],J[b*3+2]-J[a*3+2],v3);X[b*3]=X[a*3]+v3[0];X[b*3+1]=X[a*3+1]+v3[1];X[b*3+2]=X[a*3+2]+v3[2]}
     if(p.cur==='go'&&!p.q&&dt>=0&&(p.me||p.d<26))this.legs(p,dt);else p.ft=null;
+    if(fs)this.stance(p,fs,dt);else if(p.fs&&dt>0)p.fs=0;
     if(p.ik)for(const k of p.ik)if(k.w>0)this.reach(p,k)}
+  /* feet of a boxer: the left one ahead, the right one behind and turned out; st = a short step with the leading foot, hl = the heel behind comes up */
+  stance(p,w,dt){const G=this.gq,X=this.gp,J=p.t.J,s=Math.sin(p.yaw),c=Math.cos(p.yaw),k_=p.fk||(p.fk=[14,18].map(b=>({b,p:[0,0,0],d:[0,0,0],w:1,q:[0,0,0,1]})));for(let b=0;b<NB;b++)X[b*3+1]-=.065*w;
+    for(const k of k_){const L=k.b===14,x=L?.12:-.15,z=L?.2+(p.st||0)*.16:-.2,h=(p.yaw+(L?-.22:-.75))/2,a=(k.b+2)*3,sc=p.sc;const px=p.x+c*x+s*z,pz=p.z-s*x+c*z,g=this.gnd&&(p.me||p.d<16)?this.gnd(px,pz,p.y)-p.y:0;k.p[0]=p.x+(px-p.x)*sc;k.p[1]=p.y+(J[a+1]+(Math.abs(g)<.3?g:0)+(L?Math.sin(Math.min(1,p.st||0)*3.14)*.03:(p.hl||0)*.05))*sc;k.p[2]=p.z+(pz-p.z)*sc;k.d[0]=Math.sin(h*2);k.d[1]=.1;k.d[2]=Math.cos(h*2);k.q[1]=Math.sin(h);k.q[3]=Math.cos(h);k.w=w;this.reach(p,k)}
+    if(dt>0)p.fs*=Math.exp(-dt*5)}
   /* the legs of somebody who walks: steps as long as the speed asks for, a foot that is down stays where it is until it is lifted, and each stands on its own piece of ground (a kerb, a slope) */
   legs(p,dt){const G=this.gq,X=this.gp,J=p.t.J,fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),F=p.ft||(p.ft=[14,18].map(b=>({b,x:0,z:0,ex:0,ez:0,on:0,g:0,k:{b,p:[0,0,0],d:[0,0,0],w:1,q:null}}))),W=(p.wp||1)*1,mv=p.v>.1,near=(p.me||p.d<16)&&this.gnd;let dn=0;
     for(const f of F){const a=(f.b+2)*3,t=a+3,o=mv?((X[a]-X[0])*fx+(X[a+2]-X[2])*fz)*(W-1):0,ax=X[a]+fx*o,az=X[a+2]+fz*o,ah=X[a+1]-p.y-J[a+1],th=X[t+1]-p.y-J[t+1],toe=th<=ah+.015,px=toe?X[t]+fx*o:ax,pz=toe?X[t+2]+fz*o:az,dw=Math.min(ah,th)<(p.v>3?.045:.03);
