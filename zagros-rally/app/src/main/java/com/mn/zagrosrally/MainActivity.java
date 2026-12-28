@@ -72,6 +72,9 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
         }
         update = new Update(new File(getFilesDir(), "update"), appCode());
+        // a newer app laid over this one brings its own files: an older update must not hide them
+        String own = apkName();
+        if (update.version() != null && own != null && Update.later(own, update.version())) update.clear();
         open();
     }
 
@@ -307,6 +310,14 @@ public class MainActivity extends Activity {
     /** This update did not work here: it is not fetched again. */
     private void bad(String version) {
         if (version != null) getSharedPreferences("update", MODE_PRIVATE).edit().putString("bad", version).apply();
+    }
+
+    private String apkName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
     }
 
     private String now() {
