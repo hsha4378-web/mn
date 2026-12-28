@@ -169,6 +169,31 @@ object Updater {
         return p.packageName == c.packageName && v > currentCode(c) && v >= code
     }
 
+    /**
+     * Writes an APK (from a folder or a chosen file) to the update file. Returns its version name when it is
+     * a newer version of this app, else null (and the file is removed). Blocking.
+     */
+    @Suppress("DEPRECATION")
+    fun takeApk(c: Context, write: (java.io.OutputStream) -> Unit): String? {
+        val f = apkFile(c)
+        val part = File(f.path + ".part")
+        part.outputStream().use(write)
+        if (!part.renameTo(f)) { part.delete(); return null }
+        if (!isNewer(c, f)) { f.delete(); return null }
+        return c.packageManager.getPackageArchiveInfo(f.path, 0)?.versionName ?: "?"
+    }
+
+    /** an APK the user picked (from Files, Telegram downloads...): checked, then installed */
+    fun installFromUri(a: Activity, uri: Uri) {
+        Thread {
+            val v = runCatching { takeApk(a) { out -> a.contentResolver.openInputStream(uri)!!.use { it.copyTo(out) } } }.getOrNull()
+            a.runOnUiThread {
+                if (a.isDestroyed) return@runOnUiThread
+                if (v != null) install(a) else toast(a, a.getString(R.string.update_not_newer))
+            }
+        }.start()
+    }
+
     /** an APK downloaded earlier but not installed (e.g. the user first had to allow installing) */
     fun pendingInstall(a: Activity) {
         val f = apkFile(a)
@@ -178,7 +203,7 @@ object Updater {
         } else f.delete() // installed already, or not usable
     }
 
-    private fun install(a: Activity) {
+    fun install(a: Activity) {
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
             prefs(a).edit().putBoolean("waiting_permission", true).apply()
             MaterialAlertDialogBuilder(a)

@@ -419,4 +419,23 @@
     <string name="update_downloading">نوێکردنەوە دادەبەزێت…</string>
     <string name="update_allow_install">ئەندرۆید یەک جار دەپرسێت: ڕێگە بدە ئەم ئەپە نوێکردنەوە دابمەزرێنێت. «Allow from this source» چالاک بکە و بگەڕێوە.</string>
     <string name="update_open_settings">کردنەوەی ڕێکخستنەکان</string>
+    <string name="update_in_folder">وەشانێکی نوێ (v%1$s) لە فۆڵدەری نوێکردنەوەدایە. دایبمەزرێنم؟</string>
+    <string name="update_install">دامەزراندن</string>
+    <string name="update_not_newer">ئەم فایلە وەشانێکی نوێتری ئەم ئەپە نییە.</string>
+    <string name="update_folder">فۆڵدەری نوێکردنەوە</string>
+    <string name="update_folder_set">فۆڵدەرەکە پاشەکەوت کرا. فایلی APK ی نوێ لەوێ دابنێ: ئەپەکە لە کاتی کردنەوەدا دەیدۆزێتەوە.</string>
+    <string name="update_from_file">نوێکردنەوە لە فایلێکەوە</string>
+    <string name="logs">فایلی لۆگ</string>
+    <string name="logs_text">ئەپەکە هەمیشە فایلی لۆگ دروست دەکات. ئەگەر ئەپەکە خۆی داخرا، ئەم فایلە بنێرە: هۆکارەکەی تێدایە. وشەی نهێنی تێیدا شاراوەیە.</string>
+    <string name="crash_title">ئەپەکە خۆی داخرا</string>
+    <string name="crash_text">جاری پێشوو ئەپەکە لە ناکاو داخرا. هۆکارەکەی لە فایلی لۆگدا پاشەکەوت کرا. بینێرە بۆ ئەوەی چاک بکرێت:</string>
+    <string name="log_share">ناردن</string>
+    <string name="log_save_folder">پاشەکەوت لە فۆڵدەر</string>
+    <string name="log_saved_folder">بە ناوی ipcam-log.txt لە فۆڵدەری نوێکردنەوە پاشەکەوت کرا.</string>
+    <string name="log_no_folder">سەرەتا فۆڵدەرێک هەڵبژێرە (بۆ نموونە Download).</string>
+    <string name="close">داخستن</string>
+    <string name="delete_all_cameras">سڕینەوەی هەموو کامیراکان</string>
+    <string name="delete_all_cameras_confirm">هەموو %1$d کامیراکە بسڕدرێنەوە؟ ناگەڕێتەوە (مەگەر لە باکئەپەوە).</string>
+    <string name="cameras_deleted">%1$d کامیرا سڕانەوە</string>
+    <string name="open_cameras">کردنەوەی کامیراکان</string>
 </resources>

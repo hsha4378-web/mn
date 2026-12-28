@@ -13,6 +13,10 @@
     <item android:id="@+id/action_pin" android:title="@string/pin_lock" />
     <item android:id="@+id/action_overlay" android:title="@string/overlay" android:checkable="true" />
     <item android:id="@+id/action_language" android:title="@string/language" />
+    <item android:id="@+id/action_delete_all" android:title="@string/delete_all_cameras" />
     <item android:id="@+id/action_update" android:title="@string/check_updates" />
+    <item android:id="@+id/action_update_folder" android:title="@string/update_folder" />
+    <item android:id="@+id/action_update_file" android:title="@string/update_from_file" />
+    <item android:id="@+id/action_logs" android:title="@string/logs" />
     <item android:id="@+id/action_about" android:title="@string/about" />
 </menu>

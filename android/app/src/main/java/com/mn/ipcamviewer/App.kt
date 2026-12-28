@@ -15,6 +15,8 @@ import org.videolan.libvlc.LibVLC
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        // log file always on: crashes and the app's log lines are kept for the "Log file" screen
+        com.mn.ipcamviewer.diag.LogBook.init(this)
         // Kurdish (Sorani) is the default language; the user can switch to English in the menu
         val prefs = getSharedPreferences("ipcam", MODE_PRIVATE)
         if (!prefs.getBoolean("lang_init", false)) {

@@ -418,4 +418,23 @@
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_allow_install">Android asks once: allow this app to install updates. Turn on “Allow from this source”, then come back.</string>
     <string name="update_open_settings">Open settings</string>
+    <string name="update_in_folder">A new version (v%1$s) is in the update folder. Install it?</string>
+    <string name="update_install">Install</string>
+    <string name="update_not_newer">This file is not a newer version of this app.</string>
+    <string name="update_folder">Update folder</string>
+    <string name="update_folder_set">Folder saved. Put new APK files there: the app finds them at start.</string>
+    <string name="update_from_file">Install update from file</string>
+    <string name="logs">Log file</string>
+    <string name="logs_text">The app keeps a log file all the time. If the app closes by itself, send this file: it shows the reason. Passwords are hidden in it.</string>
+    <string name="crash_title">The app closed by itself</string>
+    <string name="crash_text">Last time the app closed unexpectedly. The reason was saved in the log file. Send it so it can be fixed:</string>
+    <string name="log_share">Send</string>
+    <string name="log_save_folder">Save to folder</string>
+    <string name="log_saved_folder">Saved as ipcam-log.txt in the update folder.</string>
+    <string name="log_no_folder">Choose a folder first (e.g. Download).</string>
+    <string name="close">Close</string>
+    <string name="delete_all_cameras">Delete all cameras</string>
+    <string name="delete_all_cameras_confirm">Delete all %1$d cameras? This cannot be undone (a backup can bring them back).</string>
+    <string name="cameras_deleted">%1$d cameras deleted</string>
+    <string name="open_cameras">Open the cameras</string>
 </resources>

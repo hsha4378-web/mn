@@ -12,8 +12,8 @@ android {
         applicationId = "com.mn.ipcamviewer"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
     }
 
     // one fixed key for every build: an update installs over the app only when it is signed with the same

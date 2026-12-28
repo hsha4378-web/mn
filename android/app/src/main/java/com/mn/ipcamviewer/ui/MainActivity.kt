@@ -37,6 +37,16 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) toast(getString(R.string.alerts_no_permission))
     }
+    private val updateFolderPick = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        com.mn.ipcamviewer.update.FolderUpdate.setFolder(this, uri)
+        toast(getString(R.string.update_folder_set))
+        com.mn.ipcamviewer.update.FolderUpdate.checkAtStart(this)
+    }
+    private val updateFilePick = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) com.mn.ipcamviewer.update.Updater.installFromUri(this, uri)
+    }
+
     private val backupSave = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) writeBackup(uri)
     }
@@ -83,9 +93,13 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             openAutoSetup()
         }
         // the camera chosen as "open on start" goes straight to full screen
+        // the app closed by itself last time: say so and offer the log file
+        if (savedInstanceState == null) showLastCrash()
+        // a newer APK in the update folder on the phone
+        if (savedInstanceState == null) com.mn.ipcamviewer.update.FolderUpdate.checkAtStart(this)
         // a newer version on GitHub: offered once at start (at most every 6 hours)
         if (savedInstanceState == null) com.mn.ipcamviewer.update.Updater.check(this, manual = false)
-        if (savedInstanceState == null && store.get(store.startupCameraId) != null) {
+        if (savedInstanceState == null && !safeStart && store.get(store.startupCameraId) != null) {
             skipGridStart = true
             openPlayer(store.startupCameraId)
         }
@@ -100,6 +114,74 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     /** the grid is hidden behind the startup camera: don't open every stream for nothing */
     private var skipGridStart = false
 
+    // ---------------------------------------------------------------- log file / crashes
+    /** true after a crash: the cameras wait until the crash dialog is closed (a camera may be the cause) */
+    private var safeStart = false
+
+    private fun showLastCrash() {
+        val report = runCatching { com.mn.ipcamviewer.diag.LogBook.lastCrash(this) }.getOrNull() ?: return
+        safeStart = true
+        // a copy in the update folder, where the Files app finds it
+        Thread { com.mn.ipcamviewer.update.FolderUpdate.writeText(this, "ipcam-log.txt", com.mn.ipcamviewer.diag.LogBook.fullLog(this)) }.start()
+        showLogs(report)
+    }
+
+    /** [crash]: the report of a crash just found, else the log screen opened from the menu */
+    private fun showLogs(crash: String?) {
+        val folder = com.mn.ipcamviewer.update.FolderUpdate.folder(this) != null
+        val msg = if (crash != null) getString(R.string.crash_text) + "\n\n" + crash.lineSequence().drop(2).take(6).joinToString("\n")
+        else getString(R.string.logs_text)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (crash != null) R.string.crash_title else R.string.logs)
+            .setMessage(msg)
+            .setPositiveButton(R.string.log_share) { _, _ -> shareLog() }
+            .setNeutralButton(R.string.log_save_folder) { _, _ ->
+                if (!folder) { toast(getString(R.string.log_no_folder)); updateFolderPick.launch(null); return@setNeutralButton }
+                Thread {
+                    val ok = com.mn.ipcamviewer.update.FolderUpdate.writeText(this, "ipcam-log.txt", com.mn.ipcamviewer.diag.LogBook.fullLog(this))
+                    runOnUiThread { toast(getString(if (ok) R.string.log_saved_folder else R.string.error)) }
+                }.start()
+            }
+            .setNegativeButton(if (crash != null && safeStart) R.string.open_cameras else R.string.close, null)
+            .setOnDismissListener {
+                if (safeStart) {
+                    safeStart = false
+                    if (started) views.values.forEach { it.start() }
+                }
+            }
+            .show()
+    }
+
+    private fun shareLog() {
+        Thread {
+            val f = runCatching { com.mn.ipcamviewer.diag.LogBook.exportFile(this) }.getOrNull()
+            runOnUiThread {
+                if (f == null || isDestroyed) return@runOnUiThread
+                val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.apk", f)
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, "IP Camera Viewer log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                runCatching { startActivity(Intent.createChooser(send, getString(R.string.log_share))) }
+            }
+        }.start()
+    }
+
+    // ---------------------------------------------------------------- delete every camera
+    private fun deleteAllCameras() {
+        val n = store.cameras.size
+        if (n == 0) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_all_cameras)
+            .setMessage(getString(R.string.delete_all_cameras_confirm, n))
+            .setPositiveButton(R.string.delete) { _, _ ->
+                store.removeAll()
+                syncViews()
+                com.mn.ipcamviewer.service.MonitorService.sync(this)
+                toast(getString(R.string.cameras_deleted, n))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     override fun onResume() {
         super.onResume()
         // back from "allow installing apps": go on with the downloaded update
@@ -111,7 +193,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
         if (skipGridStart) { skipGridStart = false; return }
         syncViews()
         started = true
-        views.values.forEach { it.start() }
+        if (!safeStart) views.values.forEach { it.start() }
     }
 
     override fun onStop() {
@@ -398,6 +480,10 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             }
             R.id.action_language -> chooseLanguage()
             R.id.action_update -> com.mn.ipcamviewer.update.Updater.check(this, manual = true)
+            R.id.action_update_folder -> updateFolderPick.launch(null)
+            R.id.action_update_file -> updateFilePick.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*"))
+            R.id.action_logs -> showLogs(null)
+            R.id.action_delete_all -> deleteAllCameras()
             R.id.action_about -> MaterialAlertDialogBuilder(this).setTitle(R.string.app_name)
                 .setMessage(getString(R.string.about_text) + "\n\nv" + packageManager.getPackageInfo(packageName, 0).versionName)
                 .setPositiveButton(android.R.string.ok, null).show()

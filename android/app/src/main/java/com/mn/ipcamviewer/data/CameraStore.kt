@@ -64,6 +64,14 @@ class CameraStore private constructor(context: Context) {
         save()
     }
 
+    /** every camera deleted (groups go with them) */
+    fun removeAll() {
+        cameras.clear()
+        startupCameraId = ""
+        selectedGroup = ""
+        save()
+    }
+
     fun move(id: String, delta: Int) {
         val i = cameras.indexOfFirst { it.id == id }
         val j = i + delta
