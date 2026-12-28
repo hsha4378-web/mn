@@ -80,7 +80,7 @@ const spec=k=>{const c=ALL.find(c=>c.k===k),u=ups()[k]||{},p=S.test?S.tst.pow:1,
 
 const g=new Gfx($('c')),w=new World(g),cam=g.cam,V=new T.Vector3(),V2=new T.Vector3(),V3=new T.Vector3(),UPV=new T.Vector3(0,1,0),Q=new T.Quaternion(),Q2=new T.Quaternion(),M4=new T.Matrix4(),ONE=new T.Vector3(1,1,1);
 /* a start that never came to a proper end (the phone took the memory or the graphics away): the next one is lighter, and the one after that also begins at home. RUN.end() says that all went well */
-const VER='8.53.0';
+const VER='8.54.0';
 const RUN={k:'zr-run2',n:0,lite:0,end(){if(mode==='load')return;try{localStorage.setItem(this.k,'0');localStorage.setItem('zr-lite',VER+'|'+this.lite)}catch(e){}},begin(){let v=null;try{v=localStorage.getItem(this.k);/* before this there was another count */this.n=v===null?(+localStorage.getItem('zr-run')>0?1:0):+v||0;localStorage.setItem(this.k,String(this.n+1));/* 1: without Khurmal, 2: only Sirwan; what worked stays until the next version */const[a,l]=(localStorage.getItem('zr-lite')||'').split('|');this.lite=Math.max(a===VER?+l||0:0,this.n>2?2:this.n>1?1:0)}catch(e){}
   LG.info('=== page '+VER+' '+(window.AndroidLog?AndroidLog.device():'browser')+' try '+(this.n+1)+' lite '+this.lite+' q '+S.q+'/'+S.aq+' cores '+navigator.hardwareConcurrency+' memory '+navigator.deviceMemory);LG.step('page');w.lite=this.lite;w.wks=this.n||this.lite||(navigator.deviceMemory||8)<4?1:2;if(!this.n)return;
   LG.err('start '+(this.n+1)+' after one that did not end');const q=this.n>1?0:Math.min(S.q>=0?S.q:S.aq,1);if(S.q>=0)S.q=q;S.aq=q;S.as=Math.min(S.as,.85);(S.eq=S.eq||{})[q]=Math.max(this.n>1?4:2,S.eq[q]||0);if(this.n>1&&S.cpos)delete S.cpos[S.map];save()}};RUN.begin();
