@@ -122,7 +122,7 @@ float ed=bar(au-hw+.55,.07)*(1.-fk);float ctr=big?max(bar(au-.16,.06),0.):bar(tr
  /* crumbling edge */
  float sh=smoothstep(hw-.55,hw+.05,au+(n2-.5)*.7)*(1.-vC)*(open_?0.:1.);c=mix(c,vec3(.22,.185,.14)*(.6+.6*g),sh*.85);
  float ice=uSnow*smoothstep(.42,.72,n2*.55+n*.35+smoothstep(hw*.45,hw,au)*.5-tr*.3);c=mix(c,vec3(.62,.67,.74),ice*.85);
- float pud=uWet*smoothstep(.36,.6,n*.7+n2*.4);rr=mix(rg0-.1*tr*(1.-so),.62,uWet*.8);rr=mix(rr,.06,pud*(1.-uSnow*.6));rr=mix(rr,.5,max(paint,zb)*.4);rr=mix(rr,min(rr,.68),tar*.8);rH+=.0025*max(paint,zb)*wear;c*=1.-.25*uWet*(1.-ice);diffuseColor.rgb=c;}`,
+ float pud=uWet*smoothstep(.36,.6,n*.7+n2*.4);rr=mix(rg0-.1*tr*(1.-so),.62,uWet*.8);rr=mix(rr,.06,pud*(1.-uSnow*.6));rr=mix(rr,.5,max(paint,zb)*.4);rr=mix(rr,min(rr,.68),tar*.8);rH+=.0025*max(paint,zb)*wear;c*=1.-.25*uWet*(1.+.9*uNight)*(1.-ice);diffuseColor.rgb=c;}`,
  rough:'roughnessFactor=rr;',
  normal:`{vec2 q=vWp.xz;float a=texture2D(tN,q*.9).b,b=texture2D(tN,q*.9+vec2(.006,0.)).b,c=texture2D(tN,q*.9+vec2(0.,.006)).b;float k=.4*(1.-uWet*.85);normal=normalize(normal+(viewMatrix*vec4((a-b)*k+rN.x*(1.-uWet*.6),0.,(a-c)*k+rN.y*(1.-uWet*.6),0.)).xyz);${BUMP('rH','normal')}}`,
  emis:`if(vC>0.&&vF.y<.99&&uNight>.3){float z=mod(vR.y,68.),a=z-34.,b=min(z,68.-z);float sd=vR.x;float l=exp(-(a*a)/80.-(sd+vR.z-2.5)*(sd+vR.z-2.5)/40.)+exp(-(b*b)/80.-(sd-vR.z+2.5)*(sd-vR.z+2.5)/40.);/* the same light for every strip that meets in a crossing */l=mix(.34,l,smoothstep(-1.,9.,vR.w))*(1.-vF.y)*vC;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.42)*l*2.7*smoothstep(.3,.9,uNight);}`},ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},ROADP);

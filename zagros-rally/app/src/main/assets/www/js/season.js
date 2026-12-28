@@ -15,13 +15,13 @@ export class Season{
   get y(){return Y[this.s]}
   deg(){const h=this.h,d=this.y.deg[h.ph()];return Math.round(h.snow()>.5?Math.min(-1,d-6):h.wet()>.6?d-5:d)}
   /* the colours of the themes are changed in place, so that everything that reads them follows */
-  apply(paint){if(this.k===this.s)return;this.k=this.s;const y=this.y;for(let i=0;i<2;i++){const t=THEMES[i],m=i?0:.35,b=this.base[i];for(const k of['ga','gb','leaf'])t[k]=C(y[k]).lerp(b[k],this.s?m*.5:1);t.gr=this.s?y.gr*(i?1:.7):b.gr}for(const i of[2,3])THEMES[i].leaf=C(y.leaf).multiplyScalar(i===2?.75:.9);if(paint)this.h.paint()}
+  apply(paint){if(this.k===this.s)return;this.k=this.s;const y=this.y;for(let i=0;i<2;i++){const t=THEMES[i],m=i?0:.35,b=this.base[i];for(const k of['ga','gb','leaf'])t[k]=C(y[k]).lerp(b[k],this.s?m*.5:1);t.gr=this.s?y.gr*(i?1:.7):b.gr}for(const i of[2,3,5])THEMES[i].leaf=C(y.leaf).multiplyScalar(i===3?.9:.75);if(paint)this.h.paint()}
   /* a new day */
   day(){const s=this.s;this.R.d++;this.apply(1);if(s!==this.s)this.h.toast(SEASON[this.s]+' هات',['هەموو شتێک سەوز دەبێت','گەرمایە، ئاوت لەبیر نەچێت','گەڵاکان دەوەرن','ئاگات لە جادەی خلیسک بێت'][this.s]);this.h.save()}
   turn(){this.R.d=(this.R.d/LONG|0)*LONG+LONG;this.apply(1);this.h.save();this.h.toast(SEASON[this.s],'')}
   do(k){if(k==='w:turn')this.turn()}
   /* what the next part of the day looks like: a theme */
-  next(ph,high){if(ph===3)return 2;const r=Math.random(),y=this.y;return r<y.snow&&high?4:r<y.snow+y.rain?3:[1,1,0][ph]}
+  next(ph,high){if(ph===3)return Math.random()<this.y.rain*1.4?5:2;const r=Math.random(),y=this.y;return r<y.snow&&high?4:r<y.snow+y.rain?3:[1,1,0][ph]}
   /* what people in the street say about it */
   talk(){const f=this.h.feast&&this.h.feast();if(f)return f;if(Math.random()<.45)return null;const h=this.h,d=this.deg();return h.dark()?SKY.cut:h.snow()>.5?SKY.snow:h.wet()>.6?SKY.rain:d>=36?SKY.heat:this.s===2?SKY.fall:null}
   row(){return[['','کەشوهەوا',SEASON[this.s]+'، ڕۆژی '+fa(this.R.d%LONG+1)+' لە '+fa(LONG)+' · '+(this.deg()<0?'−':'')+fa(Math.abs(this.deg()))+' پلە'+(this.y.grow!==1?' · کێڵگەکان '+(this.y.grow>1?'خێراتر':'هێواشتر')+' گەورە دەبن':''),[['w:turn','وەرزی دواتر']],2]]}
