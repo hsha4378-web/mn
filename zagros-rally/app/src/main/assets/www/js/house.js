@@ -68,13 +68,13 @@ export class House{
   strip(){const g=this.g;if(!g)return;this.h.scene.remove(g);g.traverse(q=>{if(q.geometry){q.geometry.dispose();q.material.dispose()}});this.g=null}
   /* the room is furnished anew: goods have come or gone */
   again(){if(!this.on)return;this.strip();for(const p of this.P)this.h.gone(p);this.P=[];this.put();this.folk()}
-  folk(){const o=this.o;for(const[k,x,y,z,a,c]of this.men){const p=this.h.person(k,o[0]+x,o[1]+y,o[2]+z,a);if(!p)continue;if(c==='lie'){this.h.play(p,'idle',{t:0,sp:.15});p.q=FLAT}else this.h.play(p,c);p.home=[p.x,p.y,p.z];this.P.push(p)}}
+  folk(){const o=this.o;this.men.forEach(([k,x,y,z,a,c],i)=>{let p=null;/* one who is not loaded yet is played by another */for(const q of[k,'m1','m2','m3','m4','k1'])if(p=p||this.h.person(q,o[0]+x,o[1]+y,o[2]+z,a))break;if(!p)return;p.tag=i;if(c==='lie'){this.h.play(p,'idle',{t:0,sp:.15});p.q=FLAT}else this.h.play(p,c);p.home=[p.x,p.y,p.z];this.P.push(p)})}
   enter(k){const h=this.h,D=this.D[k],me=this.me;this.back=[me.x,me.z,Math.atan2(D[0]-me.x,D[1]-me.z)];this.veil(NAME[k]||(/^shop/.test(k)?h.shop(k).name():ROOMS[k].n),()=>{this.on=k;this.talk=3;if(k==='home')h.drink();const y=h.ground(...D)+UP;this.o=[D[0],y,D[1]];this.put();this.folk();h.place(D[0],y+.02,D[1]+this.Dp/2-1.1,PI);h.sfx('close');this.st={};if(this.ev&&this.ev.k===k)h.endNav(this.ev.D)})}
   veil(t,f){this.fade={t:0,f,x:t};this.h.veil(t,1)}
   leave(quiet){const h=this.h;if(!this.on)return;const k=this.on;this.on=null;this.sit=null;this.solids=null;this.h.body().lie=null;if(/^shop/.test(k))h.shop(k).quit();if(k==='home')h.fam().over(0);for(const p of this.P)h.gone(p);this.P=[];this.strip();h.light(0);if(!quiet){const b=this.back;h.place(b[0],null,b[1],b[2]+PI);h.sfx('open')}if(this.ev&&this.ev.k===k&&this.st&&this.st.n)this.judge();h.save()}
   /* ── stay: sitting or lying until it is over or the stick is moved. true while it holds the body ── */
   rest(clip,x,y,z,yaw,T_,done){const o=this.o;this.sit={clip,x:o[0]+x,y:o[1]+y,z:o[2]+z,yaw,t:0,T:T_,done,from:[this.me.x,this.me.z]};this.h.play(this.h.body(),clip==='lie'?'idle':clip)}
-  hold(dt,mag){const s=this.sit;if(!s)return false;s.t+=dt;const w=this.h.walker();w.x=s.x;w.y=s.y;w.z=s.z;w.yaw=s.yaw;w.v=w.vx=w.vz=w.vy=w.air=w.sy=0;w.show(dt);if(s.t>=s.T||s.t>1&&mag>.3){this.sit=null;const o=this.o;this.h.place(s.from[0],o?o[1]+.02:null,s.from[1],s.yaw,1);if(s.t>=s.T&&s.done)s.done()}return true}
+  hold(dt,mag){const s=this.sit;if(!s)return false;s.t+=dt;const w=this.h.walker();w.x=s.x;w.y=s.y;w.z=s.z;w.yaw=s.yaw;w.v=w.vx=w.vz=w.vy=w.air=w.sy=0;w.show(dt);if(s.t>=s.T||s.t>1&&mag>.3&&!this.h.talking()){this.sit=null;const o=this.o;this.h.place(s.from[0],o?o[1]+.02:null,s.from[1],s.yaw,1);if(s.t>=s.T&&s.done)s.done()}return true}
   /* ── visits ── */
   call(dt){const h=this.h;if(this.ev){const e=this.ev;if((e.t+=dt)>1200&&!this.on){h.endNav(e.D);if(e.on)h.trust(-3);this.ev=null;this.nx=200}return}if(this.on||(this.nx-=dt)>0)return;this.nx=20;if(h.busy())return;this.last=this.last==='ward'?'hall':'ward';this.begin(this.last)}
   begin(k){const h=this.h;this.ev={k,t:0,D:[k==='ward'?'سەردانی نەخۆش':'پرسە',...this.D[k]],on:0};h.sfx('horn',.2);h.toast(k==='ward'?'ناسیاوێکت نەخۆشە':'پرسەیەک هەیە','لە «کارەکانم» بەشی کارەکان ڕێگاکەی دابگرە')}
@@ -120,7 +120,7 @@ export class House{
     if(this.on==='hall'){if(!ev)return['ئێستا پرسە نییە',[]];if(k==='fam')return[s.hi?'':'خاوەن پرسە',[...(s.hi?[]:[['h:hi','سەرەخۆشی بکە']]),...(s.give?[]:[['h:give','یارمەتی پرسە · '+ku(25)]])]];if(k==='seat'&&!s.pray)return['',[['h:pray','دابنیشە و فاتیحە بخوێنە']]];if(k==='tea'&&!s.tea)return['',[['h:tea','چا بخۆرەوە']]];return[!s.hi?'سەرەتا سەرەخۆشی لە خاوەن پرسە بکە':!s.pray?'بڕۆ بۆ کورسییە چۆڵەکەی لای چەپ':'سەردانەکە تەواوە، بڕۆ دەرەوە',[]]}
     return['',[]]}
   update(dt,me){this.me=me;if(!this.D)return null;const h=this.h,b=h.body();b.lie=this.sit&&this.sit.clip==='lie'?FLAT:null;if(b!==this.bd){this.bd=b;if(this.R.fit)this.wear()}
-    const f=this.fade;if(f&&(f.t+=dt)>.45){this.fade=null;h.veil('',0);f.f();return null}if(f)return['',[]];
+    const f=this.fade;if(f&&(f.t+=dt)>.26){this.fade=null;h.veil('',0);f.f();return null}if(f)return['',[]];
     if(this.on){/* taken away by something else: a new game, the garage, a hospital bed */if(!me.foot||Math.abs(me.y-this.o[1])>12||hyp(me.x-this.o[0],me.z-this.o[2])>14){this.leave(1);return null}
       if(/^shop/.test(this.on))h.shop().inside(dt,this.o,this.Dp);if(this.on==='tea'&&this.sit&&(this.talk-=dt)<0){this.talk=8+Math.random()*4;const p=pick(this.P.slice(0,5));if(p)h.say(p,TEAS.chat)}
       if(this.tvOn&&h.daily().home){this.tvOn=0;if(this.tv)this.tv.material.emissive.set('#101820')}if(this.tvOn&&this.tv&&(this.tk=(this.tk||0)-dt)<0){this.tk=.5+Math.random()*1.2;this.tv.material.emissive.set(pick(['#3f78b0','#b07a3f','#4f9a58','#a34f7a','#8fa3b8']))}return h.job()?null:this.at()}
