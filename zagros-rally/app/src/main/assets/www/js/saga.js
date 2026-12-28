@@ -111,19 +111,32 @@ export const SAGA=[{id:'saga',n:'کلیلی سێ شار',L:[],prize:PRIZE,end:''
     'پیکابە کۆنەکەم بۆ تۆیە. زۆر ڕێگای پێ بڕدراوە… بەڵام هەرگیز ڕێگای ماڵەوەم پێ نەدۆزییەوە.',[['ئێستا دەیدۆزینەوە. وەرە با بڕۆین'],['دایکم هەر دەیوت دەگەڕێیتەوە','…دەیوت؟',2]],
     'چاکەت بخۆرەوە، ڕۆڵە. ئیتر پەلەمان نییە.']}]}];
 const CH=['','نامەکە','دەفتەرەکە','شەوی بەفر','ڕاستییەکە','سندوقەکە'];
+/* what happened so far, for those who come back after a while */
+const TOLD=['','نامەیەکی باپیرت یوسف گەیشت. خەڵک دەڵێن بیست ساڵ لەمەوبەر پارەی چل ماڵی دزیوە. سندوقێک هەیە و سێ کلیل.','کلیلی یەکەمت وەرگرت. سەروەر، کوڕی هاوبەشەکەی باپیرت، دەیەوێت واز بهێنیت.','ڕێگاکە دەگاتە هەڵەبجە، لای مام کەریم. ئەو دەزانێت یوسف لە شەوی بەفرەکەدا لە کوێ بوو.','کلیلی سێیەم لە خورماڵە، لای دایە ئامینە، دایکی سەروەر.','هەر سێ کلیلەکەت لایە. سندوقەکە لە ژێر دار تووەکەی سیروانە.'];
 export class Saga extends Story{
   constructor(h){super(h,SAGA,'q');this.wait=4;this.ck=0}
   /* v: the second telling of the story begins anew */get R(){const S=this.h.S,R=S.saga=S.saga&&S.saga.v===2?S.saga:{n:0,on:0,v:2};if(!R.d){R.d={};R.i=0;R.pk={};R.let=[]}return R}
-  end(){const h=this.h;h.count('story',1);h.car(CAR,CARPAY);this.ep=7}
+  end(){const h=this.h;if(!this.again_){h.count('story',1);h.car(CAR,CARPAY)}this.ep=7}
   /* how far a step of the game itself is */
   far(s){const R=this.R;if(!R.b){R.b={};for(const k of s.cnt||[])R.b[k]=this.h.tot(k)}const[v,n]=s.is(this.h,R.b);return[Math.max(0,Math.min(v,n)),n]}
-  row(){const R=this.R,s=this.step,n=this.T.S.length;if(!s)return[['','«'+this.T.n+'»','تەواو بوو · نامەکان دەتوانیت دووبارە بخوێنیتەوە',[['q:let','نامەکان']],2]];const f=s.is&&this.far(s);
-    return[['saga','چیرۆکی سەرەکی: '+this.T.n,'بەشی '+fa(s.ch)+' لە ٥ · '+CH[s.ch]+' · '+(s.go||'چاوەڕێی تەلەفۆنێک بە')+(f&&f[1]>1?' ('+fa(f[0])+'/'+fa(f[1])+')':''),R.let.length?[['q:let','نامەکە']]:[],2]]}
+  /* the first step of a chapter; the furthest step ever reached (mx) */
+  first(c){return this.T.S.findIndex(q=>q.ch===c)}
+  get far_(){const R=this.R;return Math.max(R.mx||0,R.n)}
+  /* the page of the story: where the player is, what has happened, every chapter reached can be told again */
+  row(){const R=this.R,s=this.step,S=this.T.S,f=s&&s.is&&this.far(s),top=S[Math.min(this.far_,S.length-1)].ch,L=[];
+    if(s)L.push(['saga','ئێستا · بەشی '+fa(s.ch)+': '+CH[s.ch],(s.go||'چاوەڕێی تەلەفۆنێک بە')+(f&&f[1]>1?' ('+fa(f[0])+' لە '+fa(f[1])+')':''),[['q:go','لێرەوە بەردەوام بە'],...(R.let.length?[['q:let','نامەکە']]:[])]]);else L.push(['','«'+this.T.n+'»','چیرۆکەکە تەواو بوو',[['q:let','نامەکان']]]);
+    if(R.n<this.far_)L.push(['','دوایین شوێنت','گەڕایتەوە بۆ بەشێکی کۆن. دەتوانیت بچیتەوە ئەو شوێنەی پێی گەیشتبوویت',[['q:mx','بچۆرەوە بۆی']]]);
+    for(let c=1;c<CH.length;c++)L.push(['','بەشی '+fa(c)+': '+CH[c],c>top?'هێشتا پێی نەگەیشتوویت':TOLD[c],c>top?[]:[['q:ch'+c,'لە سەرەتای بەشەکەوە']]]);return L.map(q=>[...q,7])}
+  /* the story goes on from step n */
+  jump(n){const R=this.R,h=this.h;R.mx=this.far_;this.clean();if(this.old){h.gone(this.old.p);this.old=null}R.n=n;R.on=1;delete R.b;this.last=null;this.call=this.late=0;this.w=.5;this.wait=1;this.pt=0;const s=this.step;if(s&&s.here)R.n--;h.save();const q=this.step;if(q&&q.let!==undefined)R.let=R.let.filter(i=>i!==q.let)}
+  /* straight to the place, unless the way itself is the task */
+  resume(){const s=this.step,h=this.h;if(!s)return;h.sfx('check');const L=s.let!==undefined&&!this.R.let.includes(s.let);if(L){this.wait=.6;if(s.is)return}if(s.is||s.phone){this.pt=3;h.toast('چیرۆک',s.go||'چاوەڕێی تەلەفۆنێک بە');return}if(!s.by&&!s.lead&&!s.run){const[x,z]=this.spot(s);h.to(x,z)}/* the letter comes first; closed, it shows the way itself (with the way shown it would never open) */if(L){if(this.D){h.endNav(this.D);this.D=null}return}h.toast('چیرۆک',s.go);if(!this.D)super.nav()}
+  do(k){if(k==='q:go')return this.resume();if(k==='q:mx'){this.jump(this.far_);return this.resume()}if(/^q:ch\d/.test(k)){const c=+k[4],n=this.first(c);if(n<0||n>this.far_)return;this.jump(n);return this.resume()}return this.do_(k)}
   nav(){const s=this.step;if(s&&s.phone)return;if(s&&s.is){this.h.toast('چیرۆک',s.go);return}super.nav()}
   /* the letter of this step (once), or the last one again */
   open(i){const R=this.R;this.shown=i;if(!R.let.includes(i)){R.let.push(i);this.h.save()}this.h.letter(...LETTER[i],()=>{const s=this.step;if(s&&s.go&&!this.again){this.h.toast('چیرۆک',s.go);if(this.h.calm()&&!s.is)super.nav()}this.again=0})}
-  do(k){if(k==='q:let'){const L=this.R.let;if(!L.length)return;this.again=1;const i=this.step?L[L.length-1]:((this.lk=(this.lk??-1)+1)%LETTER.length);return this.open(i)}if(k.startsWith('q:go'))return;super.do(k)}
-  next(s){const R=this.R;delete R.b;if(s.is&&s.pay_){this.h.earn(s.pay_)}super.next(s);const n=this.step;if(n&&n.let!==undefined&&!R.let.includes(n.let)){this.call=0;this.wait=5}}
+  do_(k){if(k==='q:let'){const L=this.R.let;if(!L.length)return;this.again=1;const i=this.step?L[L.length-1]:((this.lk=(this.lk??-1)+1)%LETTER.length);return this.open(i)}super.do(k)}
+  next(s){const R=this.R;delete R.b;/* what is told a second time is not paid a second time */const T=this.T,z=T.prize,old=!!R.d[T.id];if(s.is&&s.pay_&&R.n>=(R.mx||0))this.h.earn(s.pay_);if(old)T.prize=0;this.again_=old;super.next(s);T.prize=z;R.mx=this.far_;const n=this.step;if(n&&n.let!==undefined&&!R.let.includes(n.let)){this.call=0;this.wait=5}}
   update(dt,me){const h=this.h,s=this.step;if(!s){if(this.ep&&!h.inside()&&h.calm()&&(this.ep-=dt)<=0){this.ep=0;this.open(5)}return super.update(dt,me)}
     /* a letter waits until there is time to read it */
     if(s.let!==undefined&&!this.R.let.includes(s.let)){if(h.calm()&&!h.inside())this.wait-=dt;if(this.wait<0){this.wait=4;this.open(s.let)}return null}
