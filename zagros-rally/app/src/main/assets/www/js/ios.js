@@ -1,4 +1,6 @@
 /* before the page of the game: what the Android app gives it, as far as an iPhone has it (App.swift) */
+/* the owner's own app is made out of the same one by ios/own.py: its version ends with .00, and it opens the full game */
+if(/^app \d+\.\d+\.00 /.test(IOS_.device)&&!/[?&]full/.test(location.search))location.replace('index.html?full');
 {const post=o=>{try{webkit.messageHandlers.app.postMessage(o)}catch(e){}};
 window.AndroidLog={device:()=>IOS_.device,state:()=>IOS_.state,add:t=>post({k:'log',t:String(t)}),share:()=>post({k:'share'})};
 window.AndroidUpdate={version:()=>IOS_.version,works:()=>post({k:'works'}),apply:()=>post({k:'apply'})};
