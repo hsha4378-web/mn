@@ -548,7 +548,8 @@ class CameraView(context: Context) : FrameLayout(context) {
                     lastDecoded = decoded
                     lastRead = bytesIn(st)
                 }
-                if (status == Status.LIVE) checkBlack(now)
+                // a check of the picture must never close the app: an error is only logged
+                if (status == Status.LIVE) runCatching { checkBlack(now) }.onFailure { Log.w("CameraView", "black check", it) }
                 else if (status != Status.LIVE && now - attemptStartedAt > 8000 && errorText.isEmpty()) {
                     // still no picture: show the reason while waiting
                     errorText = diagnosis(); updateOverlay()
@@ -585,7 +586,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private fun checkBlack(now: Long) {
         if (snapshotMode || now - lastBlackCheck < 3000) return
         lastBlackCheck = now
-        val b = runCatching { grabFrame(32, 18) }.getOrNull() ?: return
+        val b = runCatching { exactFrame(32, 18) }.getOrNull() ?: return
         val px = IntArray(32 * 18)
         b.getPixels(px, 0, 32, 0, 0, 32, 18)
         val brightest = px.maxOf { c -> maxOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff) }
@@ -862,6 +863,16 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     /**
+     * The current frame at exactly [w]×[h] pixels (for brightness / motion checks). [grabFrame] keeps the
+     * video's own shape, so its picture can be smaller than asked (e.g. 32×19 of a 5:3 camera, 30×18 of a 4:3 one):
+     * reading w×h pixels from that crashed the app.
+     */
+    private fun exactFrame(w: Int, h: Int): Bitmap? {
+        val b = grabFrame(w, h) ?: return null
+        return if (b.width == w && b.height == h) b else Bitmap.createScaledBitmap(b, w, h, true)
+    }
+
+    /**
      * Current frame, in the video's own shape (never stretched). The player draws the video into the
      * on-screen picture with black bars around it, so only the video's area is cut out. [w] is the width
      * wanted: a smaller picture is made for the AI; asking for the full width gives every pixel the
@@ -1018,7 +1029,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     private val motionTick = object : Runnable {
         override fun run() {
             if (!running) return
-            if (camera.motionEnabled && status == Status.LIVE) checkMotion()
+            if (camera.motionEnabled && status == Status.LIVE) runCatching { checkMotion() }.onFailure { Log.w("CameraView", "motion check", it) }
             else if (motion || prevGray != null) { motion = false; prevGray = null; invalidate() }
             if (autoRecording && System.currentTimeMillis() - lastMotionAt > 10_000) stopRecording()
             main.postDelayed(this, 400)
@@ -1026,7 +1037,7 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     private fun checkMotion() {
-        val small = (if (snapshotMode) lastBitmap?.let { Bitmap.createScaledBitmap(it, 64, 36, true) } else grabFrame(64, 36)) ?: return
+        val small = (if (snapshotMode) lastBitmap?.let { Bitmap.createScaledBitmap(it, 64, 36, true) } else exactFrame(64, 36)) ?: return
         val px = IntArray(64 * 36)
         small.getPixels(px, 0, 64, 0, 0, 64, 36)
         val gray = IntArray(px.size) { val c = px[it]; ((c shr 16 and 0xff) * 3 + (c shr 8 and 0xff) * 6 + (c and 0xff)) / 10 }
