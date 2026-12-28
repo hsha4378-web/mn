@@ -40,11 +40,13 @@ const LOWSUN=C('#ff8d4a'),azim=d=>Math.atan2(d.x,-d.z);
 function daylight(m,k){const A=THEMES[1],B=THEMES[0];for(const q in A){const v=A[q];if(typeof v==='number')m[q]=lerp(v,B[q],k);else if(v.isColor)m[q]=(m[q]||new T.Color()).copy(v).lerp(B[q],q==='top'||q==='mid'?k*k*k:k)/* the blue stays longest overhead */}const l=1-smooth(.05,.15,m.dir.y);m.sunC.lerp(LOWSUN,l*.6);m.sun*=1-.45*l;m.exp*=1+.28*l;if(m.dir.y<.06){m.dir.y=.06;m.dir.normalize()}return m}
 
 /* uniforms shared by every patched material */
-export const U={uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},uFade:{value:1.2},
+export const U={/* 1: a lighter ground and street (slow or warm phone), without a new shader */uLt:{value:0},uBz:{value:0},tN:{value:NOISE},tNor:{value:NORMAL},uTime:{value:0},uNight:{value:0},uWet:{value:0},uSnow:{value:0},uGA:{value:C('#fff')},uGB:{value:C('#fff')},uLeaf:{value:C('#fff')},uTwo:{value:0},uTun:{value:0},uGreen:{value:.5},uFade:{value:1.2},
  uTop:{value:C('#000')},uMid:{value:C('#000')},uHor:{value:C('#000')},uFog:{value:C('#000')},uSunC:{value:C('#fff')},uSunD:{value:new T.Vector3(0,1,0)},uCloud:{value:.5},uCl:{value:C('#fff')},uSunS:{value:1},tRef:{value:null},uRef:{value:0},tMir:{value:null},uMir:{value:0},tSky:{value:null},uSk:{value:0},uSkR:{value:0},uLm:{value:null},uLmR:{value:new T.Vector4()},uLi:{value:new T.Vector2()}};
 /* clouds taken from a photograph of the sky; every theme gives them its own colours */
 export async function loadSky(){if(U.tSky.value)return;try{const b=await createImageBitmap(await(await fetch('mat/sky.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(b);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;U.tSky.value=t;U.uSk.value=1}catch(e){}}
 /* the first directional light takes its shadow from a sharp map near the player and, past its edge, from a wide one that belongs to the second */
+/* the edge of a shadow is worked out from 4 looks into its picture instead of 17 or 25 when shadow.radius is 0 (lighter picture, see reach() in main.js) */
+{const k='shadowmap_pars_fragment',a=T.ShaderChunk[k],b=a.replace(/bool frustumTest = inFrustum && shadowCoord\.z <= 1\.0;\s*if \( frustumTest \) \{/,m=>m.replace('if ( frustumTest )','if(frustumTest&&shadowRadius<.5){vec2 ts=1./shadowMapSize,uv=shadowCoord.xy,f=fract(uv*shadowMapSize+.5);uv-=f*ts;shadow=mix(mix(texture2DCompare(shadowMap,uv,shadowCoord.z),texture2DCompare(shadowMap,uv+vec2(ts.x,0.),shadowCoord.z),f.x),mix(texture2DCompare(shadowMap,uv+vec2(0.,ts.y),shadowCoord.z),texture2DCompare(shadowMap,uv+ts,shadowCoord.z),f.x),f.y);}else if ( frustumTest )'));if(a===b)console.warn('shadow filter');T.ShaderChunk[k]=b}
 {const k='lights_fragment_begin',a=T.ShaderChunk[k],b=a.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/,m=>`
 		#if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 1
 		/* a wall that the sun only grazes would show the steps of the map */{float up=smoothstep(.2,.6,abs(inverseTransformDirection(geometryNormal,viewMatrix).y));directLight.color*=smoothstep(mix(.1,.01,up),mix(.34,.1,up),dot(geometryNormal,directLight.direction));}
@@ -91,7 +93,7 @@ export function patch(m,{head='',vert='',color='',rough='',normal='',emis='',spe
     Object.assign(s.uniforms,U,m.userData.u||{});
     s.vertexShader='varying vec3 vWp,vOp,vOn;\nuniform float uTime;\n'+vhead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;vOn=normal;\n'+vpos)
       .replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWp=(modelMatrix*q).xyz;}\n'+vert);
-    s.fragmentShader='#define CLD\nfloat gCl=1.;uniform float uCloud;uniform vec3 uSunC,uSunD;varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
+    s.fragmentShader='#define CLD\nfloat gCl=1.;uniform float uCloud;uniform vec3 uSunC,uSunD;varying vec3 vWp,vOp,vOn;\nuniform sampler2D tN,tNor;uniform float uTime,uNight,uWet,uSnow,uTwo,uTun,uGreen,uLt;uniform vec3 uGA,uGB,uLeaf;\n'+BZL+head+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+CLOUDS+color).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+normal).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+emis+'\nif(uBz>0.)totalEmissiveRadiance+=gBz*diffuseColor.rgb*bzl(vWp,inverseTransformDirection(normal,viewMatrix).y);\n')
       .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+spec).replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+ao).replace('#include <opaque_fragment>',out+'\n#include <opaque_fragment>');
@@ -250,7 +252,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;vec4 m=S(
   slim(f,L,sc,cam,R,on){if(!on)return f(L,sc,cam);const H=this._h||(this._h=[]);H.length=0;sc.traverseVisible(o=>{if(o.isInstancedMesh&&o.castShadow&&o.count){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius<R){o.castShadow=false;H.push(o)}}});f(L,sc,cam);for(const o of H)o.castShadow=true}
   pass(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.qs,this.oc)}
   render(){
-    {const on=this.rt.samples>1;for(const m of A2C)if(m.alphaToCoverage!==on){m.alphaToCoverage=on;m.needsUpdate=true}}
+    {/* never switched off again: that meant new shaders and a picture that stood still for a third of a second */const on=this.a2c=this.a2c||this.rt.samples>1;for(const m of A2C)if(m.alphaToCoverage!==on){m.alphaToCoverage=on;m.needsUpdate=true}}
     const r=this.r;r.info.reset();this.sky.position.copy(this.cam.position);
     OCC.use=this.occ;OCC.begin(r.getContext(),this.cam);r.setRenderTarget(this.rt);r.render(this.scene,this.cam);OCC.end();
     const sh=r.shadowMap.enabled;r.shadowMap.autoUpdate=false;

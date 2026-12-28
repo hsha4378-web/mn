@@ -32,7 +32,7 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
  /* fields */
  if(!inF&&cv.b>.2&&ds<2600.){vec2 q=mat2(.86,.5,-.5,.86)*p.xz/vec2(74.,46.);q.x+=.37*floor(q.y);vec2 id=floor(q),f=fract(q);float r=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5),k=smoothstep(.2,.55,cv.b)*(1.-smoothstep(1700.,2600.,ds));vec3 fc=r<.4?mix(uGA,g,.35)*1.1:r<.75?vec3(.42,.33,.17)*(.7+.5*b):vec3(.2,.135,.085)*(.8+.5*b);
   float ln=.5+.5*sin((r<.5?q.x*74.:q.y*46.)*3.6);fc*=1.-.22*ln*smoothstep(110.,25.,ds);float bd=min(min(f.x,1.-f.x)*74.,min(f.y,1.-f.y)*46.);fc=mix(mix(uGA,vec3(.25,.2,.13),.5),fc,smoothstep(.5,2.2,bd+b));g=mix(g,fc,k*.8);}
- float nk=smoothstep(170.,60.,ds);g*=mix(1.,.72+.38*e+.18*e2,nr*(1.-nk*.7))*(.84+.2*b+.12*a);
+ float nk=smoothstep(170.-60.*uLt,60.-20.*uLt,ds);g*=mix(1.,.72+.38*e+.18*e2,nr*(1.-nk*.7))*(.84+.2*b+.12*a);
  vec2 r2=abs(N.x)>abs(N.z)?p.zy:p.xy;float ra=texture2D(tN,r2*vec2(.016,.035)).g,rb=texture2D(tN,r2*vec2(.12,.21)).b;
  vec3 rk=mix(sat*.8,mix(vec3(.21,.175,.15),vec3(.46,.4,.335),ra),.62)*(.5+.8*rb);rk*=.9+.1*sin(p.y*1.1+ra*15.+b*6.);
  float sl=N.y+(b-.5)*.16;gR=smoothstep(.86,.7,sl);vec3 c=mix(g,rk,gR);
@@ -40,14 +40,14 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
  float gv=1.-smoothstep(.6,4.6,vD+b*3.-1.);vec3 grv=mix(sat,vec3(.25,.21,.165),.6)*mix(.55+.55*e+.4*e2,.86+.3*e,nk);c=mix(c,grv,gv);
  /* what lies on the ground, from close by */
  gRg=.95;gD=vec3(0.);vec2 px=dFdx(p.xz),py=dFdy(p.xz);vec2 rx=dFdx(r2),ry=dFdy(r2);if(nk>0.){float gn=max(gG,gk*.9)*(1.-gv*.85)*(1.-gR),lA=gR>.5+(e-.5)*.5?20.:gv+(1.-smoothstep(.1,.5,a))*.35>.5+(e-.5)*.7?16.:cv.b>.42?19.:15.,lB=gn>.58+(b-.5)*.5?17.:18.;vec2 qa=lA>19.5?r2:p.xz,ax=lA>19.5?rx:px,ay=lA>19.5?ry:py;float sA=uL[int(lA)].x,sB=uL[int(lB)].x;
-  vec3 A=pat(lA,qa*sA,ax*sA,ay*sA),A2=pat(lA,qa.yx*sA*.29+.37,ax.yx*sA*.29,ay.yx*sA*.29);A=mix(A,A2,.3+.4*smoothstep(12.,60.,ds));vec3 nA=textureGrad(tB,vec3(qa*sA,lA),ax*sA,ay*sA).rgb;float w=0.;
-  if(gn>.04){vec3 B=pat(lB,p.xz*sB,px*sB,py*sB),B2=pat(lB,p.zx*sB*.31+.21,px.yx*sB*.31,py.yx*sB*.31);B=mix(B,B2,.25+.4*smoothstep(12.,60.,ds));w=smoothstep(.32,.62,gn+(dot(B,vec3(.33))-1.)*.22-(dot(A,vec3(.33))-1.)*.3+(e2-.5)*.16);vec3 nB=textureGrad(tB,vec3(p.xz*sB,lB),px*sB,py*sB).rgb;A=mix(A,B,w);nA=mix(nA,nB,w);}
+  vec3 A=pat(lA,qa*sA,ax*sA,ay*sA);if(uLt<.5){vec3 A2=pat(lA,qa.yx*sA*.29+.37,ax.yx*sA*.29,ay.yx*sA*.29);A=mix(A,A2,.3+.4*smoothstep(12.,60.,ds));}vec3 nA=textureGrad(tB,vec3(qa*sA,lA),ax*sA,ay*sA).rgb;float w=0.;
+  if(gn>.04){vec3 B=pat(lB,p.xz*sB,px*sB,py*sB);if(uLt<.5){vec3 B2=pat(lB,p.zx*sB*.31+.21,px.yx*sB*.31,py.yx*sB*.31);B=mix(B,B2,.25+.4*smoothstep(12.,60.,ds));}w=smoothstep(.32,.62,gn+(dot(B,vec3(.33))-1.)*.22-(dot(A,vec3(.33))-1.)*.3+(e2-.5)*.16);vec3 nB=textureGrad(tB,vec3(p.xz*sB,lB),px*sB,py*sB).rgb;A=mix(A,B,w);nA=mix(nA,nB,w);}
   c*=mix(vec3(1.),clamp(A,.25,2.4),nk);gRg=mix(.95,clamp(nA.b*1.05,.5,1.),nk);gD=vec3((nA.rg*2.-1.)*nk*smoothstep(80.,14.,ds),lA>19.5?1.:0.);}
  /* ploughed soil lies in ridges with clods on them */
  float cl=clamp(1.-gG,0.,1.)*(1.-gR)*(1.-gv);if(fw>0.&&ds<130.){float w=(b-.5)*1.4,ph=dot(p.xz,vec2(.86,.5))*7.4+w,rd=.5+.5*sin(ph),k=fw*cl*smoothstep(130.,50.,ds);gH+=.085*rd*k;c*=mix(1.,.66+.44*rd+.34*(e2-.5),k);}
  /* the pictures from the sky have a violet cast on bare earth */c.g=max(c.g,(c.r+c.b)*.485);c.b=min(c.b,mix(c.g*.80,c.b,gR));
  /* spring flowers in drifts: poppies, camomile, mustard; far off only their tint */
- float fz=clamp(gG,0.,1.)*(1.-gR)*(1.-gv)*smoothstep(.45,.62,uGreen)*(1.-uSnow);if(fz>.05&&ds<260.){float dr=texture2D(tN,p.xz*.0091+.3).g,dy=texture2D(tN,p.zx*.0077+.6).g;float kr=smoothstep(.6,.78,dr)*fz,ky=smoothstep(.58,.76,dy)*fz;
+ float fz=clamp(gG,0.,1.)*(1.-gR)*(1.-gv)*smoothstep(.45,.62,uGreen)*(1.-uSnow);if(fz>.05&&ds<260.&&uLt<.5){float dr=texture2D(tN,p.xz*.0091+.3).g,dy=texture2D(tN,p.zx*.0077+.6).g;float kr=smoothstep(.6,.78,dr)*fz,ky=smoothstep(.58,.76,dy)*fz;
   float nf=smoothstep(46.,20.,ds);vec2 q=p.xz*2.3,id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(419.2,371.9))))*43758.5453);vec2 o=q-id-(.2+.6*h.xy);float R=length(o),pt=smoothstep(.115,.075,R)*nf;
   float pr=step(h.z,kr*.75),py=(1.-pr)*step(fract(h.z*7.3),ky*.7);vec3 fcol=pr>.5?mix(vec3(.55,.018,.012),vec3(.02),smoothstep(.05,.03,R)):h.x>.5?mix(vec3(.78,.76,.68),vec3(.75,.45,.02),smoothstep(.05,.035,R)):vec3(.75,.52,.02);
   c=mix(c,fcol*(.75+.5*h.y),pt*max(pr,py));c=mix(c,vec3(.42,.05,.03),kr*.16*(1.-nf)*smoothstep(260.,120.,ds));c=mix(c,vec3(.5,.42,.08),ky*.15*(1.-nf)*smoothstep(260.,120.,ds));}
@@ -55,14 +55,14 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
  gS=max(gS,uSnow*smoothstep(.55,.8,sl+(e-.5)*.15)*smoothstep(-.1,.4,b+e*.4+smoothstep(0.,7.,vD)*.35-.35+(p.y-80.)*.003));
  c=mix(c,vec3(.8,.84,.92)*(.9+.12*e),gS);c*=1.-.3*uWet*(1.-gS);diffuseColor.rgb=c;}`,
  rough:'roughnessFactor=mix(mix(gRg,.62,uWet*.6),.65,gS);',
- normal:`{vec3 p=vWp;vec2 q=abs(vOn.y)>.6?p.xz:(abs(vOn.x)>abs(vOn.z)?p.zy:p.xy);float a=texture2D(tN,q*.08).g,b=texture2D(tN,q*.08+vec2(.012,0.)).g,c=texture2D(tN,q*.08+vec2(0.,.012)).g,a2=texture2D(tN,q*.47).b,b2=texture2D(tN,q*.47+vec2(.01,0.)).b,c2=texture2D(tN,q*.47+vec2(0.,.01)).b;
+ normal:`{vec3 p=vWp;vec2 q=abs(vOn.y)>.6?p.xz:(abs(vOn.x)>abs(vOn.z)?p.zy:p.xy);float a=0.,b=0.,c=0.,a2=0.,b2=0.,c2=0.;/* far off nothing of it is seen */if(gF<.98){a=texture2D(tN,q*.08).g;b=texture2D(tN,q*.08+vec2(.012,0.)).g;c=texture2D(tN,q*.08+vec2(0.,.012)).g;if(uLt<.5){a2=texture2D(tN,q*.47).b;b2=texture2D(tN,q*.47+vec2(.01,0.)).b;c2=texture2D(tN,q*.47+vec2(0.,.01)).b;}}
  vec4 nm=texture2D(tNm,gU);vec3 nt=vec3(nm.r*2.-1.,0.,nm.g*2.-1.);nt.y=sqrt(max(1.-dot(nt.xz,nt.xz),.05));vec3 wn=normalize(mix(normalize(vOn),nt,gF*.8));
- float k=mix(mix(.9,1.9,gR),.35,gS)*(1.-gF);wn+=vec3((a-b)*1.3+(a2-b2)*.5,0.,(a-c)*1.3+(a2-c2)*.5)*k;if(gD.z<.5)wn+=vec3(gD.x,0.,gD.y)*(1.-gS*.7);else{vec2 g=abs(vOn.x)>abs(vOn.z)?vec2(0.,1.):vec2(1.,0.);wn+=vec3(gD.x*g.x,gD.y,gD.x*g.y)*(1.-gS*.7);}normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);if(vWp.y>-1e4)${BUMP('gH','normal')}}`});
+ float k=mix(mix(.9,1.9,gR),.35,gS)*(1.-gF);wn+=vec3((a-b)*1.3+(a2-b2)*.5,0.,(a-c)*1.3+(a2-c2)*.5)*k;if(gD.z<.5)wn+=vec3(gD.x,0.,gD.y)*(1.-gS*.7);else{vec2 g=abs(vOn.x)>abs(vOn.z)?vec2(0.,1.):vec2(1.,0.);wn+=vec3(gD.x*g.x,gD.y,gD.x*g.y)*(1.-gS*.7);}normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);if(uLt<.5)${BUMP('gH','normal')}}`});
 LAND.userData.u=MU;
 /* the same ground for the smallest graphics chips: the full one took two thirds of the whole picture there. The same colours (picture from the sky, spring green, fields, gardens, trodden earth, rock, snow) with about 10 looks into pictures for a dot instead of 45;
    no flowers, no furrows in relief. Called before anything is drawn */
 /* and the streets without mended places, tar, holes, cracks and relief; colour, dust, kerbs and painted lines stay */
-export function liteLand(){let q=ROADP.color;const cut=(a,b)=>{const n=q.replace(a,b);if(n===q)console.warn('lite road',a);q=n};cut('if(as>0.&&ds<220.){','if(false){');cut(/A2=pat\(lA,q\.yx.*?\);A=mix\(A,A2,.*?\)\);/,'A_=A;');cut(/vec3 nA=textureGrad\(tB.*?rg0=mix\(.9,.*?,nk\);\}/,'}');cut(/float cr=.*?;c\*=1\.-\.36\*cr.*?;/,'');
+export function liteLand(){let q=ROADP.color;const cut=(a,b)=>{const n=q.replace(a,b);if(n===q)console.warn('lite road',a);q=n};cut('if(as>0.&&ds<220.-150.*uLt){','if(false){');cut(/A2=pat\(lA,q\.yx.*?\);A=mix\(A,A2,.*?\)\);/,'A_=A;');cut(/vec3 nA=textureGrad\(tB.*?rg0=mix\(.9,.*?,nk\);\}/,'}');cut(/float cr=.*?;c\*=1\.-\.36\*cr.*?;/,'');
  patch(ROAD,{...ROADP,key:'road3l',color:q,normal:''});
  patch(LAND,{key:'land3l',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:ARR+'varying float vD;uniform sampler2D tSat,tCov,tGrn,tFld;uniform float uFld;uniform vec4 uMap,uGrn,uFlR;float gS;',
  color:`{vec3 p=vWp;vec2 gU=(p.xz-uMap.xy)*uMap.zw;float ds=length(cameraPosition-p);vec3 cv=texture2D(tCov,gU).rgb,sat=texture2D(tSat,gU).rgb;float ny=normalize(vOn).y;
@@ -98,7 +98,7 @@ float bar(float d,float w){float f=fwidth(d);return (1.-smoothstep(w-f*.5,w+f,ab
  /* wheel tracks, patches, cracks */
  float lw=big?3.6:hw*.5+.5;float lane=abs(fract(u/lw+(big?0.:.0))-.5)*lw;float tr=smoothstep(.5,.0,abs(lane-.8))*mk;c*=1.-.2*tr*(1.-so);c*=1.-.22*smoothstep(.25,0.,lane)*n2*mk;c=mix(c,vec3(.25,.18,.12)*(.8+.3*g),tr*so*.35);
  float as=(1.-so)*mk,tar=0.;
- if(as>0.&&ds<220.){/* mended places: cut square, filled darker, sealed round the edge */vec2 pc=vec2(floor(s/11.),floor((u+hw)/3.4));vec3 h=fract(sin(vec3(dot(pc,vec2(41.3,17.7)),dot(pc,vec2(12.9,78.2)),dot(pc,vec2(93.9,67.3)))+hw)*43758.5453);
+ if(as>0.&&ds<220.-150.*uLt){/* mended places: cut square, filled darker, sealed round the edge */vec2 pc=vec2(floor(s/11.),floor((u+hw)/3.4));vec3 h=fract(sin(vec3(dot(pc,vec2(41.3,17.7)),dot(pc,vec2(12.9,78.2)),dot(pc,vec2(93.9,67.3)))+hw)*43758.5453);
   if(h.x>.8){vec2 z=vec2(.7+.75*h.y,.8+2.6*h.z),m=vec2((pc.y+.5)*3.4-hw,(pc.x+.35+.3*h.y)*11.),d=abs(vec2(u,s)-m+(g-.5)*.05)-z;float D=max(d.x,d.y),k=smoothstep(.02,-.02,D)*as;c=mix(c,c*(h.y>.4?.66:1.2),k);rH+=.007*k;tar=max(tar,smoothstep(.055,.025,abs(D))*step(max(z.x+abs(m.x),0.),hw-.25)*as);}
   /* cracks filled with tar: along the lanes and across the road */
   float w1=(texture2D(tN,vec2(s*.011,.17)).g-.5)*2.2+(texture2D(tN,vec2(s*.09,.7)).b-.5)*.22,l1=abs(u-hw*.38-w1),l2=abs(u+hw*.45-w1*.8);float on1=smoothstep(.52,.56,texture2D(tN,vec2(s*.0043,.31)).r),on2=smoothstep(.54,.58,texture2D(tN,vec2(s*.0047,.83)).r);
