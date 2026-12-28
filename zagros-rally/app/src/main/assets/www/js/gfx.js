@@ -120,6 +120,25 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
  gl_FragColor=vec4(c,1.);}`;
 const skyMat=env=>new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:{...U,uEnv:{value:env}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKYF});
 
+/* ── what stands behind something else is not drawn ──
+   three.js leaves out what lies outside the view; most of the rest (two of three things in an alley) is hidden by walls, houses and hills. The graphics chip is asked now and then whether a thing gave a single dot (occlusion query);
+   if not, it is left out until the camera or the thing itself has moved, the nearer the sooner. Turning the head changes nothing about what hides what. It still casts its shadow. */
+const OV=new T.Vector3();
+export const OCC={use:false,cull:false,draw:false,f:0,gl:null,P:[],Q:[],cam:new T.Vector3(),hid:0,all:0,hidL:0,allL:0,
+  begin(gl,cam){this.gl=gl;this.f++;this.hidL=this.hid;this.allL=this.all;this.hid=this.all=0;this.cam.setFromMatrixPosition(cam.matrixWorld);const P=this.P;let k=0;
+    while(k<P.length&&gl.getQueryParameter(P[k].q,gl.QUERY_RESULT_AVAILABLE)){const e=P[k++],s=e.s;s.hid=!gl.getQueryParameter(e.q,gl.QUERY_RESULT);this.Q.push(e.q);s.p=null;s.next=this.f+5+(this.f*7+k*3)%5}
+    if(k)P.splice(0,k);this.cull=this.draw=this.use},
+  end(){this.cull=this.draw=false},
+  see(o){let s=o._oc;if(!s){if(Array.isArray(o.material))return true;s=o._oc={hid:false,next:0,ask:false,p:null,f:0,x:1e9,y:0,z:0,ox:0,oz:0,d:0,inst:!!o.isInstancedMesh};
+      const a=o.onBeforeRender,b=o.onAfterRender,C=this;o.onBeforeRender=function(...v){a.apply(this,v);if(s.ask&&C.draw&&!s.p){s.ask=false;const gl=C.gl,q=C.Q.pop()||gl.createQuery(),w=C.cam;gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,q);s.p=q;s.on=true;s.f=C.f;s.x=w.x;s.y=w.y;s.z=w.z;const e=this.matrixWorld.elements;s.ox=e[12];s.oz=e[14]}};
+      o.onAfterRender=function(...v){if(s.on){s.on=false;C.gl.endQuery(C.gl.ANY_SAMPLES_PASSED_CONSERVATIVE);C.P.push({q:s.p,s})}b.apply(this,v)};
+      }
+    this.all++;if(!s.hid){if(this.f>=s.next&&!s.p){s.ask=true;this.far(o,s)}return true}
+    const w=this.cam,e=o.matrixWorld.elements,m=Math.abs(w.x-s.x)+Math.abs(w.y-s.y)+Math.abs(w.z-s.z);if(m<Math.max(.4,s.d*.02)&&Math.abs(e[12]-s.ox)+Math.abs(e[14]-s.oz)<.25&&this.f-s.f<(s.inst?6:40)){this.hid++;return false}
+    if(!s.p){s.ask=true;this.far(o,s)}return true},
+  /* how far its nearest side is */
+  far(o,s){const b=o.boundingSphere||o.geometry.boundingSphere;if(!b){s.d=0;return}OV.copy(b.center).applyMatrix4(o.matrixWorld);s.d=Math.max(0,OV.distanceTo(this.cam)-b.radius*o.matrixWorld.getMaxScaleOnAxis())}};
+{const F=T.Frustum.prototype,f0=F.intersectsObject;F.intersectsObject=function(o){return f0.call(this,o)&&(!OCC.cull||OCC.see(o))}}
 /* ── renderer ── */
 const BE=new T.Euler(-.045,Math.PI,0,'YXZ'),BACK=new T.Quaternion().setFromEuler(BE);
 export class Gfx{
@@ -127,7 +146,7 @@ export class Gfx{
     const r=this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
     r.outputColorSpace=T.LinearSRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.info.autoReset=false;
     /* shadows: the wide far picture leaves out crates, chairs and whatever else is too small to be seen in it (Gfx.small) */
-    {const M=r.shadowMap,f0=M.render.bind(M),A=[null];M.render=(L,sc,cam)=>{if(!M.autoUpdate&&!M.needsUpdate)return;const f=this.far,k=L.indexOf(f);/* a phone that is slow draws the shadows in every other frame while nothing moves fast */if(this.lean&&(this.calm||this.slow)&&k>=0&&!f.shadow.needsUpdate&&this.sun.shadow.map&&(this.weak?(this.sn=((this.sn|0)+1)%3):(this.sn=!this.sn)))return;if(k<0||!f.shadow.needsUpdate&&!f.shadow.autoUpdate)return this.slim(f0,L,sc,cam,.6,this.lean);f.shadow.needsUpdate=false;const n=L.filter(l=>l!==f);if(n.length)this.slim(f0,n,sc,cam,.6,this.lean);if(!f.castShadow)return;/* the one before stays until this is drawn */f.shadow.needsUpdate=true;M.needsUpdate=true;A[0]=f;this.slim(f0,A,sc,cam,this.lean?2.4:1.3,true);M.needsUpdate=false}}
+    {const M=r.shadowMap,f0=M.render.bind(M),A=[null];M.render=(L,sc,cam)=>{OCC.cull=false;if(!M.autoUpdate&&!M.needsUpdate)return;const f=this.far,k=L.indexOf(f);/* a phone that is slow draws the shadows in every other frame while nothing moves fast */if(this.lean&&(this.calm||this.slow)&&k>=0&&!f.shadow.needsUpdate&&this.sun.shadow.map&&(this.weak?(this.sn=((this.sn|0)+1)%3):(this.sn=!this.sn)))return;if(k<0||!f.shadow.needsUpdate&&!f.shadow.autoUpdate)return this.slim(f0,L,sc,cam,.6,this.lean);f.shadow.needsUpdate=false;const n=L.filter(l=>l!==f);if(n.length)this.slim(f0,n,sc,cam,.6,this.lean);if(!f.castShadow)return;/* the one before stays until this is drawn */f.shadow.needsUpdate=true;M.needsUpdate=true;A[0]=f;this.slim(f0,A,sc,cam,this.lean?2.4:1.3,true);M.needsUpdate=false}}
     this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0xffffff,.001);
     this.cam=new T.PerspectiveCamera(62,1,.35,24000);
     this.sky=new T.Mesh(new T.SphereGeometry(9000,48,24),skyMat(0));this.sky.frustumCulled=false;this.sky.renderOrder=-10;this.scene.add(this.sky);
@@ -217,7 +236,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;vec4 m=S(
   render(){
     {const on=this.rt.samples>1;for(const m of A2C)if(m.alphaToCoverage!==on){m.alphaToCoverage=on;m.needsUpdate=true}}
     const r=this.r;r.info.reset();this.sky.position.copy(this.cam.position);
-    r.setRenderTarget(this.rt);r.render(this.scene,this.cam);
+    OCC.use=this.occ;OCC.begin(r.getContext(),this.cam);r.setRenderTarget(this.rt);r.render(this.scene,this.cam);OCC.end();
     const sh=r.shadowMap.enabled;r.shadowMap.autoUpdate=false;
     this.mB.uniforms.t.value=this.rt.texture;this.mB.uniforms.p.value.set(1/this.rt.width,1/this.rt.height);this.pass(this.mB,this.a1);
     const g=(s,d,x,y)=>{this.mG.uniforms.t.value=s.texture;this.mG.uniforms.d.value.set(x/d.width,y/d.height);this.pass(this.mG,d)};

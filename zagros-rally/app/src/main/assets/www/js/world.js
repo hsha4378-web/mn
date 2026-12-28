@@ -61,7 +61,10 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
 LAND.userData.u=MU;
 /* the same ground for the smallest graphics chips: the full one took two thirds of the whole picture there. The same colours (picture from the sky, spring green, fields, gardens, trodden earth, rock, snow) with about 10 looks into pictures for a dot instead of 45;
    no flowers, no furrows in relief. Called before anything is drawn */
-export function liteLand(){patch(LAND,{key:'land3l',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:ARR+'varying float vD;uniform sampler2D tSat,tCov,tGrn,tFld;uniform float uFld;uniform vec4 uMap,uGrn,uFlR;float gS;',
+/* and the streets without mended places, tar, holes, cracks and relief; colour, dust, kerbs and painted lines stay */
+export function liteLand(){let q=ROADP.color;const cut=(a,b)=>{const n=q.replace(a,b);if(n===q)console.warn('lite road',a);q=n};cut('if(as>0.&&ds<220.){','if(false){');cut(/A2=pat\(lA,q\.yx.*?\);A=mix\(A,A2,.*?\)\);/,'A_=A;');cut(/vec3 nA=textureGrad\(tB.*?rg0=mix\(.9,.*?,nk\);\}/,'}');cut(/float cr=.*?;c\*=1\.-\.36\*cr.*?;/,'');
+ patch(ROAD,{...ROADP,key:'road3l',color:q,normal:''});
+ patch(LAND,{key:'land3l',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:ARR+'varying float vD;uniform sampler2D tSat,tCov,tGrn,tFld;uniform float uFld;uniform vec4 uMap,uGrn,uFlR;float gS;',
  color:`{vec3 p=vWp;vec2 gU=(p.xz-uMap.xy)*uMap.zw;float ds=length(cameraPosition-p);vec3 cv=texture2D(tCov,gU).rgb,sat=texture2D(tSat,gU).rgb;float ny=normalize(vOn).y;
  float a=texture2D(tN,p.xz*.0053).r,b=texture2D(tN,p.xz*.037).g,e=texture2D(tN,p.xz*.31).b;
  vec3 g=sat*(.78+.44*a)*1.12;float lum=dot(sat,vec3(.3,.55,.15)),gk=uGreen*smoothstep(.25,.75,a*.5+b*.35+cv.r*.6+cv.b*.35+(1.-smoothstep(.12,.42,lum))*.25);g=mix(g,mix(uGA,uGB,smoothstep(.35,.7,b*.6+e*.4))*(.7+lum*1.1),gk);
@@ -80,7 +83,7 @@ export function liteLand(){patch(LAND,{key:'land3l',vhead:'attribute float aD;va
  rough:'roughnessFactor=mix(mix(.95,.62,uWet*.6),.65,gS);'})}
 
 /* ── roads: u across, s along, hw half width (+100 in town), dn distance to the next junction ── */
-const ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},{key:'road3',vhead:'attribute vec4 aR;attribute float aS;varying float vS;varying vec4 vR;varying float vC;varying vec2 vF;\n',vpos:'{vS=aS;float z=aR.z;vF=vec2(0.);if(z>350.){z-=400.;vF.x=1.;}if(z>150.){z-=200.;vF.y=1.;}vC=z>50.?1.:0.;vR=vec4(aR.xy,z>50.?z-100.:z,aR.w);}',head:ARR+`varying vec4 vR;varying float vC;varying vec2 vF;varying float vS;float rr,rH;vec2 rN;
+const ROADP={key:'road3',vhead:'attribute vec4 aR;attribute float aS;varying float vS;varying vec4 vR;varying float vC;varying vec2 vF;\n',vpos:'{vS=aS;float z=aR.z;vF=vec2(0.);if(z>350.){z-=400.;vF.x=1.;}if(z>150.){z-=200.;vF.y=1.;}vC=z>50.?1.:0.;vR=vec4(aR.xy,z>50.?z-100.:z,aR.w);}',head:ARR+`varying vec4 vR;varying float vC;varying vec2 vF;varying float vS;float rr,rH;vec2 rN;
 float bar(float d,float w){float f=fwidth(d);return (1.-smoothstep(w-f*.5,w+f,abs(d)))*min(1.,w*2.5/max(f,.0001));}`,
  color:`{rH=0.;float u=vR.x,s=vR.y,hw=vR.z,dn=vR.w,au=abs(u);vec2 q=vWp.xz;float ds=length(cameraPosition-vWp);float n=texture2D(tN,q*.021).r,g=texture2D(tN,q*.9).b,g2=texture2D(tN,q*3.1).b,n2=texture2D(tN,q*.075).g;
  bool big=hw>7.,tri=hw>4.75&&hw<7.&&vF.x>.5;float mk=smoothstep(0.,1.5,dn),pl=1.-step(.5,vF.y);
@@ -122,7 +125,7 @@ float ed=bar(au-hw+.55,.07)*(1.-fk);float ctr=big?max(bar(au-.16,.06),0.):bar(tr
  float pud=uWet*smoothstep(.36,.6,n*.7+n2*.4);rr=mix(rg0-.1*tr*(1.-so),.62,uWet*.8);rr=mix(rr,.06,pud*(1.-uSnow*.6));rr=mix(rr,.5,max(paint,zb)*.4);rr=mix(rr,min(rr,.68),tar*.8);rH+=.0025*max(paint,zb)*wear;c*=1.-.25*uWet*(1.-ice);diffuseColor.rgb=c;}`,
  rough:'roughnessFactor=rr;',
  normal:`{vec2 q=vWp.xz;float a=texture2D(tN,q*.9).b,b=texture2D(tN,q*.9+vec2(.006,0.)).b,c=texture2D(tN,q*.9+vec2(0.,.006)).b;float k=.4*(1.-uWet*.85);normal=normalize(normal+(viewMatrix*vec4((a-b)*k+rN.x*(1.-uWet*.6),0.,(a-c)*k+rN.y*(1.-uWet*.6),0.)).xyz);${BUMP('rH','normal')}}`,
- emis:`if(vC>0.&&vF.y<.99&&uNight>.3){float z=mod(vR.y,68.),a=z-34.,b=min(z,68.-z);float sd=vR.x;float l=exp(-(a*a)/80.-(sd+vR.z-2.5)*(sd+vR.z-2.5)/40.)+exp(-(b*b)/80.-(sd-vR.z+2.5)*(sd-vR.z+2.5)/40.);/* the same light for every strip that meets in a crossing */l=mix(.34,l,smoothstep(-1.,9.,vR.w))*(1.-vF.y)*vC;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.42)*l*2.7*smoothstep(.3,.9,uNight);}`});
+ emis:`if(vC>0.&&vF.y<.99&&uNight>.3){float z=mod(vR.y,68.),a=z-34.,b=min(z,68.-z);float sd=vR.x;float l=exp(-(a*a)/80.-(sd+vR.z-2.5)*(sd+vR.z-2.5)/40.)+exp(-(b*b)/80.-(sd-vR.z+2.5)*(sd-vR.z+2.5)/40.);/* the same light for every strip that meets in a crossing */l=mix(.34,l,smoothstep(-1.,9.,vR.w))*(1.-vF.y)*vC;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.42)*l*2.7*smoothstep(.3,.9,uNight);}`},ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},ROADP);
 
 /* ── buildings: aW = bays, floors, id, kind ── */
 /* shop names, painted once the fonts are in */
