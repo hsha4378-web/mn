@@ -180,7 +180,9 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
         web.navigationDelegate = self
         web.uiDelegate = self
         view.addSubview(web)
-        web.load(URLRequest(url: URL(string: "mytown://localhost/index.html?pub")!))
+        // which of the two games this app is (MainActivity does the same by its package name); own.txt is never in the repository
+        let own = Bundle.main.url(forResource: "own", withExtension: "txt") != nil
+        web.load(URLRequest(url: URL(string: "mytown://localhost/index.html?" + (own ? "full" : "pub"))!))
     }
 
     /// Asks for an update, at most every half hour. The page says when it may be put in place (onUpdateReady in main.js): never while playing.
