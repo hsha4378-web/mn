@@ -1,7 +1,10 @@
 // What the animals of the town do: herds graze outside with their shepherd, hens scratch in the lanes, cats sit on walls, dogs bark at cars, pigeons rise in a flock and come down again.
 import {clamp,lerp,smooth} from './gfx.js';
 import {KIND,COAT} from './fauna.js';
-const {sin,cos,abs,min,max,hypot,atan2,floor,round,PI}=Math,TAU=PI*2,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=a=>atan2(sin(a),cos(a)),ch=p=>Math.random()<p;
+import {seeded,hash} from './share.js';
+/* which animals live at a place follows from the place, so that all who play together have the same */
+let RN=Math.random;const fixed=(f,...L)=>{const o=RN;RN=seeded(hash(...L));try{return f()}finally{RN=o}};
+const {sin,cos,abs,min,max,hypot,atan2,floor,round,PI}=Math,TAU=PI*2,rnd=(a,b)=>a+RN()*(b-a),pick=a=>a[RN()*a.length|0],ang=a=>atan2(sin(a),cos(a)),ch=p=>RN()<p;
 const CS=48,O={},P2={x:0,z:0},KG=(cx,cz)=>cx+'_'+cz;
 /* how loud and how far a voice carries: [sound, loudness, metres] */
 const VOICE={sheep:['sheep',.5,75],goat:['goat',.5,75],cow:['cow',.5,130],donkey:['donkey',.6,150],dog:['dog',.62,120],cat:['cat',.34,26],hen:['hen',.4,34],cock:['cock',.55,130],pigeon:['coo',.3,16],sparrow:['chirp',.3,28]};
@@ -12,7 +15,8 @@ export class Zoo{
   renew(L){this.sp=null;for(const q of L){const k=KG(floor(q[1]/CS),floor(q[2]/CS)),c=this.G.get(k);if(!c)continue;for(const g of c.g)for(const b of g.L){const i=this.L.indexOf(b);if(i>=0)this.L.splice(i,1);this.A.del(b.a)}this.G.delete(k);const n={cx:c.cx,cz:c.cz,g:[]};for(const G of this.cell(c.cx,c.cz,this.c_))n.g.push(this.make(G,this.c_));this.G.set(k,n)}}
   /* ── where they live ── */
   marks(){const m=this.w.m;if(this.sp&&this.city===m)return this.sp;this.city=m;const M=this.sp=new Map(),put=(x,z,k)=>{const q=KG(floor(x/CS),floor(z/CS));M.has(q)?M.get(q).push([x,z,k]):M.set(q,[[x,z,k]])};if(m.city){for(const p of m.city.places||[]){const[x,z]=p.at;if(p.k==='farm')put(x,z,'farm');else if(p.k==='mosque'||p.k==='silo'||p.k==='fun'||p.k==='market'||p.k==='school'&&m.h2(floor(x),floor(z),5)<.5)put(x,z,'doves')}for(const q of m.city.parks||[]){let x=0,z=0;for(const p of q[1]){x+=p[0];z+=p[1]}put(x/q[1].length,z/q[1].length,'doves')}for(const q of m.city.beasts||[])put(q[1],q[2],q);/* the rows of sheds (js/pens.js) */if(this.pens)for(const q of this.pens(m))put(q[1],q[2],q);for(const q of this.herd&&this.herd()||[])put(q[1],q[2],q);if(!(this.herd&&this.herd()))for(const q of m.city.own||[]){if(q[0]==='barn')for(const p of q[6])put(p[0],p[1],'own1');else if(q[0]==='coop')put(q[1],q[2],'ownh')}}return M}
-  cell(cx,cz,c){const m=this.w.m,h=k=>m.h2(cx,cz,k),x=(cx+.2+.6*h(61))*CS,z=(cz+.2+.6*h(62))*CS,U=m.urban(x,z),day=c.night<.5,dry=c.wet<.7,M=this.marks().get(KG(cx,cz)),G=[];
+  cell(cx,cz,c){return fixed(()=>this.cell_(cx,cz,c),'cell',cx,cz)}
+  cell_(cx,cz,c){const m=this.w.m,h=k=>m.h2(cx,cz,k),x=(cx+.2+.6*h(61))*CS,z=(cz+.2+.6*h(62))*CS,U=m.urban(x,z),day=c.night<.5,dry=c.wet<.7,M=this.marks().get(KG(cx,cz)),G=[];
     if(M)for(const[a,b,k]of M){if(Array.isArray(k)){if(k[0]!=='flock'||day&&dry)G.push(k)}else if(k==='own1')G.push(['cows',a,b,1,1.1]);else if(k==='ownh'){if(day&&dry)G.push(['hens',a,b,7])}else if(k==='doves'){if(day&&dry)G.push([ch(.75)?'doves':'sparrows',a,b,round(rnd(9,17))])}else{const r=m.h2(floor(a),floor(b),7);if(r<.42&&day&&dry)G.push(['hens',a,b,round(rnd(4,8))]);else if(r<.72)G.push(['cows',a,b,round(rnd(1,3.4))]);else if(r<.88)G.push(['donkey',a,b,1]);if(m.h2(floor(a),floor(b),8)<.5)G.push(['dogs',a,b,1])}}
     /* one flock of kept pigeons in the air for every few streets */const B=4,ix=floor(cx/B),iz=floor(cz/B);if(day&&dry&&(cx-ix*B)===floor(m.h2(ix,iz,71)*B)&&(cz-iz*B)===floor(m.h2(ix,iz,72)*B)&&U>.42&&m.h2(ix,iz,73)<.62)G.push(['loft',x,z,round(rnd(11,20))]);
     /* and one herd for every few fields */const D=5,jx=floor(cx/D),jz=floor(cz/D);if((cx-jx*D)===floor(m.h2(jx,jz,81)*D)&&(cz-jz*D)===floor(m.h2(jx,jz,82)*D)&&U<.4&&m.h2(jx,jz,83)<(m.city?.72:.4))G.push([m.h2(jx,jz,84)<.8?'herd':'cows',x,z,round(m.h2(jx,jz,85)*12+9)]);
@@ -20,10 +24,11 @@ export class Zoo{
     return G}
   /* is there room to stand, away from the traffic? */
   free(x,z,K,road=.4){const m=this.w.m,F=this.F;if(road>-9){const n=m.nearestRoad(x,z);if(n.d<n.e.hw+road)return null}if(m.water(x,z)>m.ground(x,z)-.05)return null;const y=m.foot(x,z,1e4);F.at(x,z);P2.x=x;P2.z=z;if(F.push(P2,y,.2,K.r*1.4,max(K.h,.5))||F.floor(x,z,y,3)>y+.3)return null;return[x,y,z]}
-  spot(x,z,R,K,road,n=14){for(let i=0;i<n;i++){const a=rnd(0,TAU),r=R*Math.sqrt(Math.random())*(.4+.6*min(1,(i+4)/n)),q=this.free(x+cos(a)*r,z+sin(a)*r,K,road);if(q)return q}return null}
+  spot(x,z,R,K,road,n=14){for(let i=0;i<n;i++){const a=rnd(0,TAU),r=R*Math.sqrt(RN())*(.4+.6*min(1,(i+4)/n)),q=this.free(x+cos(a)*r,z+sin(a)*r,K,road);if(q)return q}return null}
   open(x,z){const m=this.w.m;if(m.cover(x,z,0)>.45||m.cover(x,z,1)>.3||m.trim(x,z)||m.water(x,z)>m.ground(x,z)-.4)return false;const n=m.nearestRoad(x,z);if(n.d<n.e.hw+5)return false;const y=m.ground(x,z);return abs(m.ground(x+6,z)-y)<2.2&&abs(m.ground(x,z+6)-y)<2.2}
-  one(g,k,p,yaw,o={}){if(this.L.length>=this.max+6&&!g.own)return null;const a=this.A.add(k,p[0],p[1],p[2],yaw,o.coat,(o.sc||1)*rnd(.93,1.07));if(!a)return null;const b={a,k,g,K:KIND[k],st:'idle',t:rnd(0,6),x:p[0],y:p[1],z:p[2],hx:p[0],hy:p[1],hz:p[2],yaw,v:0,vy:0,no:0,sk:0,ph:Math.random()*9,sp:rnd(.88,1.14),call:rnd(4,30),...o.b};this.L.push(b);g.L.push(b);return b}
-  make(G,c){const[k,x,z,n]=G,g={k,x,z,L:[],t:0,s:Math.random()*99,own:!!G[4]||k==='flock'},s=[.55,.75,1,1.15][c.q],N=max(1,round(n*s));let q;
+  one(g,k,p,yaw,o={}){if(this.L.length>=this.max+6&&!g.own)return null;const a=this.A.add(k,p[0],p[1],p[2],yaw,o.coat||pick(COAT[k]),(o.sc||1)*rnd(.93,1.07));if(!a)return null;const b={a,k,g,K:KIND[k],st:'idle',t:rnd(0,6),x:p[0],y:p[1],z:p[2],hx:p[0],hy:p[1],hz:p[2],yaw,v:0,vy:0,no:0,sk:0,ph:RN()*9,sp:rnd(.88,1.14),call:rnd(4,30),...o.b};this.L.push(b);g.L.push(b);return b}
+  make(G,c){return fixed(()=>this.make_(G,c),G[0],Math.round(G[1]),Math.round(G[2]))}
+  make_(G,c){const[k,x,z,n]=G,g={k,x,z,L:[],t:0,s:RN()*99,own:!!G[4]||k==='flock'},s=[.55,.75,1,1.15][c.q],N=max(1,round(n*s));let q;
     if(k==='cats'){for(let i=0;i<N;i++){const wall=ch(.45)&&this.wall(x,z);if(wall){const b=this.one(g,'cat',wall,wall[3]);if(b){b.wall=1;b.a.pose=pick(['sit','lie','lie','sleep']);b.t=1e9}}else if(q=this.beside(x,z,KIND.cat)){const b=this.one(g,'cat',q,q[3]);if(b){b.a.pose=pick(['sit','sit','lie','sleep']);b.t=rnd(6,40)}}}}
     else if(k==='dogs'){for(let i=0;i<N;i++)if(q=G[4]?this.spot(x,z,G[4],KIND.dog,.3,24):this.beside(x+rnd(-4,4),z+rnd(-4,4),KIND.dog,20)){const b=this.one(g,'dog',q,q[3]??rnd(0,TAU));if(b){b.brave=ch(.5);b.a.pose=pick(['lie','lie','sleep','sit']);b.t=rnd(8,50)}}}
     else if(k==='hens'){const o=this.beside(x,z,KIND.hen,24)||this.spot(x,z,18,KIND.hen,.2);if(o){g.x=o[0];g.z=o[2];const set=pick([[0,0,1],[0,1,2],[2,2,3],[0,3,4]]);for(let i=0;i<N;i++)if(q=this.spot(g.x,g.z,4,KIND.hen,-.4))this.one(g,i===0&&ch(.7)?'cock':'hen',q,rnd(0,TAU),{coat:i===0?0:COAT.hen[pick(set)]})}}
@@ -38,13 +43,13 @@ export class Zoo{
     return g}
   bird(g,p,yaw,sp,coat){return this.one(g,'pigeon',p,yaw,{sc:sp?.56:1,coat:sp?pick(COAT.sparrow):coat||0,b:{bird:1,spar:!!sp,K:KIND.pigeon}})}
   /* somebody who looks after the herd */
-  shepherd(g,q,yaw){const T=this.T;if(!T||!T.on||T.L.length>44)return;const k=['k1','k2','k3'].filter(k=>T.P.t[k]);if(!k.length)return;const a=T.add(pick(k),q[0],q[1],q[2],yaw);if(!a)return;a.st='spot';a.spot='herd'+g.s;a.clip=pick(['idle','look','arms']);T.used.add(a.spot);T.P.play(a.p,a.clip,0)}
+  shepherd(g,q,yaw){const T=this.T;if(!T||!T.on||T.L.length>44)return;const k=['k1','k2','k3'].filter(k=>T.P.t[k]);if(!k.length)return;const a=T.add(pick(k),q[0],q[1],q[2],yaw,hash('herd',g.s));if(!a)return;a.st='spot';a.spot='herd'+g.s;a.clip=pick(['idle','look','arms']);T.used.add(a.spot);T.P.play(a.p,a.clip,0)}
   /* next to a wall, at the side of a lane */
   beside(x,z,K,R=22){const m=this.w.m,F=this.F;for(let i=0;i<16;i++){const n=m.nearestRoad(x+rnd(-R,R),z+rnd(-R,R));if(!n||n.e.k>3)continue;m.along(n.e,clamp(n.s+rnd(-5,5),2,max(2,n.e.len-2)),O);const q=ch(.5)?1:-1;for(let o=n.e.hw+.25;o<n.e.hw+5;o+=.3){const X=O.x-O.tz*o*q,Z=O.z+O.tx*o*q,y=m.foot(X,Z,1e4);F.at(X,Z);P2.x=X;P2.z=Z;if(F.push(P2,y,.2,K.r+.12,K.h)){const p=this.free(P2.x,P2.z,K,.15);if(p){const s=ch(.5)?0:PI;p[3]=ch(.35)?atan2(O.tz*q,-O.tx*q)+rnd(-.5,.5):atan2(O.tx,O.tz)+s+rnd(-.3,.3);return p}break}}}return null}
   /* the top of a yard wall */
   wall(x,z){const F=this.F,m=this.w.m;for(let i=0;i<14;i++){const X=x+rnd(-22,22),Z=z+rnd(-22,22);F.at(X,Z);const q=F.q,y=m.ground(X,Z);for(let k=0;k<F.n;k++){const j=k*8,h=q[j+7]-y,a=q[j+2],b=q[j+3];if(q[j+4]>1.5||h<1.4||h>2.7||min(a,b)>.16||max(a,b)<1.2||q[j+6]>y+.6)continue;const l=max(a,b)-.5,t=rnd(-l,l),u=a>b?t:0,v=a>b?0:t,c=q[j+4],s=q[j+5],px=q[j]+c*u+s*v,pz=q[j+1]-s*u+c*v,yw=a>b?atan2(c,-s):atan2(s,c);if(F.floor(px,pz,q[j+7],.05)>q[j+7]+.02)continue;return[px,q[j+7],pz,yw+(ch(.5)?PI:0)]}}return null}
   /* a line between two poles */
-  wires(x,z){let b=null,bd=52*52;for(const o of this.w.tiles.values()){const r=o.r,P=r.poles;if(!P||x<r.X-60||z<r.Z-60||x>r.X+316||z>r.Z+316||o.wire&&!o.wire.visible&&hypot(r.X+128-x,r.Z+128-z)<300)continue;for(let i=0;i<P.length;i+=7){if(P[i+4]>1e8)continue;const d=((P[i]+P[i+4])/2-x)**2+((P[i+2]+P[i+6])/2-z)**2;if(d<bd){const len=hypot(P[i]-P[i+4],P[i+2]-P[i+6]);if(len>14&&len<70){bd=d;b={a:[P[i],P[i+1],P[i+2]],b:[P[i+4],P[i+5],P[i+6]],yaw:P[i+3],len,l:Math.random()*4|0,o}}}}}return b}
+  wires(x,z){let b=null,bd=52*52;for(const o of this.w.tiles.values()){const r=o.r,P=r.poles;if(!P||x<r.X-60||z<r.Z-60||x>r.X+316||z>r.Z+316||o.wire&&!o.wire.visible&&hypot(r.X+128-x,r.Z+128-z)<300)continue;for(let i=0;i<P.length;i+=7){if(P[i+4]>1e8)continue;const d=((P[i]+P[i+4])/2-x)**2+((P[i+2]+P[i+6])/2-z)**2;if(d<bd){const len=hypot(P[i]-P[i+4],P[i+2]-P[i+6]);if(len>14&&len<70){bd=d;b={a:[P[i],P[i+1],P[i+2]],b:[P[i+4],P[i+5],P[i+6]],yaw:P[i+3],len,l:RN()*4|0,o}}}}}return b}
   onWire(W,l,t){const s=[-.66,-.24,.24,.66][l],sg=[1.1,1.18,1.05,1.14][l],k=min(6,floor(t*7)),f=t*7-k,y=k=>{const u=k/7;return lerp(W.a[1],W.b[1],u)+8.4-4*u*(1-u)*sg};return[lerp(W.a[0],W.b[0],t)+sin(W.yaw)*s,lerp(y(k),y(k+1),f)+.008,lerp(W.a[2],W.b[2],t)+cos(W.yaw)*s]}
   say(b,n=1){const v=VOICE[b.spar?'sparrow':b.k==='pigeonF'?'pigeon':b.k];if(v)this.snd(v[0],v[1]*n,b.x,b.z,v[2])}
   /* ── every moment ── */

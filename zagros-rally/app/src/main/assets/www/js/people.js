@@ -42,7 +42,7 @@ void bones(){int y=int(aR+.5);r0=r1=r2=vec4(0.);for(int i=0;i<4;i++){float w=aW[
   /* blood on skin and clothes, 0…1 */
   stain(p,v){this.d[(p.i*W+NB*3+2)*4]=v}
   /* small differences between people who share a body: skin, grey hair, cloth, height, bearing */
-  vary(p,old=0){const o=(p.i*W+NB*3+2)*4,R=Math.random,C=this.d[(p.i*W+NB*3)*4+3]>0;this.d[o+1]=(R()+R()-1)*.95;this.d[o+2]=R()<.22+old*.6?.25+R()*.65:0;this.d[o+3]=C&&R()<.42?R()<.5?1:2:0;p.sc=.955+R()*.085;p.po=(R()-.35)*.07;return p}
+  vary(p,old=0,R=Math.random){const o=(p.i*W+NB*3+2)*4,C=this.d[(p.i*W+NB*3)*4+3]>0;this.d[o+1]=(R()+R()-1)*.95;this.d[o+2]=R()<.22+old*.6?.25+R()*.65:0;this.d[o+3]=C&&R()<.42?R()<.5?1:2:0;p.sc=.955+R()*.085;p.po=(R()-.35)*.07;return p}
   tint(p,c1,c2){const o=(p.i*W+NB*3)*4,C=new T.Color();for(const[q,c]of[[0,c1],[4,c2]]){if(c){C.set(c);this.d.set([C.r,C.g,C.b,1],o+q)}else this.d.fill(0,o+q,o+q+4)}}
   del(p){const i=this.list.indexOf(p);if(i>=0){this.list.splice(i,1);this.free.push(p.i)}}
   /* fade to another clip */

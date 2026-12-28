@@ -46,7 +46,7 @@ export class Social{
   /* ── who takes part ── */
   take(a,act){if(a.mate){a.mate.mate=null;a.mate.st='walk';a.mate=null}if(a.spot){this.t.used.delete(a.spot);a.spot=null;a.sit=0;a.home=null}a.st='walk';a.dt=0;a.act=act}
   free(a,flee){a.act=null;this.arms(a,false);a.p.hy=0;a.gd=0;a.cl_='';if(a.w.st!=='down'){a.st=flee?'flee':'walk';a.t=2.5}a.e=null;a.ang=0}
-  calm(a){return!a.act&&!a.kid&&a.w.st==='foot'&&a.st!=='out'&&a.st!=='flee'&&!(a.sit&&a.st==='spot')}
+  calm(a){return!a.act&&!a.busy&&!a.kid&&a.w.st==='foot'&&a.st!=='out'&&a.st!=='flee'&&!(a.sit&&a.st==='spot')}
   /* stand still, look at a point, with a clip */
   stand(a,x,z,clip,dt){const w=a.w,e=Math.atan2(Math.sin(Math.atan2(x-w.x,z-w.z)-w.yaw),Math.cos(Math.atan2(x-w.x,z-w.z)-w.yaw));if(Math.abs(e)>(a.trn?.08:.4)&&w.st==='foot'){/* he turns with small steps */a.trn=1;a.cl_='';w.yaw+=clamp(e,-3.4*dt,3.4*dt);this.t.P.go(a.p,.5);return null}a.trn=0;w.yaw+=clamp(e,-1.5*dt,1.5*dt);if(a.cl_!==clip){a.cl_=clip;this.t.P.play(a.p,clip,.3)}return null}
   to(a,x,z,near,run){const ex=x-a.w.x,ez=z-a.w.z,l=hyp(ex,ez);if(l<near)return null;a.cl_='';return[ex/l,ez/l,run&&l>near+1.5?.9:.5,run]}

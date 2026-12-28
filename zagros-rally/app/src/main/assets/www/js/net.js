@@ -59,6 +59,7 @@ export class Net{
     if(m.t==='s')return this.state(p,m);
     if(m.t==='g')return this.h.game(p,m.d);
     if(m.t==='h'){if(this.host&&m.to){const q=this.p.get(m.to);if(q)this.send(q,{...m,to:undefined,from:p.id});return}const q=host&&m.from?this.p.get(m.from):p;if(q)this.h.struck(q,m);return}
+    if(m.t==='w'){if(this.host&&m.to){const q=this.p.get(m.to);if(q)this.send(q,{...m,to:undefined,from:p.id});return}const q=host&&m.from?this.p.get(m.from):p;if(q)this.h.world(q,m);return}
     if(m.t==='r'&&host){const q=this.p.get(m.from);if(q&&m.s){q.last=p.last;q.open=true;this.state(q,m.s)}return}
     if(m.t==='hi'&&host){p.name=clean(m.name);this.h.change();for(const q of(m.peers||[]).slice(0,MAX)){if(q.id===this.me||this.p.has(q.id))continue;const n=this.peer(String(q.id),q.name);this.send(p,{t:'sig',to:n.id,name:this.name,sdp:await this.offer(n)});this.patience(n);
         /* no direct line after a while: the one who made the room passes the news on */setTimeout(()=>{if(this.on&&this.p.get(n.id)!==n&&this.p.get(this.hostId)===p){const r=this.p.get(n.id)||this.peer(n.id,n.name);r.open=true;r.via=true;r.last=performance.now();this.send(p,{t:'nolink',id:n.id});this.h.change()}},26000)}return}
@@ -105,6 +106,8 @@ export class Net{
     if(!p.fr||p.fr.p!==w||w.ik[0]!==p.fr.L)p.fr=this.h.rider(w);const S=this.h.soc(),q=p.hb;if(q){q.t+=dt;S.punch(w,w.ik,q,g);if(q.t>q.T)p.hb=null}else S.guard(w,w.ik,g,performance.now()/1e3)}
   /* a blow of mine that landed on him; without a line of our own the one who made the room passes it on */
   strike(p,d){const m={t:'h',...d};if(p.via){const h=this.p.get(this.hostId);if(h)this.send(h,{...m,to:p.id})}else this.send(p,m)}
+  /* what is on the streets near him (js/share.js), the same way */
+  world(p,d){const m={t:'w',...d};if(p.via){const h=this.p.get(this.hostId);if(h)this.send(h,{...m,to:p.id})}else this.send(p,m)}
   gone(p){this.park(p);if(p.who){this.h.PP.del(p.who);p.who=null}}
   step(dt){if(!this.p.size)return;if(!this.moved)this.move(dt);this.moved=false;const PP=this.h.PP,cp=this.h.cam.position;
     for(const p of this.p.values()){const b=p.s;if(!p.open||!b){if(p.el)p.el.hidden=true;continue}const{x,y,z,yaw}=p;
