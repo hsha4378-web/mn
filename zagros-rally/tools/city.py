@@ -24,13 +24,16 @@ TOWNS={
  # osm: footprints from Overture (OpenStreetMap, ODbL) only; those of GlobalBuildingAtlas may not be sold
  'halabja':dict(n='هەڵەبجە',lon=45.940+4096/(math.cos(math.radians(35.254))*111320),lat=35.254-8192/110850,kx=math.cos(math.radians(35.254))*111320,center=(270,150),osm=True,plot=11.,
    fix={},boards={'n':['سیروان','سلێمانی'],'s':['هەڵەبجە']},far=(61,33)),
+ # everything of the 16 x 20 km world outside the squares of Sirwan and Halabja; its square of 20 km has x 4096, z 2048 (metres of Sirwan) in the middle (tools/khurmal/join.py)
+ 'khurmal':dict(n='خورماڵ',lon=45.940+4096/(math.cos(math.radians(35.254))*111320),lat=35.254-2048/110850,kx=math.cos(math.radians(35.254))*111320,half=10240,center=(4770,-7000),floors=None,plot=11.5,foot=(-2,-5),
+   clip=[(-8188,-10236),(8188,-10236),(8188,10236),(4100,10236),(4100,2052),(4,2052),(4,-6140),(-8188,-6140)],fix={},boards={'n':['سەیدسادق','سلێمانی'],'s':['هەڵەبجە']},far=(61,33)),
 }
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY,CMD=sys.argv[1],sys.argv[2];T=TOWNS[KEY];TMP=os.environ.get('CITY_TMP',os.path.join(ROOT,'build/city',KEY));os.makedirs(TMP,exist_ok=True)
 OUT=os.environ.get('CITY_OUT',os.path.join(ROOT,'app/src/main/assets/www/map',KEY))
-HALF=4096;LON0,LAT0=T['lon'],T['lat'];KX=T.get('kx',math.cos(math.radians(LAT0))*111320);KY=110850
+HALF=T.get('half',4096);LON0,LAT0=T['lon'],T['lat'];KX=T.get('kx',math.cos(math.radians(LAT0))*111320);KY=110850
 BB=(LON0-HALF/KX,LAT0-HALF/KY,LON0+HALF/KX,LAT0+HALF/KY)
-W=H=512;C=16;X0=Z0=-HALF
+W=H=HALF//8;C=16;X0=Z0=-HALF
 f_=lambda n:os.path.join(TMP,n)
 # the map does not lie exactly on the picture the houses were measured on. <town>/streets.json, measured on that picture, says how far everything on the map has
 # to move: shift = by district [x, z, dx, dz] in metres, fine = for points along every single street [x, z, dx, dz] with dx, dz in decimetres,
@@ -269,7 +272,7 @@ def fetch():
     wc=sorted({'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N%02dE%03d_Map.tif'%(y//3*3,x//3*3) for y in(int(BB[1]),int(BB[3])) for x in(int(BB[0]),int(BB[2]))})
     J=[(overture,('buildings','building',['geometry','height','num_floors','subtype','class','names'])),(overture,('transportation','segment',['geometry','subtype','class','subclass','names','access_restrictions'])),(overture,('base','water',['geometry','subtype','class','names'])),(overture,('base','land_use',['geometry','subtype','class','names'])),
        (overture,('base','infrastructure',['geometry','subtype','class','names'])),(overture,('places','place',['geometry','names'])),(overture,('divisions','division',['geometry','subtype','class','names'])),*([] if T.get('osm') else [(footprints,())]),(terrain,(15,BB,'ele.npz')),(terrain,(10,(LON0-FAR/KX*1.05,LAT0-FAR/KY*1.05,LON0+FAR/KX*1.05,LAT0+FAR/KY*1.05),'far.npz')),
-       (raster,(s2(HALF),1024,8,HALF,3,'s2.npy',False)),(raster,(wc,1024,8,HALF,1,'wc.npy',True)),(raster,(s2(FAR),600,200,FAR,3,'s2far.npy',False))]
+       (raster,(s2(HALF),HALF//4,8,HALF,3,'s2.npy',False)),(raster,(wc,HALF//4,8,HALF,1,'wc.npy',True)),(raster,(s2(FAR),600,200,FAR,3,'s2far.npy',False))]
     def picture():
         import roofs;roofs.fetch(S,T['img'],LON0,LAT0,KX,KY,f_('img.npy'));print('picture',flush=True)
     if 'img' in T:J.append((picture,()))
@@ -291,9 +294,10 @@ def build():
         # no heights on the map: most houses have one storey, a good part of them two
         c_=shapely.centroid(gG);ha=np.modf(np.abs(np.sin(shapely.get_x(c_)*12.9898+shapely.get_y(c_)*78.233)*43758.5453))[0];fn=pd.to_numeric(gb.num_floors,errors='coerce').values;gb['height']=np.where(fn>0,fn*3.1-.3,np.where(ha<.36,5.6,3.2))
     else:gb,gG=rd('gba')
-    sG=lanes(sg,sG);gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
+    sG=lanes(sg,sG);gG=np.array([affinity.translate(g,*T.get('foot',(0,0))) for g in gG]);box=shapely.Polygon(T['clip']) if 'clip' in T else shapely.box(X0+4,Z0+4,X0+W*C-4,Z0+H*C-4)
     # ground
     e=np.load(f_('ele.npz'));gx,gz=np.meshgrid(X0+(np.arange(W)+.5)*C,Z0+(np.arange(H)+.5)*C);B=ni.gaussian_filter(height(e,gx,gz),2.6);OFF=float(ni.map_coordinates(B,[[H/2],[W/2]])[0])-42;B-=OFF
+    if os.path.exists(f_('ground.npy')):B=np.load(f_('ground.npy'));OFF=0.   # tools/khurmal/join.py
     samp=lambda A,x,z:ni.map_coordinates(A,[(np.asarray(z)-Z0)/C-.5,(np.asarray(x)-X0)/C-.5],order=1,mode='nearest')
     # where people live
     res=[(fixn(nm(r['names'])),g) for (_,r),g in zip(lu.iterrows(),lG) if r['class']=='residential'];home=[g for n,g in res if n==T['n']]
@@ -365,7 +369,10 @@ def build():
     for e_ in E:par[f(e_[0])]=f(e_[1])
     TL_={}
     for e_ in E:TL_[f(e_[0])]=TL_.get(f(e_[0]),0)+ln(e_[2])
-    top=max(TL_,key=TL_.get);E=[e_ for e_ in E if f(e_[0])==top];print('street km',round(TL_[top]/1000,1),'dropped km',round((sum(TL_.values())-TL_[top])/1000,1))
+    top=max(TL_,key=TL_.get);rim=set()
+    if 'clip' in T:   # pieces that go on in the squares of Sirwan and Halabja belong to the network as well
+        rb=box.exterior;rim={f(q) for e_ in E for q,p_ in((e_[0],e_[2][0]),(e_[1],e_[2][-1])) if rb.distance(shapely.Point(p_))<1}
+    E=[e_ for e_ in E if f(e_[0])==top or f(e_[0]) in rim and TL_[f(e_[0])]>120];print('street km',round(TL_[top]/1000,1),'dropped km',round((sum(TL_.values())-TL_[top])/1000,1))
     # how wide each street really is: half the distance between the houses on its two sides
     tree=shapely.STRtree(gG);out=[]
     for a,b,P,c,one,n,lk in E:
@@ -408,7 +415,7 @@ def build():
         p=shapely.get_coordinates(r)
         if len(p)<4:return 0,0,0
         a,b=p[1]-p[0],p[2]-p[1];la,lb=np.hypot(*a),np.hypot(*b);v=a if la>=lb else b;return max(la,lb),min(la,lb),math.atan2(v[1],v[0])
-    fl=lambda h:T['floors'] if 'floors' in T else 1 if h<3.5 else 2 if h<6.2 else 3 if h<9.2 else 4
+    fl=lambda h:T['floors'] if T.get('floors') else 1 if h<3.5 else 2 if h<6.2 else 3 if h<9.2 else 4
     HOU=[];used=[];rng=np.random.default_rng(7)
     # record: x z angle | plot w,d (0 = none) | house w,d and its shift towards the street | floors | kind 0 house 1 shops 2 large | street side is +local z
     # last: the house's shift sideways inside its plot, which leaves a passage to the yard behind
@@ -603,7 +610,7 @@ def build():
             p=np.array(q.simplify(.8).exterior.coords)[:-1];lakes.append(dict(c=(q.centroid.x,q.centroid.y),h=round(float(samp(B,p[:,0],p[:,1]).max())+.5,2),r=[[round(float(v),1) for v in t] for t in p],i=[]))
     for l_ in lakes:del l_['c']
     q=np.round(B/.05).astype('i4');np.diff(np.c_[np.zeros(H,'i4'),q],axis=1).astype('<i2').tofile(OUT+'/h.bin')
-    wc=np.load(f_('wc.npy'))[0];h4=lambda a:a.reshape(256,4,256,4).mean((1,3));cv=np.stack([h4((wc==10)+.35*(wc==20)),h4(wc==50),h4(wc==40)],-1);(np.round(np.clip(cv,0,1)*15)*17).astype('u1').tofile(OUT+'/cover.bin')
+    wc=np.load(f_('wc.npy'))[0];h4=lambda a:a.reshape(W//2,4,W//2,4).mean((1,3));cv=np.stack([h4((wc==10)+.35*(wc==20)),h4(wc==50),h4(wc==40)],-1);(np.round(np.clip(cv,0,1)*15)*17).astype('u1').tofile(OUT+'/cover.bin')
     srgb=lambda s:(np.where(s<.0031308,s*12.92,1.055*np.clip(s,1e-6,1)**(1/2.4)-.055)*255).clip(0,255).astype('u1')
     Image.fromarray(srgb(np.clip(np.load(f_('s2.npy')).transpose(1,2,0)/1e4*1.05,0,1))).save(OUT+'/sat.jpg',quality=86)
     np.concatenate([np.c_[e_[2],hh[i],brg[i]] for e_,i in zip(out,idx)]).astype('<f4').tofile(OUT+'/roads.bin');np.concatenate([np.c_[p,h] for p,h,_ in RP]).astype('<f4').tofile(OUT+'/rivers.bin')

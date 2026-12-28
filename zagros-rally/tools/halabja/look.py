@@ -7,6 +7,8 @@
 import sys,os,json,math,io,threading
 CMD,WK=sys.argv[1],os.path.abspath(sys.argv[2]);TL=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.environ['CITY_TMP']=WK+'/city';sys.argv=['city.py','halabja','none'];sys.path[:0]=[TL,TL+'/sirwan']
 import numpy as np,city;from PIL import Image;from scipy import ndimage as ni;import concurrent.futures as cf
+# tools/khurmal/join.py: the same for Khurmal's square, whose middle is given in metres from the middle of Halabja's
+if os.environ.get('LOOK_AT'):_x,_z=map(float,os.environ['LOOK_AT'].split(','));city.LON0+=_x/city.KX;city.LAT0-=_z/city.KY
 BIG,AIR,W=WK+'/big.npy',WK+'/air.npy',WK+'/out';SHIFT=(0,0);ST=.4;N=20480
 def fetch(z=18):
     n=2**z;tx=lambda x:(city.LON0+x/city.KX+180)/360*n;ty=lambda q:(1-np.arcsinh(np.tan(np.radians(city.LAT0-q/city.KY)))/math.pi)/2*n
@@ -28,6 +30,6 @@ def read():
     import around;H=json.load(open(W+'/houses.json'))
     hs=[]
     for h in H:c,s=math.cos(h[2]),math.sin(h[2]);hs.append([h[0]-s*h[7]+c*h[10],h[1]+c*h[7]+s*h[10],h[2],h[5],h[6]])
-    json.dump(hs,open(WK+'/hs.json','w'));around.IN=(0,0,0,0);around.air(BIG,AIR);around.fields(BIG,AIR,W,WK+'/hs.json',W)
+    json.dump(hs,open(WK+'/hs.json','w'));around.IN=(0,0,0,0);around.air(BIG,AIR,*([12] if os.environ.get('LOOK_AT') else []));around.fields(BIG,AIR,W,WK+'/hs.json',W)
     p=TL+'/sirwan/tones.py';sys.argv=['tones.py',BIG,W];exec(compile(open(p).read().replace('.4,-1000,-1300','.4,-4096,-4096'),p,'exec'),{'__name__':'tones'})
 if __name__=='__main__':{'fetch':fetch,'read':read}[CMD]()

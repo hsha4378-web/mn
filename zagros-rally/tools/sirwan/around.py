@@ -14,11 +14,11 @@ from scipy import ndimage as ni
 from PIL import Image,ImageDraw
 ST=.4;t0=time.time();gf=ni.gaussian_filter;AZ=math.radians(311.5);s=(math.sin(AZ),-math.cos(AZ));q_=(-s[1],s[0])
 BLACK=np.array([80,79,54],'f4');HAZE=140
-def air(pic,out):
+def air(pic,out,dark=62):
     B=np.load(pic,mmap_mode='r');n=640;N=B.shape[0]//n;D=np.zeros((N,N,3),'f4')
     for j in range(N):
         for i in range(N):D[j,i]=np.percentile(np.asarray(B[j*n:(j+1)*n:3,i*n:(i+1)*n:3]).reshape(-1,3),.7,axis=0)
-    D=np.where(D.mean(2,keepdims=True)<62,200,D);D=np.stack([gf(ni.percentile_filter(D[...,c],30,size=5,mode='nearest'),1.2,mode='nearest') for c in range(3)],-1).astype('f4');np.save(out,D);print('lifted by',np.round(np.percentile(D.mean(2)-BLACK.mean(),[0,25,50,75,100])),round(time.time()-t0))
+    D=np.where(D.mean(2,keepdims=True)<dark,200,D);D=np.stack([gf(ni.percentile_filter(D[...,c],30,size=5,mode='nearest'),1.2,mode='nearest') for c in range(3)],-1).astype('f4');np.save(out,D);print('lifted by',np.round(np.percentile(D.mean(2)-BLACK.mean(),[0,25,50,75,100])),round(time.time()-t0))
 def clean(I,x0,z0,D):
     """the picture without the haze: every spot as clear as over the town"""
     h_,w_=I.shape[:2];yy=(z0+(np.arange(0,h_+16,16)+.5)*ST+4096)/256-.5;xx=(x0+(np.arange(0,w_+16,16)+.5)*ST+4096)/256-.5;Y,X=np.meshgrid(yy,xx,indexing='ij');O=np.empty(I.shape,'f4');L=[ni.map_coordinates(D[...,c],[Y,X],order=1,mode='nearest') for c in range(3)];t=np.clip((HAZE-sum(L)/3)/(HAZE-BLACK.mean()),.3,1.15)
