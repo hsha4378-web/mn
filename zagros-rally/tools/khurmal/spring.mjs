@@ -1,0 +1,25 @@
+// The big spring south-east of Shiramar (شیرەمەڕ): the pond as the satellite picture shows it, level with the ground, and its stream down to the Zalm.
+//   node tools/khurmal/spring.mjs     may be run again; needs the pond rule of js/map.js (lakes with s:1)
+import fs from 'fs';import path from 'path';import{fileURLToPath}from'url';
+const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'../../app/src/main/assets/www/'),S=W+'map/sirwan/',K=W+'map/khurmal/',HA=W+'map/halabja/';
+const{makeMap}=await import(W+'js/map.js'),{joinMaps}=await import(W+'js/join.js'),ab=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},js=f=>JSON.parse(fs.readFileSync(f));
+const soft=p=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length];return[[a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]]}),rd=p=>p.map(q=>q.map(v=>Math.round(v*10)/10));
+const POND=rd(soft([[430,400],[445,385],[500,350],[560,318],[610,300],[640,310],[645,345],[625,385],[600,420],[575,460],[550,500],[520,540],[480,530],[455,500],[435,470],[425,430]].map(([x,y])=>[6430+x/3.6,-7190+y/3.6])));
+// from the pond to the main road, along its south-west side, round the orchard, down the hollow to the river
+const LINE=[[6564,-7044],[6550,-7030],[6540,-7016],[6512.5,-6991],[6487,-6970],[6474,-6957],[6465,-6957],[6450,-6975],[6437,-6993],[6428,-6999.5],[6390,-6999.5],[6383,-6985],[6374,-6970],[6355,-6947],[6341,-6925],[6327,-6910],[6310,-6891],[6300,-6872],[6312,-6848],[6326,-6832],[6307,-6800],[6292.5,-6774],[6287.5,-6757],[6260,-6720],[6235,-6682],[6217.5,-6670],[6203,-6668],[6150,-6620],[6100,-6578],[6050,-6555],[6015,-6525],[5985,-6485],[5960,-6450],[5925,-6420],[5890,-6380],[5860,-6335],[5835,-6290],[5828,-6240],[5822,-6208],[5795,-6180],[5768,-6160]];
+const M=js(K+'map.json');let RV=[...new Float32Array(ab(K+'rivers.bin'))];
+if(M.spring){const n=M.rivers.pop()[1];RV=RV.slice(0,-n*3)}M.lakes=M.lakes.filter(l=>!(l.b=0,l.r.some(p=>Math.hypot(p[0]-6580,p[1]+7080)<30)));for(const l of M.lakes)delete l.b;
+/* the end lies on the Zalm */let b=1e9,e=null;for(let i=0;i<RV.length;i+=3){const d=Math.hypot(RV[i]-5752,RV[i+1]+6125);if(d<b){b=d;e=RV.slice(i,i+3)}}LINE.push([e[0],e[1]]);
+const f=(d,n)=>new Float32Array(ab(d+n)),meta=js(S+'map.json'),h=new Int16Array(ab(S+'h.bin'));for(let j=0;j<512;j++){let v=0;for(let i=0;i<512;i++)h[j*512+i]=v+=h[j*512+i]}
+const nx=(d,m,r)=>({meta:m||js(d+'map.json'),h:ab(d+'h.bin'),cover:ab(d+'cover.bin'),roads:ab(d+'roads.bin'),rivers:r?new Float32Array(r).buffer:ab(d+'rivers.bin')});
+const D=joinMaps(joinMaps({meta,h,cover:new Uint8Array(ab(S+'cover.bin')),roads:f(S,'roads.bin'),rivers:f(S,'rivers.bin')},nx(HA)),nx(K,JSON.parse(JSON.stringify(M)),RV));
+D.houses=[];delete D.meta.city.more;Object.assign(D.meta.city,{gates:[],junc:[],own:[],names:[],places:[],isles:[],stands:[],bumps:[],zip:null,bazaar:null,outer:null,mosque:[],parking:[]});D.trees=new Int16Array(0);const m=makeMap(D),g=(x,z)=>m.ground(x,z);
+for(const l of[...D.meta.lakes]){const q=l.r.map(p=>g(...p));console.log('lake',l.r[0].join(),'level',l.h,'rim',Math.min(...q).toFixed(1),Math.max(...q).toFixed(1))}
+// a smooth line in steps of about 5 m (Catmull-Rom)
+const P=[];for(let i=0;i<LINE.length-1;i++){const a=LINE[Math.max(0,i-1)],p=LINE[i],q=LINE[i+1],c=LINE[Math.min(LINE.length-1,i+2)],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/5));for(let k=0;k<n;k++){const t=k/n,F=j=>.5*(2*p[j]+(q[j]-a[j])*t+(2*a[j]-5*p[j]+4*q[j]-c[j])*t*t+(3*p[j]-a[j]-3*q[j]+c[j])*t*t*t);P.push([F(0),F(1)])}}P.push(LINE.at(-1));
+const rim=POND.map(p=>g(...p)),lvl=Math.round((g(6556,-7036)-.25)*100)/100;console.log('rim',Math.min(...rim).toFixed(1),Math.max(...rim).toFixed(1),'level',lvl,'river',e[2]);
+let y=lvl-.05;const G=P.map(p=>g(...p)-.3),out=[];P.forEach((p,i)=>{y=Math.max(e[2],Math.min(y-.004,G[i],...G.slice(i,i+3)));out.push([p[0],p[1],y])});
+const deep=out.map((q,i)=>+(G[i]-q[2]).toFixed(1));console.log('length',Math.round(P.reduce((s,p,i)=>i?s+Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0)),'m, fall',(out[0][2]-out.at(-1)[2]).toFixed(1),'deepest cut',Math.max(...deep),'where',deep.map((d,i)=>d>1.8?P[i].map(Math.round).join()+':'+d:0).filter(Boolean).join(' '));
+M.lakes.push({h:lvl,r:POND,i:[],s:1,dam:[[6560.5,-7060.8],[6581.4,-7052]]});M.rivers.push([1.6,out.length]);M.spring=1;RV.push(...out.flat());
+/* no tree in the water */let t=new Int16Array(ab(K+'trees.bin')),o=[],gone=0;for(let i=0;i<t.length;i+=3){const x=t[i]/4+M.x,z=t[i+1]/4+M.z;let bad=false;if(x>5700&&x<6650&&z>-7130&&z<-6050){bad=out.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.8);let c=false;for(let a=0,j=POND.length-1;a<POND.length;j=a++){const p=POND[a],q=POND[j];if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])c=!c}bad=bad||c}bad?gone++:o.push(t[i],t[i+1],t[i+2])}
+if(gone)fs.writeFileSync(K+'trees.bin',Buffer.from(new Int16Array(o).buffer));console.log('trees gone',gone);M.nt=o.length;fs.writeFileSync(K+'map.json',JSON.stringify(M));fs.writeFileSync(K+'rivers.bin',Buffer.from(new Float32Array(RV).buffer));

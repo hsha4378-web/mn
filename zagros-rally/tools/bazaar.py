@@ -246,4 +246,4 @@ for i in np.nonzero((tx>bz[0])&(tx<bz[2])&(tz>bz[1])&(tz<bz[3]))[0]:
 cnt['trees gone']=int((~keep).sum())
 print(dict(cnt),len(H),'names without a place',[q[4]['n'] for q in POOL if q[4]],'streets',[round(w.l) for w in WY])
 if '--dry' not in sys.argv:
-    json.dump(H,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'));json.dump(C,open(W+'centre.json','w'),ensure_ascii=False,separators=(',',':'));t[keep].tofile(W+'trees.bin')
+    json.dump(H,open(W+'houses.json','w'),ensure_ascii=False,separators=(',',':'));json.dump(C,open(W+'centre.json','w'),ensure_ascii=False,separators=(',',':'));t[keep].tofile(W+'trees.bin');M['nt']=int(keep.sum())*3;json.dump(json.load(open(W+'map.json'))|{'nt':M['nt']},open(W+'map.json','w'),ensure_ascii=False,separators=(',',':'))
