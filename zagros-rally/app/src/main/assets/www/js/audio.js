@@ -2,7 +2,7 @@
 let x=null,A={};export const snd={on:true,music:true};
 const SC=[0,1,4,5,7,8,10],nt=(i,b=73.42)=>b*2**((SC[(i%7+7)%7]+12*Math.floor(i/7))/12);
 export function init(){
-  if(x){if(x.state==='suspended')x.resume().catch(()=>{});return}
+  if(x){/* an iPhone also says «interrupted», after a call or another app */if(x.state!=='running')x.resume().catch(()=>{});return}
   const X=window.AudioContext||window.webkitAudioContext;if(!X)return;x=new X();const sr=x.sampleRate,G=(v,to)=>{const g=x.createGain();g.gain.value=v;g.connect(to);return g};
   A.cp=x.createDynamicsCompressor();A.cp.threshold.value=-14;A.out=G(snd.on?.9:0,x.destination);A.cp.connect(A.out);A.mu=G(snd.music?.34:0,A.cp);A.fx=G(.9,A.cp);
   const d=x.createDelay(1);d.delayTime.value=.38;const fb=G(.34,d);d.connect(fb);A.dl=G(.3,d);d.connect(A.mu);
@@ -21,12 +21,14 @@ async function records(){const get=async n=>x.decodeAudioData(await(await fetch(
 /* the lines of voice2 and voice3 came later and lie in files of their own, so that an update stays small */
 /* people speaking: every line is a small recording of its own in voice.bin, unpacked only when it is said. voice.json: words → who has read them → place, size, seconds */
 let VT=null,VB=[];const VQ=new Map(),VP=new Map();
-async function speech(){try{const[t,b]=await Promise.all([fetch('snd/voice.json').then(r=>r.json()),fetch('snd/voice.bin').then(r=>r.arrayBuffer())]);VT=t;VB[0]=b;for(const n of[1,2]){const[t2,b2]=await Promise.all([fetch('snd/voice'+(n+1)+'.json').then(r=>r.json()),fetch('snd/voice'+(n+1)+'.bin').then(r=>r.arrayBuffer())]);VB[n]=b2;for(const k in t2)for(const w in t2[k])(VT[k]=VT[k]||{})[w]=[...t2[k][w],n]}}catch(e){}}
+/* for the log of an iPhone: what became of the voices */
+const VN={said:0,played:0,no:0,err:''};export const about=()=>'sound '+(x?x.state+' '+x.currentTime.toFixed(0)+'s':'none')+(snd.on?'':' off')+' records '+(TB?1:0)+' lines '+(VT?Object.keys(VT).length:0)+' said '+VN.said+' played '+VN.played+' busy '+VP.size+' refused '+VN.no+(VN.err?' | '+VN.err:'');
+async function speech(){try{const[t,b]=await Promise.all([fetch('snd/voice.json').then(r=>r.json()),fetch('snd/voice.bin').then(r=>r.arrayBuffer())]);VT=t;VB[0]=b;for(const n of[1,2]){const[t2,b2]=await Promise.all([fetch('snd/voice'+(n+1)+'.json').then(r=>r.json()),fetch('snd/voice'+(n+1)+'.bin').then(r=>r.arrayBuffer())]);VB[n]=b2;for(const k in t2)for(const w in t2[k])(VT[k]=VT[k]||{})[w]=[...t2[k][w],n]}}catch(e){VN.err='files '+e}}
 export const said=(t,who)=>VT&&VT[t]&&(who?VT[t][who]:Object.keys(VT[t]));
 /* key: who speaks (he breaks off what he was saying); v 0..1, p from left to right; gives the seconds it takes, 0 when it is not heard */
-export function voice(key,t,who,v,p,r=1){const e=said(t,who);if(!x||x.state!=='running'||!e||!snd.on||v<.02)return 0;const o=VP.get(key);if(!o&&VP.size>3)return 0;hush(key);const c={};VP.set(key,c);
-  const id=who+t,go=b=>{if(VP.get(key)!==c)return;const s=c.s=x.createBufferSource(),g=c.g=x.createGain(),q=x.createStereoPanner();s.buffer=b;s.playbackRate.value=r;g.gain.value=v*1.5;q.pan.value=p*.8;s.connect(g);g.connect(q);q.connect(A.fx);s.onended=()=>{if(VP.get(key)===c)VP.delete(key)};s.start()};
-  const b=VQ.get(id);if(b)go(b);else x.decodeAudioData(VB[e[3]||0].slice(e[0],e[0]+e[1])).then(b=>{VQ.set(id,b);if(VQ.size>24)VQ.delete(VQ.keys().next().value);go(b)}).catch(()=>VP.delete(key));return e[2]/r}
+export function voice(key,t,who,v,p,r=1){const e=said(t,who);if(x&&e&&snd.on&&v>=.02&&x.state!=='running'){VN.no++;x.resume().catch(()=>{})}if(!x||x.state!=='running'||!e||!snd.on||v<.02)return 0;const n_=performance.now();/* one whose end was never told does not keep the others silent */for(const[k,q]of VP)if(n_>q.till)hush(k);const o=VP.get(key);if(!o&&VP.size>3)return 0;hush(key);const c={till:n_+e[2]/r*1000+4000};VP.set(key,c);VN.said++;
+  const id=who+t,go=b=>{if(VP.get(key)!==c)return;const s=c.s=x.createBufferSource(),g=c.g=x.createGain(),q=x.createStereoPanner();s.buffer=b;s.playbackRate.value=r;g.gain.value=v*1.5;q.pan.value=p*.8;s.connect(g);g.connect(q);q.connect(A.fx);s.onended=()=>{if(VP.get(key)===c)VP.delete(key)};s.start();VN.played++};
+  const b=VQ.get(id);if(b)go(b);else x.decodeAudioData(VB[e[3]||0].slice(e[0],e[0]+e[1])).then(b=>{VQ.set(id,b);if(VQ.size>24)VQ.delete(VQ.keys().next().value);go(b)}).catch(q=>{VN.err='line '+q;VP.delete(key);/* what cannot be unpacked is played by the page itself */try{const a=new Audio(URL.createObjectURL(new Blob([VB[e[3]||0].slice(e[0],e[0]+e[1])],{type:window.IOS_?'audio/mpeg':'audio/ogg'})));a.volume=Math.min(1,v);a.playbackRate=r;a.onended=a.onerror=()=>URL.revokeObjectURL(a.src);a.play().catch(()=>{})}catch(z){}});return e[2]/r}
 export function hush(key){const c=VP.get(key);if(!c)return;VP.delete(key);if(c.s){c.g.gain.setTargetAtTime(0,x.currentTime,.03);c.s.stop(x.currentTime+.15)}}
 function rec(k,v,r=1,cut=0,d=0){if(!TB||!TB[k]||v<.004)return;const[o,l]=TB[k],s=x.createBufferSource(),g=x.createGain();s.buffer=FX;s.playbackRate.value=r;g.gain.value=v;let e=s;if(cut){const b=x.createBiquadFilter();b.type='lowpass';b.frequency.value=cut;s.connect(b);e=b}e.connect(g);g.connect(A.fx);s.start(x.currentTime+d,o,l)}
 const rr=(a,b)=>a+Math.random()*(b-a);let foot_=0,thun=20;

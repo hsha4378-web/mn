@@ -1,5 +1,5 @@
 rules_version = '2';
-// The coin book (js/cloud.js). Put the owner's Gmail in place of OWNER_EMAIL and paste into Firestore -> Rules.
+// The coin book (js/cloud.js). Put the owner's Gmail in place of OWNER_EMAIL, a long random word in place of LINK_SECRET, and paste into Firestore -> Rules.
 // wallet/<gmail>.total: everything the owner has ever sent to it. taken/<gmail>.n: how much of that the player has collected.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -101,6 +101,15 @@ service cloud.firestore {
         && request.resource.data.fps is int && request.resource.data.t is int
         && request.resource.data.log is string && request.resource.data.log.size() <= 160000;
       allow read, delete: if owner();
+      // the owner's own iPhone has no account: whoever knows this code (js/ios.js) may leave a log, in ten places at most
+      allow create, update: if who.matches('iphone-LINK_SECRET-[0-9]')
+        && request.resource.data.keys().hasOnly(['name', 'ver', 'why', 'dev', 'fps', 't', 'log'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.ver is string && request.resource.data.ver.size() <= 20
+        && request.resource.data.why is string && request.resource.data.why.size() <= 20
+        && request.resource.data.dev is string && request.resource.data.dev.size() <= 400
+        && request.resource.data.fps is int && request.resource.data.t is int
+        && request.resource.data.log is string && request.resource.data.log.size() <= 60000;
     }
     // the whole game of a player, kept under his Gmail (js/city.js): only he himself reads and writes it, and a newer one is never written over
     match /saves/{who} {

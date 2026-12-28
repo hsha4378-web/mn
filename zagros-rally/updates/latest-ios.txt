@@ -1,4 +1,4 @@
-version 8.70.1
+version 8.70.2
 base 39
-size 13883460
-file my-town-ios-update-8.70.1.zip
+size 13892339
+file my-town-ios-update-8.70.2.zip
