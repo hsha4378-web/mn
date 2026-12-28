@@ -408,4 +408,15 @@
     <string name="saved_logins">چوونەژوورە پاشەکەوتکراوەکان</string>
     <string name="no_saved_logins">هێشتا هیچ چوونەژوورێک پاشەکەوت نەکراوە. کاتێک کامیرایەک پاشەکەوت دەکەیت، پاشەکەوت دەکرێت.</string>
     <string name="remember_login">ئەم ناو و وشەی نهێنییە بۆ کامیرا نوێکان پاشەکەوت بکە</string>
+    <string name="check_updates">پشکنینی نوێکردنەوە</string>
+    <string name="update_checking">نوێکردنەوە دەپشکنرێت…</string>
+    <string name="update_failed">نوێکردنەوەکە وەرنەگیرا. ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.</string>
+    <string name="update_none">ئەپەکە نوێیە (v%1$s).</string>
+    <string name="update_available">وەشانی نوێ</string>
+    <string name="update_text">وەشانێکی نوێی ئەپەکە ئامادەیە: v%1$s ← v%2$s. خۆی دایدەبەزێنێت، پاشان تەنها «دامەزراندن» دابگرە. کامیرا و ڕێکخستنەکان دەمێننەوە.</string>
+    <string name="update_now">نوێی بکەوە</string>
+    <string name="update_later">دواتر</string>
+    <string name="update_downloading">نوێکردنەوە دادەبەزێت…</string>
+    <string name="update_allow_install">ئەندرۆید یەک جار دەپرسێت: ڕێگە بدە ئەم ئەپە نوێکردنەوە دابمەزرێنێت. «Allow from this source» چالاک بکە و بگەڕێوە.</string>
+    <string name="update_open_settings">کردنەوەی ڕێکخستنەکان</string>
 </resources>

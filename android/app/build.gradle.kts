@@ -12,15 +12,31 @@ android {
         applicationId = "com.mn.ipcamviewer"
         minSdk = 28
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "2.1.0"
+    }
+
+    // one fixed key for every build: an update installs over the app only when it is signed with the same
+    // key as the installed one (the key of the first APKs, 14 Dec 2026). The key is NOT in git (the repository
+    // is public): put it at signing/ipcam.keystore before building an update. Without it the computer's
+    // own debug key is used, and such an APK does not install over the published app.
+    val ipcamKey = rootProject.file("signing/ipcam.keystore")
+    signingConfigs {
+        create("ipcam") {
+            storeFile = if (ipcamKey.isFile) ipcamKey else file(System.getProperty("user.home") + "/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("ipcam")
+        }
         release {
             isMinifyEnabled = false
-            // signed with the debug key so the APK can be installed directly on a phone
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("ipcam")
         }
     }
 

@@ -83,6 +83,8 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
             openAutoSetup()
         }
         // the camera chosen as "open on start" goes straight to full screen
+        // a newer version on GitHub: offered once at start (at most every 6 hours)
+        if (savedInstanceState == null) com.mn.ipcamviewer.update.Updater.check(this, manual = false)
         if (savedInstanceState == null && store.get(store.startupCameraId) != null) {
             skipGridStart = true
             openPlayer(store.startupCameraId)
@@ -97,6 +99,12 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private var started = false
     /** the grid is hidden behind the startup camera: don't open every stream for nothing */
     private var skipGridStart = false
+
+    override fun onResume() {
+        super.onResume()
+        // back from "allow installing apps": go on with the downloaded update
+        com.mn.ipcamviewer.update.Updater.pendingInstall(this)
+    }
 
     override fun onStart() {
         super.onStart()
@@ -389,6 +397,7 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
                 views.values.forEach { it.showOverlay = store.showOverlay }
             }
             R.id.action_language -> chooseLanguage()
+            R.id.action_update -> com.mn.ipcamviewer.update.Updater.check(this, manual = true)
             R.id.action_about -> MaterialAlertDialogBuilder(this).setTitle(R.string.app_name)
                 .setMessage(getString(R.string.about_text) + "\n\nv" + packageManager.getPackageInfo(packageName, 0).versionName)
                 .setPositiveButton(android.R.string.ok, null).show()

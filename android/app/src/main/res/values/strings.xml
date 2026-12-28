@@ -407,4 +407,15 @@
     <string name="saved_logins">Saved logins</string>
     <string name="no_saved_logins">No saved logins yet. Logins are saved when you save a camera.</string>
     <string name="remember_login">Save this login for new cameras</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_failed">Could not get the update. Check the internet and try again.</string>
+    <string name="update_none">The app is up to date (v%1$s).</string>
+    <string name="update_available">New version</string>
+    <string name="update_text">A new version of the app is ready: v%1$s → v%2$s. It downloads by itself, then tap “Install”. Cameras and settings stay.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_allow_install">Android asks once: allow this app to install updates. Turn on “Allow from this source”, then come back.</string>
+    <string name="update_open_settings">Open settings</string>
 </resources>

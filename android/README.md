@@ -69,3 +69,14 @@ An Android app (Kotlin, libVLC) that plays any IP camera (RTSP, ONVIF, HTTP MJPE
 | `ui/` | main grid, full-screen player, camera editor, discovery |
 
 Tests: `ParsersTest` covers SPS/SDP parsing, Digest auth and brand URLs. `LiveCameraTest` runs against real RTSP/ONVIF servers when `IPCAM_LIVE_TEST=1`.
+
+## Updates (the app updates itself)
+
+From version 2.1.0 the app reads `android/updates/latest.txt` on the branch `claude/eager-curie-j6dmtv`
+at start (at most every 6 hours) and from the menu (“Check for updates”). When it names a newer
+`code`, the app downloads the APK for the phone's CPU from `android/download/` and opens the phone's
+install page. An update installs over the app (cameras and settings stay) only when it is signed with
+the same key as the installed app: `signing/ipcam.keystore`, kept out of git because the repository is public.
+
+To publish: put the key at `android/signing/ipcam.keystore`, raise `versionCode` / `versionName` in
+`app/build.gradle.kts`, run `./publish.sh "note" "note"`, then commit `download/` and `updates/latest.txt` and push.
