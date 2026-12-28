@@ -12,8 +12,8 @@ android {
         applicationId = "com.mn.ipcamviewer"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.2.0"
+        versionCode = 5
+        versionName = "2.3.0"
     }
 
     // one fixed key for every build: an update installs over the app only when it is signed with the same
@@ -57,6 +57,20 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // Robolectric's Android image: downloaded by Robolectric, or (-Probo.dir=<folder with the jar>) offline
+        unitTests.all { t ->
+            t.maxHeapSize = "2g"
+            t.jvmArgs("-Djava.security.manager=allow")
+            t.testLogging.showStandardStreams = true
+            t.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            (project.findProperty("robo.dir") as String?)?.let { d ->
+                t.systemProperty("robolectric.offline", "true")
+                t.systemProperty("robolectric.dependency.dir", d)
+            }
+        }
+    }
     packaging {
         jniLibs { useLegacyPackaging = true }
     }
@@ -77,4 +91,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // real org.json for JVM tests
+    // Android on the JVM: the app is started in a test to catch crashes at start
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
 }

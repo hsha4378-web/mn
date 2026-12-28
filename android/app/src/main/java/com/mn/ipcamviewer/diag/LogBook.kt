@@ -41,6 +41,8 @@ object LogBook {
                 e.printStackTrace(PrintWriter(sw))
                 File(d, "crash-java.txt").appendText("=== ${stamp()} crash in thread \"${t.name}\"\n$sw\n")
                 Log.e(TAG, "crash in ${t.name}", e)
+                // straight into Download/IPCamViewer: readable even when the app cannot open any more
+                toDownloads(c, NetLog.mask("CRASH ${stamp()} in thread \"${t.name}\"\n$sw\n\n--- last log lines ---\n" + tail(c, 600)))
             }
             previous?.uncaughtException(t, e)
         }
@@ -50,8 +52,53 @@ object LogBook {
                 "logcat", "-v", "threadtime", "-f", File(d, "logcat.txt").path, "-r", "1024", "-n", "4",
             ).redirectErrorStream(true).start()
         }.onFailure { Log.w(TAG, "logcat writer not started: $it") }
+        // the reason the app ended last time (also a native crash), found before any screen opens
+        pendingReport = runCatching { lastCrash(c) }.getOrNull()
+        Thread {
+            runCatching { toDownloads(c, (pendingReport?.let { "$it\n\n" } ?: "") + fullLog(c, 3000)) }
+        }.start()
         Log.i(TAG, "=== app start ${version(c)} Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}) ${Build.MANUFACTURER} ${Build.MODEL} ${Build.SUPPORTED_ABIS.joinToString(",")}")
     }
+
+    /** report of a crash found at this start (read by the main screen), or null */
+    @Volatile var pendingReport: String? = null
+
+    const val DOWNLOAD_FOLDER = "IPCamViewer"
+    const val DOWNLOAD_NAME = "ipcam-log.txt"
+
+    /**
+     * Writes Download/IPCamViewer/ipcam-log.txt (replaced each time). Android 10+: through MediaStore, no
+     * permission needed; Android 9: needs the storage permission, else the app's own folder is used.
+     */
+    fun toDownloads(c: Context, text: String): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val cr = c.contentResolver
+            val coll = android.provider.MediaStore.Downloads.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val rel = android.os.Environment.DIRECTORY_DOWNLOADS + "/" + DOWNLOAD_FOLDER + "/"
+            var uri: android.net.Uri? = null
+            cr.query(
+                coll, arrayOf(android.provider.MediaStore.MediaColumns._ID),
+                "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${android.provider.MediaStore.MediaColumns.RELATIVE_PATH}=?",
+                arrayOf(DOWNLOAD_NAME, rel), null,
+            )?.use { cur -> if (cur.moveToFirst()) uri = android.content.ContentUris.withAppendedId(coll, cur.getLong(0)) }
+            if (uri == null) {
+                val v = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, DOWNLOAD_NAME)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                }
+                uri = cr.insert(coll, v)
+            }
+            cr.openOutputStream(uri ?: return@runCatching false, "wt")!!.use { it.write(text.toByteArray()) }
+            true
+        } else {
+            @Suppress("DEPRECATION")
+            val pub = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), DOWNLOAD_FOLDER)
+            val dirOut = if (pub.mkdirs() || pub.isDirectory) pub else File(c.getExternalFilesDir(null), "logs").apply { mkdirs() }
+            File(dirOut, DOWNLOAD_NAME).writeText(text)
+            true
+        }
+    }.getOrElse { Log.w(TAG, "log not written to Download: $it"); false }
 
     /** a line of the app's own into the log book */
     fun note(msg: String) = Log.i(TAG, NetLog.mask(msg))
@@ -147,13 +194,13 @@ object LogBook {
     }
 
     /** everything, for sharing or saving: device, crash reports, the whole log (passwords masked) */
-    fun fullLog(c: Context): String {
+    fun fullLog(c: Context, lines: Int = 20_000): String {
         val d = dir(c)
         val sb = StringBuilder("IP Camera Viewer ${version(c)} — ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}), ${Build.SUPPORTED_ABIS.joinToString(",")}\nsaved ${stamp()}\n\n")
         val crashes = d.listFiles { f -> f.name.startsWith("crash-") }?.sortedByDescending { it.lastModified() }.orEmpty()
         if (crashes.isEmpty()) sb.append("No crash recorded.\n")
         for (f in crashes.take(5)) sb.append("##### ").append(f.name).append('\n').append(runCatching { f.readText().take(80_000) }.getOrDefault("")).append("\n\n")
-        sb.append("##### log\n").append(tail(c, 20_000))
+        sb.append("##### log\n").append(tail(c, lines))
         return NetLog.mask(sb.toString())
     }
 

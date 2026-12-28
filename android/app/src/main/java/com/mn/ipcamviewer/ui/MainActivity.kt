@@ -119,10 +119,12 @@ class MainActivity : AppCompatActivity(), CameraView.Listener {
     private var safeStart = false
 
     private fun showLastCrash() {
-        val report = runCatching { com.mn.ipcamviewer.diag.LogBook.lastCrash(this) }.getOrNull() ?: return
+        // found by the app at its start (before this screen), so a crash in this screen is reported too
+        val report = com.mn.ipcamviewer.diag.LogBook.pendingReport ?: return
+        com.mn.ipcamviewer.diag.LogBook.pendingReport = null
         safeStart = true
         // a copy in the update folder, where the Files app finds it
-        Thread { com.mn.ipcamviewer.update.FolderUpdate.writeText(this, "ipcam-log.txt", com.mn.ipcamviewer.diag.LogBook.fullLog(this)) }.start()
+        Thread { com.mn.ipcamviewer.update.FolderUpdate.writeText(this, "ipcam-log.txt", com.mn.ipcamviewer.diag.LogBook.fullLog(this)) }.start() // also in the chosen folder
         showLogs(report)
     }
 

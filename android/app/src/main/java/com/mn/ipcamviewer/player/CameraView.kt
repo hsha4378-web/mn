@@ -422,7 +422,12 @@ class CameraView(context: Context) : FrameLayout(context) {
         snapshotMode = false
         imageView.visibility = GONE
         videoLayout.visibility = VISIBLE
-        val vlc = App.libVLC(context)
+        val vlc = try { App.libVLC(context) } catch (e: Exception) {
+            // the video library did not load: shown on the camera, the app stays open
+            diag("libVLC failed: ${e.message}")
+            setStatus(Status.ERROR, context.getString(R.string.vlc_failed) + "\n" + (App.vlcError ?: e.message ?: ""))
+            return
+        }
         val p = MediaPlayer(vlc)
         player = p
         p.attachViews(videoLayout, null, false, true) // TextureView: allows full-resolution snapshots and zoom

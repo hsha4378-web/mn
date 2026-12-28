@@ -438,4 +438,5 @@
     <string name="delete_all_cameras_confirm">هەموو %1$d کامیراکە بسڕدرێنەوە؟ ناگەڕێتەوە (مەگەر لە باکئەپەوە).</string>
     <string name="cameras_deleted">%1$d کامیرا سڕانەوە</string>
     <string name="open_cameras">کردنەوەی کامیراکان</string>
+    <string name="vlc_failed">کتێبخانەی ڤیدیۆ لەسەر ئەم مۆبایلە نەکرایەوە. فایلی لۆگ بنێرە.</string>
 </resources>

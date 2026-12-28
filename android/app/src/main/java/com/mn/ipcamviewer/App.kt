@@ -51,8 +51,33 @@ class App : Application() {
     companion object {
         @Volatile private var vlc: LibVLC? = null
 
+        /** why the video library could not be loaded, or null */
+        @Volatile var vlcError: String? = null
+        @Volatile private var vlcLoaded = false
+
+        /**
+         * Loads libVLC's native libraries first. libVLC itself ends the whole app (System.exit) when they
+         * cannot be loaded; done here, the reason is caught, logged and shown on the camera instead.
+         */
+        fun vlcReady(): Boolean {
+            if (vlcLoaded) return true
+            if (vlcError != null) return false
+            return try {
+                System.loadLibrary("c++_shared")
+                System.loadLibrary("vlc")
+                System.loadLibrary("vlcjni")
+                vlcLoaded = true
+                true
+            } catch (t: Throwable) {
+                vlcError = t.toString()
+                android.util.Log.e("IPCamLog", "video library (libVLC) not loaded", t)
+                false
+            }
+        }
+
         /** One LibVLC instance for the whole app. Options favour quality: never drop or skip frames. */
         fun libVLC(context: Context): LibVLC = vlc ?: synchronized(this) {
+            if (!vlcReady()) throw IllegalStateException("video library not loaded: $vlcError")
             vlc ?: LibVLC(context.applicationContext, arrayListOf(
                 "--no-skip-frames",
                 "--network-caching=300",

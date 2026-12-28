@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Google's copy of Maven Central: used when Maven Central refuses (rate limit)
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
     }
 }
 rootProject.name = "IPCamViewer"

@@ -437,4 +437,5 @@
     <string name="delete_all_cameras_confirm">Delete all %1$d cameras? This cannot be undone (a backup can bring them back).</string>
     <string name="cameras_deleted">%1$d cameras deleted</string>
     <string name="open_cameras">Open the cameras</string>
+    <string name="vlc_failed">The video library could not be loaded on this phone. Send the log file.</string>
 </resources>
