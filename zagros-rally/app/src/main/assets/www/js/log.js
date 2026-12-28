@@ -14,6 +14,8 @@ export class Log{
   info(s){this.line('I',s)}
   /* the same error again and again is only counted */
   err(s){s=String(s).replace(/\s+/g,' ').slice(0,420);const c=this.same[s]=(this.same[s]||0)+1;if(c<4||c%200===0)this.line('E',(c>1?'x'+c+' ':'')+s)}
+  /* a stage of the start, written down at once: after a crash the last one tells how far it came */
+  step(s){const m=performance.memory;this.info('step '+s+(m?' heap '+Math.round(m.usedJSHeapSize/1048576)+' of '+Math.round(m.jsHeapSizeLimit/1048576):''));this.dev();this.flush()}
   flush(){const b=B();if(!this.out.length)return;const s=this.out.join('\n')+'\n';this.out=[];if(b)try{b.add(s)}catch(e){}}
   dev(){const b=B();if(b)try{this.line('D',b.state())}catch(e){}}
   begin(g,h){this.g=g;this.h=h;const r=g.r,gl=this.gl=r.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');this.tq=gl.getExtension('EXT_disjoint_timer_query_webgl2');

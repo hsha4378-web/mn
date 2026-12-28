@@ -71,7 +71,14 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
         }
+        // an error of the app itself is written down as well
+        Thread.UncaughtExceptionHandler was = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            log.last("E 0 app stopped: " + android.util.Log.getStackTraceString(e).replace("\n", " ") + "\n");
+            if (was != null) was.uncaughtException(t, e);
+        });
         update = new Update(new File(getFilesDir(), "update"), appCode());
+        log.add("I 0 === app opened " + new Date() + " " + log.device() + " | " + log.state() + "\n" + ends());
         // a newer app laid over this one brings its own files: an older update must not hide them
         String own = apkName();
         if (update.version() != null && own != null && Update.later(own, update.version())) update.clear();
@@ -120,6 +127,16 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Google(), "AndroidGoogle");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
+                // begun again and again without ever reaching the menu: only an update can help
+                if (!menu && ++pages >= 3) {
+                    stuck = true;
+                    log.add("E 0 the menu was not reached " + (pages - 1) + " times\n");
+                    online();
+                }
+            }
+
+            @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 // the only places outside the game that it may talk to: Google sign-in and the coin book (js/cloud.js)
@@ -135,7 +152,8 @@ public class MainActivity extends Activity {
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 // the system reclaimed the graphics process: start the game again instead of crashing
-                log.add("E 0 graphics process gone, " + (d.didCrash() ? "crashed" : "taken by the system (memory)") + "\n");
+                log.add("E 0 graphics process gone, " + (d.didCrash() ? "crashed" : "taken by the system (memory)") + " | " + log.state() + "\n");
+                log.show(0);
                 v.destroy();
                 open();
                 return true;
@@ -229,6 +247,7 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onAndroidPause&&window.onAndroidPause()", null);
         web.onPause();
         place.quiet();
+        log.show(500);
         shown = false;
         super.onPause();
     }
@@ -298,6 +317,22 @@ public class MainActivity extends Activity {
 
     private volatile boolean asking;
     private volatile boolean menu;
+    private volatile boolean stuck;
+    private int pages;
+
+    /** Why the app ended the last times, as the phone remembers it. */
+    private String ends() {
+        if (Build.VERSION.SDK_INT < 30) return "";
+        StringBuilder s = new StringBuilder();
+        try {
+            for (android.app.ApplicationExitInfo x : ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).getHistoricalProcessExitReasons(getPackageName(), 0, 4))
+                s.append("I 0 ended ").append(new Date(x.getTimestamp())).append(" reason ").append(x.getReason()).append(" status ").append(x.getStatus())
+                        .append(" memory ").append(x.getPss() / 1024).append(" MB ").append(x.getDescription()).append('\n');
+        } catch (RuntimeException e) {
+            // not told
+        }
+        return s.toString();
+    }
     private long asked;
     private String told = "";
     /** An update from the internet that waits for a quiet moment. */
@@ -437,7 +472,7 @@ public class MainActivity extends Activity {
     /** Asks at the start, and when the game comes back to the screen after half an hour, whether there is a newer update, and fetches it. */
     private void online() {
         long t = android.os.SystemClock.elapsedRealtime();
-        if (!menu || asking || ready != null || asked != 0 && t - asked < 1_800_000) return;
+        if (!menu && !stuck || asking || ready != null || asked != 0 && t - asked < 1_800_000) return;
         asking = true;
         asked = t;
         new Thread(() -> {
@@ -473,7 +508,8 @@ public class MainActivity extends Activity {
                 log.add("I 0 update " + n.version + " fetched\n");
                 // the game says when; one that cannot answer is replaced at once
                 runOnUiThread(() -> {
-                    if (!isDestroyed()) web.evaluateJavascript("window.onUpdateReady?(onUpdateReady(),1):0", r -> {
+                    if (stuck) put();
+                    else if (!isDestroyed()) web.evaluateJavascript("window.onUpdateReady?(onUpdateReady(),1):0", r -> {
                         if (!"1".equals(r)) put();
                     });
                 });
@@ -507,6 +543,8 @@ public class MainActivity extends Activity {
             if (done) runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 say("یارییەکە خۆی نوێ کردەوە بۆ وەشانی " + v);
+                stuck = false;
+                pages = 0;
                 web.clearCache(true);
                 web.destroy();
                 open();
@@ -532,6 +570,8 @@ public class MainActivity extends Activity {
         public void works() {
             update.works();
             menu = true;
+            stuck = false;
+            log.show(0);
             runOnUiThread(MainActivity.this::online);
         }
 
@@ -775,7 +815,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The game's log (js/log.js): one file inside the app, never larger than about 1 MB. It leaves the phone only through {@link #share}. */
+    /** The game's log (js/log.js): one file inside the app, never larger than about 1 MB. It leaves the phone only through {@link #share}.
+     *  Its last part also lies in the phone's folder Download/My Town, where the player can find it when the game does not open. */
     private final class Log {
         private static final int MAX = 1_000_000;
         private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -784,8 +825,73 @@ public class MainActivity extends Activity {
             return new File(getFilesDir(), "log.txt");
         }
 
+        private final android.os.Handler later = new android.os.Handler(android.os.Looper.getMainLooper());
+        private final Runnable copy = () -> io.execute(this::copyOut);
+        private long due;
+
+        private String shownName() {
+            return getPackageName().endsWith(".mytown") ? "my-town-log.txt" : "gerani-min-log.txt";
+        }
+
+        /** Renews the file in the phone's folder, in ms at the latest. */
+        void show(long ms) {
+            later.post(() -> {
+                long t = android.os.SystemClock.uptimeMillis() + ms;
+                if (due != 0 && due <= t) return;
+                later.removeCallbacks(copy);
+                due = t;
+                later.postAtTime(copy, t);
+            });
+        }
+
+        private void copyOut() {
+            later.post(() -> due = 0);
+            try {
+                byte[] b = tail(400_000);
+                if (Build.VERSION.SDK_INT < 29) {
+                    File d = getExternalFilesDir(null);
+                    if (d != null) try (FileOutputStream o = new FileOutputStream(new File(d, shownName()))) {
+                        o.write(b);
+                    }
+                    return;
+                }
+                android.content.SharedPreferences p = getSharedPreferences("log", MODE_PRIVATE);
+                String at = p.getString("uri", null);
+                if (at != null && write(Uri.parse(at), b)) return;
+                // the first time, or the player has deleted it
+                ContentValues c = new ContentValues();
+                c.put(MediaStore.MediaColumns.DISPLAY_NAME, shownName());
+                c.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                c.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/My Town");
+                Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c);
+                if (u != null && write(u, b)) p.edit().putString("uri", u.toString()).apply();
+            } catch (IOException | RuntimeException e) {
+                // no room or not allowed: the game goes on without it
+            }
+        }
+
+        private boolean write(Uri u, byte[] b) {
+            try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) {
+                if (o == null) return false;
+                o.write(b);
+                return true;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
+
+        /** Written at once, for an app that is about to end. */
+        void last(String text) {
+            try (FileOutputStream o = new FileOutputStream(file(), true)) {
+                o.write(text.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException ignored) {
+                // nothing more can be done
+            }
+        }
+
         @JavascriptInterface
         public void add(String text) {
+            show(menu ? 30_000 : 1_000);
             io.execute(() -> {
                 try {
                     if (file().length() > MAX) {
