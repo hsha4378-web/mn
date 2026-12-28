@@ -15,10 +15,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # two kinds of Mac: often one of them has no free machine
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           sparse-checkout: |
             zagros-rally/ios
@@ -53,4 +58,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "ios-run-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --draft --title "My Town iOS ${{ github.run_number }}" --notes "trial" out/*
+        run: gh release create "ios-run-${{ github.run_number }}-${{ matrix.os }}" --repo "$GITHUB_REPOSITORY" --draft --title "My Town iOS ${{ github.run_number }}" --notes "trial" out/*
