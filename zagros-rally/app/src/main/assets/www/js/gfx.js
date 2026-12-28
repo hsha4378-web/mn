@@ -162,8 +162,15 @@ export class Gfx{
     const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(100,48,24),skyMat(1)));
     this.envs=THEMES.map(t=>{if(t.k==='wetnight')return null;this.setU(t);return pm.fromScene(es,0,.1,1000).texture});
     /* and three between noon and golden hour; turned with the sun */this.envA=THEMES.map(t=>azim(t.dir));/* a wet night borrows the light of the clear one: no more memory */this.envs[5]=this.envs[2];this.envA[5]=this.envA[2];this.dayE=[.25,.5,.75].map(k=>{const m={dir:sunAt(12+5.7*(.55+.45*k),new T.Vector3())};this.setU(daylight(m,k));return[pm.fromScene(es,0,.1,1000).texture,azim(m.dir)]});this.dayE.unshift([this.envs[1],this.envA[1]]);this.dayE.push([this.envs[0],this.envA[0]]);this.hr=null;this.lk={dir:new T.Vector3(),k:'day',n:''};
-    this.q=1;this.scale=1;this.post();this.theme(0);
+    this.q=1;this.scale=1;this.post();if(window.IOS_)this.envSee();this.theme(0);
   }
+  /* iPhone: some graphics drivers leave the light of the sky (environment maps) black. Three grey plates, to the side, up and down, tell; then a light from above and below takes its place */
+  envSee(){const r=this.r,sc=new T.Scene(),t=new T.WebGLRenderTarget(4,4),c=new T.PerspectiveCamera(40,1,.1,10),m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),q=new T.Mesh(new T.PlaneGeometry(9,9),m),a=new Uint8Array(4),V=[];sc.environment=this.envs[1];sc.add(q);
+    for(const d of[[1,0,0],[0,0,1],[0,1,.01],[0,-1,.01]]){q.lookAt(...d);q.updateMatrixWorld();c.position.set(...d);c.lookAt(0,0,0);c.updateMatrixWorld();r.setRenderTarget(t);r.render(sc,c);r.readRenderTargetPixels(t,1,1,1,1,a);V.push([...a].slice(0,3))}
+    r.setRenderTarget(null);t.dispose();m.dispose();q.geometry.dispose();this.seen=V;if(Math.min(...V.map(v=>v[0]+v[1]+v[2]))<60)this.hemi(true)}
+  hemi(on){if(on&&!this.hl){this.hl=new T.HemisphereLight(0xffffff,0xffffff,0);this.scene.add(this.hl)}if(this.hl){this.hl.visible=on;this.scene.environmentIntensity=on?0:1}}
+  /* the same colours as the lower part of SKYF for the environment */
+  hemiUp(){const h=this.hl;if(!h||!h.visible)return;const a=U.uTop.value,b=U.uMid.value,c=U.uHor.value,f=U.uFog.value,g=(o,x,y,z)=>{const l=x*.3+y*.5+z*.2;o.setRGB(lerp(l,x,.36)*1.25,lerp(l,y,.36)*1.25,lerp(l,z,.36)*1.25)};g(h.color,a.r*.35+b.r*.35+c.r*.3,a.g*.35+b.g*.35+c.g*.3,a.b*.35+b.b*.35+c.b*.3);const l=(f.r*.3+f.g*.5+f.b*.2)*.8;h.groundColor.setRGB(l*.74,l*.66,l*.56);h.intensity=Math.PI}
   setU(t){U.uTop.value.copy(t.top);U.uMid.value.copy(t.mid);U.uHor.value.copy(t.hor);U.uFog.value.copy(t.fog);U.uSunC.value.copy(t.sunC);U.uSunD.value.copy(t.dir);U.uSkR.value=.5949-Math.atan2(t.dir.x,-t.dir.z)*.1591549;U.uCloud.value=t.cloud;U.uCl.value.copy(t.cl);U.uNight.value=t.night;U.uSunS.value=t.night>.8?.25:t.wet>.5?.12:1;U.uWet.value=t.wet;U.uSnow.value=t.snow;U.uGreen.value=t.gr;U.uGA.value.copy(t.ga);U.uGB.value.copy(t.gb);U.uLeaf.value.copy(t.leaf)}
   /* theme i as it looks now: with an hour set (hr) the dry day follows the sun */
   src(i){if(this.hr===null||i>1)return THEMES[i];const m=this.lk;sunAt(this.hr,m.dir);const k=m.gold=1-smooth(.16,.42,m.dir.y);return daylight(m,k)}
@@ -253,7 +260,7 @@ void main(){vec2 d=v-vec2(.5,.52);float r=length(d*vec2(1.,.8));vec3 c;vec4 m=S(
   pass(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.qs,this.oc)}
   render(){
     {/* never switched off again: that meant new shaders and a picture that stood still for a third of a second */const on=this.a2c=this.a2c||this.rt.samples>1;for(const m of A2C)if(m.alphaToCoverage!==on){m.alphaToCoverage=on;m.needsUpdate=true}}
-    const r=this.r;r.info.reset();this.sky.position.copy(this.cam.position);
+    const r=this.r;r.info.reset();if(this.hl)this.hemiUp();this.sky.position.copy(this.cam.position);
     OCC.use=this.occ;OCC.begin(r.getContext(),this.cam);r.setRenderTarget(this.rt);r.render(this.scene,this.cam);OCC.end();
     const sh=r.shadowMap.enabled;r.shadowMap.autoUpdate=false;
     this.mB.uniforms.t.value=this.rt.texture;this.mB.uniforms.p.value.set(1/this.rt.width,1/this.rt.height);this.pass(this.mB,this.a1);
