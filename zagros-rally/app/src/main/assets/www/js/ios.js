@@ -1,6 +1,7 @@
 /* before the page of the game: what the Android app gives it, as far as an iPhone has it (App.swift) */
 {const post=o=>{try{webkit.messageHandlers.app.postMessage(o)}catch(e){}};
 window.AndroidLog={device:()=>IOS_.device,state:()=>IOS_.state,add:t=>post({k:'log',t:String(t)}),share:()=>post({k:'share'})};
+window.AndroidUpdate={version:()=>IOS_.version,works:()=>post({k:'works'}),apply:()=>post({k:'apply'})};
 if(!navigator.vibrate)navigator.vibrate=()=>{post({k:'buzz'});return true};
 /* tilting: an iPhone counts the other way round and asks for it at a touch */
 const add=window.addEventListener.bind(window);

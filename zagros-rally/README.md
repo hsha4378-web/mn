@@ -163,3 +163,10 @@
 - Terrain: Terrain Tiles on AWS (Mapzen; SRTM and others).
 - Land cover: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium (CC BY 4.0).
 - three.js (MIT), Rapier (Apache 2.0, see `js/rapier-LICENSE.txt`), Marhey and Vazirmatn fonts (SIL OFL).
+
+## iPhone
+
+`ios/` makes My Town for iPhone out of the same `www/` (built by `.github/workflows/ios.yml`, kept in draft releases). `js/ios.js` stands in
+for what the Android app gives the page. `ios/Update.swift` takes the same signed update zips as Android from `updates/`. An iPhone app only fits
+updates for the `base` (versionCode) it was built with: when a new APK gets a higher versionCode, either hand out a new iPhone app or put a
+`latest-ios.txt` with a zip for the old base beside `latest.txt`.

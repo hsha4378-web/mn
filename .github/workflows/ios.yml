@@ -4,7 +4,7 @@ name: My Town iOS
 on:
   push:
     branches: ["claude/modest-heisenberg-7rotvf"]
-    paths: ["zagros-rally/ios/**", ".github/workflows/ios.yml"]
+    paths: ["zagros-rally/ios/**", "zagros-rally/app/src/main/assets/www/js/ios.js", ".github/workflows/ios.yml"]
 
 permissions:
   contents: write
@@ -14,7 +14,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            zagros-rally/ios
+            zagros-rally/app
+          sparse-checkout-cone-mode: true
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -qy ffmpeg)
+      - run: zagros-rally/ios/prepare.sh pre && tar -cf pre.tar pre
+      - uses: actions/upload-artifact@v4
+        with: {name: pre, path: pre.tar, retention-days: 1}
+
   build:
+    needs: prepare
     # three kinds of Mac: often some of them have no free machine
     strategy:
       fail-fast: false
@@ -27,21 +42,21 @@ jobs:
         with:
           sparse-checkout: |
             zagros-rally/ios
-            zagros-rally/app/src/main/assets/www
-            zagros-rally/app/src/main/res/mipmap-xxxhdpi
-      - name: Tools
-        run: command -v ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {name: pre}
+      - run: tar -xf pre.tar
       - name: IPA
         run: |
+          set -o pipefail
           mkdir -p out ios sim ipa/Payload
-          zagros-rally/ios/build.sh iphoneos ios 2>&1 | tee out/build.txt
+          zagros-rally/ios/build.sh iphoneos ios pre 2>&1 | tee out/build.txt
           cp -R ios/MyTown.app ipa/Payload/
           (cd ipa && zip -qry ../out/my-town.ipa Payload)
           ls -la out
       - name: Play it in the simulator
         continue-on-error: true
         run: |
-          zagros-rally/ios/build.sh iphonesimulator sim
+          zagros-rally/ios/build.sh iphonesimulator sim pre
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if 'iPhone' in d['name'] and 'Pro' in d['name']][-1])")
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" sim/MyTown.app

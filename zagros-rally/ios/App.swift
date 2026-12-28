@@ -34,6 +34,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         UIApplication.shared.isIdleTimerDisabled = true
         game.js("window.onAndroidResume&&window.onAndroidResume()")
+        game.online()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
@@ -41,8 +42,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// Hands the bundled files to the page.
+/// Hands the files to the page: the bundled ones, or newer ones from an update.
 final class Files: NSObject, WKURLSchemeHandler {
+    private let update: Update
+    init(_ u: Update) { update = u }
+
     private let root = Bundle.main.resourceURL!.appendingPathComponent("www")
     private let queue = DispatchQueue(label: "files", qos: .userInitiated, attributes: .concurrent)
     private var live = Set<ObjectIdentifier>() // only touched on the main thread
@@ -58,7 +62,7 @@ final class Files: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         queue.async { [self] in
             let path = url.path
-            let data = path.contains("..") ? nil : try? Data(contentsOf: root.appendingPathComponent(path), options: .mappedIfSafe)
+            let data = path.contains("..") ? nil : try? Data(contentsOf: update.find(path) ?? root.appendingPathComponent(path), options: .mappedIfSafe)
             let type = Files.types[(path as NSString).pathExtension] ?? "application/octet-stream"
             let head = HTTPURLResponse(url: url, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1", headerFields: [
                 "Content-Type": type, "Content-Length": String(data?.count ?? 0), "Cache-Control": "no-store",
@@ -122,7 +126,12 @@ final class Log {
 
 final class GameController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     private var web: WKWebView!
-    private let files = Files()
+    private let update = Update()
+    private lazy var files = Files(update)
+    private var ready: (version: String, zip: Data)?
+    private var asking = false
+    private var menu = false
+    private var asked = Date.distantPast
     private let log = Log()
     private let tick = UIImpactFeedbackGenerator(style: .light)
     private var timer: Timer?
@@ -135,13 +144,28 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.043, green: 0.059, blue: 0.082, alpha: 1)
+        log.add("I 0 === app opened \(Date()) \(Log.device) | \(Log.state)\n")
+        open()
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            self.js("window.IOS_&&(IOS_.state=\(self.quote(Log.state)))")
+        }
+    }
+
+    /// Begins the game, also anew after an update or when the system took its memory.
+    private func open() {
+        if let v = update.starting() { log.add("E 0 update \(v) taken back: it did not start\n") }
+        menu = false
+        web?.configuration.userContentController.removeAllScriptMessageHandlers()
+        web?.removeFromSuperview()
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(files, forURLScheme: "mytown")
         c.mediaTypesRequiringUserActionForPlayback = []
         c.allowsInlineMediaPlayback = true
-        let hello = "window.IOS_={device:\(quote(Log.device)),state:\(quote(Log.state))};\n"
+        let hello = "window.IOS_={device:\(quote(Log.device)),state:\(quote(Log.state)),version:\(quote(update.now))};\n"
         for n in ["ios", "sim"] { // sim.js is only in the build for the simulator: it plays by itself
-            guard let u = Bundle.main.url(forResource: n, withExtension: "js"), let s = try? String(contentsOf: u, encoding: .utf8) else { continue }
+            let own = n == "ios" ? update.find("/js/ios.js") ?? Bundle.main.resourceURL?.appendingPathComponent("www/js/ios.js") : Bundle.main.url(forResource: n, withExtension: "js")
+            guard let u = own, let s = try? String(contentsOf: u, encoding: .utf8) else { continue }
             c.userContentController.addUserScript(WKUserScript(source: (n == "ios" ? hello : "") + s,
                                                                injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
@@ -156,12 +180,37 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
         web.navigationDelegate = self
         web.uiDelegate = self
         view.addSubview(web)
-        log.add("I 0 === app opened \(Date()) \(Log.device) | \(Log.state)\n")
         web.load(URLRequest(url: URL(string: "mytown://localhost/index.html?pub")!))
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-            guard let self else { return }
-            self.js("window.IOS_&&(IOS_.state=\(self.quote(Log.state)))")
+    }
+
+    /// Asks for an update, at most every half hour. The page says when it may be put in place (onUpdateReady in main.js): never while playing.
+    func online() {
+        guard menu, !asking, ready == nil, Date().timeIntervalSince(asked) > 1800 else { return }
+        asking = true
+        asked = Date()
+        Task { @MainActor in
+            do {
+                if let n = try await update.fetch() {
+                    ready = n
+                    log.add("I 0 update \(n.version) fetched\n")
+                    js("window.onUpdateReady&&onUpdateReady()")
+                }
+            } catch {
+                asked = Date().addingTimeInterval(-1500) // again in five minutes
+                log.add("I 0 update not asked: \(error)\n")
+            }
+            asking = false
         }
+    }
+
+    private func put() {
+        guard let n = ready else { return }
+        ready = nil
+        do {
+            try update.install(n.zip)
+            log.add("I 0 update \(n.version) put in place\n")
+        } catch { log.add("E 0 update \(n.version) refused: \(error)\n") }
+        open()
     }
 
     func js(_ s: String) { web?.evaluateJavaScript(s, completionHandler: nil) }
@@ -176,6 +225,11 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
         switch k {
         case "log": log.add(b["t"] as? String ?? "")
         case "buzz": tick.impactOccurred()
+        case "works":
+            update.works()
+            menu = true
+            online()
+        case "apply": put()
         case "share":
             let s = UIActivityViewController(activityItems: [log.file], applicationActivities: nil)
             s.popoverPresentationController?.sourceView = view
@@ -188,7 +242,7 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
     /// The system took the memory of the page: the game begins again (and makes itself lighter, RUN in main.js).
     func webViewWebContentProcessDidTerminate(_ v: WKWebView) {
         log.add("E 0 page process gone (memory) | \(Log.state)\n")
-        v.reload()
+        open()
     }
 
     func webView(_ v: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
