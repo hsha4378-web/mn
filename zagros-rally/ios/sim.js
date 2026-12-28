@@ -3,7 +3,7 @@
 (async()=>{say('begin '+isSecureContext+' '+!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)+' '+typeof Worker);
 while(!(window.Z&&Z.m&&!Z.busy&&Z.mode!=='load'))await nap(500);
 const st=()=>JSON.stringify([Z.mode,Z.foot,Z.P&&Math.round(Z.P.x),Z.P&&Math.round(Z.P.z),Z.P&&+(+Z.P.v||0).toFixed(1),innerWidth,innerHeight]);
-/* this build calls itself 8.0.0 (build.sh): it first has to update itself, from the real place */if(Z.mode==='menu')for(let i=0;i<90&&AndroidUpdate.version()==='8.0.0';i++)await nap(1000);say('version '+AndroidUpdate.version());
+/* this build calls itself 8.0.00 (build.sh): it first has to update itself, from the real place */if(Z.mode==='menu')for(let i=0;i<90&&AndroidUpdate.version()==='8.0.00';i++)await nap(1000);say('version '+AndroidUpdate.version());
 let n=0;const t0=performance.now(),f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);setInterval(()=>{say('state '+st()+' fps '+(n/5).toFixed(1));n=0},5000);
 await nap(12000);const z=document.getElementById('zero');if(z&&!z.hidden){say('zero');document.getElementById('zn').click();await nap(3000)}
 say('astc '+!!Z.g.r.getContext().getExtension('WEBGL_compressed_texture_astc')+' workers '+(Z.w?Z.w.wk.length+' '+(Z.w.wke||''):'?'));

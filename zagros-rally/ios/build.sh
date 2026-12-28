@@ -5,7 +5,7 @@ SDK=$1; OUT=$2; HERE=$(cd "$(dirname "$0")" && pwd); PRE=$3; WWW=$PRE/www; APP=$
 VER=$(sed -n "s/^const VER='\([0-9.]*\)'.*/\1/p" "$WWW/js/main.js")
 mkdir -p "$APP"
 T=arm64-apple-ios16.4; P=iPhoneOS
-if [ "$SDK" = iphonesimulator ]; then T=$(uname -m)-apple-ios16.4-simulator; P=iPhoneSimulator; cp "$HERE/sim.js" "$APP/"; VER=8.0.0; fi
+if [ "$SDK" = iphonesimulator ]; then T=$(uname -m)-apple-ios16.4-simulator; P=iPhoneSimulator; cp "$HERE/sim.js" "$APP/"; VER=8.0.00; fi # plays the owner's game, which first updates itself
 xcrun -sdk "$SDK" swiftc -O -parse-as-library -target $T -module-name MyTown "$HERE/App.swift" "$HERE/Update.swift" -o "$APP/MyTown"
 cp "$HERE/key.der" "$APP/"
 cp -R "$WWW" "$APP/www"

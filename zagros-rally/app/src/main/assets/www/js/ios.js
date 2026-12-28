@@ -18,7 +18,7 @@ for(const[T,F,G]of[[gl.TEXTURE_2D,'sampler2D','vec2(.5)'],[gl.TEXTURE_2D_ARRAY,'
 gl.bindTexture(T,gl.createTexture());gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR);if(T===gl.TEXTURE_2D){gl.texStorage2D(T,1,0x93D4,6,6);gl.compressedTexSubImage2D(T,0,0,0,6,6,0x93D4,B)}else{gl.texStorage3D(T,1,0x93D4,6,6,1);gl.compressedTexSubImage3D(T,0,0,0,0,6,6,1,0x93D4,B)}
 gl.viewport(0,0,8,8);gl.drawArrays(gl.TRIANGLES,0,3);const o=new Uint8Array(4);gl.readPixels(2,2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,o);const v=Math.min(o[0],o[1],o[2]);ok+=(ok?' ':'')+v+(v<200?'!':'')}
 if(ok.includes('!')){const P=WebGL2RenderingContext.prototype,g=P.getExtension;P.getExtension=function(n){return/astc/.test(n)?null:g.call(this,n)};const h=P.getSupportedExtensions;P.getSupportedExtensions=function(){return h.call(this).filter(n=>!/astc/.test(n))}}}
-const l=gl.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){ok='failed '+e}
+}catch(e){ok='failed '+e}
 post({k:'log',t:'I 0 packed pictures '+ok+'\n'});
 /* a trial build: signing in with Google is not there yet, so the game opens without it; films and photos are the phone's own */
 document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#mm .gp.md{display:none!important}';document.head.append(s);/* shown, the gate also hides the menu: it stays shut for good */const g=document.getElementById('gate');if(g){g.hidden=true;Object.defineProperty(g,'hidden',{get:()=>true,set(){}})}})}

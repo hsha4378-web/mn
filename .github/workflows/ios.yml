@@ -54,6 +54,7 @@ jobs:
           (cd ipa && zip -qry ../out/my-town.ipa Payload)
           ls -la out
       - name: Play it in the simulator
+        if: matrix.os != 'macos-15-intel' # has no graphics chip for it
         continue-on-error: true
         run: |
           zagros-rally/ios/build.sh iphonesimulator sim pre
