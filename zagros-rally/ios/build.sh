@@ -5,7 +5,7 @@ SDK=$1; OUT=$2; HERE=$(cd "$(dirname "$0")" && pwd); WWW=$HERE/../app/src/main/a
 VER=$(sed -n "s/^const VER='\([0-9.]*\)'.*/\1/p" "$WWW/js/main.js")
 mkdir -p "$APP"
 T=arm64-apple-ios16.4; P=iPhoneOS
-if [ "$SDK" = iphonesimulator ]; then T=$T-simulator; P=iPhoneSimulator; cp "$HERE/sim.js" "$APP/"; fi
+if [ "$SDK" = iphonesimulator ]; then T=$(uname -m)-apple-ios16.4-simulator; P=iPhoneSimulator; cp "$HERE/sim.js" "$APP/"; fi
 xcrun -sdk "$SDK" swiftc -O -parse-as-library -target $T -module-name MyTown "$HERE/App.swift" -o "$APP/MyTown"
 cp "$HERE/ios.js" "$APP/"
 cp -R "$WWW" "$APP/www"

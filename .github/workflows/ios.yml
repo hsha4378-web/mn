@@ -15,11 +15,11 @@ concurrency:
 
 jobs:
   build:
-    # two kinds of Mac: often one of them has no free machine
+    # three kinds of Mac: often some of them have no free machine
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
+        os: [macos-15, macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
