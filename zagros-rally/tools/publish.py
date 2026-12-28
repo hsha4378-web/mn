@@ -14,6 +14,8 @@ z=zipfile.ZipFile(out);secret={'www/cloud.json','www/mat/saman.webp'}&set(z.name
 if secret:os.remove(out);sys.exit(f'not for a public place: {secret}')
 base=re.search(r'^base (\d+)$',z.read('update.txt').decode(),re.M).group(1);size=os.path.getsize(out)
 open(last,'w').write(f'version {ver}\nbase {base}\nsize {size}\nfile {name}\napk {APP}\n')
+ios=os.path.join(d,'latest-ios.txt') # an update for iPhones alone (ios/Update.swift) is over with the next one for all
+if os.path.exists(ios):os.remove(ios)
 for f in glob.glob(d+'/*.zip'):
     if os.path.basename(f) not in(name,before and before.group(1)):os.remove(f)
 print(open(last).read())
