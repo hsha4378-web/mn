@@ -59,6 +59,25 @@ const LAND=std({roughness:.95,metalness:0},{key:'land3',vhead:'attribute float a
  vec4 nm=texture2D(tNm,gU);vec3 nt=vec3(nm.r*2.-1.,0.,nm.g*2.-1.);nt.y=sqrt(max(1.-dot(nt.xz,nt.xz),.05));vec3 wn=normalize(mix(normalize(vOn),nt,gF*.8));
  float k=mix(mix(.9,1.9,gR),.35,gS)*(1.-gF);wn+=vec3((a-b)*1.3+(a2-b2)*.5,0.,(a-c)*1.3+(a2-c2)*.5)*k;if(gD.z<.5)wn+=vec3(gD.x,0.,gD.y)*(1.-gS*.7);else{vec2 g=abs(vOn.x)>abs(vOn.z)?vec2(0.,1.):vec2(1.,0.);wn+=vec3(gD.x*g.x,gD.y,gD.x*g.y)*(1.-gS*.7);}normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);if(vWp.y>-1e4)${BUMP('gH','normal')}}`});
 LAND.userData.u=MU;
+/* the same ground for the smallest graphics chips: the full one took two thirds of the whole picture there. The same colours (picture from the sky, spring green, fields, gardens, trodden earth, rock, snow) with about 10 looks into pictures for a dot instead of 45;
+   no flowers, no furrows in relief. Called before anything is drawn */
+export function liteLand(){patch(LAND,{key:'land3l',vhead:'attribute float aD;varying float vD;\n',vpos:'vD=aD*15.9;',head:ARR+'varying float vD;uniform sampler2D tSat,tCov,tGrn,tFld;uniform float uFld;uniform vec4 uMap,uGrn,uFlR;float gS;',
+ color:`{vec3 p=vWp;vec2 gU=(p.xz-uMap.xy)*uMap.zw;float ds=length(cameraPosition-p);vec3 cv=texture2D(tCov,gU).rgb,sat=texture2D(tSat,gU).rgb;float ny=normalize(vOn).y;
+ float a=texture2D(tN,p.xz*.0053).r,b=texture2D(tN,p.xz*.037).g,e=texture2D(tN,p.xz*.31).b;
+ vec3 g=sat*(.78+.44*a)*1.12;float lum=dot(sat,vec3(.3,.55,.15)),gk=uGreen*smoothstep(.25,.75,a*.5+b*.35+cv.r*.6+cv.b*.35+(1.-smoothstep(.12,.42,lum))*.25);g=mix(g,mix(uGA,uGB,smoothstep(.35,.7,b*.6+e*.4))*(.7+lum*1.1),gk);
+ float gG=0.;vec2 fU=(p.xz-uFlR.xy)*uFlR.zw;if(uFld>.5&&fU.x>0.&&fU.x<1.&&fU.y>0.&&fU.y<1.){vec2 f=texture2D(tFld,fU).rg;float fg=smoothstep(.12,.7,f.x+(e-.5)*.22+(b-.5)*.14),fl=.5+.5*sin(dot(p.xz,vec2(.86,.5))*3.4+a*5.);
+  vec3 so=mix(vec3(.19,.12,.078),vec3(.47,.375,.262),smoothstep(.04,.96,f.y+(b-.5)*.16))*(.76+.3*b+.24*a);so*=1.-.17*fl*smoothstep(120.,25.,ds)*smoothstep(.75,.35,f.y);
+  vec3 cg=mix(uGA*vec3(.6,.82,.55),mix(uGA,uGB,.4)*1.05,smoothstep(.3,.75,b*.5+a*.5))*(.62+.62*f.y+.2*e);g=mix(g,mix(so,cg,fg),.88);gG=fg;}
+ if(uGrn.z>0.){vec2 q=(p.xz-uGrn.xy)*uGrn.zw;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float g1=smoothstep(.1,.75,texture2D(tGrn,q).r+(e-.5)*.35+(b-.5)*.2);g=mix(g,mix(uGA*vec3(.62,.8,.6),mix(uGA,uGB,.45)*1.05,smoothstep(.3,.75,b*.55+e*.45))*(.72+.5*e),g1*.92);gG=g1;}}
+ float nk=smoothstep(110.,40.,ds);g*=mix(1.,.80+.40*e,1.-nk)*(.84+.2*b+.12*a);
+ float sl=ny+(b-.5)*.16,gR=smoothstep(.86,.7,sl);vec3 c=mix(g,mix(sat*.8,vec3(.33,.28,.24),.62)*(.7+.5*e),gR);
+ c=mix(c,vec3(.3,.262,.212)*(.72+.42*e+.14*a),smoothstep(.25,.7,cv.g)*.72*(1.-gR)*(1.-gG));
+ float gv=1.-smoothstep(.6,4.6,vD+b*3.-1.);c=mix(c,mix(sat,vec3(.25,.21,.165),.6)*(.72+.45*e),gv);
+ if(nk>0.){float gn=max(gG,gk*.9)*(1.-gv*.85)*(1.-gR),l=gR>.5?20.:gn>.45+(b-.5)*.5?17.:gv>.5+(e-.5)*.7?16.:cv.b>.42?19.:15.,s=uL[int(l)].x;c*=mix(vec3(1.),clamp(texture(tA,vec3(p.xz*s,l)).rgb/uM[int(l)],.25,2.4),nk);}
+ c.g=max(c.g,(c.r+c.b)*.485);c.b=min(c.b,mix(c.g*.80,c.b,gR));
+ float line=mix(1000.,330.,uSnow);gS=max(smoothstep(line-55.,line+35.,p.y+(a-.5)*90.)*smoothstep(.5,.78,sl),uSnow*smoothstep(.55,.8,sl)*smoothstep(-.1,.4,b+e*.4+smoothstep(0.,7.,vD)*.35-.35+(p.y-80.)*.003));
+ c=mix(c,vec3(.8,.84,.92)*(.9+.12*e),gS);c*=1.-.3*uWet*(1.-gS);diffuseColor.rgb=c;}`,
+ rough:'roughnessFactor=mix(mix(.95,.62,uWet*.6),.65,gS);'})}
 
 /* ── roads: u across, s along, hw half width (+100 in town), dn distance to the next junction ── */
 const ROAD=std({roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},{key:'road3',vhead:'attribute vec4 aR;attribute float aS;varying float vS;varying vec4 vR;varying float vC;varying vec2 vF;\n',vpos:'{vS=aS;float z=aR.z;vF=vec2(0.);if(z>350.){z-=400.;vF.x=1.;}if(z>150.){z-=200.;vF.y=1.;}vC=z>50.?1.:0.;vR=vec4(aR.xy,z>50.?z-100.:z,aR.w);}',head:ARR+`varying vec4 vR;varying float vC;varying vec2 vF;varying float vS;float rr,rH;vec2 rN;
