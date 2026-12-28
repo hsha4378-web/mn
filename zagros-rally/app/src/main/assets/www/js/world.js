@@ -4,7 +4,7 @@ import {TRADE} from './boards.js';
 import {A2C,T,U,patch,loadSky,clamp,lerp,smooth,hash,noise2} from './gfx.js';
 import {Build} from './cars.js';
 import {makeMap} from './map.js';
-import {BUILT,loadMats,ARR,SIGNS} from './mats.js';
+import {BUILT,bare,loadMats,ARR,SIGNS} from './mats.js';
 import {KIT,loadKit} from './kit.js';
 import {Props} from './props.js';
 import {Plants,loadPlants,LEAF,LEAFR} from './plants.js';
@@ -295,7 +295,7 @@ export class World{
   index(){const n=32,w=n+1,I=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*w+i;(i+j)%2?I.push(a,a+w,a+1,a+1,a+w,a+w+1):I.push(a,a+w,a+w+1,a,a+w+1,a+1)}let b=w*w;const e=[i=>i,i=>n*w+i,i=>i*w,i=>i*w+n];e.forEach((f,k)=>{for(let i=0;i<n;i++){const a=f(i),c=f(i+1),p=b+i,q=b+i+1;(k===0||k===3)?I.push(a,c,p,c,q,p):I.push(a,p,c,c,p,q)}b+=w});return new T.Uint16BufferAttribute(I,1)}
   /* ── scenery tiles ── */
   /* a mesh of the town, cut into the quarters of its tile */
-  bm(q,o,cast){if(!q)return[];const at={position:new T.BufferAttribute(q.p,4),normal:new T.BufferAttribute(q.n,4,true),aU:new T.BufferAttribute(q.u,2),aC:new T.BufferAttribute(q.c,4,true),aX:new T.BufferAttribute(q.x,4,true)},ix=new T.BufferAttribute(q.i,1),L=[];/* once the graphics chip has them, the copies are let go */for(const a of[...Object.values(at),ix])a.onUpload(function(){this.array=null});let s=0;q.q.forEach((n,k)=>{if(n){const e=new T.BufferGeometry();for(const a in at)e.setAttribute(a,at[a]);e.setIndex(ix);e.setDrawRange(s,n);const c=q.bs;e.boundingSphere=new T.Sphere(new T.Vector3(c[k*4]*160,c[k*4+1]*160,c[k*4+2]*160),c[k*4+3]*160+80);const m=new T.Mesh(e,BUILT);if(q.big)m.userData.lod=[s,n,q.big[k]];m.position.set(TS/2,q.lo+100,TS/2);m.scale.setScalar(1/160);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;m.updateMatrix();o.g.add(m);o.geo.push(e);L[k]=m}s+=n});return L}
+  bm(q,o,cast){if(!q)return[];const at={position:new T.BufferAttribute(q.p,4),normal:new T.BufferAttribute(q.n,4,true),aU:new T.BufferAttribute(q.u,2),aC:new T.BufferAttribute(q.c,4,true),aX:new T.BufferAttribute(q.x,4,true)},ix=new T.BufferAttribute(q.i,1),L=[];/* once the graphics chip has them, the copies are let go */for(const a of[...Object.values(at),ix])a.onUpload(function(){this.array=null});let s=0;q.q.forEach((n,k)=>{if(n){const e=new T.BufferGeometry();for(const a in at)e.setAttribute(a,at[a]);e.setAttribute('aO',bare());e.setIndex(ix);e.setDrawRange(s,n);const c=q.bs;e.boundingSphere=new T.Sphere(new T.Vector3(c[k*4]*160,c[k*4+1]*160,c[k*4+2]*160),c[k*4+3]*160+80);const m=new T.Mesh(e,BUILT);if(q.big)m.userData.lod=[s,n,q.big[k]];m.position.set(TS/2,q.lo+100,TS/2);m.scale.setScalar(1/160);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;m.updateMatrix();o.g.add(m);o.geo.push(e);L[k]=m}s+=n});return L}
   addNear(r){const[a,b]=r.key.slice(1).split('_'),o=this.tiles.get('t'+a+'_'+b);if(!o||o.near2)return;o.near2=this.bm(r.n0,o,true);for(const m of o.near2)if(m)m.visible=false;o.r.pr=r.pr;if(this.lp&&!this.lp.k.has(r.key)){this.lp.k.add(r.key);this.shineDoors(r.pr)}this.lodN=1;this.props.x=1e9}
   dropNear(o){if(!o.near2)return;for(const m of o.near2)if(m){o.g.remove(m);m.geometry.dispose();o.geo.splice(o.geo.indexOf(m.geometry),1)}o.near2=null;o.r.pr=null;this.props.x=1e9}
   addTile(r){

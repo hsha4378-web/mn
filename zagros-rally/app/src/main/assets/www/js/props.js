@@ -2,7 +2,7 @@
 import * as T from './three.module.min.js';
 import {clamp,hash} from './gfx.js';
 import {makeHomes} from './homes.js';
-import {BUILT} from './mats.js';
+import {BUILT,bare} from './mats.js';
 import {goods} from './goods.js';
 import {KIT} from './kit.js';
 const H=makeHomes({ground:()=>0,G:{d:99},h2:(a,b,c)=>hash(a*73+b*179+c*283),clamp,lerp:(a,b,t)=>a+(b-a)*t,inG:()=>false}),{L,MT,PK,mesh2,bx,turn,bar2,quad2,wallOf,rect,at}=H;
@@ -135,7 +135,7 @@ DEF.sdoor2=[80,0,120,m=>{dbase(m);const g=GOLDM,t=I();for(const S of[-1,1]){cons
 DEF.leaf=[80,1,120,leaf(DEF.gate[3])];DEF.leaf2=[80,1,120,leaf(DEF.gate2[3])];DEF.leaf3=[80,1,120,leaf(DEF.gate3[3])];
 function disc(m,x,y,z,r,t){const n=14,o=m.p.length/3;m.p.push(x,y,z);m.n.push(0,0,1);m.u.push(0,0);m.c.push(t[0],t[1],t[2],t[3]);m.x.push(t[4],t[5],t[6],t[7]);for(let i=0;i<=n;i++){const a=i/n*6.2832;m.p.push(x+Math.cos(a)*r,y+Math.sin(a)*r,z);m.n.push(0,0,1);m.u.push(Math.cos(a)*r,Math.sin(a)*r);m.c.push(t[0],t[1],t[2],t[3]);m.x.push(t[4],t[5],t[6],t[7]);if(i)m.i.push(o,o+i,o+i+1)}}
 function ring(m,x,y,z,r,w,t){for(let i=0;i<12;i++){const a=i*.5236,b=a+.5236;bar2(m,[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(b)*r,y+Math.sin(b)*r,z],w,t)}}
-export function geoOf(q){const g=new T.BufferGeometry(),n=q.p.length/3,N=new Int8Array(n*4);for(let i=0;i<n;i++){N[i*4]=q.n[i*3]*127;N[i*4+1]=q.n[i*3+1]*127;N[i*4+2]=q.n[i*3+2]*127}g.setAttribute('position',new T.BufferAttribute(new Float32Array(q.p),3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('aU',new T.BufferAttribute(new Float32Array(q.u),2));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(q.c),4,true));g.setAttribute('aX',new T.BufferAttribute(new Uint8Array(q.x),4,true));g.setIndex(n>65535?new T.BufferAttribute(new Uint32Array(q.i),1):new T.BufferAttribute(new Uint16Array(q.i),1));return g}
+export function geoOf(q){const g=new T.BufferGeometry(),n=q.p.length/3,N=new Int8Array(n*4);for(let i=0;i<n;i++){N[i*4]=q.n[i*3]*127;N[i*4+1]=q.n[i*3+1]*127;N[i*4+2]=q.n[i*3+2]*127}g.setAttribute('position',new T.BufferAttribute(new Float32Array(q.p),3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('aU',new T.BufferAttribute(new Float32Array(q.u),2));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(q.c),4,true));g.setAttribute('aX',new T.BufferAttribute(new Uint8Array(q.x),4,true));g.setAttribute('aO',bare());g.setIndex(n>65535?new T.BufferAttribute(new Uint32Array(q.i),1):new T.BufferAttribute(new Uint16Array(q.i),1));return g}
 /* plainer shapes for the distance: [from here on, up to here, most of them, builder] */
 const LOW={
  win:[42,150,900,m=>{const t=I();frame(m,1.5,1.4,t);V(m,0,-.65,.65,.035,.05,t,.04);for(const x of[-.5,-.25,.25,.5])V(m,x,-.66,.66,.1,.022,GREY,.01);for(const y of[-.3,.3])HZ(m,-.72,.72,y,.1,.022,GREY,.01)}],

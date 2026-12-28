@@ -9,4 +9,4 @@ add('touchend',()=>{try{DeviceMotionEvent.requestPermission().catch(()=>{})}catc
 add('error',e=>post({k:'log',t:'E 0 page '+e.message+' '+(e.filename||'')+':'+e.lineno+'\n'}));
 add('unhandledrejection',e=>post({k:'log',t:'E 0 promise '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)+'\n'}));
 /* a trial build: signing in with Google is not there yet, so the game opens without it; films and photos are the phone's own */
-document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#gate,#mm .gp.md{display:none!important}';document.head.append(s)})}
+document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#mm .gp.md{display:none!important}';document.head.append(s);/* shown, the gate also hides the menu: it stays shut for good */const g=document.getElementById('gate');if(g){g.hidden=true;Object.defineProperty(g,'hidden',{get:()=>true,set(){}})}})}

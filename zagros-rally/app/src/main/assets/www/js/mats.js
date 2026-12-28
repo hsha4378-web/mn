@@ -86,3 +86,5 @@ float h1(float a){return fract(sin(a*91.7+3.1)*43758.5453);}`,
  emis:'totalEmissiveRadiance+=gEm;',
  ao:'{float k=1.-vAo;k*=k*.3+.7;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*k;reflectedLight.directDiffuse*=.45+.55*k;}'});
 export const BUILT2=BUILT;
+/* aO of what has no dark corners of its own: one zero for all points. Left out, an iPhone reads a one instead, and the houses turn black */
+export const bare=()=>new T.InstancedBufferAttribute(new Uint8Array(4),4,true,65536);

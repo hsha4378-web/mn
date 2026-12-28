@@ -1,6 +1,6 @@
 // The boards over shops, schools, mosques … : every name is painted once into one shared picture, each tile gets one small mesh of its boards.
 import * as T from './three.module.min.js';
-import {SIGNS,BUILT} from './mats.js';
+import {SIGNS,BUILT,bare} from './mats.js';
 const S=2048,SH=4096,NR=SH/128,CW=512,CH=128,MAX=NR*4-1,FN='Vazirmatn';
 /* boards of shops whose name nobody has told us yet carry one of these plain words */
 export const PLAIN=['مارکێت','خواردەمەنی','فرۆشگا','سەوزە و میوە','کەلوپەلی ناوماڵ','دوکان','پێداویستی ماڵ'];
@@ -74,5 +74,5 @@ export class Signs{
   /* one mesh with the boards of a tile */
   mesh(names,X,Z){const n=names.length;if(!n||!this.t)return null;const P=new Float32Array(n*12),N=new Float32Array(n*12),V=new Float32Array(n*8),C=new Uint8Array(n*16),K=new Uint8Array(n*16),I=new Uint16Array(n*6);
     names.forEach(([x,y,z,yaw,w,h,t,real,kind],q)=>{const c=Math.cos(yaw),s=Math.sin(yaw),n0=t==='*3'?'بەنزین':t,i0=real||t==='*3'?this.cell(n0,kind,1,shape(w/h)):-1,i=i0<0&&real?this.cell(n0,kind,1,0):i0,j=i<0?this.g0+(+t.slice(1)||hash(t))%(this.n-this.g0):i,CO=this.co,u=j%CO/CO,v=1-(Math.floor(j/CO)+1)/this.nr,e=.7/S;for(let a=0;a<4;a++){const lx=(a===0||a===3?-.5:.5)*w,ly=(a<2?-.5:.5)*h,o=q*4+a;P.set([x-X+c*lx,y+ly,z-Z-s*lx],o*3);N.set([s,0,c],o*3);V.set([u+(lx<0?e:1/CO-e),v+(ly<0?e:1/this.nr-e)],o*2);C.set([kind==='school'||kind==='gov'||kind==='library'||kind==='place'||kind==='park'?18:235,0,0,3],o*4);K.set([3,0,0,0],o*4)}I.set([0,1,2,0,2,3].map(a=>a+q*4),q*6)});
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('aU',new T.BufferAttribute(V,2));g.setAttribute('aC',new T.BufferAttribute(C,4,true));g.setAttribute('aX',new T.BufferAttribute(K,4,true));g.setIndex(new T.BufferAttribute(I,1));g.computeBoundingSphere();const m=new T.Mesh(g,BUILT);m.receiveShadow=true;m.castShadow=false;return m}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('aU',new T.BufferAttribute(V,2));g.setAttribute('aC',new T.BufferAttribute(C,4,true));g.setAttribute('aX',new T.BufferAttribute(K,4,true));g.setAttribute('aO',bare());g.setIndex(new T.BufferAttribute(I,1));g.computeBoundingSphere();const m=new T.Mesh(g,BUILT);m.receiveShadow=true;m.castShadow=false;return m}
 }
