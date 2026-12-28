@@ -33,39 +33,42 @@ export const TALES=[
     {who:'پورە گوڵاڵە',k:'w3',side:1,D:[-150,-640],go:'بگەڕێوە لای پورە گوڵاڵە و ڕێکیان بخە',t:2,pick:[['ڕۆژێک بۆ ئەو، ڕۆژێک بۆ تۆ',6,0],['تانکییەکی هاوبەش · لەسەر من',14,-150]]},
     {who:'کاک سۆران',k:'m3',side:1,D:[-172,-668],go:'هەواڵەکە بە سۆران بڵێ',yes:'کێشەکە چارەسەر بوو',t:3}]}];
 export class Story{
-  constructor(h){this.h=h;this.p=null;this.t=0;this.w=0;this.cow=null}
+  constructor(h,TL=TALES,K='y'){/* TL: the stories, K: the letter its buttons begin with */this.h=h;this.TL=TL;this.K=K;this.p=null;this.t=0;this.w=0;this.cow=null}
   get R(){const S=this.h.S,R=S.story=S.story||{n:0,on:0};if(!R.d){R.d={};R.i=0;if(R.n>=TALES[0].S.length)R.d.radio=1}return R}
-  get T(){return TALES[this.R.i]}
+  get T(){return this.TL[this.R.i]}
+  /* called with the prize when the last step is done; the line of a step */
+  end(T){const h=this.h;if(T.id==='radio')h.tfree(1);h.count('story',1)}
+  line(s){return this.T.id==='radio'?this.R.n:s.t}
   get step(){const T=this.T;return T&&T.S[this.R.n]}
   /* the old radio stands in the tea house again */
   get done(){return!!this.R.d.radio}
   row(){const R=this.R,s=this.step,L=[];if(s)L.push(['story','چیرۆک: '+this.T.n,fa(R.n+1)+' لە '+fa(this.T.S.length)+' · '+s.go,[]]);TALES.forEach((T,i)=>{if(i===R.i&&s)return;L.push(['','چیرۆک: '+T.n,R.d[T.id]?'تەواو بوو':'چیرۆکێکی نوێ · '+this.h.ku(T.prize),[['y:go:'+i,R.d[T.id]?'دووبارە':'دەستی پێ بکە']]])});return L.map(q=>[...q,2])}
   clean(){const h=this.h;if(this.p){h.gone(this.p);this.p=null}if(this.D){h.endNav(this.D);this.D=null}if(this.cow){this.cow.del();this.cow=null}if(this.pg){h.scene.remove(this.pg);this.pg.geometry.dispose();this.pg.material.dispose();this.pg=null}this.xz=this.at_=null;this.go=0;this.fl=0;this.busy=0}
-  nav(){const s=this.step;if(!s||s.here)return;const D=['چیرۆک: '+s.who,...this.spot(s)];if(this.h.nav(D)){this.D=D;this.R.on=1}}
+  nav(){const s=this.step;if(!s||s.here||s.is)return;const D=['چیرۆک: '+s.who,...this.spot(s)];if(this.h.nav(D)){this.D=D;this.R.on=1}}
   spot(s){if(s.room)return s.D;if(s.here&&this.last)return this.last;if(this.at_!==s){this.at_=s;this.xz=s.side?this.h.side(...s.D):null;this.sd=!!s.side}return this.xz||s.D}
   /* what he needs: '' when the player has it */
   miss(s){const h=this.h;return s.food&&!h.food(1)?'خواردنت پێ نییە، لە مارکێت بیکڕە':s.egg&&!((h.load().egg||0)>=s.egg)?'چوار هێلکەت پێ نییە، لە مارکێت یان کولانەکەت بیهێنە':s.lead&&(!this.cow||hyp(this.cow.x-this.me.x,this.cow.z-this.me.z)>13)?'مانگاکە لەگەڵت نییە':''}
   /* the buttons for one of the people in a room */
-  room(id){const s=this.step;return s&&s.room&&s.id===id?[['y:say',s.yes]]:[]}
+  room(id){const s=this.step;return s&&s.room&&s.id===id?[[this.K+':say',s.yes]]:[]}
   do(k){const h=this.h,R=this.R,s=this.step;if(k.startsWith('y:go:')){if(s&&R.on&&!this.sure&&!R.d[this.T.id]){this.sure=1;setTimeout(()=>this.sure=0,5000);h.sfx('no');return h.toast('چیرۆکی «'+this.T.n+'» تەواو نەبووە','بۆ گۆڕین جارێکی تر دایبگرە')}this.clean();R.i=+k.slice(5);R.n=0;R.on=0;h.save();h.toast('چیرۆک: '+this.T.n,this.step.go);this.nav();return}
     if(!s||this.w>0||this.busy)return;const m=this.miss(s);if(m){h.sfx('no');return h.toast('چیرۆک',m)}
-    if(k.startsWith('y:pick')){const q=s.pick[+k[6]];if(!q||q[2]<0&&!h.pay(-q[2]))return h.sfx('no');h.trust(q[1]);if(q[2]>0)h.earn(q[2]);return this.next(s)}
-    if(k!=='y:say'||s.pick)return;if(s.pay&&!h.pay(s.pay))return h.sfx('no');if(s.fix){this.busy=1;const f=i=>h.fine(s.fix[i],i,()=>h.hands(s.fix[i],2.4,()=>{this.busy=0;if(i+1<s.fix.length){this.busy=1;f(i+1)}else this.next(s)}));return f(0)}
+    if(k.startsWith(this.K+':pick')){const q=s.pick&&s.pick[+k[6]];if(!q||q[2]<0&&!h.pay(-q[2]))return h.sfx('no');if(s.key)(R.pk=R.pk||{})[s.key]=+k[6];h.trust(q[1]);if(q[2]>0)h.earn(q[2]);return this.next(s)}
+    if(k!==this.K+':say'||s.pick)return;if(s.pay&&!h.pay(s.pay))return h.sfx('no');if(s.fix){this.busy=1;const f=i=>h.fine(s.fix[i],i,()=>h.hands(s.fix[i],2.4,()=>{this.busy=0;if(i+1<s.fix.length){this.busy=1;f(i+1)}else this.next(s)}));return f(0)}
     if(s.food)h.food();if(s.egg)h.use('egg',s.egg);this.next(s)}
-  next(s){const h=this.h,R=this.R,T=this.T,p=s.room?h.man(s.id):this.p,i=T.id==='radio'?R.n:s.t;this.w=3;if(p&&i!==undefined&&!s.pick)h.say(p,T.L[i],s.who);if(s.cow){this.taken=1}if(s.lead&&this.cow){const c=this.cow;this.cow=null;c.a&&(c.a.pose='graze');setTimeout(()=>c.del(),9000)}h.sfx('check');if(this.D){h.endNav(this.D);this.D=null}this.last=this.p?[this.p.x,this.p.z]:null;const nx=T.S[R.n+1];if(this.p&&nx&&nx.here){/* the same person stays */}else{this.old=this.p?{p:this.p,t:16}:null;this.p=null}
-    R.n++;R.on=1;this.go=0;this.fl=0;h.trust(1);if(!this.step){R.d[T.id]=1;h.earn(T.prize);h.trust(10);if(T.id==='radio')h.tfree(1);h.again();h.count('story',1);h.sfx('coin');h.toast('چیرۆکەکە تەواو بوو!','+'+h.ku(T.prize)+(T.end?' · '+T.end:''))}else this.call=6;h.save()}
+  next(s){const h=this.h,R=this.R,T=this.T,p=s.room?h.man(s.id):this.p,i=this.line(s);this.w=3;if(s.box&&this.pg&&this.pg.userData.lid)this.pg.userData.lid.rotation.x=-1.9;if(p&&i!==undefined&&!s.pick)h.say(p,T.L[i],s.who);if(s.cow){this.taken=1}if(s.lead&&this.cow){const c=this.cow;this.cow=null;c.a&&(c.a.pose='graze');setTimeout(()=>c.del(),9000)}h.sfx('check');if(this.D){h.endNav(this.D);this.D=null}this.last=this.p?[this.p.x,this.p.z]:null;const nx=T.S[R.n+1];if(this.p&&nx&&nx.here){/* the same person stays */}else{this.old=this.p?{p:this.p,t:16}:null;this.p=null}
+    R.n++;R.on=1;this.go=0;this.fl=0;h.trust(1);if(!this.step){R.d[T.id]=1;h.earn(T.prize);h.trust(10);this.end(T);h.again();h.sfx('coin');h.toast('چیرۆکەکە تەواو بوو!','+'+h.ku(T.prize)+(T.end?' · '+T.end:''))}else this.call=6;h.save()}
   /* somebody who does not want to be caught: along the road, slower and slower */
   flee(dt,p,me){const h=this.h,f=this.fl||(this.fl={t:0,v:0});f.t+=dt;const d=hyp(me.x-p.x,me.z-p.z);if(!f.on){if(d<15&&me.foot){f.on=1;f.t=0;h.sfx('no',.4);h.toast('ڕای کرد!','بەدوایدا ڕابکە')}else return}
     const V=clamp(5.1-f.t*.11,2.2,5.1),a=h.along(p.x,p.z,p.x-me.x,p.z-me.z);p.yaw+=ang(a-p.yaw)*Math.min(1,dt*7);const o={x:p.x+Math.sin(p.yaw)*V*dt,z:p.z+Math.cos(p.yaw)*V*dt};h.push(o,p.y);p.x=o.x;p.z=o.z;p.y+=(h.foot(p.x,p.z)-p.y)*Math.min(1,dt*12);h.walk(p,V);if(d<1.7&&me.foot){h.play(p,'idle');this.next(this.step)}else if(d>75){/* lost him */h.gone(p);this.p=null;this.fl=0;h.toast('لێت ون بوو','دووبارە بگەڕێوە بۆ شوێنەکە')}}
   update(dt,me){const h=this.h,s=this.step;this.me=me;this.w=Math.max(0,this.w-dt);const o=this.old;if(o&&(o.t-=dt)<0){h.gone(o.p);this.old=null}if(!s||!me.city){if(this.p){h.gone(this.p);this.p=null}return null}
     if(this.call&&(this.call-=dt)<=0){this.call=0;h.toast('چیرۆک',s.go);if(!h.inside())this.nav();else this.late=1}if(this.late&&!h.inside()){this.late=0;this.nav()}
-    /* against the clock */if(s.by){if(!this.go)this.go={t:s.by,d:h.dmg()};const g=this.go;if(!h.inside())g.t-=dt;if(h.dmg()>g.d+.06||g.t<0||h.dead()){this.go=0;this.R.n--;h.toast(g.t<0?'درەنگ کەوتیت، گۆرانییەکە وەستا':'ڕادیۆکە تەکانی خوارد!','بگەڕێوە لای پاسەوانەکە');h.sfx('no');if(this.D){h.endNav(this.D);this.D=null}this.nav();h.save();return null}g.d=Math.min(g.d,h.dmg())}
-    /* the cow comes along */if(s.lead){if(!this.cow){const q=h.free(me.x+3,me.z+3);if(q&&me.foot)this.cow=new Beast(h,'cow',...q,COWC)}const c=this.cow;if(c&&!h.inside()){c.jump(me.x,me.z,45);c.to(dt,me.x,me.z,2.4,hyp(c.x-me.x,c.z-me.z)>7);if(!me.foot&&me.v>4)return['نازدار بە پێ دێت، هێواش بە',[]]}}
+    /* against the clock */if(s.by){if(!this.go)this.go={t:s.by,d:h.dmg()};const g=this.go;if(!h.inside())g.t-=dt;if(h.dmg()>g.d+.06||g.t<0||h.dead()){this.go=0;this.R.n--;h.toast(...(s.bad?[s.bad[g.t<0?0:1],s.bad[2]]:[g.t<0?'درەنگ کەوتیت، گۆرانییەکە وەستا':'ڕادیۆکە تەکانی خوارد!','بگەڕێوە لای پاسەوانەکە']));h.sfx('no');if(this.D){h.endNav(this.D);this.D=null}this.nav();h.save();return null}g.d=Math.min(g.d,h.dmg())}
+    /* the cow comes along */if(s.lead){if(!this.cow){const q=h.free(me.x+3,me.z+3);if(q&&me.foot)this.cow=new Beast(h,'cow',...q,COWC)}const c=this.cow;if(c&&!h.inside()){c.jump(me.x,me.z,45);c.to(dt,me.x,me.z,2.4,hyp(c.x-me.x,c.z-me.z)>7);if(!me.foot&&me.v>4)return[(s.cown||'نازدار')+' بە پێ دێت، هێواش بە',[]]}}
     if(s.room){if(this.p){h.gone(this.p);this.p=null}return null}
     const[x,z]=this.spot(s),d=hyp(me.x-x,me.z-z);
-    if(s.cow||s.pipe){if(d<90&&s.cow&&!this.cow&&h.ready(x,z)){const q=h.free(x,z);if(q)this.cow=new Beast(h,'cow',...q,COWC)}if(s.cow&&this.cow&&this.cow.a){this.cow.to(0,x,z,99);this.cow.a.pose='graze'}if(s.pipe&&d<90&&!this.pg&&h.ready(x,z))this.pg=h.pipe(x,z);const c=s.cow&&this.cow,e=c?hyp(me.x-c.x,me.z-c.z):d;if(e>3.2||this.w>0||h.inside()||this.busy)return null;if(!me.foot)return[s.who+' · دابەزە',[]];return[s.who,[['y:say',s.yes+(s.pay?' · '+h.ku(s.pay):'')]]]}
+    if(s.cow||s.pipe){if(d<90&&s.cow&&!this.cow&&h.ready(x,z)){const q=h.free(x,z);if(q)this.cow=new Beast(h,'cow',...q,COWC)}if(s.cow&&this.cow&&this.cow.a){this.cow.to(0,x,z,99);this.cow.a.pose='graze'}if(s.pipe&&d<90&&!this.pg&&h.ready(x,z))this.pg=s.box?h.box(x,z):h.pipe(x,z);const c=s.cow&&this.cow,e=c?hyp(me.x-c.x,me.z-c.z):d;if(e>3.2||this.w>0||h.inside()||this.busy)return null;if(!me.foot)return[s.who+' · دابەزە',[]];return[s.who,[[this.K+':say',s.yes+(s.pay?' · '+h.ku(s.pay):'')]]]}
     if(d<70&&!this.p&&h.ready(x,z,s.k)){if(!this.xz&&!s.here){this.xz=h.spotAt(x,z);return null}this.p=h.person(s.k,x,h.foot(x,z),z,0);if(this.p){if(s.tint)h.dye(this.p,...s.tint);h.play(this.p,'idle')}}else if(d>95&&this.p&&!this.fl){h.gone(this.p);this.p=null}
     const p=this.p;if(!p)return null;if(s.run){this.flee(dt,p,me);return this.fl&&this.fl.on?['بیگرە!',[]]:null}const pd=hyp(me.x-p.x,me.z-p.z);if(pd>7)return null;const a=Math.atan2(me.x-p.x,me.z-p.z);p.yaw+=ang(a-p.yaw)*Math.min(1,dt*4);if(pd>3||this.w>0||h.inside())return null;if(!me.foot)return[s.who+' · دابەزە',[]];const m=this.miss(s);
-    if(s.pick){if(s.t!==undefined&&this.told!==s){this.told=s;h.say(p,this.T.L[s.t],s.who);this.w=2;return null}return[s.who,s.pick.map((q,i)=>['y:pick'+i,q[0]+(q[2]<0?' · '+h.ku(-q[2]):'')])]}return[m||s.who,m?[]:[['y:say',s.yes+(s.pay?' · '+h.ku(s.pay):'')]]]}
+    if(s.pick){if(s.t!==undefined&&this.told!==s){this.told=s;h.say(p,this.T.L[s.t],s.who);this.w=2;return null}return[s.who,s.pick.map((q,i)=>[this.K+':pick'+i,q[0]+(q[2]<0?' · '+h.ku(-q[2]):'')])]}return[m||s.who,m?[]:[[this.K+':say',s.yes+(s.pay?' · '+h.ku(s.pay):'')]]]}
 }
 const COWC=['#6a3a1f','#2a170d','#7a4a2a',0];
