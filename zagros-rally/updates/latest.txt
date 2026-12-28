@@ -1,5 +1,5 @@
-version 8.54.0
+version 8.55.0
 base 39
-size 11843644
-file drive-kurdistan-update-8.54.0.zip
+size 11854545
+file drive-kurdistan-update-8.55.0.zip
 apk https://github.com/hsha4378-web/mn/raw/claude/modest-heisenberg-7rotvf/zagros-rally/download/my-town.apk

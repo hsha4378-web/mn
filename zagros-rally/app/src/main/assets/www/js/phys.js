@@ -8,9 +8,9 @@ export const rotate=rot,unrot=(q,x,y,z,o)=>rot({x:-q.x,y:-q.y,z:-q.z,w:q.w},x,y,
 export const G_CAR=0x0001,G_GND=0x0002,G_FIX=0x0004,G_DEB=0x0008,grp=(m,f)=>(m<<16)|f;
 const DT=1/120,GR=9.81;
 /* the player's tyres hold better than real ones: the roads are twelve times shorter, so their bends are tight */
-const HOLD=1.34,LAT=15;
+const HOLD=1.75,LAT=21;
 /* most the front wheels may turn at a speed: a little more than the tyres can use, so that the nose runs wide instead of snapping round */
-export const lock=(c,wb,v)=>Math.min(.58,.035+(c.h||1)*wb*LAT/Math.max(v*v,14));
+export const lock=(c,wb,v)=>Math.min(.66,.04+(c.h||1)*wb*LAT/Math.max(v*v,14));
 /* what the ground does to a tyre: asphalt, gravel shoulder, open ground */
 const MU=[1.16,.95,.88],ROLL=[.012,.05,.09];
 
@@ -66,10 +66,10 @@ export class Vehicle{
     const vf=v.x*fw.x+v.y*fw.y+v.z*fw.z,vs=v.x*rt.x+v.y*rt.y+v.z*rt.z,sp=Math.hypot(v.x,v.y,v.z);this.v=sp;this.vz=vf;this.up=up.y;let Fx=0,Fy=0,Fz=0,Tx=0,Ty=0,Tz=0;
     const add=(fx,fy,fz,rx,ry,rz)=>{Fx+=fx;Fy+=fy;Fz+=fz;Tx+=ry*fz-rz*fy;Ty+=rz*fx-rx*fz;Tz+=rx*fy-ry*fx};
     /* steering: less lock at speed, and a hand that helps to catch a slide */
-    if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.62,.62);const rate=dt*4;this.st+=clamp(tg-this.st,-rate,rate)}
+    if(this.drv){const lim=lock(c,this.wb,sp)*(I.hb&&!c.bike?1.9:1),sa=vf>6?clamp(Math.atan2(vs,vf),-.6,.6):0,slide=Math.sign(sa)*Math.max(0,Math.abs(sa)-.07),tg=clamp(-I.st*lim-slide*(I.hb?.35:.75)*smooth(6,14,vf),-.7,.7);const rate=dt*7;this.st+=clamp(tg-this.st,-rate,rate)}
     /* gearbox */
     let Td=0,brk=I.br,thr=I.th,dir=1;const wd=c.dr==='a'?[1,1,1,1]:c.dr==='f'?[1,1,0,0]:[0,0,1,1],nd=c.dr==='a'?4:2;
-    if(this.drv){if(I.dir===undefined){/* automatic: braking at a standstill goes backwards */if(I.br>.05&&I.th<.05&&vf<1.2)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6*(1-smooth(7,10.5,-vf));brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}}
+    if(this.drv){if(I.dir===undefined){/* automatic: braking at a standstill goes backwards *//* braking ends in a stop: backwards only when the pedal is pressed anew */if(I.br<.05)this.bk=false;else if(vf>1.2)this.bk=true;if(I.br>.05&&I.th<.05&&vf<1.2&&!this.bk)this.rev=true;else if(I.th>.05)this.rev=false;if(this.rev){thr=I.br*.6*(1-smooth(7,10.5,-vf));brk=I.th;dir=-1;if(vf>1.5){brk=1;thr=0}}else if(vf<-1.5&&I.th>.05){brk=1;thr=0}}
       else{/* the driver's own lever: the pedal always drives the way it points, after stopping first */this.rev=I.dir<0;dir=I.dir;if(this.rev)thr*=.6*(1-smooth(7,10.5,-vf));if(thr>.05&&vf*dir<-1.5){brk=1;thr=0}}
       let wa=0;this.w.forEach((k,i)=>wa+=k.o*wd[i]/nd);const rt_=this.rev?this.rt[0]:this.rt[this.g-1],n=Math.abs(wa)*rt_*30/Math.PI;this.sh-=dt;
       if(!this.rev&&this.sh<=0){const ro=g=>Math.abs(vf)/this.w[0].R*this.rt[g-1]*30/Math.PI;/* by road speed: a spinning wheel must not fool the gearbox */if(ro(this.g)>6500&&this.g<6&&thr>.1){this.g++;this.sh=c.sh||.1;this.shift=1}else if(this.g>1&&ro(this.g-1)<(thr>.7?5400:3000)){this.g--;this.sh=.07}}
@@ -92,7 +92,7 @@ export class Vehicle{
     /* air, water, and a little help to stay straight */
     const da=.5*1.2*(c.cd||.7)*sp;Fx-=v.x*da;Fy-=v.y*da;Fz-=v.z*da;if(on&&c.df){const d=c.df*sp*sp;Fx-=up.x*d;Fy-=up.y*d;Fz-=up.z*d}
     if(this.deep){Fx-=v.x*m*1.6;Fz-=v.z*m*1.6;Fy-=v.y*m*2.4;Fy+=m*GR*.55}
-    if(this.drv&&on>2&&!I.hb&&sp>5){const want=vf*Math.tan(this.st)/this.wb/(1+sp*sp*.0011),er=clamp(want-w.y,-1.2,1.2),sd=Math.abs(Math.atan2(vs,Math.abs(vf)));/* light while the car follows, firm once it really slides */Ty+=er*this.I.y*lerp(2.4+1.6*smooth(20,45,sp),8,smooth(.09,.26,sd))*(c.esc??1)}
+    if(this.drv&&on>2&&!I.hb&&sp>5){const want=vf*Math.tan(this.st)/this.wb/(1+sp*sp*.0011),er=clamp(want-w.y,-1.2,1.2),sd=Math.abs(Math.atan2(vs,Math.abs(vf)));/* light while the car follows, firm once it really slides */Ty+=er*this.I.y*lerp(4.6+1.6*smooth(20,45,sp),9,smooth(.09,.26,sd))*(c.esc??1)}
     if(c.bike){ // a motorcycle: the machine stays up by itself, the lean is shown on the model
       const k=Tx*fw.x+Ty*fw.y+Tz*fw.z,wr=w.x*fw.x+w.y*fw.y+w.z*fw.z,wp=w.x*rt.x+w.y*rt.y+w.z*rt.z;this.down=Math.max(0,(this.down||0)-dt);const a=this.down?0:this.I.z*(clamp(nx*rt.x+ny*rt.y+nz*rt.z,-.7,.7)*(on?95:30)-wr*15)-k,p=on>2||this.down?0:-this.I.x*wp*4;Tx+=fw.x*a+rt.x*p;Ty+=fw.y*a+rt.y*p;Tz+=fw.z*a+rt.z*p;
       const lt=this.down?0:on?clamp(Math.atan(w.y*vf/GR*.8),-.92,.92):(this.lean||0)*.9;this.lean=(this.lean||0)+(lt-(this.lean||0))*Math.min(1,dt*9)}
