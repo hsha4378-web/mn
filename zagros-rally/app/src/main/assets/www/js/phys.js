@@ -11,6 +11,8 @@ const DT=1/120,GR=9.81;
 const HOLD=1.75,LAT=15.5;
 /* how hard a machine brakes with the pedal right down, m/s2: a car about 1.2 g, a motorcycle a little less, a lorry clearly less */
 export const brakeOf=c=>c.bike?10:c.m>5000?8:12;
+/* the faster, the harder: from any speed it stands after a short way (100 km/h: some 16 m, 150: 30 m) */
+export const brakeAt=(c,v)=>brakeOf(c)*1.3+v*(c.bike?.36:c.m>5000?.3:.5);
 /* most the front wheels may turn at a speed: a little more than the tyres can use, so that the nose runs wide instead of snapping round */
 export const lock=(c,wb,v)=>Math.min(.66,.04+(c.h||1)*wb*LAT*(c.m>5000?.78:1)*lerp(.72,1,smooth(8,16,v))/Math.max(v*v,14));
 /* what the ground does to a tyre: asphalt, gravel shoulder, open ground */
@@ -107,7 +109,8 @@ export class Vehicle{
     /* what the driven tyres could not take: the other wheels help to pull away, so the car goes instead of spinning */
     if(more&&on>2&&!c.bike){const x=clamp(more*.6,-m*GR*.32,m*GR*.32);Fx+=fw.x*x;Fy+=fw.y*x;Fz+=fw.z*x}
     /* the foot brake: what the tyres leave open up to a short, firm stop is added at the centre of the car, so that nothing tips or slides */
-    if(this.drv&&on>1&&brk>.05&&!this.plane&&!this.down&&Math.abs(vf)>.05){const sg=Math.sign(vf),k=this.w[0].k,want=Math.min(brk*brakeOf(c)*(k===0?1:.86)*/* the last metre is let go gently, without a jerk */lerp(.4,1,smooth(0,2.6,Math.abs(vf)))*(1-ph.wet*.1-ph.snow*.3),Math.abs(vf)/dt),has=-sg*((Fx*fw.x+Fy*fw.y+Fz*fw.z)/m-GR*fw.y),x=clamp(want-has,0,18)*m*sg;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
+    /* the hand brake with the wheel straight stops like the pedal, with the wheel turned it is for sliding; without gas the car slows down by itself */const bk=!this.drv?0:brk>.05?brk:I.hb&&!c.bike&&I.th<.1&&Math.abs(I.st)<.3?.7:0,cst=this.drv&&!bk&&I.th<.03&&!I.hb&&dir&&Math.abs(vf)>1.5&&!this.rev;if(cst){const x=1.7*m;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
+    if(this.drv&&on>1&&bk>.05&&!this.plane&&!this.down&&Math.abs(vf)>.05){const sg=Math.sign(vf),k=this.w[0].k,want=Math.min(bk*brakeAt(c,Math.abs(vf))*(k===0?1:.86)*/* the last metre is let go gently, without a jerk */lerp(.4,1,smooth(0,2.6,Math.abs(vf)))*(1-ph.wet*.1-ph.snow*.3),Math.abs(vf)/dt),has=-sg*((Fx*fw.x+Fy*fw.y+Fz*fw.z)/m-GR*fw.y),x=clamp(want-has,0,60)*m*sg;Fx-=fw.x*x;Fy-=fw.y*x;Fz-=fw.z*x}
     b.applyImpulse({x:Fx*dt,y:Fy*dt,z:Fz*dt},true);b.applyTorqueImpulse({x:Tx*dt,y:Ty*dt,z:Tz*dt},true);
     if(on>2&&sp<.35&&!thr&&(brk||I.hb||!this.drv||I.br<.05)){const a=b.linvel(),e=b.angvel();b.setLinvel({x:a.x*.8,y:a.y,z:a.z*.8},true);b.setAngvel({x:e.x,y:e.y*.8,z:e.z},true)}
   }
