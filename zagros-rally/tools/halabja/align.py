@@ -26,7 +26,7 @@ class Grid:                                                    # what stands alr
                     seen.add(i)
                     if q.intersects(p):return True
         return False
-def align(H,net,solid):
+def align(H,net,solid,late=()):                              # late: middles of houses that come after all others have their place
     R=net.R;L=[(a,a+1) for a in range(len(R)-1) if net.ei[a]==net.ei[a+1] and .3<math.dist(R[a],R[a+1])<14]
     line=[LineString([R[a],R[b]]) for a,b in L];RT=STRtree(line);road=STRtree([l.buffer(net.hw[a]+.35,cap_style=2) for l,(a,b) in zip(line,L)]);RB=road.geometries
     SO=STRtree(solid) if solid else None;G=Grid();P={}
@@ -43,11 +43,12 @@ def align(H,net,solid):
     def stand(h,f,n,hw,dep):                                   # place and turn of a plot of this depth before the point f of a street
         t=math.atan2(-n[0],n[1]);b=dep/2+hw+PAVE;return f[0]-n[0]*b,f[1]-n[1]*b,t
     def front(h):return h[4]/2 if h[3] else h[7]+h[6]/2
-    fixed=[];todo=[];count=dict(good=0,straight=0,turned=0,other=0,gone=0,far=0)
+    todo=[];count=dict(good=0,straight=0,turned=0,other=0,gone=0,far=0)
     for i,h in enumerate(H):
         if not h:continue
         if h[9] and len(h)>14:P[i]=plot(h,.3);G.add(i,P[i]);continue      # shops read from the pictures stand where they were seen
-        todo.append(i);P[i]=plot(h,.3);G.add(i,P[i])
+        todo.append(i);P[i]=plot(h,.3)
+        if tuple(h[:2]) not in late:G.add(i,P[i])
     def ahead(i,h):                                            # gap to the street before the door, the turn that is missing
         s,c=math.sin(h[2]),math.cos(h[2]);n=np.array([-s,c]);p=np.array(h[:2])+n*front(h);best=None
         for g,f,m,hw,e in streets(*p,30):
@@ -56,14 +57,16 @@ def align(H,net,solid):
         if best is None:return None
         r=LineString([p+n*.4,p+n*max(.5,best[0])]);return None if G.hit(r,i) or SO and any(solid[j].intersects(r) for j in SO.query(r)) else best
     rest=[]
+    new={i for i in todo if tuple(H[i][:2]) in late}
     for i in todo:
-        h=H[i];a=ahead(i,h)
+        h=H[i];a=None if i in new else ahead(i,h)
         if a and .7<=a[0]<=2 and a[1]<3 and clearof(P[i]):count['good']+=1
-        else:rest.append((0 if a else 1,abs(a[0]) if a else 0,i))
+        else:rest.append((2 if i in new else 0 if a else 1,abs(a[0]) if a else 0,i))
     for bad,_,i in sorted(rest):
         h=H[i];G.pop(i,P[i]);old=h[2];S=streets(h[0],h[1],48);done=False
-        if not S and not bad:G.add(i,P[i]);count['far']+=1;continue
-        if not S:H[i]=None;count['gone']+=1;continue
+        # no street at all close by: a house of a village stays as it is
+        if not S and G.hit(P[i],i):H[i]=None;count['gone']+=1;continue
+        if not S:G.add(i,P[i]);count['far']+=1;continue
         W,D,w,d=h[3],h[4],h[5],h[6];seen=[]
         for g,f,n,hw,e in S:
             if any(math.dist(f,q)<3 for q in seen):continue

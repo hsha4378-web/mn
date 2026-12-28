@@ -383,6 +383,9 @@ if __name__=='__main__':
             if n:v=h[6]/2;NM.append([n['n'],round(h[0]+c*m-s*v,1),round(h[1]+s*m+c*v,1),n['k']])
     NM+=[[n,x,z,k] for k,n,x,z in NAMES]
     # houses keep their numbers: a row takes the number of something that is gone
+    # the villages and the edge of the town, where the first outlines have nothing (villages.py)
+    from villages import houses
+    VI=houses(H,drop,new+MORE,PLACES,net,rnd,look,rd('homes',8));print('houses of the villages',len(VI));MORE+=VI
     was=json.load(open(W+'houses.json'));out=keep(H,drop,new+MORE,was)
     from clear import clear
     from big import FREE
@@ -391,9 +394,11 @@ if __name__=='__main__':
     free_=[Polygon(p) for p in FREE];ft=ST_(free_)
     for i,h in enumerate(out):
         if h and any(free_[j].contains(Point(h[0],h[1])) for j in ft.query(Point(h[0],h[1]))):out[i]=None
+    late={id(h) for h in VI}
     print('moved off a street, gone because they stood in another',clear(out,net,len(was)))
     solid=free_+[Polygon(a['p']).buffer(0) for q in PLACES for a in q['parts']]+[Polygon(q['wall']).buffer(0) for q in PLACES if len(q.get('wall') or [])>2]+[Polygon(q['p']).buffer(0) for q in CARPARKS+PARKS]
-    print('towards their street',align(out,net,solid));print('again',clear(out,net,len(was)));slot=[q for q in out if not q]
+    late={tuple(h[:2]) for h in out if h and id(h) in late}
+    print('towards their street',align(out,net,solid,late));print('again',clear(out,net,len(was)));slot=[q for q in out if not q]
     # what stood on open ground before the houses came up to the pavement
     hp=[plot(h,-.1) for h in out if h];ht=ST_(hp);inside=lambda x,z:any(hp[j].contains(Point(x,z)) for j in ht.query(Point(x,z)))
     k_=len(PR)+len(SP)+len(CAR)+len(TREE);PR[:]=[q for q in PR if not inside(q[1],q[2])];SP[:]=[q for q in SP if not inside(q[0],q[1])];CAR[:]=[q for q in CAR if not inside(q[0],q[1])]
