@@ -4,7 +4,7 @@ import {T} from './gfx.js';
 import {Kit} from './house.js';
 const hyp=Math.hypot;
 /* where: [x, z]; the front looks at the nearest road */
-export const YARD={shop2:{at:[-19,-487]},work:{at:[-366,-614]},fair:{at:[-577,-242]}};
+export const YARD={shop2:{at:[-19,-487]},work:{at:[-366,-614]},fair:{at:[-577,-242]},/* the workshops of the three towns, js/trips.js */fix1:{at:[-498,-598],m:'work'},fix2:{at:[3188,7308],m:'work'},fix3:{at:[8886,-5294],m:'work'}};
 const roof=(F,w,d,y,c)=>{/* corrugated sheets that fall to the back */for(let i=0,n=Math.round(w/.22);i<n;i++)F.g(i%2?c:'#8d9498',new T.BoxGeometry(w/n+.004,i%2?.05:.03,d).rotateX(-.06).translate(-w/2+(i+.5)*w/n,y,0))};
 const MAKE={
   shop2(F){const w=5.2,d=4.2,h=3.1;F.b('#8f8a80',0,-.6,0,w+1,.68,d+2.2);F.b('#d8c9a8',0,.08,-.05,w,h,d-.1,1);F.b('#efe7d5',0,.08,.0,w+.02,.45,d+.02);F.b('#7a6a50',0,h+.05,0,w+.3,.22,d+.5);F.b('#cfc3a4',0,h+.27,0,w+.1,.3,d+.1);
@@ -27,7 +27,7 @@ export class Yards{
   spot(k){const Y=YARD[k];if(!Y.yaw&&Y.yaw!==0){const r=this.h.road(...Y.at);Y.yaw=Math.atan2(r[0]-Y.at[0],r[1]-Y.at[1]);Y.c=Math.cos(Y.yaw);Y.s=Math.sin(Y.yaw);Y.r=r}return Y}
   w(k,x,z){const Y=this.spot(k);return[Y.at[0]+Y.c*x+Y.s*z,Y.at[1]-Y.s*x+Y.c*z]}
   y(k){const Y=this.spot(k);if(Y.y===undefined){let y=-1e9;for(const x of[-2.5,0,2.5])for(const z of[-2,0,2])y=Math.max(y,this.h.ground(...this.w(k,x,z)));Y.y=y}return Y.y}
-  kit(k,sign){const F=new Kit();MAKE[k](F,sign);return F}
+  kit(k,sign){const F=new Kit();MAKE[YARD[k].m||k](F,sign);return F}
   /* the walls go into the tile when it is made (world.js onTile) */
   tile(o){const r=o.r;for(const k in YARD){const Y=this.spot(k);if(Y.at[0]<r.X||Y.at[1]<r.Z||Y.at[0]>=r.X+256||Y.at[1]>=r.Z+256)continue;const F=this.kit(k),y=this.y(k),S=[];for(const q of F.S){const[x,z]=this.w(k,q[0],q[1]);S.push(x,z,q[2],q[3],Y.c,Y.s,y+q[4],y+q[5]);if(r.cl)r.cl.push([x,y+(q[4]+q[5])/2,z,q[2],(q[5]-q[4])/2,q[3],Y.c,Y.s,0])}for(const L of F.m.values())for(const g of L)g.dispose();const a=new(r.fs?r.fs.constructor:Float32Array)((r.fs?r.fs.length:0)+S.length);if(r.fs)a.set(r.fs);a.set(S,r.fs?r.fs.length:0);r.fs=a;o.fg=null}}
   board(g,s,t,c='#23465e'){const e=document.createElement('canvas');e.width=1024;e.height=192;const x=e.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1024,192);x.strokeStyle='#e9c65b';x.lineWidth=10;x.strokeRect(12,12,1000,168);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';let f=104;do x.font=`700 ${f}px Vazirmatn,sans-serif`;while(x.measureText(t).width>940&&(f-=4)>30);x.fillText(t,512,104);const m=new T.CanvasTexture(e);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;const q=new T.Mesh(new T.BoxGeometry(s[3],s[4],.07).translate(s[0],s[1],s[2]),new T.MeshStandardMaterial({map:m,roughness:.55,emissive:'#fff',emissiveMap:m,emissiveIntensity:.15}));q.castShadow=true;g.add(q)}

@@ -1,0 +1,30 @@
+// Only in the owner's own game: a place that is wrong or missing is marked while standing before it, with what really stands there. The list is handed on as text (js/log.js pass()) and the map is put right from it.
+// Kept apart from the saved game, in localStorage. h: what main.js lends (see MND there).
+import {T} from './gfx.js';
+const KEY='zr-mend',MOST=300,fa=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export const KIND=[['shop','دوکان'],['house','خانوو'],['qays','قەیسەری'],['pub','بینای گشتی'],['green','باخ یان دار'],['none','هیچی لێ نییە، لایبەرە'],['road','شەقام یان کۆڵان'],['bad','شتێکی تر هەڵەیە']];
+const SIZE=[['s','بچووک'],['m','مامناوەند'],['l','گەورە'],['xl','زۆر گەورە']],FLO=[['1','١ نهۆم'],['2','٢ نهۆم'],['3','٣ نهۆم'],['4','٤ یان زیاتر']];
+/* what can be said about each kind */
+const ASK={shop:['size','flo','name','goods'],house:['size','flo'],qays:['size','name','goods'],pub:['size','flo','name'],green:['size'],none:[],road:[],bad:[]};
+export class Mend{
+  constructor(h){this.h=h;try{this.L=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){this.L=[]}if(!Array.isArray(this.L))this.L=[];this.P=new Map();this.c=null;this.t=0;
+    const e=this.e=document.createElement('div');e.id='mend';e.hidden=true;e.innerHTML='<div class="nbox"><header><h2></h2><button type="button" data-k="x" aria-label="داخستن">✕</button></header><div class="mb"></div></div>';document.body.append(e);this.b=e.querySelector('.mb');this.hd=e.querySelector('h2');
+    e.onclick=v=>{const b=v.target.closest('button');if(b)this.do(b.dataset.k)}}
+  keep(){try{localStorage.setItem(KEY,JSON.stringify(this.L));return true}catch(e){this.h.toast('مۆبایلەکە پڕە','پاشەکەوت نەکرا');return false}}
+  /* ── the page of one place ── */
+  open(){const p=this.h.at();this.c={x:p.x,z:p.z,me:p.me,yaw:p.yaw,code:p.code,is:p.is,id:p.id,k:'',size:'',flo:'',name:'',goods:'',note:''};this.show()}
+  read(){for(const i of this.e.querySelectorAll('input'))this.c[i.name]=i.value.trim().slice(0,80)}
+  show(){const c=this.c;this.e.hidden=false;this.hd.textContent='چاککردنی شوێن';const row=(n,L)=>`<div class="fgrid">${L.map(([k,t])=>`<button type="button" data-k="${n}:${k}" class="${c[n]===k?'on':''}">${t}</button>`).join('')}</div>`,A=ASK[c.k]||[],inp=(n,t)=>`<input name="${n}" maxlength="80" autocomplete="off" placeholder="${t}" aria-label="${t}" value="${esc(c[n])}">`;
+    this.b.innerHTML=`<p>${esc(c.is)} · کۆد ${c.code}</p><b>لێرە چی هەیە؟</b>${row('k',KIND)}`+(A.includes('size')?row('size',SIZE):'')+(A.includes('flo')?row('flo',FLO):'')+(A.includes('name')?inp('name','ناوەکەی'):'')+(A.includes('goods')?inp('goods','چی دەفرۆشێت؟'):'')+(c.k?inp('note','تێبینی، ئەگەر هەبێت'):'')+`<div class="fgrid">${c.k?'<button type="button" class="cta" data-k="save">پاشەکەوت</button>':''}<button type="button" data-k="list">لیستەکەم (${fa(this.L.length)})</button></div>`}
+  /* ── everything marked so far ── */
+  list(){this.e.hidden=false;this.hd.textContent='لیستی چاککردن · '+fa(this.L.length);const N=Object.fromEntries(KIND);this.b.innerHTML=(this.L.length?`<div class="fgrid"><button type="button" class="cta" data-k="send">بنێرە</button><button type="button" data-k="copy">کۆپی بکە</button>${this.sure?'<button type="button" data-k="wipe">بەڵێ، هەموو بسڕەوە</button>':'<button type="button" data-k="wipe?">هەموو بسڕەوە</button>'}</div>`:'<p>هێشتا هیچ شوێنێکت دیاری نەکردووە. لەبەردەم شوێنەکە بوەستە و «چاککردن» دابگرە.</p>')+this.L.map((q,i)=>`<div class="frow"><b>${fa(i+1)}. ${N[q.k]||''}${q.name?' · '+esc(q.name):''}<small> ${q.code}</small></b><button type="button" data-k="del:${i}">سڕینەوە</button></div>`).reverse().join('')}
+  text(){const v=s=>String(s||'-').replace(/[|\n]/g,' ');return'MEND '+this.L.length+' places, game '+this.h.ver+'\nn|code|x|z|player x|player z|yaw|kind|size|storeys|name|goods|note|on the map now\n'+this.L.map((q,i)=>[i+1,q.code,q.x,q.z,q.me[0],q.me[1],q.yaw,q.k,q.size,q.flo,q.name,q.goods,q.note,q.id].map(v).join('|')).join('\n')}
+  async do(k){const h=this.h;if(!k)return;h.sfx('tap');if(k==='x')return this.close();if(k==='list'){if(this.c)this.read();this.sure=0;return this.list()}
+    if(k==='save'){this.read();const c=this.c;/* the same place again: the newer word counts */const i=this.L.findIndex(q=>Math.hypot(q.x-c.x,q.z-c.z)<1.5);if(i>=0)this.L.splice(i,1);if(this.L.length>=MOST)return h.toast('لیستەکە پڕە','سەرەتا بینێرە و بیسڕەوە');this.L.push(c);if(this.keep()){this.close();h.sfx('check');h.toast('تۆمار کرا · '+fa(this.L.length),'کە تەواو بوویت لیستەکە بنێرە')}return}
+    if(k==='send')return h.send(this.text());if(k==='copy'){const t=this.text();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}return h.toast(ok?'کۆپی کرا':'کۆپی نەکرا',ok?'لە چاتەکە دایبنێ':'«بنێرە» بەکاربهێنە')}
+    if(k==='wipe?'){this.sure=1;return this.list()}if(k==='wipe'){this.sure=0;this.L=[];this.keep();return this.list()}if(k.startsWith('del:')){this.L.splice(+k.slice(4),1);this.keep();return this.list()}
+    const i=k.indexOf(':'),n=k.slice(0,i),v=k.slice(i+1);if(['k','size','flo'].includes(n)){this.read();this.c[n]=this.c[n]===v&&n!=='k'?'':v;this.show()}}
+  close(){this.e.hidden=true;this.c=null;this.h.back()}
+  /* a yellow light over every marked place close by */
+  update(dt,x,z){if((this.t-=dt)>0)return;this.t=.6;const W=new Set;for(const q of this.L)if(Math.hypot(q.x-x,q.z-z)<160)W.add(q);for(const[q,o]of this.P)if(!W.has(q)){this.h.scene.remove(o);o.geometry.dispose();o.material.dispose();this.P.delete(q)}for(const q of W)if(!this.P.has(q)){const o=new T.Mesh(new T.CylinderGeometry(.22,.3,16,10,1,true),new T.MeshBasicMaterial({color:'#ffd021',transparent:true,opacity:.45,depthWrite:false,side:T.DoubleSide}));o.position.set(q.x,this.h.ground(q.x,q.z)+8,q.z);this.h.scene.add(o);this.P.set(q,o)}}
+}
