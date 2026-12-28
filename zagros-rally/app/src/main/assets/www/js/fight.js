@@ -31,7 +31,7 @@ export class Fight{
     if(cop){h.law.alarm(20);h.law.join_(a);if(!(a.hc>this.time)){a.hc=this.time+9;h.law.crime(2,'لە پۆلیسێکت دا');s.say(a,W.cop,2.6)}return}
     if(f&&f.a===a){if(!f.fists)f.t0=s.time;f.fists++;f.next=Math.min(f.next,.9);if(!f.bully)s.rep(-.2);if(out){f.cop=f.cop||s.time+rnd(6,10);s.over(f,'won')}return}
     const E=h.law.ev;if(E&&E.L.includes(a))return;s.rep(-.3);if(out){this.crime(1,'کەسێکت خستە زەوی');return}if(a.act&&!s.calm(a))return;
-    if(!f&&a.k[0]!=='w'&&Math.random()<.6){s.begin(a,W.back,{fists:1,need:60});if(s.f){s.f.t0=s.time;s.f.next=.6}}else{s.take(a,null);s.free(a,true);a.t=9;if(Math.random()<.5)this.crime(1,'لە کەسێکت دا')}}
+    if(!f&&(a.k||'m')[0]!=='w'&&Math.random()<.6){s.begin(a,W.back,{fists:1,need:60});if(s.f){s.f.t0=s.time;s.f.next=.6}}else{s.take(a,null);s.free(a,true);a.t=9;if(Math.random()<.5)this.crime(1,'لە کەسێکت دا')}}
   rest(){const rd=this.me&&this.me.rd;if(rd)rd.clear()}
   update(dt,me){this.me=me;this.time+=dt;this.cd-=dt;const h=this.h,p=me.rd.p,s=h.soc,ok=this.free_(),hid=!(me.foot&&h.ready());if($('fk').hidden!==hid)$('fk').hidden=hid;
     if(!ok){if((this.b||this.g>0)&&me.foot&&!me.dead&&me.wk.st!=='climb')this.rest();this.b=null;this.g=0;this.q=0;p.pb=null;return}
