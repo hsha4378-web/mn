@@ -168,6 +168,8 @@ function seat(b,x,y,z,rec,W,head=true){
   for(const q of[-1,1])pad(b,x+q*(W-.035),[pt(.02,.02,.03,-.05),pt(.08,.042,.05,-.055),pt(.3,.045,.055,-.05),pt(.46,.035,.04,-.04),pt(.52,.012,.015,-.03)],32,3,13);
   if(head){pad(b,x,[pt(.665,.07,.02,-.01),pt(.69,.115,.045,-.015),pt(.76,.125,.05,-.02),pt(.82,.11,.04,-.015),pt(.845,.06,.012,-.01)],31,4,19);for(const q of[-1,1]){const[Y,Z]=at(.63,0);b.box(.012,.09,.012,x+q*.06,Y+.02,Z,34,rec)}}
 }
+/* where the others sit, beside the driver and behind him: [x, y, z, recline, half width] */
+export function seatsOf(type,L){const F=fam(type),r=[[-L.x,L.y,L.z,L.rec+.06,.25]];if(F==='truck'||TWO.includes(type))return r;const C=B[type].cab,cw=curve(C.w);for(const d of type==='bus'?[.95,1.8,2.65]:F==='van'?[.88,1.7]:[F==='pick'?.52:.82]){const w=cw(clamp(L.z+d,C.z0,C.z1))-.12;for(const q of[-1,1,0])r.push([q*w*.66,L.y-.01,L.z+d,F==='pick'?.1:.28,w*.32,q||F==='van'])}return r}
 export function insideGeo(type,L,ud){
   const F_=fam(type);if(F_==='truck'){const b=new Build();b.car=1;b.box(2.2,.06,2,0,L.fl-.03,-3.5,33);b.box(2.2,1.9,.05,0,2.1,-2.54,30);b.box(2.2,1,.04,0,1.7,-4.36,30);pad(b,0,[[1.86,-4.3,1.08,.1,0],[1.9,-4.05,1.08,.13,0],[1.84,-3.82,1.06,.12,0],[1.7,-3.76,1.0,.08,0]],30,6,25);b.box(.31,.13,.012,L.x,2.02,-3.785,36);b.box(.26,.15,.02,.05,2,-3.79,35,-.15);b.box(.5,.4,.9,0,1.36,-3.5,30);tube(b,[-.12,1.5,-3.6],[-.18,1.95,-3.5],.012,.012,34,10);ball(b,[-.18,1.97,-3.5],[.03,.035,.03],37,0,14);seat(b,L.x,L.y,L.z,L.rec+.05,.26);seat(b,-L.x,L.y,L.z,L.rec+.05,.26);tube(b,[L.x,L.wy-.03,L.wz-.01],[L.x,1.5,-4],.035,.05,30,14);for(const q of[-1,1])tube(b,[L.x+q*.04,L.wy-.03,L.wz-.05],[L.x+q*.2,L.wy+.01,L.wz-.05],.008,.01,30,8);for(const[x,w]of[[.17,.055],[.03,.11],[-.13,.07]])b.box(w,.1,.015,L.x+x,1.32,-4.08,38,-.4);b.box(.05,1.5,1.9,1.1,1.8,-3.5,30);return b.done()}
   const s=B[type],C=s.cab,b=new Build(),cw=curve(C.w);b.car=1;const zf=L.wz-.15,W=cw(zf)-.03,z0=C.z0,Y=C.y,roof=curve(C.roof),two=TWO.includes(type);
@@ -184,8 +186,8 @@ export function insideGeo(type,L,ud){
   const pz=L.z-.86,py=L.fl+.13;b.box(cw(z0+.3)*1.9,Y-L.fl,.03,0,(Y+L.fl)/2,z0+.27,33);b.box(.055,.13,.015,L.x+.17,py,pz-.0,38,-.5);b.box(.11,.075,.015,L.x+.03,py+.02,pz,38,-.4);b.box(.07,.075,.015,L.x-.12,py+.02,pz,38,-.4);
   tube(b,[L.x,L.wy-.02,L.wz+.02],[L.x,L.wy-.2,L.wz-.36],.034,.045,30,14);for(const q of[-1,1])tube(b,[L.x+q*.04,L.wy-.03,L.wz-.05],[L.x+q*.19,L.wy+.02,L.wz-.045],.008,.01,30,8);
   /* seats */
-  seat(b,L.x,L.y,L.z,L.rec+.06,.25);seat(b,-L.x,L.y,L.z,L.rec+.06,.25);
-  if(!two){const rows=type==='bus'?[.95,1.8,2.65]:F_==='van'?[.88,1.7]:[F_==='pick'?.52:.82];for(const d of rows){const w=cw(clamp(L.z+d,z0,C.z1))-.12;for(const q of[-1,0,1])seat(b,q*w*.66,L.y-.01,L.z+d,F_==='pick'?.1:.28,w*.32,q||F_==='van')}}else{b.box(cw(L.zs-.1)*1.8,Y-L.fl-.05,.04,0,(Y+L.fl)/2,L.zs-.02,33,-.2)}
+  seat(b,L.x,L.y,L.z,L.rec+.06,.25);for(const q of seatsOf(type,L))seat(b,...q);
+  if(two)b.box(cw(L.zs-.1)*1.8,Y-L.fl-.05,.04,0,(Y+L.fl)/2,L.zs-.02,33,-.2)
   /* side cards behind the driver's door and on the other side, sills */
   for(const q of[-1,1]){const z1=L.zs,za=q<0?C.bp+.02:z0+.3;b.grid(6,14,(r,c)=>{const z=lerp(za,z1,c/13),t=r/5;return[q*(cw(clamp(z,z0,C.z1))-.03-.05*Math.sin(t*Math.PI)*(t<.7?1:.6)),lerp(L.fl-.02,Y+.03,t),z]},30,q>0);if(q>0||!two)b.box(.05,.035,.34,q*(cw(L.z)-.09),L.y+.17,q<0?L.z+.72:L.z-.2,32);b.box(.12,.08,L.zs-z0-.3,q*(cw(0)-.07),L.fl+.0,(L.zs+z0+.3)/2,30)}
   /* the frame the driver's door closes into, and the sill */

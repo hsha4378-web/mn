@@ -3,11 +3,13 @@
    rooms/<code> {host}, rooms/<code>/join/<who> {sdp,name,n} written by the one who comes, rooms/<code>/ans/<who> {sdp,n} by the one who made the room. Once there is one line to him,
    the rest of the introductions go over it. Who may write what: firestore.rules. Everything that arrives from another phone is checked before it is used. */
 import {T} from './gfx.js';
+import {places} from './rider.js';
+import {PUNCH} from './fight.js';
 export const MAX=10;
 const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}],STALE=42e3,BEAT=15e3,sleep=ms=>new Promise(r=>setTimeout(r,ms)),fail=e=>{throw{net:e}};
 const num=(v,d=0)=>Number.isFinite(v)?v:d,clean=s=>String(s||'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,14)||'یاریزان',hex=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#888888';
 export class Net{
-  constructor(h){this.h=h;this.p=new Map;this.on=false;this.host=false;this.code='';this.mic=null;this.gen=0;this.v=new T.Vector3}
+  constructor(h){this.h=h;this.p=new Map;this.on=false;this.host=false;this.code='';this.mic=null;this.gen=0;this.v=new T.Vector3;this.Q1=new T.Quaternion;this.Q2=new T.Quaternion}
   get count(){return this.on?1+[...this.p.values()].filter(p=>p.open).length:0}
   list(){return[...this.p.values()].filter(p=>p.open)}
   /* the rounds (js/games.js): the one who made the room has a line to everybody, the others speak only with him */
@@ -41,7 +43,7 @@ export class Net{
   leave(){this.gen++;for(const id of[...this.p.keys()])this.drop(id,true);if(this.on&&this.host){const C=this.h.cloud,c=this.code;(this.pub?C.del('open/'+c):Promise.resolve()).catch(()=>{}).then(()=>C.del('rooms/'+c)).catch(()=>{})}this.on=this.host=this.pub=false;this.code='';clearInterval(this.iv);this.iv=0;this.micOff();this.h.change()}
   start(){clearInterval(this.iv);this.iv=setInterval(()=>this.tell(),100);this.h.change()}
   /* ——— one line to one player ——— */
-  peer(id,name){const pc=new RTCPeerConnection({iceServers:this.h.cloud.cfg.ice||STUN}),p={id,name:clean(name),pc,dc:null,open:false,last:0,a:null,b:null,who:null,car:null,el:null,au:null,snd:null,no:new Set,mute:false};this.p.set(id,p);
+  peer(id,name){const pc=new RTCPeerConnection({iceServers:this.h.cloud.cfg.ice||STUN}),p={id,name:clean(name),pc,dc:null,open:false,last:0,a:null,b:null,s:null,S:[],dl:150,v:0,x:0,y:0,z:0,yaw:0,who:null,car:null,el:null,au:null,snd:null,no:new Set,mute:false,bm:null};this.p.set(id,p);p.tg={mate:p,p:null,w:{get x(){return p.x},get y(){return p.y},get z(){return p.z},get st(){return p.s&&p.s.dn?'down':'foot'}}};
     pc.ontrack=e=>{const a=p.au||(p.au=new Audio());a.autoplay=true;a.muted=p.mute;a.srcObject=new MediaStream([e.track]);a.play().catch(()=>{})};
     pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')this.lost(p)};return p}
   wire(p,dc){p.dc=dc;dc.onopen=()=>{p.open=true;p.last=performance.now();if(this.host){this.send(p,{t:'hi',name:this.name,peers:this.list().filter(q=>q!==p).map(q=>({id:q.id,name:q.name}))});this.h.join(p.name)}this.h.change()};dc.onclose=()=>this.lost(p);dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(e.data.length<30000&&m)this.got(p,m)}}
@@ -56,6 +58,7 @@ export class Net{
   async got(p,m){p.last=performance.now();const host=!this.host&&p.id===this.hostId;
     if(m.t==='s')return this.state(p,m);
     if(m.t==='g')return this.h.game(p,m.d);
+    if(m.t==='h'){if(this.host&&m.to){const q=this.p.get(m.to);if(q)this.send(q,{...m,to:undefined,from:p.id});return}const q=host&&m.from?this.p.get(m.from):p;if(q)this.h.struck(q,m);return}
     if(m.t==='r'&&host){const q=this.p.get(m.from);if(q&&m.s){q.last=p.last;q.open=true;this.state(q,m.s)}return}
     if(m.t==='hi'&&host){p.name=clean(m.name);this.h.change();for(const q of(m.peers||[]).slice(0,MAX)){if(q.id===this.me||this.p.has(q.id))continue;const n=this.peer(String(q.id),q.name);this.send(p,{t:'sig',to:n.id,name:this.name,sdp:await this.offer(n)});this.patience(n);
         /* no direct line after a while: the one who made the room passes the news on */setTimeout(()=>{if(this.on&&this.p.get(n.id)!==n&&this.p.get(this.hostId)===p){const r=this.p.get(n.id)||this.peer(n.id,n.name);r.open=true;r.via=true;r.last=performance.now();this.send(p,{t:'nolink',id:n.id});this.h.change()}},26000)}return}
@@ -63,8 +66,11 @@ export class Net{
       if(m.sdp&&this.p.size<MAX){this.drop(id,true);const n=this.peer(id,m.name);this.send(p,{t:'sig',to:id,ans:await this.answer(n,m.sdp)});this.patience(n)}
       else if(m.ans){const n=this.p.get(id);if(n)n.pc.setRemoteDescription({type:'answer',sdp:m.ans}).catch(()=>{})}return}
     if(m.t==='nolink'&&this.host){p.no.add(m.id);const q=this.p.get(m.id);if(q)q.no.add(p.id)}}
-  state(p,m){const s={at:performance.now(),x:num(m.x),y:num(m.y),z:num(m.z),yaw:num(m.yaw),v:Math.min(90,Math.abs(num(m.v))),car:!!m.car,q:Array.isArray(m.q)&&m.q.length===4&&m.q.every(Number.isFinite)?m.q:null,k:this.h.who(m.k),c:this.h.kind(m.c),col:hex(m.col),mic:!!m.mic,si:!!m.si,bi:!!m.bi,pg:Math.min(12,num(m.pg)|0),...this.h.look(m)};
-    if(p.b&&s.ms&&s.ms!==p.b.ms){const t=this.h.said(s.ms);if(t){p.say=t;p.sayT=s.at+6000;this.h.heard(p,t)}}p.a=p.b||s;p.b=s}
+  /* T: when he was there, by his own clock. The quickest news tells how the two clocks differ, so that a late one does not make him jump */
+  state(p,m){const now=performance.now(),T_=num(m.T);let at=now;if(T_){const d=now-T_;if(p.off===undefined||Math.abs(d-p.off)>3000){p.off=d;p.S.length=0;p.lt=0}else p.off=Math.min(d,p.off+.02);p.lt=Math.max(d-p.off,(p.lt||0)*.985);at=T_+p.off;if(p.b&&p.b.T===T_&&p.S.length)return}else p.lt=40;
+    const s={at,T:T_,x:num(m.x),y:num(m.y),z:num(m.z),yaw:num(m.yaw),v:Math.min(90,Math.abs(num(m.v))),car:!!m.car,q:Array.isArray(m.q)&&m.q.length===4&&m.q.every(Number.isFinite)?m.q:null,k:this.h.who(m.k),c:this.h.kind(m.c),col:hex(m.col),mic:!!m.mic,si:!!m.si,bi:!!m.bi,pu:PUNCH[m.pu]?m.pu:'',pn:num(m.pn)|0,gu:!!m.gu,dn:Math.max(0,Math.min(2,num(m.dn)|0)),da:Math.max(0,Math.min(9,num(m.da))),rd:!m.car&&typeof m.rd==='string'?m.rd.slice(0,64):'',sn:Math.max(0,Math.min(20,num(m.sn)|0)),pg:Math.min(12,num(m.pg)|0),...this.h.look(m)};
+    if(p.b&&s.ms&&s.ms!==p.b.ms){const t=this.h.said(s.ms);if(t){p.say=t;p.sayT=now+6000;this.h.heard(p,t)}}if(s.rd&&s.rd===this.me&&(!p.b||p.b.rd!==s.rd))this.h.aboard(p);
+    p.a=p.b||s;p.b=s;const L=p.S;if(L.length&&at<=L[L.length-1].at)L.length=0;L.push(s);if(L.length>9)L.shift()}
   /* ten times a second: where I am */
   tell(){if(!this.on)return;const s={t:'s',...this.h.me(),mic:!!this.mic},now=performance.now();
     for(const p of this.p.values()){if(p.via)continue;this.send(p,s)}
@@ -77,20 +83,39 @@ export class Net{
   hush(id){const p=this.p.get(id);if(!p)return;p.mute=!p.mute;if(p.au)p.au.muted=p.mute;this.h.change()}
   /* ——— what is seen: called before the people are drawn ——— */
   park(p){if(p.rd){p.rd.stand();p.rd=null}if(p.bk){this.h.unbike(p.bk);p.bk=null}}
-  hide(p){this.park(p);if(p.house){p.house.remove();p.house=null}if(p.who){this.h.PP.del(p.who);p.who=null}if(p.car){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}}
-  step(dt){if(!this.p.size)return;const now=performance.now()-130,PP=this.h.PP;
-    for(const p of this.p.values()){const a=p.a,b=p.b;if(!p.open||!b){if(p.el)p.el.hidden=true;continue}
-      const u=b.at>a.at?Math.max(0,Math.min(1.4,(now-a.at)/(b.at-a.at))):1,far=Math.hypot(b.x-a.x,b.z-a.z)>30,L=(q,r)=>far?r:q+(r-q)*u,x=L(a.x,b.x),y=L(a.y,b.y),z=L(a.z,b.z),d=Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw)),yaw=b.yaw-d*(1-Math.min(1,u));
-      p.x=x;p.y=y;p.z=z;
-      if(b.car){this.park(p);if(p.who){PP.del(p.who);p.who=null}if(p.car&&(p.car.kk!==b.c||p.car.cc!==b.col)){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}
-        if(!p.car){p.car=this.h.car(b.c,b.col);p.car.kk=b.c;p.car.cc=b.col}const o=p.car.o;o.position.set(x,y,z);this.h.under(p.car,b.gl);this.h.plate(p.car,b.pl);if(b.q){const q=o.quaternion.set(...b.q).normalize();if(a.q)q.slerp(new T.Quaternion(...a.q).normalize(),Math.max(0,1-u))}else o.rotation.set(0,yaw,0)}
-      else{if(p.car){this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}if(p.who&&p.who.k!==b.k){PP.del(p.who);p.who=null}
-        if(!p.who){if(!PP.t[b.k]){if(!this.loading){this.loading=true;PP.load([b.k]).catch(()=>{}).finally(()=>this.loading=false)}}else{p.who=PP.add(b.k,x,y,z,yaw);if(p.who&&b.k[0]==='w')p.who.gait=['walkw','jog','run']}}
-        const w=p.who;if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;/* walking backwards */{const f=(b.x-a.x)*Math.sin(yaw)+(b.z-a.z)*Math.cos(yaw);if(Math.abs(f)>.03)w.rv=f<0&&b.v<2.3?-1:1}if(b.bi){/* on a bicycle */if(!p.bk){p.bk=this.h.bike();this.h.scene.add(p.bk.o)}const v=b.v*2;p.bk.o.position.set(x,y,z);p.bk.o.rotation.set(0,yaw+Math.PI,0);this.h.roll(p.bk,v*dt,v>.3);p.bk.o.updateMatrixWorld(true);if(!p.rd||p.rd.p!==w)p.rd=this.h.seat(w,p.bk);this.h.feet(p.rd.car.sp,p.bk.a);p.rd.update(dt)}else if(b.si){if(w.cur!=='floor')PP.play(w,'floor',.2)}else PP.go(w,b.v);if(p.bk&&!b.bi){this.park(p);w.x=x;w.y=y;w.z=z;w.yaw=yaw}this.h.style(w,b)}}
+  hide(p){this.park(p);if(p.house){p.house.remove();p.house=null}if(p.who){this.h.PP.del(p.who);p.who=null}if(p.car){this.unseat(p.car);this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}}
+  /* where he was a moment ago: between two of his news on a smooth curve, a little beyond the last one if the next is late */
+  at(p,dt){const L=p.S,n=L.length;if(!n)return false;p.dl+=(140+Math.min(260,p.lt||0)-p.dl)*Math.min(1,dt*2);const t=performance.now()-p.dl;let i=n-1;while(i>0&&L[i].at>t)i--;const a=L[i],b=L[i+1],G=p.g||(p.g=[0,0,0]);
+    const vel=(j,c)=>{const q=L[j-1],r=L[j+1];const e=q&&Math.hypot(L[j].x-q.x,L[j].z-q.z)<30?q:L[j],f=r&&Math.hypot(L[j].x-r.x,L[j].z-r.z)<30?r:L[j];return f.at>e.at?(f[c]-e[c])/(f.at-e.at):0};
+    if(!b||t<=a.at){const e=b?0:Math.min(250,Math.max(0,t-a.at));p.s=a;p.x=a.x+vel(i,'x')*e;p.y=a.y+vel(i,'y')*e;p.z=a.z+vel(i,'z')*e;p.yaw=a.yaw;p.q=a.q;p.v=a.v;return true}
+    const h=b.at-a.at,u=(t-a.at)/h;p.s=b.car===a.car&&b.c===a.c?b:a;const w=b.yaw-a.yaw,q=Math.atan2(Math.sin(w),Math.cos(w));p.yaw=a.yaw+q*u;p.v=a.v+(b.v-a.v)*u;
+    if(Math.hypot(b.x-a.x,b.z-a.z)>30){p.x=b.x;p.y=b.y;p.z=b.z}else{const u2=u*u,u3=u2*u,A=2*u3-3*u2+1,B=(u3-2*u2+u)*h,C=3*u2-2*u3,D=(u3-u2)*h;for(const c of['x','y','z'])p[c]=A*a[c]+B*vel(i,c)+C*b[c]+D*vel(i+1,c)}
+    if(a.q&&b.q){const r=this.Q1.set(...a.q).normalize().slerp(this.Q2.set(...b.q).normalize(),u);p.q=p.q_||(p.q_=[0,0,0,1]);p.q[0]=r.x;p.q[1]=r.y;p.q[2]=r.z;p.q[3]=r.w}else p.q=b.q||a.q;return true}
+  /* first their vehicles: who rides along moves with them */
+  move(dt){if(!this.p.size)return;for(const p of this.p.values()){if(!p.open||!this.at(p,dt))continue;const b=p.s;this.moved=true;if(!b.car){if(p.car){this.unseat(p.car);this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}continue}
+      if(p.car&&(p.car.kk!==b.c||p.car.cc!==b.col)){this.unseat(p.car);this.h.scene.remove(p.car.o);p.car.dispose();p.car=null}
+      if(!p.car){p.car=this.h.car(b.c,b.col);p.car.kk=b.c;p.car.cc=b.col;p.py=null}const c=p.car,o=c.o;/* solid for the one who drives near */this.h.solid(p,dt);o.position.set(p.x,p.y,p.z);this.h.under(c,b.gl);this.h.plate(c,b.pl);if(p.q)o.quaternion.set(...p.q);else o.rotation.set(0,p.yaw,0);
+      /* the wheels turn and steer as he moves */const w=p.py===null||dt<=0?0:Math.atan2(Math.sin(p.yaw-p.py),Math.cos(p.yaw-p.py))/dt;p.py=p.yaw;p.st=(p.st||0)+((p.v>.5?Math.max(-.6,Math.min(.6,Math.atan(w*2.7/Math.max(p.v,1.5)))):0)-(p.st||0))*Math.min(1,dt*7);this.h.wheels(c,p.v,p.st,dt)}}
+  /* nobody stays bound to a vehicle that goes */
+  unseat(c){for(const p of this.p.values())if(p.car===c&&p.bm){p.bm.drop();p.bm=null}for(const p of this.p.values())if(p.rd&&p.rd.car===c)this.park(p)}
+  /* the body of a friend; his kind of person is fetched when it is first needed */
+  body(p,b){const PP=this.h.PP;if(p.who&&p.who.k!==b.k){this.park(p);PP.del(p.who);p.who=null}if(p.who)return p.who;if(!PP.t[b.k]){if(!this.loading){this.loading=true;PP.load([b.k]).catch(()=>{}).finally(()=>this.loading=false)}return null}p.who=PP.add(b.k,p.x,p.y,p.z,p.yaw);if(p.who&&b.k[0]==='w')p.who.gait=['walkw','jog','run'];return p.who}
+  /* his fists: the blow he struck, his guard */
+  fists(p,w,b,dt){if(p.pn===undefined)p.pn=b.pn;if(b.pn!==p.pn){p.pn=b.pn;if(b.pu)p.hb={k:b.pu,...PUNCH[b.pu],t:0,T:PUNCH[b.pu].t,l:!!PUNCH[b.pu].l};p.gt=1.6}p.gt=Math.max(0,(p.gt||0)-dt);const g=p.gg=Math.max(0,Math.min(1,(p.gg||0)+(b.gu||p.gt>0?dt*8:-dt*5)));if(!p.hb&&g<=0){if(p.fr){p.fr.clear();p.fr=null}return}
+    if(!p.fr||p.fr.p!==w||w.ik[0]!==p.fr.L)p.fr=this.h.rider(w);const S=this.h.soc(),q=p.hb;if(q){q.t+=dt;S.punch(w,w.ik,q,g);if(q.t>q.T)p.hb=null}else S.guard(w,w.ik,g,performance.now()/1e3)}
+  /* a blow of mine that landed on him; without a line of our own the one who made the room passes it on */
+  strike(p,d){const m={t:'h',...d};if(p.via){const h=this.p.get(this.hostId);if(h)this.send(h,{...m,to:p.id})}else this.send(p,m)}
+  gone(p){this.park(p);if(p.who){this.h.PP.del(p.who);p.who=null}}
+  step(dt){if(!this.p.size)return;if(!this.moved)this.move(dt);this.moved=false;const PP=this.h.PP,cp=this.h.cam.position;
+    for(const p of this.p.values()){const b=p.s;if(!p.open||!b){if(p.el)p.el.hidden=true;continue}const{x,y,z,yaw}=p;
+      /* in a vehicle: his own, or the one of the friend he rides with */const his=!b.car&&b.rd?b.rd===this.me?this.h.mine():(q=>q&&q.car)(this.p.get(b.rd)):null,c=b.car?p.car:his,seat=his?places(his)[b.sn]:null;
+      if(b.car||b.rd){if(!c||his&&!seat||Math.hypot(x-cp.x,z-cp.z)>(this.h.low()?22:55))this.gone(p);
+        else{const w=this.body(p,b);if(w){if(p.bk)this.park(p);if(!p.rd||p.rd.p!==w||p.rd.car!==c||p.rd.seat!==seat){const from=p.rd||!seat||w.cur==='sit'?0:1;if(p.rd)p.rd.stand();p.rd=this.h.rider(w);from?p.rd.board(c,seat,null,()=>{}):p.rd.sit(c,seat)}p.rd.rot=(p.st||0)*4;p.rd.thr=p.v>1?.4:0;p.rd.steer=p.st||0;p.rd.slow=p.v<1;p.rd.update(dt);this.h.style(w,b)}}}
+      else{if(p.rd&&!p.bk)this.park(p);const w=this.body(p,b);if(w){w.x=x;w.y=y;w.z=z;w.yaw=yaw;w.q=null;/* walking backwards */{const f=(p.b.x-p.a.x)*Math.sin(yaw)+(p.b.z-p.a.z)*Math.cos(yaw);if(Math.abs(f)>.03)w.rv=f<0&&b.v<2.3?-1:1}if(b.bi){/* on a bicycle */if(!p.bk){p.bk=this.h.bike();this.h.scene.add(p.bk.o)}const v=b.v*2;p.bk.o.position.set(x,y,z);p.bk.o.rotation.set(0,yaw+Math.PI,0);this.h.roll(p.bk,v*dt,v>.3);p.bk.o.updateMatrixWorld(true);if(!p.rd||p.rd.p!==w)p.rd=this.h.seat(w,p.bk);this.h.feet(p.rd.car.sp,p.bk.a);p.rd.update(dt)}else if(b.si){if(w.cur!=='floor')PP.play(w,'floor',.2)}else if(b.dn){const n=b.dn>1?'upb':'up',a=PP.play(w,n,.18,{t:b.da,sp:0});a.t+=(p.b.da-a.t)*Math.min(1,dt*8)}else PP.go(w,p.v);if(!b.bi)this.fists(p,w,b,dt);if(p.bk&&!b.bi){this.park(p);w.x=x;w.y=y;w.z=z;w.yaw=yaw}this.h.style(w,b)}}
       this.label(p,x,y,z,b)}}
   /* the name over a friend; when he is out of sight it waits at the edge of the screen on his side */
   home(p,h){const c=this.h.cam;if(!h){if(p.house)p.house.hidden=true;return}if(!p.house){p.house=document.createElement('div');this.h.names.append(p.house)}const v=this.v.set(h[0],this.h.ground(h[0],h[1])+6,h[1]).applyMatrix4(c.matrixWorldInverse),near=v.z<0&&-v.z<110;p.house.hidden=!near;if(!near)return;v.applyMatrix4(c.projectionMatrix);const t='🏠 ماڵی '+p.name;if(p.house.textContent!==t)p.house.textContent=t;p.house.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-100%)`}
-  label(p,x,y,z,b){this.home(p,b.h);if(this.h.unseen(p)){if(p.el)p.el.hidden=true;return}const c=this.h.cam,v=this.v.set(x,y+(b.car?2.1:2.05),z).applyMatrix4(c.matrixWorldInverse),behind=v.z>0;v.applyMatrix4(c.projectionMatrix);const W=innerWidth,H=innerHeight;
-    let sx=(v.x*(behind?-1:1)+1)/2*W,sy=behind?H:(1-v.y)/2*H;sx=Math.max(64,Math.min(W-64,sx));sy=Math.max(56,Math.min(H*.6,sy));
+  label(p,x,y,z,b){this.home(p,b.h);/* those in the same vehicle know each other */if(this.h.unseen(p)||this.h.with(p)&&!(p.sayT>performance.now())){if(p.el)p.el.hidden=true;return}const c=this.h.cam,v=this.v.set(x,y+(b.car||b.rd?2.1:2.05),z).applyMatrix4(c.matrixWorldInverse),behind=v.z>0;v.applyMatrix4(c.projectionMatrix);const W=innerWidth,H=innerHeight;
+    let sx=(v.x*(behind?-1:1)+1)/2*W,sy=behind?H:(1-v.y)/2*H;sx=Math.max(64,Math.min(W-64,sx));sy=Math.max(56,Math.min(H*.6,sy));if(b.rd)sy-=18*(b.sn+1);
     if(!p.el){p.el=document.createElement('div');this.h.names.append(p.el)}const d=Math.round(Math.hypot(x-c.position.x,z-c.position.z));p.el.hidden=false;const t=(b.mic?'🎤 ':'')+this.h.badge(b.bd)+(b.tm?'['+b.tm+'] ':'')+p.name+(p.sayT>performance.now()?': '+p.say:d>25?' · '+d+' م':'');if(p.el.textContent!==t)p.el.textContent=t;p.el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`}
 }
