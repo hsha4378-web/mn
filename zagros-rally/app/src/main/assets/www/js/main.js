@@ -84,7 +84,7 @@ const spec=k=>{const c=ALL.find(c=>c.k===k),u=ups()[k]||{},p=S.test?S.tst.pow:1,
 
 const g=new Gfx($('c')),w=new World(g),cam=g.cam,V=new T.Vector3(),V2=new T.Vector3(),V3=new T.Vector3(),UPV=new T.Vector3(0,1,0),Q=new T.Quaternion(),Q2=new T.Quaternion(),M4=new T.Matrix4(),ONE=new T.Vector3(1,1,1);
 /* a start that never came to a proper end (the phone took the memory or the graphics away): the next one is lighter, and the one after that also begins at home. RUN.end() says that all went well */
-const VER='8.74.2';
+const VER='8.75.0';
 const RUN={k:'zr-run2',n:0,lite:0,end(){if(mode==='load')return;try{localStorage.setItem(this.k,'0');localStorage.setItem('zr-lite',VER+'|'+this.lite)}catch(e){}},begin(){let v=null;try{v=localStorage.getItem(this.k);/* before this there was another count */this.n=v===null?(+localStorage.getItem('zr-run')>0?1:0):+v||0;localStorage.setItem(this.k,String(this.n+1));/* 1: without Khurmal, 2: only Sirwan; what worked stays until the next version */const[a,l]=(localStorage.getItem('zr-lite')||'').split('|');this.lite=Math.max(a===VER?+l||0:0,window.IOS_?/* there it was the finest picture that was too much, not the towns */(this.n>4?2:this.n>3?1:0):this.n>2?2:this.n>1?1:0)}catch(e){}
   LG.info('=== page '+VER+' '+(window.AndroidLog?AndroidLog.device():'browser')+' try '+(this.n+1)+' lite '+this.lite+' q '+S.q+'/'+S.aq+' cores '+navigator.hardwareConcurrency+' memory '+navigator.deviceMemory);LG.step('page');w.lite=this.lite;w.wks=this.n||this.lite||(navigator.deviceMemory||8)<4?1:2;if(!this.n)return;
   LG.err('start '+(this.n+1)+' after one that did not end');const q=this.n>1?0:Math.min(S.q>=0?S.q:S.aq,1);if(S.q>=0)S.q=q;S.aq=q;S.as=Math.min(S.as,.85);(S.eq=S.eq||{})[q]=Math.max(this.n>1?4:2,S.eq[q]||0);if(this.n>1&&S.cpos)delete S.cpos[S.map];save()}};RUN.begin();
@@ -552,7 +552,7 @@ const OSH=new Shop({...kin,price:k=>FARM.price(k),nameOf:k=>FARM.nameOf(k),dark:
 const getOut_=()=>{rd.stand();foot=true;leaveBehind(false);afoot()};
 const letter=(t,b,f)=>{pause();if(mode!=='pause')return;$('ltt').textContent=t;$('ltb').replaceChildren(...b.split('\n\n').map(q=>{const e=document.createElement('p');e.textContent=q;return e}));au.sfx('tap');$('ltx').onclick=()=>{au.sfx('tap');resume();f&&f()};screen('letter');$('letter').firstElementChild.scrollTop=0};
 const TLK=new Talk({play:(p,k)=>PP.play(p,k,.2),sfx:(k,v)=>au.sfx(k,v),trust:v=>HM.h.trust(v),me:()=>me,stop:()=>release(),hide(){SAGA.mark();STO.mark()}});
-const SAGA=new Saga({...STO.h,tot:k=>GOL.C.tot[k]||0,home:()=>HM.has,shop:()=>!!(OSH.R.have||OS2.R.have),seen:()=>Object.keys(TRP.R.seen).length,letter,
+const SAGA=new Saga({...STO.h,tru:v=>v===undefined?CR.C.trust:CR.C.trust=v,tot:k=>GOL.C.tot[k]||0,home:()=>HM.has,shop:()=>!!(OSH.R.have||OS2.R.have),seen:()=>Object.keys(TRP.R.seen).length,letter,
   /* to a place of the story: on foot beside the road there, the car with him if he sits in one */to(x,z){if(HM.on)HM.leave(1);if(foot||P.c.plane){if(!foot)getOut_();footTo(x,z)}else{putAt(...lane(x,z));hold_=1;$('veil').textContent='';$('veil').className='on'}},
   calm:()=>mode==='run'&&!LRN.on&&!nav&&!act&&!DU.W&&!TRP.on&&!SOC.ride&&!SOC.f&&!LF.dead&&!CR.sk&&!RAN.work&&!(GM&&GM.lock)&&(foot||Math.abs(veh.v)<4),
   car(k,v){const n=CARS.find(c=>c.k===k).n;if(own(k)){SOC.h.earn(v);return}S.own.push(k);save();setTimeout(()=>toast('سوێچەکە هی تۆیە!',n+' · لە گەراجەکەتە'),3500)},
