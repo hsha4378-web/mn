@@ -43,7 +43,7 @@ export class Story{
   get step(){const T=this.T;return T&&T.S[this.R.n]}
   /* the old radio stands in the tea house again */
   get done(){return!!this.R.d.radio}
-  row(){const R=this.R,s=this.step,L=[];if(s)L.push(['story','چیرۆک: '+this.T.n,fa(R.n+1)+' لە '+fa(this.T.S.length)+' · '+s.go,[]]);TALES.forEach((T,i)=>{if(i===R.i&&s)return;L.push(['','چیرۆک: '+T.n,R.d[T.id]?'تەواو بوو':'چیرۆکێکی نوێ · '+this.h.ku(T.prize),[['y:go:'+i,R.d[T.id]?'دووبارە':'دەستی پێ بکە']]])});return L.map(q=>[...q,7])}
+  row(){const R=this.R,s=this.step,L=[];if(s)L.push(['story','چیرۆک: '+this.T.n,fa(R.n+1)+' لە '+fa(this.T.S.length)+' · '+s.go,[]]);/* the ones already told, and one new one without its name: what comes later stays a secret */let fresh=0;TALES.forEach((T,i)=>{if(i===R.i&&s)return;const d=R.d[T.id];if(!d&&fresh++)return;L.push(['',d?'چیرۆک: '+T.n:'چیرۆکێکی نوێ',d?'تەواو بوو':'؟؟؟ · '+this.h.ku(T.prize),[['y:go:'+i,d?'دووبارە':'دەستی پێ بکە']]])});return L.map(q=>[...q,7])}
   clean(){const h=this.h;if(this.p){h.gone(this.p);this.p=null}if(this.D){h.endNav(this.D);this.D=null}if(this.cow){this.cow.del();this.cow=null}if(this.pg){h.scene.remove(this.pg);this.pg.geometry.dispose();this.pg.material.dispose();this.pg=null}this.xz=this.at_=null;this.go=0;this.fl=0;this.busy=0;this.mark()}
   /* a golden arrow over the one to talk to */
   mark(p,y=2.02){const h=this.h;if(!p||document.body.classList.contains('dl_')){if(this.mk)this.mk.visible=false;return}if(!this.mk){const g=new T.ConeGeometry(.12,.24,4);g.rotateX(Math.PI);this.mk=new T.Mesh(g,new T.MeshBasicMaterial({color:'#ffc21a'}));h.scene.add(this.mk)}const t=performance.now()/1000;this.mk.visible=true;this.mk.position.set(p.x,p.y+(p.cur==='sit'?1.62:y)+Math.sin(t*3)*.05,p.z);this.mk.rotation.y=t*1.6}

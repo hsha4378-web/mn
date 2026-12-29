@@ -12,6 +12,7 @@ export const WARE={bread:['نان',1,1.8,20,120,[1,5],''],cola:['ساردەمە�
 const MORE=1.6,KG=[3,10],OWNCAP=2500;
 export const SPOT={at:[-316.05,-278.25],n:[.883,-.469],door:[-317.5,-277.5],w:2.6};
 const NAMES=['کاک ڕێبوار','کاک شوان','مام ئەحمەد','کاک هێرش','کاک دیار','مام قادر','کاک سەردار','کاک بەختیار'];
+/* below this share of trust nobody buys (the first aim of the story) */const SHUN=40,SHUNS=['تۆ نەوەی یوسفی دز نیت؟ من هیچ لە تۆ ناکڕم.','من لە نەوەی دز شت ناکڕم.','ببوورە، باوەڕم پێت نییە. دەچم بۆ دوکانێکی تر.'];
 export class Shop{
   constructor(h,o={}){this.h=h;/* a second one: other letters for its buttons, another place, no rent */this.id=o.id||'shop';this.K=o.K||'s';this.SP=o.spot||(()=>SPOT);this.price_=o.buy||BUY;this.only=!!o.id;this.nv=80;this.ct=6;this.c=null;this.tk=0;this.sig=null}
   get R(){const S=this.h.S,R=S[this.id]=S[this.id]||{};R.st=R.st||{};R.own=R.own||{};R.m=R.m||1;R.cash=R.cash||0;R.t=R.t||Date.now();return R}
@@ -22,7 +23,8 @@ export class Shop{
   each(k,own){return(own?this.h.price(k)*MORE:WARE[k][2])*this.R.m}
   label(k,own){return own?this.h.nameOf(k):WARE[k][0]}
   /* customers a minute: dear goods keep them away, trust and light bring them */
-  rate(){const h=this.h;return 5*Math.exp(-2.2*(this.R.m-1))*clamp(.5+h.trust()/110,.6,1.4)*(h.dark()?.5:1)*h.flow()*(this.only?.8:1)*(this.R.rv&&this.R.m>.9?.5:1)}
+  /* in the first chapter of the story nobody buys from the grandson of a thief */get shun(){const R=this.h.S.saga;return!!(R&&R.low&&!R.d.saga&&this.h.trust()<SHUN)}
+  rate(){const h=this.h;if(this.shun)return 0;return 5*Math.exp(-2.2*(this.R.m-1))*clamp(.5+h.trust()/110,.6,1.4)*(h.dark()?.5:1)*h.flow()*(this.only?.8:1)*(this.R.rv&&this.R.m>.9?.5:1)}
   /* one customer: takes something of what there is. gives [what, how many, sum] */
   one(q=1){const R=this.R,L=this.goods();if(!L.length)return null;const[k,own]=pick(L),B=own?R.own:R.st,[a,b]=own?KG:WARE[k][5],n=Math.min(B[k],Math.round(rnd(a,b)));const v=n*this.each(k,own)*q;return{k,own,n,v}}
   take(o){const R=this.R,B=o.own?R.own:R.st;B[o.k]-=o.n;if(!(B[o.k]>0))delete B[o.k];const v=o.v*(R.have==='rent'?.85:1);this.h.count('shop',v);return v}
@@ -73,9 +75,9 @@ export class Shop{
     return null}
   off(ok){const c=this.c;c.st=2;c.t=0;this.h.say(c.p,ok?CUST.ok:CUST.no)}
   /* ── somebody comes in while the player is there. o: the corner of the room ── */
-  inside(dt,o,dp){const h=this.h,c=this.c;this.o=o;if(!c){if((this.ct-=dt*this.rate()/5)>0)return;this.ct=rnd(5,10);const q=this.one();if(!q)return;const p=h.person(pick(['m1','m2','m3','m4','k1','k2','k3']),o[0]+.2,o[1],o[2]+dp/2-.7,Math.PI);if(!p)return;this.c={p,o:q,st:0,t:0,hag:this.R.m>=1&&Math.random()<.4};if(!this.c.hag&&q.v>4&&Math.random()<.28){this.c.owe=1;this.c.nm=pick(NAMES)}h.sfx('open');return}
+  inside(dt,o,dp){const h=this.h,c=this.c;this.o=o;if(!c){if((this.ct-=dt*(this.shun?.6:this.rate()/5))>0)return;this.ct=rnd(5,10);const q=this.one();if(!q)return;const p=h.person(pick(['m1','m2','m3','m4','k1','k2','k3']),o[0]+.2,o[1],o[2]+dp/2-.7,Math.PI);if(!p)return;this.c={p,o:q,st:0,t:0,hag:this.R.m>=1&&Math.random()<.4};if(!this.c.hag&&q.v>4&&Math.random()<.28){this.c.owe=1;this.c.nm=pick(NAMES)}h.sfx('open');return}
     c.t+=dt;const p=c.p,to=(x,z)=>{const X=o[0]+x-p.x,Z=o[2]+z-p.z,d=hyp(X,Z);if(d<.12){h.play(p,'idle');return true}const a=Math.atan2(X,Z);p.yaw+=Math.atan2(Math.sin(a-p.yaw),Math.cos(a-p.yaw))*Math.min(1,dt*7);const v=Math.min(1.25,d/dt);p.x+=X/d*v*dt;p.z+=Z/d*v*dt;h.walk(p,v);return false};
-    if(c.st===0){if(to(.2,.35)||c.t>8){c.st=1;c.t=0;p.yaw=Math.PI;h.say(p,c.owe?DEBT[0]:c.hag?CUST.haggle:CUST.ask,c.nm)}}
+    if(c.st===0){if(to(.2,.35)||c.t>8){c.st=1;c.t=0;p.yaw=Math.PI;if(this.shun){/* he sees who it is and goes */c.st=2;h.say(p,SHUNS);h.toast('کڕیارەکە هیچی نەکڕی','دەستپاکیت بگەیەنە '+fa(SHUN)+'٪');return}h.say(p,c.owe?DEBT[0]:c.hag?CUST.haggle:CUST.ask,c.nm)}}
     else if(c.st===1){if(c.t>24)this.off(false)}
     else if(c.t>1.2&&to(.2,dp/2-.7)||c.t>10){h.gone(p);this.c=null;h.sfx('close',.4)}}
   quit(){if(this.c){this.h.gone(this.c.p);this.c=null}this.ct=4}
