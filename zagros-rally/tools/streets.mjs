@@ -1,0 +1,6 @@
+// The streets of all towns as the game joins them (js/join.js): node tools/streets.mjs <out.json>   {E: [first point, points, half width, kind, one way], R: [x, z] of every point}. For tools/offroad.py
+import fs from 'fs';import path from 'path';import{fileURLToPath}from'url';
+const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'../app/src/main/assets/www/'),{joinMaps}=await import(W+'js/join.js'),ab=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},js=f=>JSON.parse(fs.readFileSync(f)),S=W+'map/sirwan/';
+const meta=js(S+'map.json'),h=new Int16Array(ab(S+'h.bin'));for(let j=0;j<512;j++){let v=0;for(let i=0;i<512;i++)h[j*512+i]=v+=h[j*512+i]}
+const nx=k=>{const K=W+'map/'+k+'/';return{meta:js(K+'map.json'),h:ab(K+'h.bin'),cover:ab(K+'cover.bin'),roads:ab(K+'roads.bin'),rivers:ab(K+'rivers.bin')}},D=joinMaps(joinMaps({meta,h,cover:new Uint8Array(ab(S+'cover.bin')),roads:new Float32Array(ab(S+'roads.bin')),rivers:new Float32Array(ab(S+'rivers.bin'))},nx('halabja')),nx('khurmal'));
+let o=0;const E=D.meta.edges.map(([,,k,n,hw,one])=>{const e=[o,n,hw||[0,4.3,5.2,5.6,9][k],k,one||0];o+=n;return e}),R=[];for(let i=0;i<o;i++)R.push(+D.roads[i*4].toFixed(3),+D.roads[i*4+1].toFixed(3));fs.writeFileSync(process.argv[2],JSON.stringify({E,R}));console.log(E.length,'streets')
