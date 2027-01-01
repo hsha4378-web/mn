@@ -3,7 +3,7 @@
    head: {k, box:[min, max], prims:[{w: wheel or -1, m: material, v:[from, count], i:[from, count], l:[from, count] few triangles, b: 2 or 4 bytes}], mats:[{r, m, o, t, s, a}], tex:[[from, length]], wheels:[[x,y,z,r]], solid:[[x0,z0,x1,z1,y0,y1]], fr:[frames, seconds]} */
 import * as T from './three.module.min.js';
 const bad=()=>{throw Error('model')};
-export async function unpack(buf){
+export async function unpack(buf){/* sent gzipped since control app 8.37 */if(buf.byteLength>2&&new Uint8Array(buf,0,2).join()==='31,139')buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const v=new DataView(buf);if(buf.byteLength<12||v.getUint32(0,true)!==0x314d544d)bad();const n=v.getUint32(4,true);if(n>2e5||8+n>buf.byteLength)bad();const H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))),O=8+n;
   const at=(A,o,c)=>{const q=O+o;if(!(o>=0)||q%A.BYTES_PER_ELEMENT||q+c*A.BYTES_PER_ELEMENT>buf.byteLength)bad();return new A(buf,q,c)};
   const[x0,y0,z0,x1,y1,z1]=H.box,S=[(x1-x0)/65535,(y1-y0)/65535,(z1-z0)/65535],N=H.fr?H.fr[0]:1;
