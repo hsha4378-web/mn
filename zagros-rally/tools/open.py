@@ -22,6 +22,7 @@ print('towns x',x0,X1,'z',z0,Z1,'difference inside: median',np.median(abs(G-t)[i
 dx=np.maximum(np.maximum(x0-x,x-X1),0);dz=np.maximum(np.maximum(z0-z,z-Z1),0);dist=np.hypot(dx,dz);px,pz=np.clip(x,x0+40,X1-40),np.clip(z,z0+40,Z1-40);e=map_coordinates(T*.05,[(pz-z0)/16-.5,(px-x0)/16-.5],order=1,mode='nearest')-map_coordinates(G,[(pz-Z0)/C-.5,(px-X0)/C-.5],order=1)
 G=G+e*np.exp(-(dist/900)**2);G[ins]=t[ins];q=np.round(G/.1).astype('i4');assert abs(q).max()<32767;print('heights',G.min().round(),G.max().round(),'slope 99 %',np.percentile(np.hypot(*np.gradient(G))/C,99).round(2))
 I=Image.open(sys.argv[2]).convert('RGB');A=np.asarray(I).astype('f8');u=(-2569+(lon-44.009)*7494+16184)/16;v=(-1731-(lat-36.191)*9211+14348)/16;f=np.stack([map_coordinates(A[...,k],[v-.5,u-.5],order=1) for k in range(3)],2);Image.fromarray(f.clip(0,255).astype('u1')).save(W+'open.jpg',quality=86)
+I.resize((900,816),Image.LANCZOS).save(W+'kurd.jpg',quality=74) # all of the old map, for the map page (KURD in js/main.js)
 # the lakes as the picture shows them (the lake of Derbendîxan): dark and greener than red
 from shapely.geometry import box,MultiPolygon
 from shapely.ops import unary_union
