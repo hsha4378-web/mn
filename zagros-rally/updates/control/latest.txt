@@ -1,4 +1,4 @@
-version 8.37.0
-base 42
-size 6654811
-file control-update-8.37.0.zip
+version 8.39.0
+base 43
+size 7713431
+file control-update-8.39.0.zip
