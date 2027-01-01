@@ -6,7 +6,7 @@ import {T} from './gfx.js';
 import {places} from './rider.js';
 import {PUNCH} from './fight.js';
 export const MAX=10;
-const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}],STALE=42e3,BEAT=15e3,sleep=ms=>new Promise(r=>setTimeout(r,ms)),fail=e=>{throw{net:e}};
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],STALE=42e3,BEAT=15e3,/* a phone that says nothing for so long has gone */GONE=2e4,sleep=ms=>new Promise(r=>setTimeout(r,ms)),fail=e=>{throw{net:e}};
 const num=(v,d=0)=>Number.isFinite(v)?v:d,clean=s=>String(s||'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,14)||'یاریزان',hex=s=>/^#[0-9a-f]{6}$/i.test(s)?s:'#888888';
 export class Net{
   constructor(h){this.h=h;this.p=new Map;this.on=false;this.host=false;this.code='';this.mic=null;this.gen=0;this.v=new T.Vector3;this.Q1=new T.Quaternion;this.Q2=new T.Quaternion}
@@ -27,36 +27,42 @@ export class Net{
   async quick(name){const at=await this.rooms(),L=at.filter(r=>r.n<MAX).map(r=>[r,Math.random()+(r.n>1?1:0)]).sort((a,b)=>b[1]-a[1]).slice(0,2);for(const[r]of L)try{await this.join(r.code,name,true);if(this.on)return}catch(e){if(!e.net)throw e}await this.create(name,true)}
   /* two who touched at the same moment are each alone in a room: the one with the higher number goes over to the other */
   async meet(g){if(this.p.size||this.h.lock())return false;/* all of them choose the same one, and that one stays where it is */const o=(await this.rooms()).filter(r=>r.n<MAX&&(r.n>1||r.code<this.code)).sort((a,b)=>(b.n>1)-(a.n>1)||(a.code<b.code?-1:1))[0];if(!o||g!==this.gen||this.p.size)return false;const nm=this.name;try{await this.join(o.code,nm,true);if(this.on)this.h.met()}catch(e){if(!this.on)await this.create(nm,true).catch(()=>this.h.change())}return true}
-  async watch(g){const C=this.h.cloud;while(g===this.gen){await sleep(4000);if(g!==this.gen)return;if(document.hidden)continue;
+  async watch(g){const C=this.h.cloud;while(g===this.gen){await sleep(3000);if(g!==this.gen)return;if(document.hidden)continue;
     try{if(this.pub&&(this.count!==this.shN||Date.now()-this.shT>BEAT)){await this.shout();if(this.count===1&&await this.meet(g))return}
-      for(const q of await C.list('rooms/'+this.code+'/join')){if(g!==this.gen)return;const key=q.id+'|'+q.n;if(this.seen.has(key))continue;this.seen.add(key);this.drop(q.id);
-      if(this.p.size>=MAX-1){await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp:'full',n:q.n});await C.del('rooms/'+this.code+'/join/'+q.id);continue}
-      const p=this.peer(q.id,q.name),sdp=await this.answer(p,q.sdp);await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp,n:q.n});await C.del('rooms/'+this.code+'/join/'+q.id);this.patience(p)}}catch(e){this.h.log('room '+(e.cloud||e))}}}
+      /* one who wants to come in and whose answer got lost on the way is answered anew the next time round, and never holds up the others */
+      await Promise.all((await C.list('rooms/'+this.code+'/join')).map(async q=>{const key=q.id+'|'+q.n;if(g!==this.gen||this.seen.has(key))return;this.seen.add(key);this.drop(q.id);try{
+        if(this.p.size>=MAX-1){await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp:'full',n:q.n});await C.del('rooms/'+this.code+'/join/'+q.id);return}
+        const p=this.peer(q.id,q.name),sdp=await this.answer(p,q.sdp);await C.set('rooms/'+this.code+'/ans/'+q.id,{sdp,n:q.n});this.patience(p);await C.del('rooms/'+this.code+'/join/'+q.id).catch(()=>{})}catch(e){this.seen.delete(key);this.drop(q.id);throw e}}))}catch(e){this.h.log('room '+(e.cloud||e))}}}
   async join(code,name,pub=false){this.leave();const g=this.gen,C=this.h.cloud,id=await C.id();this.name=clean(name);code=String(code).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
     if(code.length!==5)fail('noroom');const r=await C.read('rooms/'+code);if(!r)fail('noroom');if(g!==this.gen)return;
     this.me=id;this.code=code;this.host=false;this.hostId=r.host===id?null:r.host;if(!this.hostId)fail('self');
     const p=this.peer(this.hostId,''),n=Date.now();try{const sdp=await this.offer(p);await C.set('rooms/'+code+'/join/'+id,{sdp,name:this.name,n});
-      let a=null;for(let i=0;i<(pub?6:15)&&g===this.gen;i++){await sleep(2000);const q=await C.read('rooms/'+code+'/ans/'+id);if(q&&q.n===n){a=q;break}}
+      let a=null;for(let i=0;i<(pub?12:22)&&g===this.gen;i++){await sleep(1400);/* a short break in the connection is no reason to give up */let q=null;try{q=await C.read('rooms/'+code+'/ans/'+id)}catch(e){if(e.cloud!=='net')throw e}if(q&&q.n===n){a=q;break}}
       if(g!==this.gen)return;if(!a)fail('noans');if(a.sdp==='full')fail('full');await p.pc.setRemoteDescription({type:'answer',sdp:a.sdp});
-      for(let i=0;i<(pub?20:40)&&!p.open&&g===this.gen;i++)await sleep(500);if(g!==this.gen)return;if(!p.open)fail('nat')}catch(e){if(g===this.gen)this.leave();throw e}
+      for(let i=0;i<(pub?24:40)&&!p.open&&g===this.gen;i++)await sleep(500);if(g!==this.gen)return;if(!p.open)fail('nat')}catch(e){if(g===this.gen)this.leave();throw e}
     this.pub=pub;this.on=true;this.start();this.h.change()}
-  leave(){this.gen++;for(const id of[...this.p.keys()])this.drop(id,true);if(this.on&&this.host){const C=this.h.cloud,c=this.code;(this.pub?C.del('open/'+c):Promise.resolve()).catch(()=>{}).then(()=>C.del('rooms/'+c)).catch(()=>{})}this.on=this.host=this.pub=false;this.code='';clearInterval(this.iv);this.iv=0;this.micOff();this.h.change()}
+  leave(){this.gen++;for(const p of this.p.values())this.send(p,{t:'bye'});for(const id of[...this.p.keys()])this.drop(id,true);if(this.on&&this.host){const C=this.h.cloud,c=this.code;(this.pub?C.del('open/'+c):Promise.resolve()).catch(()=>{}).then(()=>C.del('rooms/'+c)).catch(()=>{})}this.on=this.host=this.pub=false;this.code='';clearInterval(this.iv);this.iv=0;this.micOff();this.h.change()}
   start(){clearInterval(this.iv);this.iv=setInterval(()=>this.tell(),100);this.h.change()}
   /* ——— one line to one player ——— */
   peer(id,name){const pc=new RTCPeerConnection({iceServers:this.h.cloud.cfg.ice||STUN}),p={id,name:clean(name),pc,dc:null,open:false,last:0,a:null,b:null,s:null,S:[],dl:150,v:0,x:0,y:0,z:0,yaw:0,who:null,car:null,el:null,au:null,snd:null,no:new Set,mute:false,bm:null};this.p.set(id,p);p.tg={mate:p,p:null,w:{get x(){return p.x},get y(){return p.y},get z(){return p.z},get st(){return p.s&&p.s.dn?'down':'foot'}}};
     pc.ontrack=e=>{const a=p.au||(p.au=new Audio());a.autoplay=true;a.muted=p.mute;a.srcObject=new MediaStream([e.track]);a.play().catch(()=>{})};
     pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')this.lost(p)};return p}
-  wire(p,dc){p.dc=dc;dc.onopen=()=>{p.open=true;p.last=performance.now();if(this.host){this.send(p,{t:'hi',name:this.name,peers:this.list().filter(q=>q!==p).map(q=>({id:q.id,name:q.name}))});this.h.join(p.name)}this.h.change()};dc.onclose=()=>this.lost(p);dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(e.data.length<30000&&m)this.got(p,m)}}
-  async gathered(pc){if(pc.iceGatheringState==='complete')return;await Promise.race([new Promise(r=>pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&r())),sleep(2500)])}
+  wire(p,dc){p.dc=dc;dc.onopen=()=>{p.open=true;p.last=performance.now();if(this.host){this.send(p,{t:'hi',name:this.name,peers:this.list().filter(q=>q!==p).map(q=>({id:q.id,name:q.name}))});this.h.join(p.name)}this.h.change()};dc.onclose=()=>this.lost(p);dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(e.data.length<30000&&m)this.got(p,m)};
+    /* where everybody is goes over a second line on which nothing is sent twice: what got lost is old by then and must not hold up the newer news. Older versions do not open it and keep to the first line */
+    try{const f=p.pos=p.pc.createDataChannel('pos',{negotiated:true,id:900,ordered:true,maxRetransmits:0});f.onmessage=dc.onmessage}catch(e){}}
+  async gathered(pc){if(pc.iceGatheringState==='complete')return;await Promise.race([new Promise(r=>pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&r())),sleep(2500),/* the address seen from outside is there: the rest would only take time */new Promise(r=>pc.addEventListener('icecandidate',e=>{if(e.candidate&&/ typ srflx/.test(e.candidate.candidate))setTimeout(r,500)}))])}
   async offer(p){const tr=p.pc.addTransceiver('audio',{direction:'sendrecv'});p.snd=tr.sender;if(this.mic)await p.snd.replaceTrack(this.mic);this.wire(p,p.pc.createDataChannel('game'));await p.pc.setLocalDescription(await p.pc.createOffer());await this.gathered(p.pc);return p.pc.localDescription.sdp}
   async answer(p,sdp){p.pc.ondatachannel=e=>this.wire(p,e.channel);await p.pc.setRemoteDescription({type:'offer',sdp});const tr=p.pc.getTransceivers()[0];if(tr){tr.direction='sendrecv';p.snd=tr.sender;if(this.mic)await p.snd.replaceTrack(this.mic)}await p.pc.setLocalDescription(await p.pc.createAnswer());await this.gathered(p.pc);return p.pc.localDescription.sdp}
   /* a line that does not open in time is given up */
   patience(p){const g=this.gen;setTimeout(()=>{if(g===this.gen&&this.p.get(p.id)===p&&!p.open)this.drop(p.id)},25000)}
-  lost(p){if(this.p.get(p.id)!==p)return;const was=p.open;this.drop(p.id);if(was){this.h.gone(p.name);if(!this.host&&p.id===this.hostId)this.h.hostGone()}this.h.change()}
+  lost(p,bye){if(this.p.get(p.id)!==p)return;const was=p.open;this.drop(p.id);if(was&&!bye&&!this.host&&p.id===this.hostId){this.again();return}if(was){this.h.gone(p.name);if(!this.host&&p.id===this.hostId)this.h.hostGone()}this.h.change()}
+  /* the line to the one who made the room broke off (another mast, the phone was away for a moment): back into the same room, two times */
+  async again(){const c=this.code,nm=this.name,pub=this.pub,g0=this.gen;this.h.again(0);for(let i=0;i<2;i++){const g=this.gen;if(i?g!==this.ag:g!==g0)return;try{const j=this.join(c,nm,pub);this.ag=this.gen;await j;if(this.on)this.h.again(1);return}catch(e){if(this.on)return;this.ag=this.gen;if(e&&e.net==='noroom')break;await sleep(2500)}}if(!this.on&&this.gen===this.ag){this.pub=pub;this.h.hostGone()}}
   drop(id,silent){const p=this.p.get(id);if(!p)return;this.p.delete(id);p.open=false;this.hide(p);if(p.el)p.el.remove();if(p.au){p.au.srcObject=null}try{p.dc&&p.dc.close()}catch(e){}try{p.pc.close()}catch(e){}if(!silent)this.h.change()}
   send(p,m){if(p.dc&&p.dc.readyState==='open')try{p.dc.send(JSON.stringify(m))}catch(e){}}
   async got(p,m){p.last=performance.now();const host=!this.host&&p.id===this.hostId;
-    if(m.t==='s')return this.state(p,m);
+    if(m.t==='s'){if(m.f)p.fast=true;return this.state(p,m)}
+    if(m.t==='bye')return this.lost(p,true);
     if(m.t==='g')return this.h.game(p,m.d);
     if(m.t==='h'){if(this.host&&m.to){const q=this.p.get(m.to);if(q)this.send(q,{...m,to:undefined,from:p.id});return}const q=host&&m.from?this.p.get(m.from):p;if(q)this.h.struck(q,m);return}
     if(m.t==='w'){if(this.host&&m.to){const q=this.p.get(m.to);if(q)this.send(q,{...m,to:undefined,from:p.id});return}const q=host&&m.from?this.p.get(m.from):p;if(q)this.h.world(q,m);return}
@@ -73,10 +79,10 @@ export class Net{
     if(p.b&&s.ms&&s.ms!==p.b.ms){const t=this.h.said(s.ms);if(t){p.say=t;p.sayT=now+6000;this.h.heard(p,t)}}if(s.rd&&s.rd===this.me&&(!p.b||p.b.rd!==s.rd))this.h.aboard(p);
     p.a=p.b||s;p.b=s;const L=p.S;if(L.length&&at<=L[L.length-1].at)L.length=0;L.push(s);if(L.length>9)L.shift()}
   /* ten times a second: where I am */
-  tell(){if(!this.on)return;const s={t:'s',...this.h.me(),mic:!!this.mic},now=performance.now();
-    for(const p of this.p.values()){if(p.via)continue;this.send(p,s)}
+  tell(){if(!this.on)return;const s={t:'s',f:1,...this.h.me(),mic:!!this.mic},now=performance.now();
+    for(const p of this.p.values()){if(p.via)continue;/* now and then also over the sure line */const f=p.fast&&p.pos&&p.pos.readyState==='open'&&(this.tn=(this.tn||0)+1)%20;if(f){if(p.pos.bufferedAmount<8e3)try{p.pos.send(JSON.stringify(s))}catch(e){}}else this.send(p,s)}
     if(this.host)for(const p of this.p.values())if(p.no.size)for(const id of p.no){const q=this.p.get(id);if(q&&q.b)this.send(p,{t:'r',from:id,s:{...q.b,at:undefined}})}
-    for(const p of[...this.p.values()])if(p.open&&now-p.last>12000)this.lost(p)}
+    for(const p of[...this.p.values()])if(p.open&&now-p.last>GONE)this.lost(p)}
   /* ——— the voice ——— */
   async micOn(){if(this.mic)return;let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){fail('mic')}if(!this.on){s.getTracks().forEach(t=>t.stop());return}
     this.mic=s.getAudioTracks()[0];for(const p of this.p.values())if(p.snd)p.snd.replaceTrack(this.mic).catch(()=>{});this.h.change()}
