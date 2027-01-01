@@ -3,7 +3,9 @@
    (firestore.rules), anybody may read them. Everything is checked again here, and a model that is missing or broken never stops the game: the car then looks like the one it is built on. */
 import * as T from './three.module.min.js';
 import {unpack} from './model.js';
-import {SKIN} from './cars.js';
+import {SKIN,plateTex} from './cars.js';
+import {skinMat,guess} from './skin.js';
+let PLATE=null;const plate=()=>{if(!PLATE){const g=new T.PlaneGeometry(.5,.125),m=new T.MeshStandardMaterial({map:plateTex(),roughness:.45,metalness:.1,polygonOffset:true,polygonOffsetFactor:-2});g.userData.shared=1;PLATE=[g,m]}const e=new T.Mesh(...PLATE);e.userData.keep=1;e.receiveShadow=true;return e};
 const K='zr-extra',ID=/^[a-z0-9]{6,12}$/,num=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d,txt=(s,n)=>String(s||'').replace(/[<>&"\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n);
 /* the kinds of car one can be built on (keys of CARS in main.js) */
 export const BASE=['sedan','hatch','old','coupe','gt','sport','racer','suv','hyper','jeep','pick','ute','bus'];
@@ -14,6 +16,9 @@ export function check(q){if(!q||!ID.test(q.id))return null;const o={id:q.id,t:q.
 /* the files on the phone */
 const DB={db:null,open(){return this.db||(this.db=new Promise((y,n)=>{const r=indexedDB.open('zr-extra',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}))},
   async do(w,f){const d=await this.open();return new Promise((y,n)=>{const r=f(d.transaction('f',w?'readwrite':'readonly').objectStore('f'));r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)})}};
+/* where the number plates go: straight lines from before and behind, at the height where a car has them, until they meet the body */
+function plates(r,b){const h=b[4]-b[1],x=(b[0]+b[3])/2,R=new T.Raycaster,o=new T.Group,O=[];/* one that is painted with pictures all over has its own plates on them */{let t=0,n=0;for(const q of r.prims)if(q.w<0&&!(q.q.o<1)){const c=q.hi.index.count;n+=c;if(q.q.t>=0)t+=c}if(t>n*.5)return O}for(const q of r.prims)if(q.w<0&&!(q.q.o<1)){const e=new T.Mesh(q.hi,new T.MeshBasicMaterial({side:T.DoubleSide}));o.add(e)}o.updateMatrixWorld(true);
+  for(const[s,L]of[[-1,[.27,.3,.24,.34]],[1,[.42,.46,.38,.5,.34]]]){let best=null;for(const f of L){const y=b[1]+h*f,Z=[];for(const[dx,dy]of[[0,0],[-.2,0],[.2,0],[0,.05],[0,-.05]]){R.set(new T.Vector3(x+dx,y+dy,s<0?b[2]-1:b[5]+1),new T.Vector3(0,0,-s));const q=R.intersectObject(o,true)[0];if(q)Z.push(q.point.z)}if(Z.length<5)continue;const d=Math.max(...Z)-Math.min(...Z);/* the flattest of these places */if(!best||d<best.d-.015)best={d,y,z:s<0?Math.min(...Z):Math.max(...Z),t:Math.atan2((Z[3]-Z[4])*s,.1)}}if(best&&best.d<.16)O.push({p:[x,best.y,best.z+s*.012],y:s<0?Math.PI:0,r:-Math.max(-.35,Math.min(.35,best.t))*-1})}return O}
 export class Extra{
   /* h: what main.js lends: cloud, S, scene, log, cars(item, was there before), gone(items), map(), P, foot(), say, toast, solid, unsolid, floor, home(), full */
   constructor(h){this.h=h;this.L=[];this.v=0;this.M=new Map;this.ang={};this.keep=new Set;this.O=new Map;this.ct=0;this.T=0;this.nt=0;try{const o=JSON.parse(localStorage.getItem(K));if(o)this.take(o.v,o.d)}catch(e){}
@@ -38,10 +43,11 @@ export class Extra{
   /* ── cars ── */
   dress(c,s,lite){if(!s.f||!c.body)return;const m=this.model(s.q),on=r=>{if(!r||c.gone)return;const u=c.g.userData,B=u.s,H=r.H,W=H.wheels,b=H.box,f=W.filter(w=>w[2]<0),e=W.filter(w=>w[2]>=0),mid=L=>L.reduce((a,w)=>a+w[2],0)/L.length;let k=u.hl*2/(b[5]-b[2]),oz=-(b[2]+b[5])/2*k,y0=b[1];
       if(f.length&&e.length){const q=(B.wr-B.wf)/(mid(e)-mid(f));k=Math.max(k*.94,Math.min(k*1.07,q));oz=(B.wf+B.wr)/2-(mid(e)+mid(f))/2*k;y0=W.reduce((a,w)=>a+w[1]-w[3],0)/W.length}
-      const o=r.make(lite),G=o.o;G.scale.setScalar(k);G.position.set(-(b[0]+b[3])/2*k,-y0*k,oz);c.body.add(G);const base=[c.mesh,c.in,c.glass,c.sw,c.dr];
+      if(!r.ready){r.ready=1;const L=r.prims.map(p=>({q:p.q,w:p.w,cl:p.cl,P:p.F[0].array,I:p.hi.index.array}));guess(L,b);/* what the name said counts, the colour only for the rest */const A=r.prims.map(p=>p.aR.array),named=H.ro&&A.some(a=>a.includes(1));L.forEach((e,i)=>{const a=A[i];for(let j=0;j<a.length;j++)if(!H.ro||a[j]===15||e.r[j]===3)a[j]=named&&e.r[j]===1&&!(e.q.t>=0)?0:e.r[j]});r.pl=plates(r,b)}
+      const mt=H.mats.map(q=>skinMat(q,q.t>=0?r.tex[q.t]:null,c.u,b)),o=r.make(lite,mt),G=o.o;for(const q of r.pl){const e=plate();e.position.set(...q.p);e.scale.setScalar(1/k);e.rotation.set(q.r,q.y,0,'YXZ');G.add(e)}G.scale.setScalar(k);G.position.set(-(b[0]+b[3])/2*k,-y0*k,oz);c.body.add(G);const base=[c.mesh,c.in,c.glass,c.sw,c.dr];
       o.W.forEach((w,i)=>{const q=W[i],x=(q[0]-(b[0]+b[3])/2)*k,t=c.w.find(t=>t.f===(q[2]<0)&&t.h.position.x<0===x<0);if(!t||t.sk){w.position.set(q[0],q[1],q[2]);G.add(w);return}const a=new T.Group();a.position.set(x-t.h.position.x,(q[1]-y0)*k-B.wy,q[2]*k+oz-t.h.position.z);w.scale.setScalar(k);t.h.add(a);a.add(w);t.sk=1;t.m.visible=false;t.m=w});
       for(const t of c.w)if(!t.sk)t.m.visible=false;
-      /* seen from the driver's seat it is the car it is built on, with its wheel and dials */c.sk={glass:r.mats.some(m=>m.opacity<1),in:null,show(v){if(this.in===v)return;this.in=v;for(const q of base)if(q)q.visible=v;G.visible=!v}};c.sk.show(false)};if(m.r)on(m.r);else m.p.then(on)}
+      /* seen from the driver's seat it is the car it is built on, with its wheel and dials */c.sk={mats:mt,glass:r.mats.some(m=>m.opacity<1),in:null,show(v){if(this.in===v)return;this.in=v;for(const q of base)if(q)q.visible=v;G.visible=!v}};c.sk.show(false)};if(m.r)on(m.r);else m.p.then(on)}
   /* ── houses and people ── */
   take_(k){const o=this.O.get(k);if(!o)return;this.O.delete(k);if(o.o)this.h.scene.remove(o.o.o);if(o.pl){o.pl.geometry.dispose();o.pl.material.dispose();this.h.scene.remove(o.pl)}this.soft(o)}
   soft(o){if(o.sol){for(const t of o.sol)this.h.unsolid(t);o.sol=null}}
