@@ -127,6 +127,15 @@ service cloud.firestore {
         && request.resource.data.w is string && request.resource.data.w.size() <= 40
         && (resource == null || request.resource.data.n > resource.data.n);
     }
+    // what the owner adds to the game from the control app: cars, houses, people (js/extra.js). Everybody may read one sheet, only the owner writes
+    match /extra/{one} {
+      allow get: if true;
+      allow create, update, delete: if owner();
+    }
+    match /extrab/{piece} {
+      allow get: if true;
+      allow create, update, delete: if owner();
+    }
     // whose house it is: the first one gets it
     match /homes/{number} {
       allow read: if signed();

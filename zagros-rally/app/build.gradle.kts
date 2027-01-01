@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // games: a later full APK keeps code 39, so that one and the same update serves it and the 8.20.0 ones (tools/publish.py --also)
-        versionCode = if (project.hasProperty("coins")) 41 else 39
-        versionName = if (project.hasProperty("coins")) "8.34.0" else "8.53.0"
+        versionCode = if (project.hasProperty("coins")) 42 else 39
+        versionName = if (project.hasProperty("coins")) "8.35.0" else "8.53.0"
     }
     buildTypes {
         release {
@@ -33,7 +33,7 @@ if (project.hasProperty("coins")) {
     val web = layout.buildDirectory.dir("coinsAssets")
     val pack = tasks.register<Sync>("coinsAssets") {
         from("src/coins/www") { into("www") }
-        from("src/main/assets/www") { include("js/cloud.js", "js/bank.js", "cloud.json", "fonts/vazirmatn-*.ttf", "fonts/marhey-700.ttf"); into("www") }
+        from("src/main/assets/www") { include("js/cloud.js", "js/bank.js", "js/model.js", "js/three.module.min.js", "js/three-LICENSE.txt", "cloud.json", "fonts/vazirmatn-*.ttf", "fonts/marhey-700.ttf"); into("www") }
         into(web)
     }
     android.sourceSets.getByName("main") {

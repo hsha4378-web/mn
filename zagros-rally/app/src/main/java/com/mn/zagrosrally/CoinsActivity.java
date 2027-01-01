@@ -10,6 +10,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -33,13 +35,14 @@ import java.security.cert.CertificateFactory;
 /** The owner's control app (./gradlew -Pcoins): players, coins and reports. One page, Google sign-in, nothing of the game. It updates itself like the game (Online, Update; tools/publish.py control). */
 public class CoinsActivity extends Activity {
     private static final String HOST = "zagros-rally.invalid";
-    private static final int SIGN = 10;
+    private static final int SIGN = 10, PICK = 11;
     private static final java.util.List<String> CLOUD = java.util.Arrays.asList(
             "identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
     private WebView web;
     private Update update;
     private volatile boolean asking;
     private long asked;
+    private ValueCallback<Uri[]> picking;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,7 +55,7 @@ public class CoinsActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        web.getSettings().setAllowContentAccess(false);
+        web.getSettings().setAllowContentAccess(true);
         web.addJavascriptInterface(new Google(), "AndroidGoogle");
         web.addJavascriptInterface(new Share(), "AndroidShare");
         web.addJavascriptInterface(new Updates(), "AndroidUpdate");
@@ -67,6 +70,22 @@ public class CoinsActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !HOST.equals(r.getUrl().getHost());
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            /** The model of a car, a house or a person (js/add.js). Any kind of file: phones do not know what a GLB is. */
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = cb;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK);
+                } catch (android.content.ActivityNotFoundException e) {
+                    picking = null;
+                    return false;
+                }
+                return true;
             }
         });
         setContentView(web);
@@ -240,6 +259,10 @@ public class CoinsActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int code, int result, Intent i) {
         super.onActivityResult(code, result, i);
+        if (code == PICK && picking != null) {
+            picking.onReceiveValue(result == RESULT_OK && i != null && i.getData() != null ? new Uri[]{i.getData()} : null);
+            picking = null;
+        }
         if (code != SIGN) return;
         try {
             google(GoogleSignIn.getSignedInAccountFromIntent(i).getResult(ApiException.class).getIdToken(), 0);

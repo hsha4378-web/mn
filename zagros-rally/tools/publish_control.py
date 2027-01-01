@@ -8,7 +8,7 @@ name=f'control-update-{ver}.zip';out=os.path.join(d,name)
 with tempfile.TemporaryDirectory() as t:
     w=t+'/www';shutil.copytree(app+'/coins/www',w);m=app+'/main/assets/www/'
     # as in app/build.gradle.kts
-    for p in['js/cloud.js','js/bank.js','cloud.json','fonts/marhey-700.ttf',*(os.path.relpath(f,m)for f in glob.glob(m+'fonts/vazirmatn-*.ttf'))]:os.makedirs(os.path.dirname(w+'/'+p),exist_ok=True);shutil.copy(m+p,w+'/'+p)
+    for p in['js/cloud.js','js/bank.js','js/model.js','js/three.module.min.js','js/three-LICENSE.txt','cloud.json','fonts/marhey-700.ttf',*(os.path.relpath(f,m)for f in glob.glob(m+'fonts/vazirmatn-*.ttf'))]:os.makedirs(os.path.dirname(w+'/'+p),exist_ok=True);shutil.copy(m+p,w+'/'+p)
     subprocess.run([sys.executable,os.path.join(here,'update.py'),apk,ver,out,*sys.argv[3:]],check=True,env={**os.environ,'WWW':w})
 z=zipfile.ZipFile(out)
 if 'www/cloud.json' in z.namelist():os.remove(out);sys.exit('not for a public place: cloud.json')

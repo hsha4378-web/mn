@@ -476,8 +476,10 @@ function glassIndex(g){const K_=g.attributes.aK.array,I_=g.index.array,o=[],is=k
 function glassGeo(q,ix,to=new T.BufferGeometry()){for(const k of['position','normal','aO','aN','aK'])to.setAttribute(k,q.attributes[k]);to.setIndex(ix);to.boundingSphere=q.boundingSphere||(q.computeBoundingSphere(),q.boundingSphere);return to}
 /* get the shapes of a car ready before they are needed */
 export function warm(type,lite=0){new Car(type,'#888',0,lite).dispose()}
+/* cars the owner has added (js/extra.js): of(type) says on which car it is built, dress puts its own model over it */
+export const SKIN={of:null,dress:null};
 export class Car{ // a complete car with an inside; lite = 1: fewer triangles, for those that stand or drive close by
-  constructor(type,col,taxi=0,lite=0){this.type=type;this.taxi=taxi;this.open=0;this.lite=lite;if(SPECIAL[type]){this.special(type,col);return}
+  constructor(type,col,taxi=0,lite=0){const sk_=SKIN.of&&SKIN.of(type);if(sk_)type=sk_.b;this.type=type;this.taxi=taxi;this.open=0;this.lite=lite;if(SPECIAL[type]){this.special(type,col);return}
     this.o=new T.Group();this.body=new T.Group();this.o.add(this.body);const L=this.L=layout(type),truck=fam(type)==='truck';
     const T_=type+(lite?'~':''),g=this.g=shape(T_,()=>truck?truckGeo(true,type==='tipper'):carGeo(type,lite?0:1,false,L));this.m=carMat(g,type,col,taxi);this.m.side=T.DoubleSide;const u=this.u=this.m.userData.u;u.uGl.value=1;u.uIn.value.set(L.x,truck?2.02:g.userData.s.cab.y+.033,L.fl);
     /* the same skin once more: glass you can see through, the door, and the door's glass */
@@ -487,7 +489,7 @@ export class Car{ // a complete car with an inside; lite = 1: fewer triangles, f
     const D=u.uDr.value,H=this.dr=new T.Group(),hx=this.hx=truck?-1.19:-g.userData.w(D.x)-.0;H.position.set(hx,0,D.x);this.dm=[skin(1,1),skin(1,2)];const cd=plain(shape(type+'c',()=>cardGeo(type,L,g.userData)));for(const e of[...this.dm,cd]){e.position.set(-hx,0,-D.x);H.add(e)}this.card=cd;cd.castShadow=true;for(const e of this.dm){e.visible=false;e.castShadow=false}this.body.add(H);
     const s=g.userData.s;this.w=[];const wheel=(q,x,z,vi)=>{const wg=shape(T_+'w'+q,()=>{const b=new Build();b.car=1;wheelGeo(b,s,q,!truck&&!lite,lite?24:40);return b.done()}),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(x,s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0,vi})};
     if(truck)for(const[z,v]of[[-3.6,0],[2.1,2],[3.3,2]])for(const q of[-1,1])wheel(q,q*1.05,z,v+(q>0?1:0));else for(const z of[s.wf,s.wr])for(const q of[-1,1])wheel(q,q*(g.userData.w(z)+s.fb*.5-s.wW*.52),z);
-    this.sh=new T.Mesh(shape(type+'h',()=>new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2)),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);
+    this.sh=new T.Mesh(shape(type+'h',()=>new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2)),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);if(sk_)SKIN.dress(this,sk_,lite);
   }
   /* 0 closed … 1 wide open */
   door(v){if(!this.dr)return;this.open=v;const o=v>.002;this.u.uDoor.value=o?1:0;this.dr.rotation.y=-v*1.12;for(const e of this.dm)e.visible=o}
@@ -506,7 +508,7 @@ export class Car{ // a complete car with an inside; lite = 1: fewer triangles, f
   /* what stands inside gives way too, and the wheels at that end are pushed in and stand crooked */
   crush(p,d,A){if(this.in){this.in0=this.in0||this.in.geometry;crush(this.in,p,d,A*.85,1);smoothBody(this.in)}const l=Math.hypot(d.x,d.z)||1,L=A*2.7+.45;for(const k of this.w){const h=k.h.position;k.p0=k.p0||[h.x,h.z];const s=Math.max(0,((h.x-p.x)*d.x+(h.z-p.z)*d.z)/l),q=Math.abs((h.x-p.x)*d.z-(h.z-p.z)*d.x)/l;if(s>L||q>1.9)continue;const m=A*.8*(1-s/L)**1.2;h.x=clamp(h.x+d.x/l*m,k.p0[0]-.3,k.p0[0]+.3);h.z=clamp(h.z+d.z/l*m,k.p0[1]-.55,k.p0[1]+.55);k.bend=clamp((k.bend||0)+m*.75,0,.42)}}
   fix(){for(const k of this.w)if(k.p0){k.h.position.x=k.p0[0];k.h.position.z=k.p0[1];k.bend=0}if(this.in0){this.in.geometry.dispose();this.in.geometry=this.in0;this.in0=null}if(this.mesh.geometry!==this.g){this.mesh.geometry.dispose();this.mesh.geometry=this.g}this.u.uHurt.value=0;this.u.uBrk.value.set(0,0,0,0);if(this.u.col0){this.u.uCol.value.copy(this.u.col0);this.u.col0=null}}
-  dispose(){this.o.traverse(e=>{if(e.isMesh){if(!e.geometry.userData.shared)e.geometry.dispose();if(e.material!==shadowMat)e.material.dispose()}});if(!this.g.userData.shared)this.g.dispose();if(this.gd)this.gd.dispose();for(const g of this.xg||[])g.dispose()}
+  dispose(){this.gone=1;this.o.traverse(e=>{if(e.isMesh&&!e.userData.keep){if(!e.geometry.userData.shared)e.geometry.dispose();if(e.material!==shadowMat)e.material.dispose()}});if(!this.g.userData.shared)this.g.dispose();if(this.gd)this.gd.dispose();for(const g of this.xg||[])g.dispose()}
 }
 /* push the body in around a point (p and d are in the car's own frame); the paint keeps its original coordinates */
 /* a hard crash: the whole end that was hit is pushed together, far into the car, and folds like paper */
