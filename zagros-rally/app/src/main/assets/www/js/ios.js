@@ -3,7 +3,7 @@
 if(/^app \d+\.\d+\.00 /.test(IOS_.device)&&!/[?&]full/.test(location.search))location.replace('index.html?full');
 {const post=o=>{try{webkit.messageHandlers.app.postMessage(o)}catch(e){}};
 /* the last part of the log also stays here: when iOS has closed the page, the next start sends it (below) */
-const T_='zr-tail',kept=(()=>{try{return localStorage.getItem(T_)||''}catch(e){return''}})(),away=/^app \d+\.\d+\.00 /.test(IOS_.device)&&!/[?&]full/.test(location.search),live=v=>{if(!away)try{localStorage.setItem('zr-live',v)}catch(e){}},fell=(()=>{try{return localStorage.getItem('zr-live')==='1'}catch(e){return false}})();live(1);document.addEventListener('visibilitychange',()=>live(document.hidden?0:1));window.addEventListener('pagehide',()=>live(0));let tail='',told=0;
+const T_='zr-tail',kept=(()=>{try{return localStorage.getItem(T_)||''}catch(e){return''}})(),away=/^app \d+\.\d+\.00 /.test(IOS_.device)&&!/[?&]full/.test(location.search),live=v=>{if(!away)try{localStorage.setItem('zr-live',v)}catch(e){}},fell=(()=>{try{return localStorage.getItem('zr-live')==='1'}catch(e){return false}})();window.IOS_FELL=fell;live(1);document.addEventListener('visibilitychange',()=>live(document.hidden?0:1));window.addEventListener('pagehide',()=>live(0));let tail='',told=0;
 const say=t=>{post({k:'log',t});tail=(tail+t).slice(-60000);if(!away)try{localStorage.setItem(T_,tail)}catch(e){}};
 window.AndroidLog={device:()=>IOS_.device,state:()=>IOS_.state+(window.IOS_SOUND?' | '+window.IOS_SOUND():''),add:t=>say(String(t)),share:()=>post({k:'share'})};
 window.AndroidUpdate={version:()=>IOS_.version,works:()=>post({k:'works'}),apply:()=>post({k:'apply'})};

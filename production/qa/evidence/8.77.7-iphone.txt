@@ -1,0 +1,4 @@
+t/ios7.cjs (the game with js/ios.js in Chromium, touches through the browser), 8.77.7
+six starts cut short by hand: {"n":0,"lite":0,"towns":2,"open":true,"workers":1}
+four starts closed by iOS:    {"n":4,"lite":1,"towns":1,"open":false,"workers":1}
+two fingers: car 1 -> 0.62 -> 1.86, on foot 1 -> 0.55, map 0.31 -> 0.70
