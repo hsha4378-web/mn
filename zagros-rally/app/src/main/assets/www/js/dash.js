@@ -22,7 +22,7 @@ export class Dash{
   /* ── pedals: the thumb may slide from one to the other ── */
   pedals(){const L=[['bb','b'],['bg','g']].map(([i,k])=>({e:$(i),k}));const show=()=>{for(const p of L){let on=0;for(const k of this.own.values())if(k===p.k)on=1;if(on||p.on)this.inp[p.k]=on;if(p.on!==on){p.on=on;p.e.classList.toggle('on',!!on)}}};this.show=show;
     for(const p of L){p.e.addEventListener('pointerdown',ev=>{ev.preventDefault();try{p.e.setPointerCapture(ev.pointerId)}catch(q){}this.own.set(ev.pointerId,p.k);show()});
-      p.e.addEventListener('pointermove',ev=>{if(!this.own.has(ev.pointerId))return;for(const q of L){const r=q.e.getBoundingClientRect();if(ev.clientX>r.left-4&&ev.clientX<r.right+4&&ev.clientY>r.top-30&&this.own.get(ev.pointerId)!==q.k){if(q===p?ev.clientX>=r.left&&ev.clientX<=r.right:true){this.own.set(ev.pointerId,q.k);show();break}}}});
+      p.e.addEventListener('pointermove',ev=>{const k=this.own.get(ev.pointerId);if(!k)return;/* it stays with its pedal as long as it is on it: with the round buttons one stands above the other, and a thumb on the lower one must not count for both */const on=(q,m,t)=>{const r=q.e.getBoundingClientRect();return ev.clientX>r.left-m&&ev.clientX<r.right+m&&ev.clientY>r.top-t&&ev.clientY<r.bottom+t};if(on(L.find(q=>q.k===k),6,8))return;const q=L.find(q=>q.k!==k&&on(q,4,30));if(q){this.own.set(ev.pointerId,q.k);show()}});
       for(const n of['pointerup','pointercancel','lostpointercapture'])p.e.addEventListener(n,ev=>{if(this.own.delete(ev.pointerId))show()})}}
   /* ── the lever: tap a letter or pull the knob ── */
   lever(){const e=$('gl');let id=null;const at=ev=>{const r=e.getBoundingClientRect();this.shift(GEARS[clamp(Math.floor((ev.clientY-r.top)/r.height*4),0,3)])};
