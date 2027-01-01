@@ -42,6 +42,10 @@ public class CoinsActivity extends Activity {
     private Update update;
     private volatile boolean asking;
     private long asked;
+    /** What the search for an update is doing, for the page: look, get, new (nothing newer), net, bad, in. */
+    private volatile String state = "";
+    private volatile File coming;
+    private volatile long whole;
     private ValueCallback<Uri[]> picking;
 
     @Override
@@ -160,6 +164,7 @@ public class CoinsActivity extends Activity {
         if (asking || asked != 0 && t - asked < 1_800_000) return;
         asking = true;
         asked = t;
+        state = "look";
         new Thread(() -> {
             try {
                 String at;
@@ -168,17 +173,26 @@ public class CoinsActivity extends Activity {
                     int n = i.read(b);
                     at = Online.place(new String(b, 0, Math.max(0, n), StandardCharsets.UTF_8));
                 }
-                if (at == null) return;
+                if (at == null) {
+                    state = "net";
+                    return;
+                }
                 Online.News n = Online.news(at);
+                state = "new";
                 if (n.base != appCode() || n.file.isEmpty() || !Update.later(n.version, now())
                         || n.version.equals(getSharedPreferences("update", MODE_PRIVATE).getString("bad", ""))) return;
                 File f = new File(getCacheDir(), "net-" + n.version + ".zip");
                 try {
+                    whole = n.size;
+                    coming = new File(f.getPath() + ".part");
+                    state = "get";
                     Online.fetch(at, n, f);
                     try (InputStream i = new FileInputStream(f)) {
                         update.install(i, key());
                     }
+                    state = "in";
                 } catch (Update.Refused e) {
+                    state = "bad";
                     if (!"room".equals(e.why)) bad(n.version);
                     return;
                 } finally {
@@ -191,6 +205,7 @@ public class CoinsActivity extends Activity {
                 });
             } catch (Exception e) {
                 asked = Math.max(1, t - 1_500_000); // again in five minutes
+                state = "net";
             } finally {
                 asking = false;
             }
@@ -202,6 +217,24 @@ public class CoinsActivity extends Activity {
         @JavascriptInterface
         public void works() {
             update.works();
+        }
+
+        /** What the search is doing now, with the part that has come in per cent: "get 40". */
+        @JavascriptInterface
+        public String state() {
+            File f = coming;
+            return "get".equals(state) && f != null && whole > 0 ? "get " + Math.min(100, f.length() * 100 / whole) : state;
+        }
+
+        /** Searches at once; also one that was refused here before is tried again. */
+        @JavascriptInterface
+        public void look() {
+            runOnUiThread(() -> {
+                if (asking) return;
+                asked = 0;
+                bad("");
+                online();
+            });
         }
     }
 
