@@ -1,13 +1,21 @@
 // Halabja, and then Khurmal, on the map of Sirwan: tools/halabja/join.py and tools/khurmal/join.py wrote their files in the metres of Sirwan's map. Everything of theirs is put behind what is there,
-// so that every number (house, street, crossing) and every code of Sirwan stays what it was.
+// so that every number (house, street, crossing) and every code of Sirwan stays what it was. tools/sadiq/join.py: Said Sadiq, for which the world grows to the north and the west; its files hold only its own
+// rectangle (sub, in cells), what else is new gets its heights from the open land (map/open.bin).
 /* a main road drawn in two maps does not meet itself exactly: over its first 170 m the road of the new map swings into the line of the old one */
 function align(M,A,J,B,n,j){const end=(E,R,v)=>{let o=0;for(const e of E){const a=e[0]===v,b=e[1]===v,c=e[3];if(a||b)return Array.from({length:c},(_,i)=>(o+(a?i:c-1-i))*4);o+=c}return null},P=end(M.edges,A,n),Q=end(J.edges,B,j);if(!P||!Q||P.length<4||Q.length<4)return;
   const x=A[P[0]],z=A[P[0]+1],dx=x-A[P[3]],dz=z-A[P[3]+1],l=Math.hypot(dx,dz)||1,qx=B[Q[0]]-x,qz=B[Q[0]+1]-z,t=(qx*dx+qz*dz)/l,ox=dx/l*t-qx,oz=dz/l*t-qz;if(t<1||Math.hypot(ox,oz)>7)return;
   let s=0,X=B[Q[0]],Z=B[Q[0]+1];for(const i of Q){s+=Math.hypot(B[i]-X,B[i+1]-Z);X=B[i];Z=B[i+1];const u=Math.min(1,s/170),w=1-u*u*(3-2*u);if(w<=0)break;B[i]+=ox*w;B[i+1]+=oz*w}const N=J.nodes[j];J.nodes[j]=[N[0]+ox,N[1]+oz,...N.slice(2)]}
 /* a: what is there {meta,h,cover,roads,rivers}, heights already added up; b: the same of the next town, whose W, H and x0, z0 are those of the wider ground. That ground keeps what a has */
-export function joinMaps(a,b){const M=a.meta,J=b.meta,{W,H}=J,w=M.W,hh=M.H,Q=new Int16Array(b.h),K=new Uint8Array(b.cover);
-  for(let j=0;j<H;j++){let v=0;for(let i=0;i<W;i++)Q[j*W+i]=v+=Q[j*W+i]}const x0=J.x0??M.x0,z0=J.z0??M.z0,oi=(M.x0-x0)/M.C,oj=(M.z0-z0)/M.C;for(let j=0;j<hh;j++)Q.set(a.h.subarray(j*w,j*w+w),(j+oj)*W+oi);
+/* the heights of the open land at a spot, in metres */
+const wideOf=O=>(x,z)=>{const N=O.N,q=O.h,c=(v,a,b)=>v<a?a:v>b?b:v,fx=c((x-O.x)/O.C-.5,1,N-2.01),fz=c((z-O.z)/O.C-.5,1,N-2.01),i=Math.round(fx),j=Math.round(fz),t=fx-i,u=fz-j,a0=.5*(.5-t)*(.5-t),a1=.75-t*t,a2=.5*(.5+t)*(.5+t),k=j*N+i,r=k=>q[k-1]*a0+q[k]*a1+q[k+1]*a2;return(r(k-N)*.5*(.5-u)*(.5-u)+r(k)*(.75-u*u)+r(k+N)*.5*(.5+u)*(.5+u))*.1};
+/* the corners of the new world that neither town has measured: open land, bent to meet both at their edges */
+function fill(Q,K,W,H,C,x0,z0,R,open){const f=wideOf(open),F=600;for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(R.some(r=>i>=r[0]&&i<r[2]&&j>=r[1]&&j<r[3]))continue;const x=x0+(i+.5)*C,z=z0+(j+.5)*C;let s=0,w=0,m=F;for(const r of R){const a=Math.min(r[2]-1,Math.max(r[0],i)),b=Math.min(r[3]-1,Math.max(r[1],j)),d=Math.hypot(a-i,b-j)*C;if(d>=F)continue;m=Math.min(m,d);const g=1/(d*d);s+=g*(Q[b*W+a]*.05-f(x0+(a+.5)*C,z0+(b+.5)*C));w+=g}const t=m/F;Q[j*W+i]=Math.round((f(x,z)+(w?s/w*(1-t*t*(3-2*t)):0))*20)}
+  for(let j=0;j<H/2;j++)for(let i=0;i<W/2;i++)if(!R.some(r=>i*2>=r[0]&&i*2<r[2]&&j*2>=r[1]&&j*2<r[3])){const k=(j*W/2+i)*3;K[k]=34+((i*7919+j*104729)%5)*6;K[k+2]=40+(((i>>4)*31+(j>>4)*17)%7)*18}}
+export function joinMaps(a,b){const M=a.meta,J=b.meta,{W,H}=J,w=M.W,hh=M.H,S=J.sub,Q=S?new Int16Array(W*H):new Int16Array(b.h),K=S?new Uint8Array(W*H/4*3):new Uint8Array(b.cover);
+  if(S){const q=new Int16Array(b.h),k=new Uint8Array(b.cover),[si,sj,sw,sh]=S;for(let j=0;j<sh;j++){let v=0;for(let i=0;i<sw;i++)Q[(j+sj)*W+si+i]=v+=q[j*sw+i]}for(let j=0;j<sh/2;j++)K.set(k.subarray(j*sw/2*3,(j+1)*sw/2*3),((j+sj/2)*W/2+si/2)*3)}
+  else for(let j=0;j<H;j++){let v=0;for(let i=0;i<W;i++)Q[j*W+i]=v+=Q[j*W+i]}const x0=J.x0??M.x0,z0=J.z0??M.z0,oi=(M.x0-x0)/M.C,oj=(M.z0-z0)/M.C;for(let j=0;j<hh;j++)Q.set(a.h.subarray(j*w,j*w+w),(j+oj)*W+oi);
   for(let j=0;j<hh/2;j++)K.set(a.cover.subarray(j*w/2*3,(j+1)*w/2*3),((j+oj/2)*W/2+oi/2)*3);
+  if(S)fill(Q,K,W,H,M.C,x0,z0,[[oi,oj,oi+w,oj+hh],[S[0],S[1],S[0]+S[2],S[1]+S[3]]],b.open);
   const n0=M.nodes.length,e0=M.edges.length,p0=M.city.pylons.length,A=new Float32Array(a.roads),B=new Float32Array(b.roads).slice(),RA=new Float32Array(a.rivers),RB=new Float32Array(b.rivers),L=[],EL=[];
   /* the streets that cross the border between the two old squares */
   for(const[[x,z],j,k,hw,one,out]of J.links){let n=-1,d=9;for(let i=0;i<n0;i++){const q=Math.hypot(M.nodes[i][0]-x,M.nodes[i][1]-z);if(q<d){d=q;n=i}}if(n<0)continue;if(k>3&&one)align(M,A,J,B,n,j);const p=M.nodes[n],q=J.nodes[j],s=out?[p,q]:[q,p];for(const v of s)L.push(...v,0);EL.push([out?n:n0+j,out?n0+j:n,k,2,hw,one])}

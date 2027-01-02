@@ -30,6 +30,12 @@ for d,_,fs in os.walk(www):
         if same.get(n)==sha(b):continue
         assert re.fullmatch(r'[A-Za-z0-9_./-]+',n),n
         files.append((n,b))
+# the big files of the map go packed closer (tools/pack.mjs, js/unpack.js); map/pk.json tells the game which
+pk=[]
+for i,(n,b) in enumerate(files):
+    if re.fullmatch(r'map/(\w+/)?(h|open|roads|trees|ground)\.bin',n):
+        with tempfile.NamedTemporaryFile(suffix='.pk') as t:print(run('node',os.path.join(here,'pack.mjs'),os.path.join(www,n),t.name).decode().strip());files[i]=(n[:-3]+'pk',open(t.name,'rb').read());pk.append(n[4:])
+files=[(n,b) for n,b in files if n!='map/pk.json']+([('map/pk.json',json.dumps(pk).encode())] if pk else [])
 files.sort()
 if not files:sys.exit('nothing has changed')
 text=(f'version {ver}\nbase {base}\n'+''.join(f'file {hashlib.sha256(b).hexdigest()} {len(b)} {n}\n' for n,b in files)).encode()

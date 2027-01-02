@@ -27,6 +27,9 @@ TOWNS={
  # everything of the 16 x 20 km world outside the squares of Sirwan and Halabja; its square of 20 km has x 4096, z 2048 (metres of Sirwan) in the middle (tools/khurmal/join.py)
  'khurmal':dict(n='خورماڵ',lon=45.940+4096/(math.cos(math.radians(35.254))*111320),lat=35.254-2048/110850,kx=math.cos(math.radians(35.254))*111320,half=10240,center=(4770,-7000),floors=None,plot=11.5,foot=(-2,-5),
    clip=[(-8188,-10236),(8188,-10236),(8188,10236),(4100,10236),(4100,2052),(4,2052),(4,-6140),(-8188,-6140)],fix={},boards={'n':['سەیدسادق','سلێمانی'],'s':['هەڵەبجە']},far=(61,33)),
+ # the land north and west of that world; its square of 16 km has x -4096, z -12288 in the middle (tools/sadiq/join.py). Only outlines that may be used for anything: Overture (OpenStreetMap, Microsoft; ODbL)
+ 'sadiq':dict(n='سەیدسادق',lon=45.940-4096/(math.cos(math.radians(35.254))*111320),lat=35.254+12288/110850,kx=math.cos(math.radians(35.254))*111320,half=8192,center=(-2585,1203),osm=True,plot=11.5,
+   clip=[(-8188,-4092),(8188,-4092),(8188,4092),(-4,4092),(-4,8188),(-8188,8188)],fix={},boards={'n':['سلێمانی'],'s':['سیروان','هەڵەبجە']},far=(61,33)),
 }
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY,CMD=sys.argv[1],sys.argv[2];T=TOWNS[KEY];TMP=os.environ.get('CITY_TMP',os.path.join(ROOT,'build/city',KEY));os.makedirs(TMP,exist_ok=True)

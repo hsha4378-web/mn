@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The bazaars of Halabja and Khurmal: along the main streets only shops, both sides, in one line 2 m behind the kerb with the door to that street (the pavement is those 2 m).
+"""The bazaars of Halabja, Khurmal and Said Sadiq: along the main streets only shops, both sides, in one line 2 m behind the kerb with the door to that street (the pavement is those 2 m).
 Shops that stood too far back, on the pavement or with the door to a side street come to the line; houses on these streets go (their numbers stay empty) and shops fill the gaps.
 Behind them nothing stays empty but car parks, gardens and public places (OPEN and centre.json): side streets get houses where a plot was free, what is left inside a block gets
 small buildings, and everything grows to the sides and backwards until it meets its neighbour. Carts and stalls come along. Then levels.mjs of the town.
-  tools/bazaar.py halabja|khurmal [--dry]     may be run again; tools/straight.py has to run before it, not after"""
+  tools/bazaar.py halabja|khurmal|sadiq [--dry]     may be run again; tools/straight.py has to run before it, not after"""
 import sys,os,json,math,collections,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE+'/halabja');TOWN=sys.argv[1]
 from shapely.geometry import Polygon,LineString,Point
@@ -22,7 +22,10 @@ CFG=dict(halabja=dict(ways=[[(3932,8402),(4000,8440),(4130,8490),(4293,8566),(44
  khurmal=dict(ways=[[(8672,-5070),(8765,-5046),(8791,-5036),(8822,-5001),(8845,-4945),(8859,-4901),(8868,-4865),(8895,-4780),(8915,-4715)],[(8765,-5046),(8788,-5080),(8849,-5126)],
       [(8664,-5055),(8732,-4982),(8776,-4949),(8841,-4895),(8862,-4868)],[(8893,-4842),(8922,-4760),(8953,-4662)],[(8800,-5095),(8820,-5060),(8866,-4993)]],
   open=[[(8838,-5054),(8853,-5050),(8948,-4912),(9012,-4835),(8998,-4825),(8930,-4900),(8908,-4918),(8884,-4952),(8864,-4990),(8836,-5030)],[(8922,-4822),(9120,-4760),(9120,-4690),(8966,-4676)],[(8783,-5016),(8800,-5014),(8812,-4990),(8800,-4984)],
-        [(8627,-5104),(8676,-5104),(8676,-5072),(8627,-5080)]]))[TOWN]
+        [(8627,-5104),(8676,-5104),(8676,-5072),(8627,-5080)]],),
+ # the squares and car parks between the shops, the banks of the river; every street of class 3 inside area is a street of shops, and the lanes of the old bazaar (near: middle, how far)
+ sadiq=dict(ways=[],area=[(-7560,-11300),(-7100,-11330),(-6700,-11260),(-6480,-11420),(-6230,-11440),(-6180,-11330),(-6420,-11230),(-6330,-11060),(-5960,-11080),(-5960,-10930),(-7060,-10880),(-7560,-11180)],near=(-6620,-11065,150),
+  open=[[(-6560,-11176),(-6524,-11176),(-6512,-11120),(-6540,-11108),(-6566,-11130)],[(-6510,-11044),(-6498,-11046),(-6492,-11016),(-6512,-11016)],[(-6760,-11228),(-6728,-11236),(-6722,-11214),(-6752,-11204)],[(-6866,-11182),(-6838,-11186),(-6836,-11162),(-6862,-11158)]]))[TOWN]
 WAYS=CFG['ways'];OPEN=[Polygon(p).buffer(0) for p in CFG['open']]
 TR=['market','men','home','barber','elec','phone','shoe','pen','kids','sweet','tailor','fabric','market','kebab','veg']
 M=json.load(open(W+'map.json'));R=np.fromfile(W+'roads.bin','<f4').reshape(-1,4)[:,:2].astype(float);E=M['edges'];K=np.cumsum([0]+[e[3] for e in E])
@@ -31,6 +34,17 @@ for e in E:
 H=json.load(open(W+'houses.json'));C=json.load(open(W+'centre.json'));cnt=collections.Counter()
 import facades as FC
 net=FC.Net(E,np.fromfile(W+'roads.bin','<f4').reshape(-1,4))
+if 'area' in CFG:
+    _A=Polygon(CFG['area'])
+    for i in range(len(E)):
+        q=R[K[i]:K[i+1]]
+        if len(q)<2:continue
+        l=LineString(q);m=q[len(q)//2]
+        if l.length>24 and (E[i][2]==3 and _A.contains(Point(m)) or E[i][2]==2 and math.dist(m,CFG['near'][:2])<CFG['near'][2]):WAYS.append([tuple(q[0]),tuple(m),tuple(q[-1])])
+    print('streets of shops',len(WAYS))
+def storeys(x,z,w,D):                                          # Said Sadiq: storeys above the shops, the more the nearer to the middle; how many is a guess
+    d=math.dist((x,z),(-6640,-11100))/560;f=rnd(round(x),round(z),'F');n=0 if d>1.5 else int(f*1.9) if d>.8 else int(f*2.9) if d>.45 else 1+int(f*3.2);c=[[.50,.47,.40],[.44,.42,.38],[.54,.46,.34],[.58,.56,.50],[.52,.42,.30],[.60,.52,.42]][int(rnd(round(x),'u')*6)]
+    return [[0,round(w,2),.12,3.15,'wall',c,round(D-.5,1),round(3.15*q,2)] for q in range(n)]
 class Way:
     def __init__(s,P):
         P=np.array(P,float)[:,:2];P=P[np.r_[True,np.hypot(*np.diff(P,axis=0).T)>.05]];s.p=P;s.hw=np.array([float(net.hw[net.near(*v)]) for v in P]);d=np.hypot(*np.diff(s.p,axis=0).T);s.s=np.r_[0,np.cumsum(d)];s.l=s.s[-1];s.g=LineString(s.p)
@@ -113,7 +127,10 @@ for k,w in enumerate(WY):
                         if q:POOL.remove(q);u.append([ww,q[2],q[3]]);NM.append(q[4]);continue
                         NM.append(None);u.append([ww,t,1 if rnd(S,j,'o')<.6 else 0])
                     B=dict(u=u,w=pick(WALL,S,1),k=1,aw=[[.58,.24,.03],[.62,.60,.56]])
-                    if rnd(S,2)<.25:B['up']=[[0,round(ww*len(run),2),.12,3.15,'wall',pick(UPW,S,3),round(D-.5,1)]]
+                    if TOWN=='sadiq':
+                        B['up']=storeys(*m,ww*len(run),D)
+                        if not B['up']:del B['up']
+                    elif rnd(S,2)<.25:B['up']=[[0,round(ww*len(run),2),.12,3.15,'wall',pick(UPW,S,3),round(D-.5,1)]]
                     c=m-n*D/2;H.append([round(float(c[0]),2),round(float(c[1]),2),round(math.atan2(-n[0],n[1])%(2*math.pi),3),round(ww*len(run)+.1,2),round(D+.1,2),round(ww*len(run),2),D,0,1,1,0,int(rnd(S,5)*4),round(.4+rnd(S,6)*.4,2),None,B]+([NM] if any(NM) else []));PL.append(P);NEW.append((len(H)-1,P,m,n,None));cnt['new rows']+=1;cnt['new shops']+=len(run)
             run=[]
         while s+3.4<w.l:
