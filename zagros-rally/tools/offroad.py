@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""No house, shop, public building or yard wall stands on a street, in all three towns at once and against the streets of all of them (one town's street may run through the houses of the next).
+"""No house, shop, public building or yard wall stands on a street, in all four towns at once and against the streets of all of them (one town's street may run through the houses of the next).
 
-  node tools/streets.mjs streets.json; python3 tools/offroad.py streets.json [--dry]      then halabja/levels.mjs and khurmal/levels.mjs
+  node tools/streets.mjs streets.json; python3 tools/offroad.py streets.json [--dry]      then things.py, and levels.mjs of halabja, khurmal and sadiq
 
 A house is moved a little along its row, or the side of its plot (and if it must be of its walls) that lies on the street is taken off; only what finds no place at all goes. Numbers stay."""
 import sys,os,json,math,collections,numpy as np,shapely
@@ -17,7 +17,7 @@ ST=[q.buffer(w,quad_segs=6) for q,w in zip(CL,HW)];SG=[q.buffer(w+GAP,quad_segs=
 def hit(p,S=ST):
     j=T.query(p,predicate='intersects');return shapely.union_all([S[k] for k in j]).intersection(p).area if len(j) else 0.
 bad=lambda p:hit(p)>.15
-TOWN=('sirwan','halabja','khurmal');HS={};JS={};g=Grid();PL={};cnt=collections.Counter();far=[]
+TOWN=('sirwan','halabja','khurmal','sadiq');HS={};JS={};g=Grid();PL={};cnt=collections.Counter();far=[]
 for D in TOWN:
     HS[D]=json.load(open(W+D+'/houses.json'));JS[D]=json.load(open(W+D+('/places.json' if D=='sirwan' else '/centre.json')))
 ALL=[(D,i,h) for D in TOWN for i,h in enumerate(HS[D]) if h and not(D=='sirwan' and i in set(JS[D]['drop']))]+[('add',i,h) for i,h in enumerate(JS['sirwan']['add']) if h]
@@ -81,7 +81,7 @@ for D,i,h in sorted(B,key=lambda a:-hit(PL[a[0],a[1]])):
         else:HS[D][i]=None
         continue
     PL[me]=plot(o);g.add(me,PL[me]);far.append((D,base(o)))
-    if D in('halabja','khurmal') and len(o)>13:o[13]=None
+    if D!='sirwan' and D!='add' and len(o)>13:o[13]=None
     h[:]=o
 print('houses',dict(cnt));[print('  ',l) for l in log if l[2] in('gone','moved far')]
 # ── public buildings

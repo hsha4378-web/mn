@@ -66,6 +66,10 @@ after it runs `project.yaml` holds the real values.
   is hard to undo
 - Say briefly afterwards what was changed; no draft has to be approved first
 - No commits without user instruction
+- The user saves usage limit: before starting a request, judge honestly whether a smaller, cheaper
+  model could do it without trouble. If so, do no work yet: say so in one or two lines of simple Kurdish
+  (Sorani), name the model, and ask the user to switch and send the request again. Do it at once only when
+  it really needs the strongest model, or when the smaller model is already the one running
 - A skipped or dismissed question is not an answer: act on nothing, re-ask in
   plain text and wait
 - Started outside this file's folder? Warn first: hooks, deny rules and the
