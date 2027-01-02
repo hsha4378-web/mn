@@ -105,6 +105,8 @@ export class Vehicle{
     /* a car keeps to the road: what would throw it up or tip it over at speed is taken away, most of all when a wheel has left the ground */
     if(stick&&up.y>.25&&sp>4&&!this.deep&&t.y-nh<14){const g=smooth(4,14,sp),off=4-on,sy=ny>.6?-(nx*v.x+nz*v.z)/ny:0,vr=v.y-sy;if(off)Fy-=m*GR*g*(on?.3*off:1.3);if(vr>1.1)Fy-=m*Math.min((vr-1.1)/dt*.35,220)*g;
       const ax=up.y*nz-up.z*ny,ay=up.z*nx-up.x*nz,az=up.x*ny-up.y*nx,wn=w.x*nx+w.y*ny+w.z*nz,k=(on===4?6:46)*g,d=(on===4?1.5:11)*g,I=this.I.x*.8;Tx+=(ax*k-(w.x-nx*wn)*d)*I;Ty+=(ay*k-(w.y-ny*wn)*d)*I;Tz+=(az*k-(w.z-nz*wn)*d)*I}
+    /* never into the road: where it rises faster than the springs can follow (at 400 km/h a gentle ramp is a blow), or the air presses the car down, the stops of the springs carry it along with the ground, and what has sunk in comes up again */
+    if(!this.plane&&on>2&&up.y>.5&&ny>.8&&!this.deep){const sy=-(nx*v.x+nz*v.z)/ny,dip=nh-(c.bike?.1:.04)-t.y;if(dip>0){const wy=sy+Math.min(dip*12,3);if(v.y+Fy/m*dt<wy)Fy=(wy-v.y)*m/dt}}
     if(!on){Tx-=w.x*this.I.x*.5;Ty-=w.y*this.I.y*.5;Tz-=w.z*this.I.z*.6}
     /* what the driven tyres could not take: the other wheels help to pull away, so the car goes instead of spinning */
     if(more&&on>2&&!c.bike){const x=clamp(more*.6,-m*GR*.32,m*GR*.32);Fx+=fw.x*x;Fy+=fw.y*x;Fz+=fw.z*x}
