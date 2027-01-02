@@ -11,7 +11,8 @@ import {Bump} from './bump.js';
 
 import {Share} from './share.js';
 import {Phys,Vehicle,Plane,lock,rotate,unrot,R as RP} from './phys.js';
-import {People} from './people.js';import {Heads} from './heads.js';
+import {People} from './people.js';import {MORE} from './more.js';
+import {Heads} from './heads.js';
 import {Rider,spots} from './rider.js';
 import {Feet,Walker,carBoxes} from './walk.js';
 import {Town,ALLP,MEN} from './town.js';
@@ -94,7 +95,7 @@ const spec=k=>{const c=ALL.find(c=>c.k===k),u=ups()[k]||{},p=S.test?S.tst.pow:1,
 const g=new Gfx($('c')),w=new World(g),cam=g.cam,V=new T.Vector3(),V2=new T.Vector3(),V3=new T.Vector3(),UPV=new T.Vector3(0,1,0),Q=new T.Quaternion(),Q2=new T.Quaternion(),M4=new T.Matrix4(),ONE=new T.Vector3(1,1,1);
 w.room=H=>XT.clear(H);
 /* a start that never came to a proper end (the phone took the memory or the graphics away): the next one is lighter, and the one after that also begins at home. RUN.end() says that all went well */
-const VER='8.78.7';
+const VER='8.78.8';
 const RUN={k:'zr-run2',n:0,lite:0,end(){if(mode==='load')return;try{localStorage.setItem(this.k,'0');localStorage.setItem('zr-lite',VER+'|'+this.lite)}catch(e){}},begin(){let v=null;try{v=localStorage.getItem(this.k);/* before this there was another count */this.n=v===null?(+localStorage.getItem('zr-run')>0?1:0):+v||0;/* an iPhone knows whether the page was really closed by iOS while it was in sight (js/ios.js); somebody who swiped the game away while it was loading, or an update that began it anew, is no failure and must cost no towns */if(window.IOS_&&window.IOS_FELL===false)this.n=0;localStorage.setItem(this.k,String(this.n+1));/* 1: without Said Sadiq, 2: without Khurmal too, 3: only Sirwan; what worked stays until the next version */const[a,l]=(localStorage.getItem('zr-lite')||'').split('|');this.lite=Math.max(a===VER?+l||0:0,window.IOS_?/* there it was the finest picture that was too much, not the towns */(this.n>5?3:this.n>4?2:this.n>3?1:0):this.n>3?3:this.n>2?2:this.n>1?1:0)}catch(e){}
   LG.info('=== page '+VER+' '+(window.AndroidLog?AndroidLog.device():'browser')+' try '+(this.n+1)+' lite '+this.lite+' q '+S.q+'/'+S.aq+' cores '+navigator.hardwareConcurrency+' memory '+navigator.deviceMemory);LG.step('page');w.lite=this.lite;/* on an iPhone each helper that builds the map holds all of it once more, and iOS closes a page that holds too much */w.wks=window.IOS_||this.n||this.lite||(navigator.deviceMemory||8)<4?1:2;if(!this.n)return;
   LG.err('start '+(this.n+1)+' after one that did not end');const q=this.n>1?0:Math.min(S.q>=0?S.q:S.aq,1);if(S.q>=0)S.q=q;S.aq=q;S.as=Math.min(S.as,.85);(S.eq=S.eq||{})[q]=Math.max(this.n>1?4:2,S.eq[q]||0);if(this.n>1&&S.cpos)delete S.cpos[S.map];save()}};RUN.begin();
@@ -110,7 +111,7 @@ const UPG={HOLD:12e3,t:0,ap:0,seen:Date.now(),say(t){const e=document.querySelec
 const IOS=!!window.IOS_;window.IOS_SOUND=au.about;if(IOS&&!S.i871){S.i871=1;S.q=-1;S.aq=1;S.as=.85;S.eq={};save()}
 let qual=S.q>=0?Math.max(0,S.q-((S.ql||{})[S.q]||0)):S.aq,autoS=S.as,ph,m,car,veh,P,mode='load',time=0,expo=1;
 /* the player as a person: me = body, rd = getting in and out, wk = walking; foot = not in a vehicle, act = in between */
-let NET=null,GM=null,FUN=null,gmMove=false;const PP=new People(g),FT=new Feet(w);new Heads(PP);PP.gnd=(x,z,y)=>{FT.at(x,z);return FT.floor(x,z,y,.34)};let me,rd,wk,foot=false,act=null;
+let NET=null,GM=null,FUN=null,gmMove=false;const PP=new People(g),FT=new Feet(w);new Heads(PP);PP.more=k=>MORE.get(k);PP.gnd=(x,z,y)=>{FT.at(x,z);return FT.floor(x,z,y,.34)};let me,rd,wk,foot=false,act=null;
 /* chosen by hand: the choice stays, but when pictures take too long fewer dots and less far detail are drawn. [dots, distance] */
 /* the lighter ground of 8.66 leaves room for a sharper picture: tried once more */if(!S.e66){S.e66=1;if(S.eq&&!S.wk)for(const k in S.eq)S.eq[k]=Math.min(3,S.eq[k])}
 const EASE=[[1,1],[.85,1],[.72,.85],[.62,.7],[.54,.58],/* only while a hot phone cannot keep up */[.5,.48],[.46,.4]];const ez0=q=>clamp((S.eq=S.eq||{})[q]??(q>1?1:0),0,4);let ease=S.q>=0?ez0(qual):0,far_=1;
@@ -1054,7 +1055,7 @@ function back(){if(mode==='bank'){bankShut();return true}if(!$('hname').hidden){
 window.onAndroidBack=()=>{if(!$('fun').hidden){funShow(false);return true}if(!$('net').hidden){netShow(false);return true}return back()};window.onAndroidPause=()=>{if(NET)NET.micOff();LG.info('app away');LG.flush();RUN.end();pause();if(P&&!busyMap)keep();CITY.keep(true);au.pause(true)};window.onAndroidResume=()=>{if(mode!=='pause'&&mode!=='map')au.pause(false)};document.addEventListener('visibilitychange',()=>document.hidden?window.onAndroidPause():window.onAndroidResume());
 
 /* the other people come in one after another once the game is running */
-async function crowd(){for(const k of ALLP)if(!PP.t[k]){try{await PP.load([k])}catch(e){console.warn('people',k,e.message)}await new Promise(y=>setTimeout(y,120))}TOWN.fresh=1;TOWN.on=true;try{await FA.load();ZOO.fresh=1;ZOO.on=true}catch(e){console.warn('animals',e.message)}}
+async function crowd(){for(const k of ALLP)if(!PP.t[k]){try{await PP.load([k])}catch(e){console.warn('people',k,e.message)}await new Promise(y=>setTimeout(y,120))}TOWN.fresh=1;TOWN.on=true;setTimeout(()=>MORE.fetch(PP,s=>LG.info(s)),15000);try{await FA.load();ZOO.fresh=1;ZOO.on=true}catch(e){console.warn('animals',e.message)}}
 /* ── loop ── */
 let last=0,warm=0,ft=16,ftN=0,sv=0;
 /* the hall of the lobby (js/lobby.js): on as long as one has not gone into the game */const LOB=new Lobby(g),lob=()=>{const on=mode==='menu'||LOB.on&&(mode==='set'&&setFrom==='menu'||mode==='map'||mode==='bank'||mode==='load');if(on===LOB.on)return;if(on)LOB.fv=g.far.visible;LOB.set(on);if(!on){/* the hour and the weather outside again */g.theme(th.t<1?th.to:th.i);if(th.t<1)th.i=th.to,th.t=1;expo=g.t.exp;g.far.visible=LOB.fv;g.fp.set(1e9,0,0,0);g.hr=null;sunT=0}};

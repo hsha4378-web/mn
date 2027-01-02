@@ -1,5 +1,6 @@
 // Every car is lofted from a few profile curves; lamps, seams, glass and grilles are drawn by the shader.
 import {T,U,patch,clamp,lerp,smooth,noise2} from './gfx.js';
+import {rim,rimOf} from './rims.js';
 
 /* geometry collector: one mesh, each part tagged with a surface kind */
 export const K={paint:0,cabin:1,trim:2,rim:5,tyre:6,plate:7,cargo:8,disc:9,chrome:10,red:11};
@@ -75,10 +76,11 @@ for(const[k,q]of Object.entries({sedan:{sec:[.05,.07,.115,.024,.018],cap:[.935,.
 for(const[k,d]of[['suv',.075],['prado',.075],['jeep',.075],['pick',.02],['hatch',.05],['van',.06],['bus',.08]]){const c=B[k].cab;c.w=c.w.map(([z,w],i)=>[z,i===c.w.length-1?w-d:w])}
 export const fam=t=>B[t]?B[t].f||t:t==='tipper'?'truck':t,TWO=['coupe','gt','hyper','ute'];
 
-function wheelGeo(b,s,side,sport,n0=40){ // centred on its axle; side −1 left, +1 right
+function wheelGeo(b,s,side,sport,n0=40,style=''){ // centred on its axle; side −1 left, +1 right
   const R=s.wR,W=s.wW,rot=new T.Matrix4().makeRotationZ(-Math.PI/2),L=(P,k,n=n0)=>{let g=new T.LatheGeometry(P.map(([r,x])=>new T.Vector2(r*R,x*W)),n);b.geo(g,k,rot)};
   L([[.66,-.5],[.7,-.505],[.8,-.515],[.92,-.49],[.965,-.44],[.99,-.37],[1,-.24],[1,-.235],[.985,-.225],[.985,-.205],[1,-.195],[1,-.03],[.985,-.02],[.985,.02],[1,.03],[1,.195],[.985,.205],[.985,.225],[1,.235],[1,.24],[.99,.37],[.965,.44],[.92,.49],[.8,.515],[.7,.505],[.66,.5]],K.tyre);
   const q=side;L((q>0?[[.725,.5],[.7,.525],[.675,.52],[.655,.47],[.64,.2],[.6,-.42]]:[[.6,.42],[.64,-.2],[.655,-.47],[.675,-.52],[.7,-.525],[.725,-.5]]),K.rim);
+  if(style){rim(b,K,R,W,side,style,n0<30);return}
   /* spokes: tapered, dished, with a rounded back */
   const N=sport?10:s.arch?6:5,tw=sport?.1:0;for(let i=0;i<N;i++){const a=i/N*Math.PI*2+(sport?(i%2?tw:-tw)*1.5:0),ca=Math.cos(a),sa=Math.sin(a),w0=sport?.03:.075,w1=sport?.024:.05,P=[[-.5,-.05],[-.46,-.012],[-.22,0],[.22,0],[.46,-.012],[.5,-.05]];
     b.grid(7,6,(r,c)=>{const t=r/6,h=R*lerp(.1,.665,t),wd=lerp(w0,w1,t)*(1+.35*(1-t)**3+.3*t**6),x=q*(W*lerp(.33,.43,t*t)+P[c][1]*(1+.4*(1-t))),u=P[c][0]*wd;return[x,ca*h-sa*u,sa*h+ca*u]},K.rim,q<0)}
@@ -478,6 +480,8 @@ function glassGeo(q,ix,to=new T.BufferGeometry()){for(const k of['position','nor
 export function warm(type,lite=0){new Car(type,'#888',0,lite).dispose()}
 /* cars the owner has added (js/extra.js): of(type) says on which car it is built, dress puts its own model over it */
 export const SKIN={of:null,dress:null};
+/* the wheels of an added car: made here like those of the others, in the size that its model has; type: the car it is built on */
+export function rimGeo(type,side,style,lite){return shape(type+(lite?'~':'')+'r'+side+style,()=>{const b=new Build();b.car=1;wheelGeo(b,B[type],side,false,lite?24:48,style);return b.done()})}
 export class Car{ // a complete car with an inside; lite = 1: fewer triangles, for those that stand or drive close by
   constructor(type,col,taxi=0,lite=0){const sk_=SKIN.of&&SKIN.of(type);if(sk_)type=sk_.b;this.type=type;this.taxi=taxi;this.open=0;this.lite=lite;if(SPECIAL[type]){this.special(type,col);return}
     this.o=new T.Group();this.body=new T.Group();this.o.add(this.body);const L=this.L=layout(type),truck=fam(type)==='truck';
@@ -487,7 +491,7 @@ export class Car{ // a complete car with an inside; lite = 1: fewer triangles, f
     this.mesh=new T.Mesh(g,this.m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.glass=skin(0,2);this.gl=this.glass.geometry=shape(T_+'g',()=>glassGeo(g,glassIndex(g)));this.in=plain(shape(type+'i',()=>insideGeo(type,L,g.userData)));this.body.add(this.mesh,this.in,this.glass);
     const S_=this.sw=new T.Group();S_.position.set(L.x,L.wy,L.wz);S_.rotation.x=-L.tilt;S_.add(this.st=plain(shape(type+'s',()=>steerGeo(L.wr))));this.body.add(S_);
     const D=u.uDr.value,H=this.dr=new T.Group(),hx=this.hx=truck?-1.19:-g.userData.w(D.x)-.0;H.position.set(hx,0,D.x);this.dm=[skin(1,1),skin(1,2)];const cd=plain(shape(type+'c',()=>cardGeo(type,L,g.userData)));for(const e of[...this.dm,cd]){e.position.set(-hx,0,-D.x);H.add(e)}this.card=cd;cd.castShadow=true;for(const e of this.dm){e.visible=false;e.castShadow=false}this.body.add(H);
-    const s=g.userData.s;this.w=[];const wheel=(q,x,z,vi)=>{const wg=shape(T_+'w'+q,()=>{const b=new Build();b.car=1;wheelGeo(b,s,q,!truck&&!lite,lite?24:40);return b.done()}),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(x,s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0,vi})};
+    const s=g.userData.s;this.w=[];const wheel=(q,x,z,vi)=>{const wg=shape(T_+'w'+q,()=>{const b=new Build();b.car=1;wheelGeo(b,s,q,!truck&&!lite,lite?24:48,truck?'':rimOf(type));return b.done()}),h=new T.Group(),m=new T.Mesh(wg,this.m);m.castShadow=true;h.add(m);h.position.set(x,s.wy,z);this.o.add(h);this.w.push({h,m,f:z<0,vi})};
     if(truck)for(const[z,v]of[[-3.6,0],[2.1,2],[3.3,2]])for(const q of[-1,1])wheel(q,q*1.05,z,v+(q>0?1:0));else for(const z of[s.wf,s.wr])for(const q of[-1,1])wheel(q,q*(g.userData.w(z)+s.fb*.5-s.wW*.52),z);
     this.sh=new T.Mesh(shape(type+'h',()=>new T.PlaneGeometry(g.userData.hw*2.9,g.userData.hl*2.5).rotateX(-Math.PI/2)),shadowMat);this.sh.position.y=.025;this.sh.renderOrder=2;this.o.add(this.sh);if(sk_)SKIN.dress(this,sk_,lite);
   }
