@@ -1,5 +1,5 @@
 // Boxing: the player's fists. A tap strikes; taps in a row make a series (left straight, right straight, hook, uppercut), the other button holds the guard up.
-// Nobody dies of it: whoever has had enough goes down, stays there a while and gets up again. There are no weapons in the game.
+// Nobody dies of it: whoever has had enough goes down, stays there a while and gets up again. Weapons are for hunting only (js/hunt.js) and never work on people.
 // h: what main.js lends (see FGT there); the arms themselves are moved by js/social.js.
 import {more} from './jokes.js';
 import {clamp} from './gfx.js';

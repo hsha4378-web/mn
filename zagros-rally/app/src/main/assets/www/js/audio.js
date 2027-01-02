@@ -76,6 +76,14 @@ export function sfx(k,n=0){
   /* animals */if(TB&&TB['z_'+k])rec('z_'+k,n,rr(.93,1.08));
   if(k==='coo'){const f=rr(390,470);[[0,.22,.6],[.27,.42,1],[.74,.2,.55]].forEach(([d,l,v])=>{osc(f*(v===1?1.12:1),t+d,l,.16*n*v,'sine',f*(v===1?.96:.93));osc(f*2.01,t+d,l*.8,.02*n*v,'triangle',f*1.9)})}
   if(k==='chirp')for(let i=0,d=0,c=2+Math.random()*4|0;i<c;i++){const f=rr(3300,4600);osc(f,t+d,.055,.07*n,'sine',f*rr(1.1,1.35));osc(f*1.22,t+d+.045,.05,.05*n,'sine',f*.95);d+=rr(.11,.24)}
+  /* hunting */if(k==='shot'){nz(t,.09,5200,1.5*n,'lowpass',900);nz(t,.55,1500,1.15*n,'lowpass',110);osc(120,t,.3,.95*n,'sine',34);nz(t+.16,1.5,620,.3*n,'lowpass',120);nz(t+.42,1.3,420,.14*n,'lowpass',110)}
+  if(k==='bow'){osc(150,t,.16,.3*n,'triangle',92);osc(310,t,.07,.14*n,'sawtooth',170,A.fx,1500);rec('whoosh',.34*n,1.7)}if(k==='bowup')for(let i=0;i<5;i++)nz(t+i*.13,.05,1500+i*260,.09*n,'bandpass',900);
+  if(k==='flush')for(let i=0;i<11;i++)nz(t+i*.052,.045,900,.42*n*(1-i*.07),'bandpass',420);
+  if(k==='kew')for(let i=0,d=0;i<7;i++){const f=rr(880,960)*(1+i*.02);osc(f,t+d,.075,.11*n,'sawtooth',f*.72,A.fx,2300);if(i>1)osc(f*1.12,t+d+.1,.055,.09*n,'sawtooth',f*.9,A.fx,2300);d+=i>1?.3:.24}
+  if(k==='quack')for(let i=0;i<4;i++){const f=rr(330,380);osc(f,t+i*.2,.13,.16*n*(1-i*.14),'sawtooth',f*.74,A.fx,1700);osc(f*2.6,t+i*.2,.1,.05*n,'square',f*2,A.fx,2400)}
+  if(k==='goose')for(let i=0;i<3;i++){const f=rr(290,330);osc(f,t+i*.42,.1,.17*n,'sawtooth',f*1.6,A.fx,1900);osc(f*1.55,t+i*.42+.1,.16,.17*n,'sawtooth',f*1.25,A.fx,1900)}
+  if(k==='falcon')for(let i=0;i<5;i++)osc(2500,t+i*.12,.09,.06*n,'triangle',1900);
+  if(k==='crackle')for(let i=0;i<3;i++)nz(t+rr(0,.25),.018,rr(1400,3800),.24*n,'bandpass',900);
   if(k==='water'){nz(t,.2+.25*n,900,.3*n,'bandpass',2600);nz(t+.05,.35,2400,.12*n,'bandpass',700);osc(300,t+.02,.12,.09*n,'sine',620)}
   if(k==='hoof'){osc(rr(300,360),t,.05,.12*n,'triangle',160);nz(t,.045,rr(1300,1800),.4*n,'bandpass',700)}
   if(k==='open')rec('latch',.75*n,rr(1.1,1.2),3800);
