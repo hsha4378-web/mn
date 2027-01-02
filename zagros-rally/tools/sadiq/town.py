@@ -58,6 +58,7 @@ V=np.fromfile(W+'rivers.bin','<f4').reshape(-1,3);o=0;WA=[]
 for hw,n,*cn in M['rivers']:
     if n>1:WA.append(union_all([LineString(V[o+i:o+i+2,:2]).buffer(max(cn[1][i:i+2])+2.2) for i in range(n-1)]) if cn else LineString(V[o:o+n,:2]).buffer(hw+3.5))
     o+=n
+WA+=[Polygon(g[0],g[1:]).buffer(0) for g in json.load(open(HERE+'/empty.json')) if Polygon(g[0]).distance(Point(-5820,-10960))<1]
 WT=STRtree(WA);G=Grid()
 free=lambda p,road=True:not G.hit(p) and not any(solid[j].intersects(p) for j in ST.query(p)) and not any(WA[j].intersects(p) for j in WT.query(p)) and not(road and any(RB[j].intersection(p).area>.4 for j in RT.query(p)))
 def behind(p,n,most=44):                                       # how far it is to the next street behind a front point

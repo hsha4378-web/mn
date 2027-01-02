@@ -188,7 +188,7 @@ const townM=(key,h1,h2)=>std({roughness:.9,metalness:0},{key,vhead:'attribute ve
 const TOWN=townM('town','',''),DETAIL=townM('detail','if(b>.27)discard;','if(max(abs(fract(q.x*6.)-.5),abs(fract(q.y*6.)-.5))<.46)discard;');
 const WATER=std({roughness:.07,metalness:0,color:0x0a2a33,envMapIntensity:1.05},{key:'water',
  color:'diffuseColor.rgb=mix(vec3(.008,.05,.06),uFogM*.12,.25);',head:'uniform vec3 uFogM;',
- normal:`{vec2 q=vWp.xz;vec3 a=texture2D(tNor,q*.021+uTime*vec2(.008,.004)).xyz-.5,b=texture2D(tNor,q*.007-uTime*vec2(.003,.005)).xyz-.5,c=texture2D(tNor,q*.09+uTime*.014).xyz-.5;float d=length(cameraPosition-vWp);float k=.3/(1.+d*.03);normal=normalize((viewMatrix*vec4((a.x+b.x*1.4+c.x*.5)*k,1.,(a.y+b.y*1.4+c.y*.5)*k,0.)).xyz);}`});
+ normal:`{vec2 q=vWp.xz;vec3 a=texture2D(tNor,q*.021+uTime*vec2(.008,.004)).xyz-.5,b=texture2D(tNor,q*.007-uTime*vec2(.003,.005)).xyz-.5,c=texture2D(tNor,q*.09+uTime*.014).xyz-.5;float d=length(cameraPosition-vWp);float k=.3/(1.+d*.03);normal=normalize((viewMatrix*vec4((a.x+b.x*1.4+c.x*.5)*k,1.,(a.y+b.y*1.4+c.y*.5)*k,0.)).xyz);}`,spec:'/* seen flat, water mirrors the sky, but not as bright as the sky */material.specularF90=.28;'});
 /* streams: clear shallow water over a stony bed, wet mud at its edge, then grass */
 const STREAM=std({roughness:.9,metalness:0,side:T.DoubleSide,envMapIntensity:1.05},{key:'stream',vhead:'attribute vec4 aV;varying vec4 vV;\n',vpos:'vV=aV;',
  vert:'{/* a hand nearer than it is, so that the coarse ground below never shows through */vec4 q=mvPosition;q.z+=min(.3,-q.z*.1);vec4 c=projectionMatrix*q;if(c.w>.1)gl_Position.z=c.z/c.w*gl_Position.w;}',

@@ -176,7 +176,10 @@ def put():
     nt=0;sq=WK+'/sq/out/';sf=json.load(open(sq+'map.json'))['city'].get('sf','')
     for f in('ground.bin','trees.bin'):shutil.copy(sq+f,OUT+f)
     nt=os.path.getsize(OUT+'trees.bin')//2;shutil.copy(WK+'/far.bin',OUT+'far.bin')
-    J=dict(W=W,H=H,x0=X0,z0=Z0,sub=[0,0,n,Hs],x=TX,z=TZ,nt=nt,sf=sf,nodes=N,edges=M['edges'],links=links,rivers=M['rivers'],lakes=[dict(h=l['h'],r=mv(l['r']),i=[mv(t) for t in l['i']],s=1) for l in M['lakes']],towns=tw,center=[-6645,-11110],home=UB[0],urban=UB,
+    # the pond beside the highway: concrete, with a walk of red brick round it (the player; pond.json: shore and width of the walk as the picture shows them)
+    pd=json.load(open(ROOT+'/tools/sadiq/pond.json'));pr_=np.array(pd['r']);yy=hg(*(pr_*1.).T);print('pond: natural ground',yy.min().round(1),np.median(yy).round(1),yy.max().round(1));M['lakes']=[l for l in M['lakes'] if math.dist(np.mean(mv(l['r']),0),pr_.mean(0))>60]
+    LK_=[dict(h=l['h'],r=mv(l['r']),i=[mv(t) for t in l['i']],s=1) for l in M['lakes']]+[dict(h=round(pd['y']-1.1,2),r=pd['r'],i=[],s=1,c=dict(y=pd['y'],w=pd['w'],ring=pd['ring']))]
+    J=dict(W=W,H=H,x0=X0,z0=Z0,sub=[0,0,n,Hs],x=TX,z=TZ,nt=nt,sf=sf,nodes=N,edges=M['edges'],links=links,rivers=M['rivers'],lakes=LK_,towns=tw,center=[-6645,-11110],home=UB[0],urban=UB,
         parks=nm(c['parks']),pitch=[],orch=P(c['orch']),paths=P(c['paths']),pylons=mv(c['pylons']),wires=c['wires'],cross=c['cross'],parking=[],mosque=[])
     json.dump(J,open(OUT+'map.json','w'),ensure_ascii=False,separators=(',',':'));print({k:os.path.getsize(OUT+k)//1024 for k in sorted(os.listdir(OUT))},'KB')
 def far():                                                     # the ring of mountains as city.py makes it, seen from Khurmal

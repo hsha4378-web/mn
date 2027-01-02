@@ -50,6 +50,7 @@ CHANNEL=[];_V=np.fromfile(W+'rivers.bin','<f4').reshape(-1,3);_o=0
 for _q in M['rivers']:
     if len(_q)>3:CHANNEL+=[LineString(_V[_o+i:_o+i+2,:2]).buffer(max(_q[3][i:i+2])+2.4) for i in range(_q[1]-1)]
     _o+=_q[1]
+if TOWN=='sadiq':CHANNEL+=[Polygon(g[0],g[1:]).buffer(0) for g in json.load(open(os.path.dirname(os.path.abspath(__file__))+'/sadiq/empty.json'))]   # where the picture shows no roofs nothing is filled in
 class Way:
     def __init__(s,P):
         P=np.array(P,float)[:,:2];P=P[np.r_[True,np.hypot(*np.diff(P,axis=0).T)>.05]];s.p=P;s.hw=np.array([float(net.hw[net.near(*v)]) for v in P]);d=np.hypot(*np.diff(s.p,axis=0).T);s.s=np.r_[0,np.cumsum(d)];s.l=s.s[-1];s.g=LineString(s.p)
