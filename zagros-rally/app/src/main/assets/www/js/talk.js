@@ -1,4 +1,4 @@
-// A real conversation: the camera goes to the face of the one who speaks, his words stand in one place below, and the player picks his own answers. Used by js/story.js and js/saga.js.
+// A real conversation: the camera goes to the face of the one who speaks, his words stand in one place below, and the player picks his own answers. Nobody uses it at the moment: it waits for the new story.
 // q: {p the person (none: on the phone), who, L lines, pick the last answers}. L: a string is said to the player; a list after it holds his answers [answer, what is said to it, trust].
 // h: play(p,clip), sfx, trust(v), me() where the player stands, stop() lets go of the controls
 export class Talk{

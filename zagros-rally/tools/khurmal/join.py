@@ -94,6 +94,7 @@ def put():
     f=open(WK+'/far.bin','rb').read();open(OUT+'far.bin','wb').write(f)
     J=dict(W=W,H=H,x0=X0,z0=Z0,x=TX,z=TZ,nt=nt,sf=sf,nodes=N,edges=M['edges'],links=links,rivers=M['rivers'],lakes=[dict(h=l['h'],r=mv(l['r']),i=[mv(t) for t in l['i']]) for l in M['lakes']],towns=tw,center=[8820,-4990],home=mv(c['home']),urban=P(c['urban'])+[mv(c['home'])],
         parks=nm(c['parks']),pitch=nm(c['pitch']),orch=P(c['orch']),paths=P(c['paths']),pylons=mv(c['pylons']),wires=c['wires'],cross=c['cross'],parking=[[k,round(a+CX,1),round(b+CZ,1)] for k,a,b in c['parking']],mosque=mv(c['mosque']))
+    J['bank']=dict(lines=json.load(open(ROOT+'/tools/sadiq/bank.json'))['lines'])   # the highway on its bank of soil
     json.dump(J,open(OUT+'map.json','w'),ensure_ascii=False,separators=(',',':'));print({k:os.path.getsize(OUT+k)//1024 for k in sorted(os.listdir(OUT))},'KB')
 def far():                                                     # the ring of mountains as city.py makes it, seen from Khurmal
     os.environ['CITY_TMP']=WK+'/city';sys.argv=['city.py','khurmal','none'];sys.path.insert(0,ROOT+'/tools');import city
