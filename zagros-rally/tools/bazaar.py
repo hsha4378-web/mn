@@ -45,6 +45,11 @@ if 'area' in CFG:
 def storeys(x,z,w,D):                                          # Said Sadiq: storeys above the shops, the more the nearer to the middle; how many is a guess
     d=math.dist((x,z),(-6640,-11100))/560;f=rnd(round(x),round(z),'F');n=0 if d>1.5 else int(f*1.9) if d>.8 else int(f*2.9) if d>.45 else 1+int(f*3.2);c=[[.50,.47,.40],[.44,.42,.38],[.54,.46,.34],[.58,.56,.50],[.52,.42,.30],[.60,.52,.42]][int(rnd(round(x),'u')*6)]
     return [[0,round(w,2),.12,3.15,'wall',c,round(D-.5,1),round(3.15*q,2)] for q in range(n)]
+# nothing stands over the channel of Said Sadiq, and its banks stay free
+CHANNEL=[];_V=np.fromfile(W+'rivers.bin','<f4').reshape(-1,3);_o=0
+for _q in M['rivers']:
+    if len(_q)>3:CHANNEL+=[LineString(_V[_o+i:_o+i+2,:2]).buffer(max(_q[3][i:i+2])+2.4) for i in range(_q[1]-1)]
+    _o+=_q[1]
 class Way:
     def __init__(s,P):
         P=np.array(P,float)[:,:2];P=P[np.r_[True,np.hypot(*np.diff(P,axis=0).T)>.05]];s.p=P;s.hw=np.array([float(net.hw[net.near(*v)]) for v in P]);d=np.hypot(*np.diff(s.p,axis=0).T);s.s=np.r_[0,np.cumsum(d)];s.l=s.s[-1];s.g=LineString(s.p)
@@ -58,7 +63,7 @@ def shape(m,n,w,D):
     u=np.array([n[1],-n[0]]);return Polygon([m-u*w/2,m+u*w/2,m+u*w/2-n*D,m-u*w/2-n*D])
 def poly(p):return Polygon(p).buffer(0)
 RD=[(i,LineString(R[K[i]:K[i+1]]).buffer(E[i][4]+.45,cap_style=2)) for i in range(len(E)) if K[i+1]-K[i]>1];RT=STRtree([r[1] for r in RD])
-SO=[poly(a['p']) for q in C['places'] for a in q.get('parts',[]) if len(a.get('p',[]))>2]+[poly(q['wall']) for q in C['places'] if len(q.get('wall') or [])>2]+([poly(q['p']) for q in CARPARKS+PARKS] if TOWN=='halabja' else [])+OPEN;ST=STRtree(SO)
+SO=[poly(a['p']) for q in C['places'] for a in q.get('parts',[]) if len(a.get('p',[]))>2]+[poly(q['wall']) for q in C['places'] if len(q.get('wall') or [])>2]+CHANNEL+([poly(q['p']) for q in CARPARKS+PARKS] if TOWN=='halabja' else [])+OPEN;ST=STRtree(SO)
 N0=len(H);SH={i:plot(h) for i,h in enumerate(H) if h};ID=list(SH);T=STRtree([SH[i] for i in ID])
 def front(h):
     n=np.array([-math.sin(h[2]),math.cos(h[2])]);return np.array(h[:2])+n*(h[4]/2 if h[3] else h[7]+h[6]/2),n

@@ -55,8 +55,8 @@ ST=STRtree(solid);E=M['edges'];K=net.K
 seg=[(a,LineString([net.R[a],net.R[a+1]])) for i in range(len(E)) for a in range(K[i],K[i+1]-1)];RB=[l.buffer(net.hw[a]+.55,cap_style=2) for a,l in seg];RT=STRtree(RB);CL=STRtree([l for _,l in seg])
 # the water keeps its banks
 V=np.fromfile(W+'rivers.bin','<f4').reshape(-1,3);o=0;WA=[]
-for hw,n in M['rivers']:
-    if n>1:WA.append(LineString(V[o:o+n,:2]).buffer(hw+3.5))
+for hw,n,*cn in M['rivers']:
+    if n>1:WA.append(union_all([LineString(V[o+i:o+i+2,:2]).buffer(max(cn[1][i:i+2])+2.2) for i in range(n-1)]) if cn else LineString(V[o:o+n,:2]).buffer(hw+3.5))
     o+=n
 WT=STRtree(WA);G=Grid()
 free=lambda p,road=True:not G.hit(p) and not any(solid[j].intersects(p) for j in ST.query(p)) and not any(WA[j].intersects(p) for j in WT.query(p)) and not(road and any(RB[j].intersection(p).area>.4 for j in RT.query(p)))

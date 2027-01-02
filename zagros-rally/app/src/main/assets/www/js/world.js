@@ -194,16 +194,16 @@ const STREAM=std({roughness:.9,metalness:0,side:T.DoubleSide,envMapIntensity:1.0
  vert:'{/* a hand nearer than it is, so that the coarse ground below never shows through */vec4 q=mvPosition;q.z+=min(.3,-q.z*.1);vec4 c=projectionMatrix*q;if(c.w>.1)gl_Position.z=c.z/c.w*gl_Position.w;}',
  head:ARR+'varying vec4 vV;float sE,sW,sR,sFo;vec2 sN;',
  color:`{vec2 q=vWp.xz;float ds=length(cameraPosition-vWp),n=texture2D(tN,q*.021).g,m=texture2D(tN,q*.12).g,g=texture2D(tN,q*.6).b,g2=texture2D(tN,q*2.3).b;float dt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
- if(vV.w<.25+.5*dt)discard;sE=vV.x-.9+(n-.5)*2.1+(m-.5)*.9+(g-.5)*.22;if(vV.x+(m-.5)*2.4+(g-.5)*1.2>3.1+dt*.9)discard;
+ if(vV.w<.25+.5*dt)discard;sE=vV.x-.9+(n-.5)*2.1+(m-.5)*.9+(g-.5)*.22;/* w=2: water between walls of concrete, shallow from wall to wall, and it runs fast */float cn=step(1.5,vV.w);sE=mix(sE,-.16-.2*smoothstep(.3,.75,n)-.16*g,cn);if(vV.x+(m-.5)*2.4+(g-.5)*1.2>3.1+dt*.9)discard;
  vec2 dx=dFdx(q),dy=dFdy(q);float nk=smoothstep(120.,40.,ds);vec3 A=pat(16.,q*uL[16].x,dx*uL[16].x,dy*uL[16].x),B=pat(17.,q*uL[17].x,dx*uL[17].x,dy*uL[17].x);A=mix(vec3(1.),clamp(A,.3,2.2),nk);B=mix(vec3(1.),clamp(B,.3,2.2),nk);
  vec3 mud=vec3(.235,.19,.14)*A*(.8+.4*m),gr=mix(uGA*vec3(.62,.85,.58),mix(uGA,uGB,.4),smoothstep(.3,.75,m*.5+g*.5))*B*(.8+.4*g2);float gk=smoothstep(.35,1.2,sE+(g-.5)*1.1+(m-.5)*.8)*smoothstep(.05,.5,uGreen);
  vec3 c=mix(mud*mix(.42,1.,smoothstep(.0,.55,sE)),gr,gk);sR=mix(.35,.95,smoothstep(0.,.5,sE));sW=smoothstep(.03,-.03,sE);sFo=0.;
- if(sW>0.){float d=max(-sE,0.);vec3 bed=vec3(.20,.17,.115)*A*(.85+.3*g);vec3 w=mix(bed*.62,vec3(.018,.05,.042),1.-exp(-d*.8));w=mix(w,uGA*.35,smoothstep(.5,.8,n)*.35*smoothstep(.2,1.4,d));
-  /* small ripples break white where it is shallow */float fl=texture2D(tN,vec2(vV.z*.55,vV.y*.16-uTime*.22)).b*texture2D(tN,vec2(vV.z*.8+.4,vV.y*.3-uTime*.36)).g;sFo=smoothstep(.5,.7,fl+.12*smoothstep(.45,0.,d))*smoothstep(.62,.72,texture2D(tN,vec2(.37,vV.y*.013)).g+.1)*nk;w=mix(w,vec3(.62,.66,.66),sFo*.4);
+ if(sW>0.){float d=max(-sE,0.);vec3 bed=vec3(.20,.17,.115)*A*(.85+.3*g);vec3 w=mix(bed*.62,mix(vec3(.018,.05,.042),vec3(.06,.085,.06),cn),1.-exp(-d*mix(.8,2.4,cn)));w=mix(w,uGA*.35,smoothstep(.5,.8,n)*.35*smoothstep(.2,1.4,d));
+  /* small ripples break white where it is shallow */float fl=texture2D(tN,vec2(vV.z*.55,vV.y*.16-uTime*.22)).b*texture2D(tN,vec2(vV.z*.8+.4,vV.y*.3-uTime*.36)).g;sFo=smoothstep(.5,.7,fl+.12*smoothstep(.45,0.,d))*smoothstep(.62,.72,texture2D(tN,vec2(.37,vV.y*.013)).g+.1+.35*cn)*nk;w=mix(w,vec3(.62,.66,.66),sFo*.4);
   c=mix(c,w,sW);sR=mix(sR,mix(.06,.5,sFo),sW);}
  c=mix(c,vec3(.8,.84,.92),uSnow*(1.-sW)*smoothstep(.2,1.,sE)*.9);diffuseColor.rgb=c;}`,
  rough:'roughnessFactor=mix(sR,min(sR,.5),uWet);',
- normal:`{vec2 q=vWp.xz;float ds=length(cameraPosition-vWp),k=1./(1.+ds*.035);vec3 a=texture2D(tNor,vec2(vV.z*.11,vV.y*.05-uTime*.075)).xyz-.5,b=texture2D(tNor,vec2(vV.z*.27+.3,vV.y*.15-uTime*.16)).xyz-.5;vec2 wn=(a.xy*.2+b.xy*.15)*k;vec3 nA=texture(tB,vec3(q*uL[16].x,16.)).rgb*2.-1.;vec2 e=vec2(dFdx(vV.x),dFdy(vV.x));vec2 l=mix(nA.xy*.8*smoothstep(60.,12.,ds),wn,sW);normal=normalize((viewMatrix*vec4(l.x,1.,l.y,0.)).xyz);}`,
+ normal:`{vec2 q=vWp.xz;float ds=length(cameraPosition-vWp),k=1./(1.+ds*.035);vec3 a=texture2D(tNor,vec2(vV.z*.11,vV.y*.05-uTime*.075)).xyz-.5,b=texture2D(tNor,vec2(vV.z*.27+.3,vV.y*.15-uTime*.16)).xyz-.5;vec2 wn=(a.xy*.2+b.xy*.15)*k*(1.+.8*step(1.5,vV.w));vec3 nA=texture(tB,vec3(q*uL[16].x,16.)).rgb*2.-1.;vec2 e=vec2(dFdx(vV.x),dFdy(vV.x));vec2 l=mix(nA.xy*.8*smoothstep(60.,12.,ds),wn,sW);normal=normalize((viewMatrix*vec4(l.x,1.,l.y,0.)).xyz);}`,
  spec:'if(sW<.5){material.specularColor*=.6;}'});
 const FALL=std({roughness:.35,metalness:0,side:T.DoubleSide},{key:'fall',vhead:'attribute vec2 aF;varying vec2 vF;\n',vpos:'vF=aF;',head:'varying vec2 vF;',
  color:`{float t=uTime,a=texture2D(tN,vec2(vF.x*.42,vF.y*.055-t*.62)).b,b=texture2D(tN,vec2(vF.x*.9+.3,vF.y*.11-t*.95)).g,c=smoothstep(.32,.72,a*.6+b*.5);if(c<.18&&vF.y>.25)discard;diffuseColor.rgb=mix(vec3(.16,.24,.25),vec3(.82,.87,.88),c);}`});

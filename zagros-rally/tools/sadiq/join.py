@@ -85,6 +85,47 @@ def put():
         for a in e[:2]:dg[a]=dg.get(a,0)+1
     for a,v in enumerate(K['nodes']):
         if dg.get(a)==1 and (v[1]<-8175 or v[0]<-4080) and not any(math.dist(v[:2],N_)<1 for N_ in()):ends.append((a,v,next(e for e in K['edges'] if a in e[:2])))
+    # ── the river of the town runs in a pit 5.5 m deep between concrete walls with a fence on them, from its source to the south end of the town (the player; canal.json: where the walls stand
+    # in the satellite picture). Above the town the picture still shows open pools; there the channel keeps to the line of the map
+    Bg=np.load(WK+'/city/ground.npy');hg=lambda x,z:ni.map_coordinates(Bg,[(np.asarray(z)-(CZ-HF))/C-.5,(np.asarray(x)-(CX-HF))/C-.5],order=1,mode='nearest')
+    vi=np.cumsum([0]+[n for _,n in M['rivers']]);RL=[RV[vi[i]:vi[i+1]].astype(float) for i in range(len(M['rivers']))];nrst=lambda x,z,e:min(range(len(RL)),key=lambda i:math.dist(RL[i][e][:2],(x,z)))
+    dn_=nrst(-5601.5,-12882.3,0);up_=nrst(-5567.6,-12978.6,-1);K_=np.array(json.load(open(ROOT+'/tools/sadiq/canal.json'))['p']);u=RL[up_];cut=int(np.argmin(abs(u[:,1]+14560)));top=u[cut:,:2]
+    X=np.r_[np.c_[top,np.full(len(top),7.)],[[-5584,-12930,7.5]],K_];dd=np.r_[0,np.cumsum(np.hypot(*np.diff(X[:,:2],axis=0).T))];s_=np.arange(0,dd[-1],6.);X=np.c_[[np.interp(s_,dd,X[:,k]) for k in range(3)]].T;X=ni.gaussian_filter1d(X,1.5,axis=0,mode='nearest')
+    T_=np.gradient(X[:,:2],axis=0);T_/=np.hypot(*T_.T)[:,None];nn_=np.c_[-T_[:,1],T_[:,0]];bank=np.minimum(hg(*(X[:,:2]+nn_*(X[:,2]+5)[:,None]).T),hg(*(X[:,:2]-nn_*(X[:,2]+5)[:,None]).T));bank=ni.gaussian_filter1d(bank,4,mode='nearest')
+    dep=2.2+2.7*np.clip(s_/300,0,1);Hc=ni.gaussian_filter1d(np.minimum.accumulate(bank-dep),3,mode='nearest');print('channel km',round(s_[-1]/1000,1),'bank over the bed',np.percentile(bank-Hc+.6,[0,10,50,90,100]).round(1))
+    rest=RL[dn_];k0=int(np.argmin(np.hypot(*(rest[:,:2]-X[-1,:2]).T)))+2;rest=rest[k0:].copy();rest[:,2]=np.minimum(rest[:,2],Hc[-1]);rest=np.r_[[[*X[-1,:2],Hc[-1]]],rest];new=[]
+    for i,(w,_) in enumerate(M['rivers']):
+        if i==up_:new.append(([w,cut+1],u[:cut+1]))
+        elif i==dn_:new.append(([8.5,len(X),5.5,[round(float(v),1) for v in X[:,2]]],np.c_[X[:,:2],Hc]));new.append(([3.2,len(rest)],rest))
+        elif math.dist(RL[i][0][:2],(-5601.5,-12882.3))+math.dist(RL[i][-1][:2],(-5567.6,-12978.6))<5:continue
+        else:new.append(([w,len(RL[i])],RL[i]))
+    M['rivers']=[a for a,_ in new];RV=np.concatenate([b for _,b in new]).astype('<f4')
+    # streets that cross it stand on bridges; the ones along it keep off
+    from shapely.geometry import LineString as LS_,Point as PT_
+    from shapely import union_all as ua_
+    ch=ua_([LS_(X[i:i+2,:2]).buffer(float(X[i:i+2,2].max())) for i in range(len(X)-1)]);line=LS_(X[:,:2]);o_=0;nb_=0;bad_=[]
+    for e in M['edges']:
+        q=R[o_:o_+e[3]]
+        if e[3]>1 and ch.distance(LS_(q[:,:2]))<1:
+            l=LS_(q[:,:2])
+            if l.intersects(line):
+                for p in q:
+                    if ch.distance(PT_(p[:2]))<2.5:p[3]=1;nb_+=1
+            else:
+                for p in q:
+                    c_=PT_(p[:2]);g_=ch.distance(c_)-e[4]-1.3
+                    if g_<0:
+                        s2=line.project(c_);a_=line.interpolate(s2);v_=np.array([p[0]-a_.x,p[1]-a_.y]);l_=np.hypot(*v_);j_=int(np.argmin(np.hypot(*(X[:,:2]-p[:2]).T)));need=X[j_,2]+e[4]+1.3;
+                        if l_>1:p[:2]=np.array([a_.x,a_.y])+v_/l_*need;bad_.append(round(float(need-l_),1))
+        o_+=e[3]
+    nd_={}
+    o_=0
+    for e in M['edges']:                                       # the crossings follow the streets that were moved
+        for a,k in((e[0],o_),(e[1],o_+e[3]-1)):nd_.setdefault(a,[]).append(k)
+        o_+=e[3]
+    for a,k in nd_.items():
+        m_=R[k].mean(0);R[k,0]=m_[0];R[k,1]=m_[1];R[k,3]=R[k,3].max();N[a]=[round(float(m_[0]),2),round(float(m_[1]),2),N[a][2]]
+    print('samples on bridges',nb_,'moved off the banks',len(bad_),'most',max(bad_ or [0]))
     # the player: the road from the roundabout of the bazaar to the great one between Sirwan and Khurmal has two sides all the way. Between the east end of the town and the highway the map
     # has one carriageway: it gets four lanes
     import heapq;G_={}
