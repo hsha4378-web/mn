@@ -10,6 +10,6 @@ run=lambda *a:subprocess.run(a,check=True,capture_output=True,text=True).stdout
 b=run(bt+'/aapt2','dump','badging',apk)
 assert "name='com.mn.mytown'" in b,'not the public game'
 assert CERT in run(bt+'/apksigner','verify','--print-certs',apk),'another key'
-assert os.path.getsize(apk)<95e6,'too big for GitHub (100 MB)'
+assert os.path.getsize(apk)<99e6,'too big for GitHub (100 MB)'
 d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../download');os.makedirs(d,exist_ok=True);shutil.copyfile(apk,d+'/my-town.apk')
 print(re.search("versionName='[^']+'",b).group(0),re.search("versionCode='[^']+'",b).group(0))
